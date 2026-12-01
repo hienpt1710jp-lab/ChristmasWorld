@@ -1,0 +1,184 @@
+// Kiểu dữ liệu trao đổi giữa API và giao diện.
+import type { CalendarPhase, TileState } from "./calendar";
+import type { Delivery, GiftType } from "./gift-types";
+
+export type Role = "participant" | "admin" | "super_admin";
+
+export interface ApiErrorBody {
+  error: { code: string; message: string; fields?: Record<string, string> };
+}
+
+export interface MeDto {
+  id: string;
+  username: string;
+  displayName: string;
+  avatarUrl: string | null;
+  interestTags: string[];
+  interestNote: string;
+  role: Role;
+  profileComplete: boolean;
+  noticeSeenVersion: number;
+}
+
+export interface MeResponse {
+  user: MeDto | null;
+  noticeVersion: number;
+}
+
+export interface CalendarTileDto {
+  day: number;
+  date: string;
+  state: TileState;
+  giftType?: GiftType;
+}
+
+export interface CalendarDto {
+  serverNow: string;
+  today: string;
+  eventYear: number;
+  startDay: number | null;
+  phase: CalendarPhase;
+  matchAt: string;
+  tiles: CalendarTileDto[];
+  todayOpened: boolean;
+  /** Chỉ trả cho Admin / Super Admin: kho không còn quà hợp lệ (BR-016) */
+  stockEmpty?: boolean;
+}
+
+export interface GiftSnapshot {
+  type: GiftType;
+  title: string;
+  content: string;
+  url: string | null;
+  imageUrl: string | null;
+  delivery: Delivery | null;
+  /** Quà do hệ thống trả khi kho hết (BR-016) */
+  fallback?: boolean;
+}
+
+export interface OpenDto {
+  day: number;
+  date: string;
+  openedAt: string;
+  gift: GiftSnapshot;
+  code: string | null;
+  answer: string | null;
+  answeredAt: string | null;
+  answerEdited: boolean;
+  answerLocked: boolean;
+}
+
+export interface OpenResponse {
+  open: OpenDto;
+  alreadyOpened: boolean;
+}
+
+export type GiftStatus = "visible" | "hidden";
+export type GiftEffectiveStatus = "visible" | "hidden" | "out";
+
+export interface GiftAdminDto {
+  id: string;
+  type: GiftType;
+  title: string;
+  content: string;
+  url: string | null;
+  imageUrl: string | null;
+  imagePath: string | null;
+  delivery: Delivery | null;
+  quantityLimit: number | null;
+  issuedCount: number;
+  remaining: number | null;
+  weight: number;
+  status: GiftStatus;
+  effectiveStatus: GiftEffectiveStatus;
+  /** % ước tính trong random hiện tại (BR-017), null nếu không nằm trong random */
+  estimatedPercent: number | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface GiftCodeDto {
+  id: string;
+  code: string;
+  assigned: boolean;
+}
+
+export interface GiftDetailDto extends GiftAdminDto {
+  codes: GiftCodeDto[];
+  codesMasked: boolean;
+}
+
+export interface GiftListResponse {
+  gifts: GiftAdminDto[];
+  totalWeight: number;
+  visibleInRandom: number;
+  stockEmpty: boolean;
+}
+
+export interface GiftInput {
+  type: GiftType;
+  title: string;
+  content: string;
+  url: string | null;
+  imagePath: string | null;
+  delivery: Delivery | null;
+  quantityMode: "unlimited" | "limited";
+  quantityLimit: number | null;
+  weight: number;
+  status: GiftStatus;
+  newCodes: string;
+}
+
+export interface AnswerItemDto {
+  id: string;
+  day: string;
+  answer: string;
+  answeredAt: string;
+  edited: boolean;
+  user: { displayName: string; avatarUrl: string | null } | null;
+}
+
+export interface AnswerGroupDto {
+  key: string;
+  giftId: string | null;
+  type: GiftType;
+  title: string;
+  question: string;
+  answers: AnswerItemDto[];
+}
+
+export interface WinnerDto {
+  id: string;
+  day: string;
+  openedAt: string;
+  user: { id: string; displayName: string; username: string; avatarUrl: string | null };
+  gift: { type: GiftType; title: string; fallback: boolean };
+  delivery: Delivery | null;
+  code: string | null;
+  deliveredAt: string | null;
+}
+
+export interface UserAdminDto {
+  id: string;
+  username: string;
+  displayName: string;
+  avatarUrl: string | null;
+  role: Role;
+  createdAt: string;
+  profileComplete: boolean;
+}
+
+export interface SettingsDto {
+  eventYear: number;
+  startDay: number | null;
+  serverNow: string;
+  today: string;
+  /** Lịch đã bắt đầu → không đổi được ngày (DQ-05) */
+  locked: boolean;
+  /** Ngày nhỏ nhất được chọn */
+  minDay: number;
+}
+
+export interface MusicDto {
+  tracks: { name: string; url: string }[];
+}

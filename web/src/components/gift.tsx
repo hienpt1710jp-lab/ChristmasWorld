@@ -1,0 +1,296 @@
+import { useEffect, useRef, useState } from "react";
+import type { OpenDto } from "../../../shared/api-types";
+import { ddmm, hhmm } from "../../../shared/calendar";
+import { GIFT_TYPE_META, type GiftType } from "../../../shared/gift-types";
+import { api, errorMessage } from "../lib/api";
+import { useMusic } from "../lib/music";
+import { useToast } from "../lib/toast";
+import { GIFT_ICON, Icon } from "./icons";
+import { Badge, Banner, Button, cx } from "./ui";
+
+export function GiftTypeBadge({ type, className }: { type: GiftType; className?: string }) {
+  return (
+    <Badge icon={GIFT_ICON[type]} className={cx(type === "wish" ? "bg-[#FFF1D2] text-[#7A5410]" : "bg-chip text-noel-700", className)}>
+      {GIFT_TYPE_META[type].label}
+    </Badge>
+  );
+}
+
+/** CodeBox – mã voucher / thẻ (BR-022, BR-026) */
+export function CodeBox({ code }: { code: string }) {
+  const toast = useToast();
+  const ref = useRef<HTMLSpanElement>(null);
+  const copy = async () => {
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(code);
+      } else {
+        // Trang chạy http trong LAN (không phải secure context) → dùng cách cũ
+        const ta = document.createElement("textarea");
+        ta.value = code;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand("copy");
+        ta.remove();
+        if (!ok) throw new Error("copy failed");
+      }
+      toast("Đã sao chép mã", { icon: "check" });
+    } catch {
+      const range = document.createRange();
+      if (ref.current) {
+        range.selectNodeContents(ref.current);
+        const sel = window.getSelection();
+        sel?.removeAllRanges();
+        sel?.addRange(range);
+      }
+      toast("Không sao chép tự động được – mã đã được chọn sẵn", { icon: "info" });
+    }
+  };
+  return (
+    <div className="flex flex-col gap-2">
+      <span className="text-sm font-semibold text-muted-600">Mã của bạn</span>
+      <div className="flex items-center gap-3 rounded-2xl border-2 border-dashed border-noel-700 bg-snow-50 p-3">
+        <span ref={ref} className="min-w-0 flex-1 font-mono text-xl font-bold tracking-wider break-all text-ink-900 select-all">
+          {code}
+        </span>
+        <Button size="md" variant="secondary" icon="copy" onClick={copy}>
+          Sao chép
+        </Button>
+      </div>
+      <p className="flex items-start gap-1.5 text-sm text-muted-600">
+        <Icon name="info" className="mt-0.5 size-4 shrink-0" />
+        Hãy lưu lại mã này. Bạn vẫn xem lại được trong Lịch.
+      </p>
+    </div>
+  );
+}
+
+/** AnswerField – chưa trả lời / đã lưu / đã khóa (BR-023) */
+export function AnswerField({ open, onSaved }: { open: OpenDto; onSaved: (o: OpenDto) => void }) {
+  const toast = useToast();
+  const [value, setValue] = useState(open.answer ?? "");
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => setValue(open.answer ?? ""), [open.answer]);
+  const saved = open.answer != null;
+  const dirty = value.trim() !== (open.answer ?? "");
+
+  if (open.answerLocked) {
+    return (
+      <div className="flex flex-col gap-2">
+        <span className="text-sm font-semibold text-muted-600">Câu trả lời của bạn</span>
+        <div className="min-h-16 rounded-input border border-line-400 bg-[#E8EEF5] px-4 py-3 whitespace-pre-line text-ink-900">
+          {open.answer || <span className="text-muted-600">(Không trả lời)</span>}
+        </div>
+        <Badge icon="lock" className="self-start bg-[#E8EEF5] text-muted-600">
+          Đã khóa sau 25/12 – chỉ xem
+        </Badge>
+      </div>
+    );
+  }
+
+  const save = async () => {
+    setSaving(true);
+    setError(null);
+    try {
+      const res = await api<{ open: OpenDto }>(`/api/calendar/days/${open.day}/answer`, { method: "PUT", json: { answer: value } });
+      onSaved(res.open);
+      toast("Đã lưu câu trả lời", { icon: "check" });
+    } catch (e) {
+      setError(errorMessage(e));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div className="flex flex-col gap-2">
+      <label htmlFor={`answer-${open.day}`} className="text-sm font-semibold text-muted-600">
+        Câu trả lời của bạn <span className="font-normal">(không bắt buộc)</span>
+      </label>
+      <textarea
+        id={`answer-${open.day}`}
+        value={value}
+        maxLength={500}
+        onChange={(e) => setValue(e.target.value)}
+        className="min-h-24 w-full rounded-input border border-line-400 px-4 py-3 text-base outline-none focus:border-2 focus:border-noel-700 focus:shadow-[0_0_0_4px_rgba(30,74,140,.18)]"
+        placeholder="Viết câu trả lời…"
+      />
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        {saved && open.answeredAt ? (
+          <Badge icon="check" className="bg-[#E6F4EA] text-success-700">
+            Đã lưu lúc {hhmm(new Date(open.answeredAt))}
+          </Badge>
+        ) : (
+          <span className="text-xs text-muted-600">{value.length}/500</span>
+        )}
+      </div>
+      {error && <Banner tone="error">{error}</Banner>}
+      <Button size="md" fullWidth onClick={save} loading={saving} loadingText="Đang lưu…" disabled={!dirty && saved}>
+        {saved ? "Lưu thay đổi" : "Lưu câu trả lời"}
+      </Button>
+    </div>
+  );
+}
+
+/** GiftCard – khung chung + 11 biến thể thân (COMPONENT_SPECIFICATION – GiftCard) */
+export function GiftCard({
+  open,
+  onClose,
+  onUpdate,
+  preview,
+}: {
+  open: OpenDto;
+  onClose?: () => void;
+  onUpdate?: (o: OpenDto) => void;
+  /** Xem trước trong form admin: không có hành động thật */
+  preview?: boolean;
+}) {
+  const g = open.gift;
+  const music = useMusic();
+  const isWish = g.type === "wish";
+  const meta = GIFT_TYPE_META[g.type];
+  const answerable = meta.answerable;
+
+  return (
+    <article
+      className={cx(
+        "relative flex flex-col gap-4 rounded-card bg-white p-5 shadow-card md:p-6",
+        isWish && "stitch border-[3px] border-star-400",
+      )}
+      aria-labelledby={`gift-title-${open.day}`}
+    >
+      <header className="flex items-center justify-between gap-2">
+        <GiftTypeBadge type={g.type} />
+        <span className="text-sm font-medium text-muted-600">Quà ngày {ddmm(open.date)}</span>
+      </header>
+      <h2 id={`gift-title-${open.day}`} className="font-display text-[32px] leading-[1.1] font-bold break-words text-red-500 md:text-[36px]">
+        {g.title || meta.label}
+      </h2>
+
+      {g.type === "joke" && <p className="text-[17px] leading-7 whitespace-pre-line text-ink-900">{g.content}</p>}
+
+      {g.type === "meme" && (
+        <div className="flex flex-col gap-2">
+          {g.imageUrl ? (
+            <a href={g.imageUrl} target="_blank" rel="noreferrer" title="Chạm để phóng to">
+              <img src={g.imageUrl} alt={g.title} className="mx-auto max-h-[360px] w-auto max-w-full rounded-2xl object-contain lg:max-h-[420px]" />
+            </a>
+          ) : (
+            <div className="flex h-40 items-center justify-center rounded-2xl bg-chip text-muted-600">Chưa có ảnh</div>
+          )}
+          {g.content && <p className="text-center text-[15px] whitespace-pre-line text-muted-600">{g.content}</p>}
+        </div>
+      )}
+
+      {(g.type === "link" || g.type === "song") && (
+        <div className="flex flex-col gap-3">
+          {g.content && <p className="text-[17px] leading-7 whitespace-pre-line">{g.content}</p>}
+          <a
+            href={preview ? undefined : g.url ?? undefined}
+            target="_blank"
+            rel="noreferrer"
+            onClick={() => g.type === "song" && music.pause()}
+            className="inline-flex h-[52px] items-center justify-center gap-2 rounded-btn border-2 border-noel-700 px-6 font-bold text-noel-700 hover:bg-chip"
+          >
+            <Icon name={g.type === "song" ? "music" : "external"} />
+            {g.type === "song" ? "Nghe bài hát" : "Mở link"}
+          </a>
+          <p className="text-center text-xs text-muted-600">Mở tab mới · cần Internet</p>
+        </div>
+      )}
+
+      {answerable && (
+        <div className="flex flex-col gap-4">
+          <p className="text-lg leading-7 font-semibold whitespace-pre-line text-ink-900">{g.content}</p>
+          {preview ? (
+            <div className="h-24 rounded-input border border-dashed border-line-400 p-3 text-sm text-muted-600">Ô trả lời của người trúng</div>
+          ) : (
+            <AnswerField open={open} onSaved={(o) => onUpdate?.(o)} />
+          )}
+          {g.type === "truth" && (
+            <p className="flex items-center gap-1.5 text-sm text-muted-600">
+              <Icon name="lock" className="size-4" />
+              Chỉ ban tổ chức xem được câu trả lời
+            </p>
+          )}
+        </div>
+      )}
+
+      {(g.type === "voucher" || g.type === "phone_card") && (
+        <div className="flex flex-col gap-3">
+          {g.content && <p className="text-[17px] leading-7 whitespace-pre-line">{g.content}</p>}
+          {g.delivery === "code" ? (
+            open.code ? (
+              <CodeBox code={open.code} />
+            ) : (
+              <div className="rounded-2xl border-2 border-dashed border-noel-700 bg-snow-50 p-4 text-center font-mono text-lg text-muted-600">XXXX-XXXX</div>
+            )
+          ) : (
+            <Banner tone="info">Liên hệ ban tổ chức để nhận quà.</Banner>
+          )}
+        </div>
+      )}
+
+      {isWish && (
+        <div className="flex flex-col items-center gap-3 py-2 text-center">
+          <Icon name="star" className="size-14 text-star-400" />
+          <p className="text-[17px] leading-7 whitespace-pre-line text-ink-900">{g.content}</p>
+          <Badge icon="sparkle" className="bg-[#FFF1D2] text-[#7A5410]">
+            Hiếm · mỗi người tối đa 1 thẻ
+          </Badge>
+        </div>
+      )}
+
+      {g.type === "luck" && (
+        <div className="flex flex-col items-center gap-2 py-2 text-center">
+          <Icon name="clover" className="size-12 text-success-700" />
+          <p className="text-[17px] leading-7 whitespace-pre-line text-ink-900">{g.content}</p>
+        </div>
+      )}
+
+      {onClose && (
+        <Button variant="ghost" size="md" onClick={onClose} className="self-center">
+          Về lịch
+        </Button>
+      )}
+    </article>
+  );
+}
+
+/** OVL-001: hộp quà rung → nắp bật → thẻ trồi (1,4 s); chạm bất kỳ để bỏ qua */
+export function GiftOverlay({ onDone, reducedMotion }: { onDone: () => void; reducedMotion: boolean }) {
+  const doneRef = useRef(onDone);
+  doneRef.current = onDone;
+  useEffect(() => {
+    const t = setTimeout(() => doneRef.current(), reducedMotion ? 150 : 1400);
+    return () => clearTimeout(t);
+  }, [reducedMotion]);
+  return (
+    <button
+      type="button"
+      className="flex h-full min-h-[360px] w-full flex-col items-center justify-center gap-6 text-white"
+      onClick={() => doneRef.current()}
+      aria-label="Đang mở quà – chạm để bỏ qua"
+    >
+      <svg viewBox="0 0 200 220" className="h-56 w-52" aria-hidden>
+        <g className="gift-card-rise">
+          <rect x="52" y="40" width="96" height="120" rx="12" fill="#fff" />
+          <path d="M100 70l6 12 13 2-9 9 2 13-12-6-12 6 2-13-9-9 13-2z" fill="#F2B84B" />
+        </g>
+        <g className="gift-box">
+          <rect x="40" y="110" width="120" height="96" rx="8" fill="#D7353B" />
+          <rect x="92" y="110" width="16" height="96" fill="#F2B84B" />
+          <g className="gift-lid">
+            <rect x="30" y="88" width="140" height="28" rx="6" fill="#E04A50" />
+            <rect x="92" y="88" width="16" height="28" fill="#F2B84B" />
+            <path d="M100 88c-10-22-38-24-34-8 2 8 20 8 34 8zM100 88c10-22 38-24 34-8-2 8-20 8-34 8z" fill="none" stroke="#F2B84B" strokeWidth="6" strokeLinejoin="round" />
+          </g>
+        </g>
+      </svg>
+      <span className="text-sm text-muted-dark">Chạm để bỏ qua</span>
+    </button>
+  );
+}

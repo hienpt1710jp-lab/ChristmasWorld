@@ -1,0 +1,116 @@
+import { sql } from "drizzle-orm";
+import { bigserial, boolean, index, integer, jsonb, pgTable, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import type { GiftSnapshot } from "../../shared/api-types";
+
+const ts = (name: string) => timestamp(name, { withTimezone: true, mode: "date" });
+
+/** Tài khoản – Admin / Super Admin là tài khoản tham gia có thêm vai trò (ROLE-01) */
+export const users = pgTable("users", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  username: text("username").notNull(),
+  usernameLower: text("username_lower").notNull().unique(),
+  passwordHash: text("password_hash").notNull(),
+  displayName: text("display_name").notNull().default(""),
+  avatarPath: text("avatar_path"),
+  interestTags: text("interest_tags").array().notNull().default(sql`'{}'::text[]`),
+  interestNote: text("interest_note").notNull().default(""),
+  role: text("role", { enum: ["participant", "admin", "super_admin"] }).notNull().default("participant"),
+  noticeSeenVersion: integer("notice_seen_version").notNull().default(0),
+  createdAt: ts("created_at").notNull().defaultNow(),
+  updatedAt: ts("updated_at").notNull().defaultNow(),
+});
+
+export const sessions = pgTable(
+  "sessions",
+  {
+    id: text("id").primaryKey(), // SHA-256 của token trong cookie
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    createdAt: ts("created_at").notNull().defaultNow(),
+    expiresAt: ts("expires_at").notNull(),
+    lastSeenAt: ts("last_seen_at").notNull().defaultNow(),
+    userAgent: text("user_agent"),
+  },
+  (t) => [index("sessions_user_idx").on(t.userId)],
+);
+
+export const settings = pgTable("settings", {
+  key: text("key").primaryKey(),
+  value: jsonb("value").notNull(),
+  updatedAt: ts("updated_at").notNull().defaultNow(),
+  updatedBy: uuid("updated_by"),
+});
+
+export const gifts = pgTable("gifts", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  type: text("type").notNull(),
+  title: text("title").notNull(),
+  content: text("content").notNull().default(""),
+  url: text("url"),
+  imagePath: text("image_path"),
+  delivery: text("delivery", { enum: ["code", "hand"] }),
+  /** null = không giới hạn. Quà "hiện mã": = tổng số mã */
+  quantityLimit: integer("quantity_limit"),
+  issuedCount: integer("issued_count").notNull().default(0),
+  weight: integer("weight").notNull().default(1),
+  status: text("status", { enum: ["visible", "hidden"] }).notNull().default("visible"),
+  createdBy: uuid("created_by").references(() => users.id, { onDelete: "set null" }),
+  createdAt: ts("created_at").notNull().defaultNow(),
+  updatedAt: ts("updated_at").notNull().defaultNow(),
+});
+
+export const giftCodes = pgTable(
+  "gift_codes",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    /** Thứ tự nhập – mã nhập trước được cấp trước */
+    seq: bigserial("seq", { mode: "number" }).notNull(),
+    giftId: uuid("gift_id")
+      .notNull()
+      .references(() => gifts.id, { onDelete: "cascade" }),
+    code: text("code").notNull(),
+    assignedTo: uuid("assigned_to").references(() => users.id, { onDelete: "set null" }),
+    assignedAt: ts("assigned_at"),
+    createdAt: ts("created_at").notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("gift_codes_gift_code_uq").on(t.giftId, t.code), index("gift_codes_gift_idx").on(t.giftId)],
+);
+
+/** Kết quả mở quà – mỗi (tài khoản, ngày) chỉ 1 dòng (BR-010, BR-018) */
+export const dailyOpens = pgTable(
+  "daily_opens",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    day: text("day").notNull(), // YYYY-MM-DD giờ VN
+    giftId: uuid("gift_id").references(() => gifts.id, { onDelete: "set null" }),
+    snapshot: jsonb("snapshot").$type<GiftSnapshot>().notNull(), // BR-019
+    codeId: uuid("code_id"),
+    code: text("code"),
+    answer: text("answer"),
+    answeredAt: ts("answered_at"),
+    answerEdited: boolean("answer_edited").notNull().default(false),
+    openedAt: ts("opened_at").notNull().defaultNow(),
+    deliveredAt: ts("delivered_at"), // DQ-01
+    deliveredBy: uuid("delivered_by"),
+  },
+  (t) => [uniqueIndex("daily_opens_user_day_uq").on(t.userId, t.day), index("daily_opens_gift_idx").on(t.giftId)],
+);
+
+/** Nhật ký quản trị (DATA-01) */
+export const auditLogs = pgTable("audit_logs", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  actorId: uuid("actor_id"),
+  action: text("action").notNull(),
+  targetType: text("target_type"),
+  targetId: text("target_id"),
+  detail: jsonb("detail"),
+  createdAt: ts("created_at").notNull().defaultNow(),
+});
+
+export type UserRow = typeof users.$inferSelect;
+export type GiftRow = typeof gifts.$inferSelect;
+export type DailyOpenRow = typeof dailyOpens.$inferSelect;

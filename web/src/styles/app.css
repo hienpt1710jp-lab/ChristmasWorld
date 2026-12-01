@@ -1,0 +1,243 @@
+@import "tailwindcss";
+
+/* Font tự host (DB-03) – không gọi Google Fonts khi chạy LAN */
+@import "@fontsource/be-vietnam-pro/400.css";
+@import "@fontsource/be-vietnam-pro/500.css";
+@import "@fontsource/be-vietnam-pro/600.css";
+@import "@fontsource/be-vietnam-pro/700.css";
+@import "@fontsource/dancing-script/700.css";
+@import "@fontsource/caveat-brush/400.css";
+
+/* Design System "Đêm Advent" – DESIGN_SYSTEM.md */
+@theme {
+  --color-night-900: #0e2747;
+  --color-noel-700: #1e4a8c;
+  --color-red-500: #d7353b;
+  --color-red-700: #a8242a;
+  --color-star-400: #f2b84b;
+  --color-star-600: #b9862a;
+  --color-ice-200: #cfe2ef;
+  --color-snow-50: #f2f6fa;
+  --color-ink-900: #14274a;
+  --color-muted-600: #4a5b78;
+  --color-muted-dark: #b9cde6;
+  --color-past-dark: #22385a;
+  --color-past-number: #9db0c8;
+  --color-line-400: #748cae;
+  --color-error-700: #a3262a;
+  --color-success-700: #1e6b3a;
+  --color-chip: #e8eef8;
+
+  --font-sans: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Dancing Script", "Be Vietnam Pro", cursive;
+  --font-day: "Caveat Brush", "Be Vietnam Pro", cursive;
+  --font-mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+
+  --radius-tile: 10px;
+  --radius-input: 12px;
+  --radius-btn: 16px;
+  --radius-card: 24px;
+
+  --shadow-card: 0 12px 32px rgba(20, 39, 74, 0.12);
+  --shadow-dialog: 0 24px 48px rgba(20, 39, 74, 0.24);
+  --shadow-press-red: 0 4px 0 #a8242a;
+  --shadow-press-star: 0 4px 0 #b9862a;
+  --shadow-today: 0 0 0 3px #f2b84b, 0 8px 18px rgba(215, 53, 59, 0.35);
+
+  --ease-base: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-night-900 font-sans text-ink-900 antialiased;
+    min-height: 100dvh;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-noel-700);
+    outline-offset: 2px;
+  }
+  .on-dark :focus-visible {
+    outline-color: var(--color-star-400);
+  }
+  button {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+}
+
+/* ---- Hiệu ứng (DESIGN_SYSTEM mục 4) ---- */
+@keyframes snowfall {
+  0% {
+    transform: translate3d(0, -10vh, 0);
+  }
+  100% {
+    transform: translate3d(var(--drift, 20px), 110vh, 0);
+  }
+}
+.snowflake {
+  position: absolute;
+  top: 0;
+  border-radius: 9999px;
+  background: #fff;
+  opacity: 0.8;
+  animation: snowfall linear infinite;
+  will-change: transform;
+}
+
+@keyframes today-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 3px #f2b84b, 0 8px 18px rgba(215, 53, 59, 0.35);
+  }
+  50% {
+    box-shadow: 0 0 0 5px rgba(242, 184, 75, 0.85), 0 10px 26px rgba(215, 53, 59, 0.5);
+  }
+}
+.today-pulse {
+  animation: today-pulse 2.4s ease-in-out infinite;
+}
+
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+.bulb {
+  animation: twinkle 2.2s ease-in-out infinite;
+}
+
+/* OVL-001: rung 300 → nắp bật 400 → thẻ trồi 500 → nội dung 200 */
+@keyframes gift-shake {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  20% {
+    transform: rotate(-6deg);
+  }
+  40% {
+    transform: rotate(6deg);
+  }
+  60% {
+    transform: rotate(-4deg);
+  }
+  80% {
+    transform: rotate(4deg);
+  }
+}
+@keyframes lid-pop {
+  0% {
+    transform: translateY(0) rotate(0);
+  }
+  100% {
+    transform: translateY(-70px) rotate(-18deg);
+    opacity: 0;
+  }
+}
+@keyframes card-rise {
+  0% {
+    transform: translateY(40px) scale(0.6);
+    opacity: 0;
+  }
+  100% {
+    transform: translateY(-40px) scale(1);
+    opacity: 1;
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+@keyframes wave {
+  0%,
+  100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+.gift-box {
+  animation: gift-shake 300ms ease-in-out 2;
+  transform-origin: 50% 90%;
+}
+.gift-lid {
+  animation: lid-pop 400ms var(--ease-base) 600ms forwards;
+  transform-origin: 30% 100%;
+}
+.gift-card-rise {
+  animation: card-rise 500ms var(--ease-base) 1000ms both;
+}
+@utility anim-fade {
+  animation: fade-in 200ms ease-out both;
+}
+@utility anim-rise {
+  animation: rise-in 260ms var(--ease-base) both;
+}
+@utility anim-sheet {
+  animation: sheet-up 240ms var(--ease-base) both;
+}
+.wave-bar {
+  transform-origin: bottom;
+  animation: wave 1.2s ease-in-out infinite;
+}
+
+.stitch {
+  outline: 2px dashed rgba(242, 184, 75, 0.9);
+  outline-offset: -10px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snowflake,
+  .today-pulse,
+  .bulb,
+  .wave-bar,
+  .gift-box,
+  .gift-lid,
+  .gift-card-rise {
+    animation: none !important;
+  }
+  .anim-rise,
+  .anim-sheet {
+    animation: fade-in 150ms ease-out both !important;
+  }
+}
+
+/* Ẩn thanh cuộn ngang của tab lọc trên mobile */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  scrollbar-width: none;
+}

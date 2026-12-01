@@ -1,0 +1,223 @@
+{
+  "note": "Ô lịch 64×68 (tỉ lệ), motif SVG phủ toàn ô (slice). Số ngày: Caveat Brush. Trạng thái xem COMPONENT_SPECIFICATION.md → CalendarTile.",
+  "states_on_dark": {
+    "none_missed": {
+      "bg": "#22385A",
+      "number": "#9DB0C8"
+    },
+    "opened": {
+      "bg": "#F5F8FC",
+      "number": "#D7353B",
+      "icon": "loại quà, #1E4A8C, góc phải dưới"
+    },
+    "locked": {
+      "overlay": "rgba(14,39,71,0.62)",
+      "number": "#F5F8FC",
+      "badge": "vòng trắng + ổ khóa #1E4A8C góc phải trên"
+    },
+    "today": {
+      "ring": "0 0 0 3px #F2B84B, 0 8px 18px rgba(215,53,59,.35)",
+      "label": "\"Hôm nay\" nền #D7353B, viền trắng 2px, lấn mép dưới 8px"
+    }
+  },
+  "days": {
+    "01": {
+      "background_css": "background: #1E4A8C",
+      "motif": "snowflake",
+      "motif_color": "#CFE2EF",
+      "number_color": "#FFFFFF",
+      "number_position": "top-left",
+      "motif_svg": "day-01.svg"
+    },
+    "02": {
+      "background_css": "background: #CFE2EF",
+      "motif": "branch",
+      "motif_color": "#FFFFFF",
+      "number_color": "#D7353B",
+      "number_position": "top-left",
+      "motif_svg": "day-02.svg"
+    },
+    "03": {
+      "background_css": "background: #FFFFFF",
+      "motif": "mug",
+      "motif_color": "#1E4A8C",
+      "number_color": "#1E4A8C",
+      "number_position": "top-left",
+      "motif_svg": "day-03.svg"
+    },
+    "04": {
+      "background_css": "background: #1E4A8C",
+      "motif": "lights",
+      "motif_color": "#FFFFFF",
+      "number_color": "#FFFFFF",
+      "number_position": "top-left",
+      "motif_svg": "day-04.svg"
+    },
+    "05": {
+      "background_css": "background: #FFFFFF",
+      "motif": "ornament",
+      "motif_color": "#D7353B",
+      "number_color": "#1E4A8C",
+      "number_position": "top-left",
+      "motif_svg": "day-05.svg"
+    },
+    "06": {
+      "background_css": "background: #D7353B",
+      "motif": "nstar",
+      "motif_color": "#FFFFFF",
+      "number_color": "#FFFFFF",
+      "number_position": "top-left",
+      "motif_svg": "day-06.svg"
+    },
+    "07": {
+      "background_css": "background: #CFE2EF",
+      "motif": "cane",
+      "motif_color": "#D7353B",
+      "number_color": "#D7353B",
+      "number_position": "top-left",
+      "motif_svg": "day-07.svg"
+    },
+    "08": {
+      "background_css": "background: #1E4A8C",
+      "motif": "sock",
+      "motif_color": "#D7353B",
+      "number_color": "#FFFFFF",
+      "number_position": "top-left",
+      "motif_svg": "day-08.svg"
+    },
+    "09": {
+      "background_css": "background: #CFE2EF",
+      "motif": "gift",
+      "motif_color": "#D7353B",
+      "number_color": "#1E4A8C",
+      "number_position": "top-left",
+      "motif_svg": "day-09.svg"
+    },
+    "10": {
+      "background_css": "background-color: #FFFFFF; background-image: radial-gradient(#CFE2EF 1.6px, transparent 1.8px); background-size: 10px 10px",
+      "motif": "dots",
+      "motif_color": "#CFE2EF",
+      "number_color": "#D7353B",
+      "number_position": "top-left",
+      "motif_svg": "day-10.svg"
+    },
+    "11": {
+      "background_css": "background-color: #1E4A8C; background-image: radial-gradient(#4C74B0 1.6px, transparent 1.8px); background-size: 10px 10px",
+      "motif": "snowflake",
+      "motif_color": "#FFFFFF",
+      "number_color": "#FFFFFF",
+      "number_position": "top-left",
+      "motif_svg": "day-11.svg"
+    },
+    "12": {
+      "background_css": "background: #FFFFFF",
+      "motif": "tree",
+      "motif_color": "#1E4A8C",
+      "number_color": "#1E4A8C",
+      "number_position": "top-left",
+      "motif_svg": "day-12.svg"
+    },
+    "13": {
+      "background_css": "background: #FFFFFF",
+      "motif": "holly",
+      "motif_color": "#CFE2EF",
+      "number_color": "#D7353B",
+      "number_position": "top-left",
+      "motif_svg": "day-13.svg"
+    },
+    "14": {
+      "background_css": "background: #1E4A8C",
+      "motif": "moon",
+      "motif_color": "#FFFFFF",
+      "number_color": "#FFFFFF",
+      "number_position": "top-left",
+      "motif_svg": "day-14.svg"
+    },
+    "15": {
+      "background_css": "background: #FFFFFF",
+      "motif": "house",
+      "motif_color": "#1E4A8C",
+      "number_color": "#D7353B",
+      "number_position": "top-left",
+      "motif_svg": "day-15.svg"
+    },
+    "16": {
+      "background_css": "background-color: #CFE2EF; background-image: radial-gradient(#FFFFFF 1.6px, transparent 1.8px); background-size: 10px 10px",
+      "motif": "dots",
+      "motif_color": "#FFFFFF",
+      "number_color": "#1E4A8C",
+      "number_position": "top-left",
+      "motif_svg": "day-16.svg"
+    },
+    "17": {
+      "background_css": "background: #FFFFFF",
+      "motif": "ornament",
+      "motif_color": "#1E4A8C",
+      "number_color": "#D7353B",
+      "number_position": "top-left",
+      "motif_svg": "day-17.svg"
+    },
+    "18": {
+      "background_css": "background: #1E4A8C",
+      "motif": "hat",
+      "motif_color": "#D7353B",
+      "number_color": "#FFFFFF",
+      "number_position": "top-left",
+      "motif_svg": "day-18.svg"
+    },
+    "19": {
+      "background_css": "background: #CFE2EF",
+      "motif": "mitten",
+      "motif_color": "#D7353B",
+      "number_color": "#1E4A8C",
+      "number_position": "top-left",
+      "motif_svg": "day-19.svg"
+    },
+    "20": {
+      "background_css": "background: #D7353B",
+      "motif": "burst",
+      "motif_color": "#FFFFFF",
+      "number_color": "#D7353B",
+      "number_position": "center (burst)",
+      "motif_svg": "day-20.svg"
+    },
+    "21": {
+      "background_css": "background: #FFFFFF",
+      "motif": "bell",
+      "motif_color": "#CFE2EF",
+      "number_color": "#D7353B",
+      "number_position": "top-left",
+      "motif_svg": "day-21.svg"
+    },
+    "22": {
+      "background_css": "background: repeating-linear-gradient(135deg, #FFFFFF 0 7px, #CFE2EF 7px 14px)",
+      "motif": "dots",
+      "motif_color": "#CFE2EF",
+      "number_color": "#1E4A8C",
+      "number_position": "top-left",
+      "motif_svg": "day-22.svg"
+    },
+    "23": {
+      "background_css": "background: #1E4A8C",
+      "motif": "tree",
+      "motif_color": "#D7353B",
+      "number_color": "#FFFFFF",
+      "number_position": "top-left",
+      "motif_svg": "day-23.svg"
+    },
+    "24": {
+      "background_css": "background: #FFFFFF",
+      "motif": "gifts",
+      "motif_color": "#1E4A8C",
+      "number_color": "#D7353B",
+      "number_position": "top-left",
+      "motif_svg": "day-24.svg"
+    },
+    "25": {
+      "special": true,
+      "background_css": "repeating-linear-gradient(90deg, #1E4A8C 0 6px, #F2F6FA 6px 8px)",
+      "circle": "#FFFFFF, ring 2px #1E4A8C, số 25 màu #1E4A8C",
+      "label": "\"11:11\" nền #D7353B chữ trắng"
+    }
+  }
+}
