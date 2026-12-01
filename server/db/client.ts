@@ -21,6 +21,33 @@ export interface Database {
   close(): Promise<void>;
 }
 
+/** Các thư mục PostgreSQL thường để rỗng – thiếu một cái là PGlite không khởi động được */
+const PG_EMPTY_DIRS = [
+  "pg_commit_ts",
+  "pg_dynshmem",
+  "pg_logical/mappings",
+  "pg_logical/snapshots",
+  "pg_notify",
+  "pg_replslot",
+  "pg_serial",
+  "pg_snapshots",
+  "pg_stat",
+  "pg_stat_tmp",
+  "pg_tblspc",
+  "pg_twophase",
+  "pg_wal/archive_status",
+  "pg_wal/summaries",
+];
+
+/**
+ * Git không lưu thư mục rỗng → data/pglite lấy từ `git clone` thiếu các thư mục trên.
+ * Chỉ tạo lại khi đã có dữ liệu (PG_VERSION); thư mục mới tinh để PGlite tự initdb.
+ */
+export function restoreEmptyPgDirs(dir: string): void {
+  if (!fs.existsSync(path.join(dir, "PG_VERSION"))) return;
+  for (const sub of PG_EMPTY_DIRS) fs.mkdirSync(path.join(dir, sub), { recursive: true });
+}
+
 /**
  * databaseUrl có giá trị → PostgreSQL (production).
  * Không có → PGlite lưu tại <dataDir>/pglite, hoặc trong bộ nhớ nếu dataDir = "memory://" (test).
@@ -46,6 +73,7 @@ export async function openDatabase(opts: { databaseUrl: string | null; dataDir: 
   } else {
     const dir = path.join(opts.dataDir, "pglite");
     fs.mkdirSync(dir, { recursive: true });
+    restoreEmptyPgDirs(dir);
     client = new PGlite(dir);
   }
   await client.waitReady;
