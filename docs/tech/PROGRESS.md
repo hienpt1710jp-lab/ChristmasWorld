@@ -10,7 +10,7 @@ Cập nhật lần cuối: 01/12/2026 sáng
 ## Quy ước
 - Stack: Node ≥ 24 + TypeScript · Fastify 5 · Drizzle ORM · PostgreSQL (DATABASE_URL) hoặc PGlite (mặc định, `data/pglite`) · React 19 + Vite 8 + React Router 7 + TanStack Query 5 + Tailwind 4.
 - Một package ở thư mục gốc: `server/` · `shared/` · `web/` (Vite root) · `drizzle/` · `tests/` · `scripts/`.
-- Không commit / push khi user chưa yêu cầu (repo chưa `git init`).
+- Git: repo khởi tạo 01/12/2026, nhánh `main`, commit đầu `69c8f9a` (chưa có remote). Chỉ commit / push khi user yêu cầu. `.gitattributes` ép xuống dòng LF.
 - Chữ hiển thị tiếng Việt theo microcopy `SCREEN_SPECIFICATION.md`.
 - Sửa schema → `npm run db:generate` (không sửa migration đã phát hành).
 - `.env` được ưu tiên hơn biến môi trường cùng tên (`dotenv override`) – vì công cụ preview đặt `PORT=5173`.
