@@ -25,11 +25,17 @@ Dung lượng: ~400 MB cho `node_modules` + dữ liệu (ảnh, sao lưu).
 
 Cách A – sao chép thư mục: chép toàn bộ thư mục `christmas-world` sang máy mới, **trừ** `node_modules/`, `dist/`, `data/` và `.env` (các thư mục này sinh lại được; `.env` chứa mật khẩu của máy cũ).
 
-Cách B – Git (khi dự án đã đưa lên kho Git):
+Cách B – Git (repo **private** `hienpt1710jp-lab/ChristmasWorld`, cần đăng nhập GitHub có quyền):
 
 ```powershell
-git clone <địa-chỉ-repo> christmas-world
+git clone https://github.com/hienpt1710jp-lab/ChristmasWorld.git christmas-world
 ```
+
+> Repo có sẵn `.env` và `data/` **của máy dev** (theo yêu cầu, để mang nguyên trạng sang máy khác):
+> - `.env` đang là cấu hình dev: `NODE_ENV=development`, `PORT=3100`, `FAKE_NOW=…` (giả lập ngày 08/12). Trên máy chủ sự kiện phải sửa theo mục 4 (`NODE_ENV=production`, `PORT=3000`, xóa `FAKE_NOW`, đổi `SUPER_ADMIN_PASSWORD`).
+> - `data/` chứa dữ liệu demo (PGlite + ảnh đại diện). Muốn bắt đầu sạch cho sự kiện thật: xóa thư mục `data/` trước lần chạy đầu.
+> - Mỗi lần chạy server, file trong `data/pglite/` thay đổi → `git status` sẽ báo sửa. Chỉ commit `data/` khi đã **dừng server** (tránh chép dữ liệu đang ghi dở).
+> - Repo phải giữ **private**: `.env` và `data/` có mật khẩu và tài khoản.
 
 ## 3. Cài thư viện
 
@@ -46,11 +52,13 @@ npm ci
 
 ## 4. Cấu hình `.env`
 
+Nếu chưa có `.env` (Cách A):
+
 ```powershell
 Copy-Item .env.example .env
 ```
 
-Mở `.env` và sửa:
+Mở `.env` (lấy từ Git thì sửa file có sẵn) và sửa:
 
 | Biến | Giá trị cho máy chủ sự kiện | Ý nghĩa |
 |---|---|---|
