@@ -14,7 +14,7 @@ Cập nhật lần cuối: 01/12/2026 sáng
 - Chữ hiển thị tiếng Việt theo microcopy `SCREEN_SPECIFICATION.md`.
 - Sửa schema → `npm run db:generate` (không sửa migration đã phát hành).
 - `.env` được ưu tiên hơn biến môi trường cùng tên (`dotenv override`) – vì công cụ preview đặt `PORT=5173`.
-- Dev trên máy này: `.env` có `PORT=3100`, `FAKE_NOW=2026-12-08T09:00:00+07:00`, mật khẩu test `SUPER_ADMIN_PASSWORD` / `DEMO_PASSWORD`. Đã chạy `npm run seed-demo` (Super Admin `santa` = "Quốc Bảo", demo `minhanh`, `thuha`, 11 quà).
+- Dev trên máy này: `.env` có `PORT=3100`, **không** đặt `FAKE_NOW` (01/12 user yêu cầu chạy theo giờ thật của máy chủ; tính năng FAKE_NOW vẫn còn trong code cho dev/test, bị bỏ qua khi production), mật khẩu test `SUPER_ADMIN_PASSWORD` / `DEMO_PASSWORD`. Đã chạy `npm run seed-demo` (Super Admin `santa` = "Quốc Bảo", demo `minhanh`, `thuha`, 11 quà). 01/12: đã xóa 9 lượt mở demo của `minhanh`/`thuha` (tạo theo giờ giả lập 08/12), trả mã + `issued_count` về kho, ghi audit `demo.opens_cleared`. Còn 1 lượt của tài khoản `Hien` ngày 08/12 (user tự mở, có câu trả lời) – chờ user quyết. (`seed-demo` chỉ tạo lượt mở cho ngày 03/04/06/07 **trước hôm nay** theo đồng hồ hệ thống – lượt sai trước đó là do seed chạy lúc FAKE_NOW = 08/12.)
 - Preview: cấu hình `christmas-world` nằm ở `D:\VibeCode\.claude\launch.json` (gốc phiên), chạy `npm --prefix … run dev`, cổng 5173.
 
 ## Đã xong

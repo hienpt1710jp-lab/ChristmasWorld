@@ -32,7 +32,7 @@ git clone https://github.com/hienpt1710jp-lab/ChristmasWorld.git christmas-world
 ```
 
 > Repo có sẵn `.env` và `data/` **của máy dev** (theo yêu cầu, để mang nguyên trạng sang máy khác):
-> - `.env` đang là cấu hình dev: `NODE_ENV=development`, `PORT=3100`, `FAKE_NOW=…` (giả lập ngày 08/12). Trên máy chủ sự kiện phải sửa theo mục 4 (`NODE_ENV=production`, `PORT=3000`, xóa `FAKE_NOW`, đổi `SUPER_ADMIN_PASSWORD`).
+> - `.env` đang là cấu hình dev: `NODE_ENV=development`, `PORT=3100`, chạy theo **giờ thật của máy** (không giả lập). Trên máy chủ sự kiện sửa theo mục 4 (`NODE_ENV=production`, `PORT=3000`, đổi `SUPER_ADMIN_PASSWORD`).
 > - `data/` chứa dữ liệu demo (PGlite + ảnh đại diện). Muốn bắt đầu sạch cho sự kiện thật: xóa thư mục `data/` trước lần chạy đầu.
 > - Mỗi lần chạy server, file trong `data/pglite/` thay đổi → `git status` sẽ báo sửa. Chỉ commit `data/` khi đã **dừng server** (tránh chép dữ liệu đang ghi dở).
 > - Repo phải giữ **private**: `.env` và `data/` có mật khẩu và tài khoản.
