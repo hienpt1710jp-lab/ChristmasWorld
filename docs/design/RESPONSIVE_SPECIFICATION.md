@@ -25,8 +25,8 @@ Không chỉ thu nhỏ: điều hướng, bố cục và kiểu overlay đổi t
 | **SCR-004 Lịch** | Ô ≈ 61 × 64, khe 6, số 26; quả châu 52; nhãn "Hôm nay" 10 px | Ô ≈ 65 × 68, số 30; quả châu 58; mọi thứ ở trên fold 844 | 1 cột giữa, rộng 640: lời chào + Countdown cùng 1 hàng; lưới ô 104, khe 12; CTA 320 giữa | 2 cột: trái 380, lưới ô 104 khe 12; lề 64 | 2 cột: trái 420, lưới ô 112 khe 14 |
 | **SCR-005 / 006 Thẻ quà** | Overlay toàn màn; thẻ lề 16 | Overlay toàn màn | Modal 520, nền tối 78%, cuộn trong modal nếu cao > 90vh | Modal 520 | Modal 520 |
 | **SCR-001 Đăng nhập** | Hero 230 + sheet | Hero 248 + sheet | Thẻ 480 giữa màn trên nền Đêm + lưới ô mờ phía sau | Chia đôi 50 / 50 | Chia đôi 50 / 50 |
-| **SCR-002 Đăng ký** | Stepper 3 bước, chip xuống dòng | Stepper 3 bước | 1 trang, thẻ full width – lề; cột Đêm thành băng ngang trên cùng (logo + stepper ngang) | Thẻ 2 cột 960 | Thẻ 2 cột 960 |
-| **SCR-003** | Như SCR-002 xs | 1 trang dọc | Thẻ 640 giữa | Thẻ 640 | Thẻ 640 |
+| ~~**SCR-002 Đăng ký**~~ — **SUPERSEDED (CHG-006)**, màn đã bỏ; không triển khai | Stepper 3 bước, chip xuống dòng | Stepper 3 bước | 1 trang, thẻ full width – lề; cột Đêm thành băng ngang trên cùng (logo + stepper ngang) | Thẻ 2 cột 960 | Thẻ 2 cột 960 |
+| ~~**SCR-003**~~ — **SUPERSEDED (CHG-006)**, màn đã bỏ; không triển khai | Như SCR-002 xs | 1 trang dọc | Thẻ 640 giữa | Thẻ 640 | Thẻ 640 |
 | **SCR-007 Hồ sơ** | 1 cột | 1 cột | Thẻ 720: 1 cột | 2 cột: Thông tin · Đổi mật khẩu | 2 cột, max 960 |
 | **Dialog / Menu** | Bottom sheet | Bottom sheet | Dialog giữa (max 480) · Menu = dropdown | Dropdown | Dropdown |
 | **Toast** | Đáy giữa, trên CTA | Đáy giữa | Đáy giữa | Đáy phải | Đáy phải |

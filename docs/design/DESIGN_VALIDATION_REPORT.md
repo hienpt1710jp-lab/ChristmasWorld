@@ -1,5 +1,7 @@
 # Christmas World – R1 Design Validation Report (Phase 2.7)
 
+> **Lưu ý (CHG-019, 03/12/2026):** báo cáo này kiểm bản thiết kế 30/11/2026. Các mục về màn Đăng ký / Hoàn thiện hồ sơ (SCR-002, SCR-003) không còn áp dụng vì hai màn đã bỏ (CHG-006). Thiết kế hiện hành: `SCREEN_SPECIFICATION.md` v1.1 và `ui-reference/screens-r1.1/`.
+
 | | |
 |---|---|
 | Ngày | 30/11/2026 |

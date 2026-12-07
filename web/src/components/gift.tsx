@@ -67,6 +67,11 @@ export function CodeBox({ code }: { code: string }) {
   );
 }
 
+/** Link trỏ thẳng tới file nhạc (đã tải lên hoặc URL .mp3/.ogg/...) → phát ngay trên web */
+export function isPlayableAudio(url: string): boolean {
+  return url.startsWith("/uploads/songs/") || /\.(mp3|ogg|m4a|wav|aac)(\?.*)?$/i.test(url);
+}
+
 /** AnswerField – chưa trả lời / đã lưu / đã khóa (BR-023) */
 export function AnswerField({ open, onSaved }: { open: OpenDto; onSaved: (o: OpenDto) => void }) {
   const toast = useToast();
@@ -188,17 +193,23 @@ export function GiftCard({
       {(g.type === "link" || g.type === "song") && (
         <div className="flex flex-col gap-3">
           {g.content && <p className="text-[17px] leading-7 whitespace-pre-line">{g.content}</p>}
-          <a
-            href={preview ? undefined : g.url ?? undefined}
-            target="_blank"
-            rel="noreferrer"
-            onClick={() => g.type === "song" && music.pause()}
-            className="inline-flex h-[52px] items-center justify-center gap-2 rounded-btn border-2 border-noel-700 px-6 font-bold text-noel-700 hover:bg-chip"
-          >
-            <Icon name={g.type === "song" ? "music" : "external"} />
-            {g.type === "song" ? "Nghe bài hát" : "Mở link"}
-          </a>
-          <p className="text-center text-xs text-muted-600">Mở tab mới · cần Internet</p>
+          {g.type === "song" && g.url && isPlayableAudio(g.url) ? (
+            <audio controls preload="none" src={g.url} onPlay={() => music.pause()} className="w-full" />
+          ) : (
+            <>
+              <a
+                href={preview ? undefined : g.url ?? undefined}
+                target="_blank"
+                rel="noreferrer"
+                onClick={() => g.type === "song" && music.pause()}
+                className="inline-flex h-[52px] items-center justify-center gap-2 rounded-btn border-2 border-noel-700 px-6 font-bold text-noel-700 hover:bg-chip"
+              >
+                <Icon name={g.type === "song" ? "music" : "external"} />
+                {g.type === "song" ? "Nghe bài hát" : "Mở link"}
+              </a>
+              <p className="text-center text-xs text-muted-600">Mở tab mới · cần Internet</p>
+            </>
+          )}
         </div>
       )}
 
@@ -209,6 +220,17 @@ export function GiftCard({
             <div className="h-24 rounded-input border border-dashed border-line-400 p-3 text-sm text-muted-600">Ô trả lời của người trúng</div>
           ) : (
             <AnswerField open={open} onSaved={(o) => onUpdate?.(o)} />
+          )}
+          {g.type === "riddle" && open.answer != null && (
+            <div className="flex flex-col gap-3">
+              {g.solution && (
+                <div className="rounded-2xl border-2 border-dashed border-star-400 bg-[#FFF8E6] p-4">
+                  <p className="text-sm font-semibold text-muted-600">Đáp án</p>
+                  <p className="mt-1 text-[17px] leading-7 font-semibold whitespace-pre-line text-ink-900">{g.solution}</p>
+                </div>
+              )}
+              <p className="text-center text-[15px] leading-6 font-semibold text-noel-700">Dù đúng hay sai, chúc mừng bạn đã nhận được một tràng pháo tay 👏👏👏</p>
+            </div>
           )}
           {g.type === "truth" && (
             <p className="flex items-center gap-1.5 text-sm text-muted-600">
@@ -241,6 +263,17 @@ export function GiftCard({
           <Badge icon="sparkle" className="bg-[#FFF1D2] text-[#7A5410]">
             Hiếm · mỗi người tối đa 1 thẻ
           </Badge>
+        </div>
+      )}
+
+      {g.type === "present" && (
+        <div className="flex flex-col gap-3">
+          {g.imageUrl && (
+            <a href={g.imageUrl} target="_blank" rel="noreferrer" title="Chạm để phóng to">
+              <img src={g.imageUrl} alt={g.title} className="mx-auto max-h-[360px] w-auto max-w-full rounded-2xl object-contain lg:max-h-[420px]" />
+            </a>
+          )}
+          {g.content && <p className="text-[17px] leading-7 whitespace-pre-line text-ink-900">{g.content}</p>}
         </div>
       )}
 

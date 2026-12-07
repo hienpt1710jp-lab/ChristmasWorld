@@ -17,7 +17,6 @@ export async function profileRoutes(app: FastifyInstance) {
     const me = requireUser(req);
     const { fields, file } = await readMultipart(req);
     const parsed = profileSchema.safeParse({
-      displayName: fields.displayName ?? "",
       interestTags: parseList(fields.interestTags),
       interestNote: fields.interestNote ?? "",
     });

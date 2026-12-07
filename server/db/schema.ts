@@ -16,6 +16,8 @@ export const users = pgTable("users", {
   interestNote: text("interest_note").notNull().default(""),
   role: text("role", { enum: ["participant", "admin", "super_admin"] }).notNull().default("participant"),
   noticeSeenVersion: integer("notice_seen_version").notNull().default(0),
+  /** Tắt tài khoản (xóa mềm): NULL = đang hoạt động. Giữ nguyên toàn bộ lịch sử */
+  deactivatedAt: ts("deactivated_at"),
   createdAt: ts("created_at").notNull().defaultNow(),
   updatedAt: ts("updated_at").notNull().defaultNow(),
 });
@@ -47,6 +49,8 @@ export const gifts = pgTable("gifts", {
   type: text("type").notNull(),
   title: text("title").notNull(),
   content: text("content").notNull().default(""),
+  /** Đáp án (Câu đố) – chỉ hiện cho người chơi sau khi họ trả lời */
+  solution: text("solution"),
   url: text("url"),
   imagePath: text("image_path"),
   delivery: text("delivery", { enum: ["code", "hand"] }),

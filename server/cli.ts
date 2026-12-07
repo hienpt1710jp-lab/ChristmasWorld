@@ -9,6 +9,7 @@ import { hashPassword, randomPassword } from "./lib/password";
 import { ensureSuperAdmin } from "./lib/seed";
 import { initClock } from "./lib/clock";
 import { seedDemo } from "./lib/demo";
+import { seedLuckGifts } from "./lib/seed-luck";
 
 async function main() {
   const [cmd, arg] = process.argv.slice(2);
@@ -29,6 +30,11 @@ async function main() {
       await database.db.update(users).set({ passwordHash: await hashPassword(pw) }).where(eq(users.id, sa.id));
       await destroyOtherSessions(database.db, sa.id, null);
       console.log(`Đã đặt lại mật khẩu Super Admin "${sa.username}": ${pw}`);
+    } else if (cmd === "seed-luck") {
+      await database.migrate();
+      await ensureSuperAdmin(database.db, config.superAdminUsername, config.superAdminPassword);
+      const r = await seedLuckGifts(database.db);
+      console.log(`Kho quà "Chúc may mắn": thêm ${r.added}, đã có sẵn ${r.skipped}.`);
     } else if (cmd === "seed-demo") {
       if (config.env === "production" && arg !== "--force") {
         throw new Error("seed-demo chỉ dùng cho dev/diễn tập. Thêm --force nếu thực sự muốn chạy khi NODE_ENV=production.");
@@ -41,7 +47,7 @@ async function main() {
       for (const l of log) console.log(`• ${l}`);
       if (log.some((l) => l.includes("demo @"))) console.log(`Mật khẩu tài khoản demo: ${process.env.DEMO_PASSWORD ? "(DEMO_PASSWORD trong .env)" : pw}`);
     } else {
-      console.log("Dùng: tsx server/cli.ts <migrate|backup|reset-admin [mật-khẩu]|seed-demo>");
+      console.log("Dùng: tsx server/cli.ts <migrate|backup|reset-admin [mật-khẩu]|seed-luck|seed-demo>");
       process.exitCode = 1;
     }
   } finally {

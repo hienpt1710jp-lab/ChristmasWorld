@@ -8,13 +8,14 @@ import { dailyOpens, giftCodes, gifts, type GiftRow } from "../db/schema";
 import { audit } from "../lib/audit";
 import { requireAdmin } from "../lib/auth";
 import { badRequest, notFound } from "../lib/http";
-import { saveGiftImage, uploadUrl } from "../lib/images";
+import { MAX_AUDIO_BYTES, saveGiftAudio, saveGiftImage, uploadUrl } from "../lib/images";
 import { readMultipart } from "../lib/multipart";
 
 const giftInputSchema = z.object({
   type: z.enum(GIFT_TYPES, { error: "Hãy chọn loại quà." }),
   title: z.string().trim().min(1, "Hãy nhập tiêu đề.").max(80, "Tiêu đề tối đa 80 ký tự."),
   content: z.string().max(2000, "Nội dung tối đa 2000 ký tự.").default(""),
+  solution: z.string().max(500, "Đáp án tối đa 500 ký tự.").default(""),
   url: z.string().trim().max(1000).nullable().default(null),
   imagePath: z.string().trim().max(300).nullable().default(null),
   delivery: z.enum(["code", "hand"]).nullable().default(null),
@@ -47,6 +48,7 @@ function toDto(g: GiftRow, totalWeight: number): GiftAdminDto {
     type: g.type as GiftType,
     title: g.title,
     content: g.content,
+    solution: g.solution ?? "",
     url: g.url,
     imageUrl: uploadUrl(g.imagePath),
     imagePath: g.imagePath,
@@ -77,7 +79,7 @@ function validateByType(input: GiftInputParsed): Record<string, string> {
   if (meta.requires === "url") {
     if (!input.url) errors.url = `Quà “${meta.label}” cần có URL.`;
   }
-  if (input.url && !/^https?:\/\/\S+$/i.test(input.url)) errors.url = "URL phải bắt đầu bằng http:// hoặc https://";
+  if (input.url && !/^https?:\/\/\S+$/i.test(input.url) && !/^\/uploads\/songs\/[\w.-]+$/.test(input.url)) errors.url = "URL phải bắt đầu bằng http:// hoặc https://";
   if (meta.requires === "image" && !input.imagePath) errors.imagePath = `Quà “${meta.label}” cần có ảnh.`;
   if (meta.hasDelivery && !input.delivery) errors.delivery = "Hãy chọn cách trao.";
   if (input.quantityMode === "limited" && input.quantityLimit == null && !(meta.hasDelivery && input.delivery === "code")) {
@@ -126,6 +128,15 @@ export async function adminGiftRoutes(app: FastifyInstance) {
     return { imagePath, imageUrl: uploadUrl(imagePath) };
   });
 
+  // File nhạc cho quà "Bài hát" – phát ngay trên web
+  app.post("/api/admin/uploads/gift-audio", async (req) => {
+    requireAdmin(req);
+    const { file } = await readMultipart(req, MAX_AUDIO_BYTES);
+    if (!file) throw badRequest("Hãy chọn file nhạc.", { audio: "Hãy chọn file nhạc." });
+    const audioPath = await saveGiftAudio(config.dataDir, file);
+    return { url: uploadUrl(audioPath) };
+  });
+
   // UC-005 Thêm quà
   app.post("/api/admin/gifts", async (req) => {
     const me = requireAdmin(req);
@@ -139,6 +150,7 @@ export async function adminGiftRoutes(app: FastifyInstance) {
           type: input.type,
           title: input.title,
           content: input.content,
+          solution: input.type === "riddle" ? input.solution.trim() || null : null,
           url: input.url || null,
           imagePath: input.imagePath || null,
           delivery: GIFT_TYPE_META[input.type].hasDelivery ? input.delivery : null,
@@ -201,6 +213,7 @@ export async function adminGiftRoutes(app: FastifyInstance) {
           type: input.type,
           title: input.title,
           content: input.content,
+          solution: input.type === "riddle" ? input.solution.trim() || null : null,
           url: input.url || null,
           imagePath: input.imagePath || null,
           delivery,

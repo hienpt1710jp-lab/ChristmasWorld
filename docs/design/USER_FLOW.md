@@ -2,32 +2,36 @@
 
 | | |
 |---|---|
-| Phiên bản | 1.0 – 30/11/2026 (tách từ `DESIGN_DISCOVERY.md` v0.3) |
+| Phiên bản | 1.1 – 03/12/2026 (CHG-019) · gốc 1.0 – 30/11/2026 (tách từ `DESIGN_DISCOVERY.md` v0.3) |
 | Canvas | Trang **2.1 Discovery** |
 
 ## User Flow
 
-### UF-01 Vào hệ thống: đăng ký, đăng nhập, Super Admin lần đầu
+### UF-01 Vào hệ thống: đăng nhập / tạo tài khoản (đã thay đổi – CHG-006, CHG-015)
 
 ```mermaid
 flowchart LR
-  A([Mở địa chỉ web trong LAN]) --> D1{Còn phiên đăng nhập? FR-004}
+  A([Mở địa chỉ web trong LAN]) --> POP{Lần đầu mở web trên trình duyệt này?}
+  POP -- Có --> P1[POP-001 Thể lệ đổi quà · đóng để tiếp tục] --> D1
+  POP -- Không --> D1{Còn phiên đăng nhập? FR-004}
   D1 -- Có --> CAL[SCR-004 Lịch]
-  D1 -- Không --> L[SCR-001 Đăng nhập]
+  D1 -- Không --> L[SCR-001 Vào chơi: Tên + Mật khẩu]
   L -- Quên mật khẩu? --> F[DLG-001 Liên hệ ban tổ chức]
-  L --> D2{Đúng thông tin?}
-  D2 -- Không: lỗi chung E1 --> L
-  D2 -- Có --> D3{Super Admin chưa có hồ sơ? BR-008}
-  D3 -- Có --> P[SCR-003 Hoàn thiện hồ sơ] --> CAL
-  D3 -- Không --> CAL
-  L -- Tạo tài khoản --> R1[SCR-002 B1 Tài khoản] --> R2[B2 Ảnh] --> R3[B3 Sở thích 1–5 tag]
-  R3 --> D4{Hợp lệ?}
-  D4 -- Không: lỗi E1–E4, giữ dữ liệu --> R1
-  D4 -- Có --> OK[Tạo tài khoản + tự đăng nhập] --> CAL
+  L --> D2{Tên đã có tài khoản?}
+  D2 -- Có, đúng mật khẩu --> D5{Tài khoản bị tắt?}
+  D5 -- Có --> X1[Báo "Tài khoản này đã bị tắt" · ở lại SCR-001]
+  D5 -- Không --> CAL
+  D2 -- Có, sai mật khẩu --> E1[Báo lỗi chung · giữ tên, xóa mật khẩu] --> L
+  D2 -- Chưa có --> D3{Đang mở tạo tài khoản? SIGNUP_OPEN}
+  D3 -- Không --> X2[Báo "Hiện chưa mở tạo tài khoản mới"] --> L
+  D3 -- Có --> D4{Tên + mật khẩu hợp lệ?}
+  D4 -- Không --> E2[Lỗi theo trường] --> L
+  D4 -- Có --> OK[Tạo tài khoản + tự đăng nhập · toast "Chào mừng {tên}!"] --> CAL
 ```
 
-- P: kiểm tra trùng tên đăng nhập (E1) ngay khi rời Bước 1, để người dùng không phải quay lại từ Bước 3.
-- P: trên máy tính, 3 bước có thể hiện trên một trang chia 3 phần; trên điện thoại là stepper.
+- Không còn đăng ký 3 bước, Onboarding, hay cổng hồ sơ cho Super Admin. Ảnh và sở thích bổ sung tùy ý ở SCR-007 (Cài đặt tài khoản).
+- Tên đăng nhập = tên hiển thị, không đổi được.
+- Người dùng bị tắt (CHG-016) mất phiên ngay ở lần gọi tiếp theo và bị đưa về SCR-001.
 
 ### UF-02 Mở quà hằng ngày (luồng quan trọng nhất)
 
@@ -47,11 +51,13 @@ flowchart TD
   K -- Thành công --> RND[Random + lưu cố định · BR-013 → BR-019 · trừ số lượng BR-014 · cấp mã BR-026 · kho hết → Chúc may mắn lần sau]
   RND --> ANI[OVL-001 Hiệu ứng mở hộp · bỏ qua được] --> G[SCR-005 Thẻ quà]
   G --> T{Loại quà}
-  T -- Câu đố / Thử thách / Thật lòng --> Q[Ô trả lời → Lưu · sửa đến hết 25/12]
+  T -- Câu đố / Thử thách / Thật lòng --> Q[Ô trả lời → Lưu · sửa đến hết 25/12 · Câu đố: sau khi trả lời hiện Đáp án + lời chúc pháo tay]
   T -- Voucher / thẻ: hiện mã --> M[Mã + Sao chép + nhắc lưu mã]
   T -- Voucher / thẻ: trao tận tay --> H[Liên hệ ban tổ chức để nhận quà]
+  T -- Quà tặng --> PR[Xem ảnh + nội dung]
+  T -- Bài hát --> SG[Nghe ngay trên web nếu là file / URL âm thanh · hoặc mở link]
   T -- Loại khác --> V[Đọc nội dung / mở link tab mới]
-  Q & M & H & V --> X[Đóng → Lịch, ô hôm nay = Đã mở]
+  Q & M & H & V & PR & SG --> X[Đóng → Lịch, ô hôm nay = Đã mở]
 ```
 
 - A: nếu đang mở web qua 00:00, lịch tự cập nhật trạng thái ô (ô hôm qua chưa mở → Đã lỡ, ô mới → Mở được).
@@ -59,15 +65,15 @@ flowchart TD
 
 ### UF-03 Trả lời câu đố / thử thách / câu hỏi thật lòng
 
-`Thẻ quà (SCR-005 hoặc SCR-006)` → nhập câu trả lời (không bắt buộc) → **Lưu** → trạng thái "Đã lưu" + toast → sửa được đến hết 25/12 → sau 25/12: "Đã khóa", chỉ xem (UC-007, BR-023). Thẻ "Câu hỏi thật lòng" có ghi chú "Chỉ ban tổ chức xem được câu trả lời".
+`Thẻ quà (SCR-005 hoặc SCR-006)` → nhập câu trả lời (không bắt buộc) → **Lưu** → trạng thái "Đã lưu" + toast → sửa được đến hết 25/12 → sau 25/12: "Đã khóa", chỉ xem (UC-007, BR-023). **Câu đố có đáp án (CHG-008):** đáp án chỉ hiện sau khi người chơi đã trả lời (hoặc khi hết hạn trả lời), kèm câu "Dù đúng hay sai, chúc mừng bạn đã nhận được một tràng pháo tay". Thẻ "Câu hỏi thật lòng" có ghi chú "Chỉ ban tổ chức xem được câu trả lời".
 
 ### UF-04 Quên mật khẩu (Người tham gia ↔ Super Admin)
 
-`SCR-001 → DLG-001` → người dùng báo trực tiếp ban tổ chức (ngoài hệ thống) → SA vào `SCR-012`, tìm tài khoản → `DLG-004` nhập mật khẩu tạm (≥ 6 ký tự) → SA báo trực tiếp → người dùng đăng nhập bằng mật khẩu tạm → (S) `SCR-007` tự đổi mật khẩu (UC-003, BR-004, AC-015).
+`SCR-001 → DLG-001` → người dùng báo trực tiếp ban tổ chức (ngoài hệ thống) → SA vào `SCR-012`, tìm tài khoản → `DLG-004` nhập mật khẩu tạm (≥ 6 ký tự) → SA báo trực tiếp → người dùng đăng nhập bằng mật khẩu tạm → (S) `SCR-007` tự đặt lại mật khẩu (UC-003, BR-004, AC-015).
 
 ### UF-05 Super Admin thiết lập trước sự kiện
 
-Đăng nhập tài khoản tạo sẵn → `SCR-003` hoàn thiện hồ sơ → `SCR-013` đặt ngày bắt đầu lịch → `SCR-008 / SCR-009` nhập kho quà → (S) `SCR-012` cấp quyền Admin → gửi địa chỉ web cho mọi người.
+Đăng nhập tài khoản tạo sẵn → `SCR-013` đặt ngày bắt đầu lịch → `SCR-008 / SCR-009` nhập kho quà → (S) `SCR-012` cấp quyền Admin → gửi địa chỉ web cho mọi người.
 
 ### UF-06 Admin / Super Admin quản lý quà
 
@@ -79,12 +85,17 @@ flowchart LR
   K -- Xóa · chỉ khi chưa ai trúng --> DEL[DLG-008 Xác nhận xóa] --> K
   F --> V{Voucher / thẻ điện thoại?}
   V -- Có --> W[Chọn cách trao: Hiện mã → dán danh sách mã · Trao tận tay]
-  V -- Không --> Q[Số lượng + trọng số · hiện % ước tính]
+  V -- Không --> V2[Quà tặng / Meme: tải ảnh · Câu đố: nhập Đáp án · Bài hát: tải file nhạc]
+  V2 --> Q[Số lượng + trọng số · hiện % ước tính]
   W --> Q
   Q --> OK{Hợp lệ? UC-005 E1–E3}
   OK -- Không --> F
   OK -- Có --> S[Lưu → SCR-008 + toast · vào random từ lần mở kế tiếp]
 ```
+
+### UF-09 Tắt / bật tài khoản (mới – CHG-016)
+
+`SCR-012 Người dùng` → "Tắt tài khoản" → `DLG-009` xác nhận → người đó bị đăng xuất mọi thiết bị, không đăng nhập được, dòng hiện badge "Đã tắt"; lịch sử quà giữ nguyên → "Bật lại" → `DLG-009` xác nhận → dùng được ngay. Không tắt được chính mình hoặc Super Admin.
 
 ### UF-07 Super Admin trao quà tận tay
 
@@ -98,19 +109,15 @@ flowchart LR
 
 | Từ | Đến | Hành động | Ghi chú |
 |---|---|---|---|
-| SCR-001 | SCR-002 | "Tạo tài khoản" | |
 | SCR-001 | DLG-001 | "Quên mật khẩu?" | |
-| SCR-001 | SCR-003 / SCR-004 | Đăng nhập thành công | SCR-003 chỉ khi SA chưa có hồ sơ |
-| SCR-002 | SCR-004 | Tạo tài khoản thành công (tự đăng nhập) | |
-| SCR-002 | SCR-001 | "Đã có tài khoản? Đăng nhập" | P |
-| SCR-003 | SCR-004 | Lưu hồ sơ | |
+| SCR-001 | SCR-004 | Đăng nhập thành công hoặc tạo tài khoản mới | Không còn SCR-002 / SCR-003 |
 | SCR-004 | SCR-005 / SCR-006 / DLG-002 / DLG-003 | Bấm ô | Theo trạng thái ô |
 | SCR-005 / SCR-006 | SCR-004 | Đóng | Lịch cập nhật trạng thái ô |
-| GL-01 | SCR-007 · SCR-008 · SCR-001 | Hồ sơ · Quản trị · Đăng xuất | Quản trị chỉ Admin / SA |
+| GL-01 | SCR-007 · SCR-008 · POP-001 · SCR-001 | Cài đặt tài khoản · Quản trị · Thể lệ đổi quà · Đăng xuất | Quản trị chỉ Admin / SA |
 | GL-02 | SCR-008 → SCR-013 · SCR-004 | Điều hướng Quản trị · Về Lịch | SCR-011 → 013 chỉ SA |
 | SCR-008 | SCR-009 | Thêm quà · Sửa | |
 | SCR-009 | SCR-008 | Lưu · Hủy | Hủy khi có thay đổi → DLG-007 (P) |
-| SCR-012 | DLG-004 · DLG-005 | Đặt lại mật khẩu · Cấp / thu quyền | |
+| SCR-012 | DLG-004 · DLG-005 · DLG-009 | Đặt lại mật khẩu · Cấp / thu quyền · Tắt / bật tài khoản | |
 | SCR-014 | SCR-004 hoặc SCR-001 | "Về trang chính" | P |
 
 Mọi màn đều có đường quay về Lịch; không có ngõ cụt.

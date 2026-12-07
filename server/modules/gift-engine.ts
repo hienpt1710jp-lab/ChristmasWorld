@@ -35,6 +35,7 @@ export function giftSnapshot(g: GiftRow): GiftSnapshot {
     type,
     title: g.title,
     content,
+    solution: type === "riddle" ? g.solution?.trim() || null : null,
     url: g.url,
     imageUrl: uploadUrl(g.imagePath),
     delivery: type === "voucher" || type === "phone_card" ? g.delivery : null,
@@ -148,7 +149,8 @@ export function toOpenDto(o: DailyOpenRow, eventYear: number, todayKey: string):
     day,
     date: o.day,
     openedAt: o.openedAt.toISOString(),
-    gift: o.snapshot,
+    // Đáp án chỉ lộ sau khi người chơi đã trả lời (hoặc khi hết hạn trả lời)
+    gift: o.snapshot.solution && o.answer == null && !answersLocked(todayKey, eventYear) ? { ...o.snapshot, solution: null } : o.snapshot,
     code: o.code,
     answer: o.answer,
     answeredAt: o.answeredAt?.toISOString() ?? null,

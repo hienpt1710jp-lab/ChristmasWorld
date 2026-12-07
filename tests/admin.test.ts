@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { createGift, createTestApp, createUser, openToday, setStart, setVnTime, type TestCtx } from "./helpers";
+import { createGift, createTestApp, createUser, multipart, openToday, setStart, setVnTime, type TestCtx } from "./helpers";
 
 let ctx: TestCtx;
 beforeEach(async () => {
@@ -13,6 +13,24 @@ const answer = (cookie: string, day: number, text: string) =>
   ctx.app.inject({ method: "PUT", url: `/api/calendar/days/${day}/answer`, headers: { cookie }, payload: { answer: text } });
 
 describe("Quản trị", () => {
+  it("Bài hát: tải file mp3 lên, phát được qua /uploads, tạo quà bằng URL nội bộ; file giả bị từ chối", async () => {
+    const admin = await createUser(ctx, { role: "admin" });
+    const upload = (data: Buffer, filename: string) => {
+      const mp = multipart({}, { field: "audio", filename, type: "audio/mpeg", data });
+      return ctx.app.inject({ method: "POST", url: "/api/admin/uploads/gift-audio", payload: mp.payload, headers: { ...mp.headers, cookie: admin.cookie } });
+    };
+    const mp3 = Buffer.concat([Buffer.from("ID3"), Buffer.alloc(2000, 1)]);
+    const ok = await upload(mp3, "a.mp3");
+    expect(ok.statusCode).toBe(200);
+    const url = ok.json().url as string;
+    expect(url).toMatch(/^\/uploads\/songs\/.+\.mp3$/);
+    expect((await ctx.app.inject({ method: "GET", url })).statusCode).toBe(200);
+    await createGift(ctx, admin.cookie, { type: "song", title: "Jingle", url });
+    const bad = await upload(Buffer.from("khong phai nhac, chi la text"), "a.txt");
+    expect(bad.statusCode).toBe(400);
+    expect(bad.json().error.fields.audio).toContain("MP3");
+  });
+
   it("AC-013: câu trả lời – SA thấy tên, Admin không thấy tên, người khác không xem được", async () => {
     const sa = await createUser(ctx, { role: "super_admin" });
     const admin = await createUser(ctx, { role: "admin" });

@@ -55,7 +55,7 @@ export async function buildApp(opts: BuildAppOptions): Promise<FastifyInstance> 
 
   registerErrorHandler(app);
   await app.register(cookie);
-  await app.register(multipart, { limits: { fileSize: 5 * 1024 * 1024, files: 1, fields: 30 } });
+  await app.register(multipart, { limits: { fileSize: 25 * 1024 * 1024, files: 1, fields: 30 } });
 
   // Ảnh đã tải lên (tên file ngẫu nhiên, không đổi nội dung → cache dài)
   const uploadsDir = path.join(config.dataDir, "uploads");

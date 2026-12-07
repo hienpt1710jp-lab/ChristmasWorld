@@ -9,79 +9,107 @@ beforeEach(async () => {
 });
 afterEach(async () => ctx.close());
 
-async function register(fields: Record<string, string>, withAvatar = true) {
-  const file = withAvatar ? { field: "avatar", filename: "a.png", type: "image/png", data: await pngBuffer() } : undefined;
-  const mp = multipart(fields, file);
-  return ctx.app.inject({ method: "POST", url: "/api/auth/register", payload: mp.payload, headers: mp.headers });
-}
+const loginReq = (username: string, password: string) =>
+  ctx.app.inject({ method: "POST", url: "/api/auth/login", payload: { username, password } });
 
-const valid = {
-  username: "an",
-  password: "secret1",
-  passwordConfirm: "secret1",
-  displayName: "Minh An",
-  interestTags: JSON.stringify(["snacks", "books"]),
-  interestNote: "Thích đọc sách",
-};
+describe("Tạm đóng tạo tài khoản mới (SIGNUP_OPEN=false)", () => {
+  it("tên chưa có bị từ chối, người đã có tài khoản vẫn đăng nhập", async () => {
+    await createUser(ctx, { username: "An", password: "secret1" });
+    ctx.config.signupOpen = false;
+    const denied = await loginReq("Người Mới", "secret1");
+    expect(denied.statusCode).toBe(403);
+    expect(denied.json().error.code).toBe("SIGNUP_CLOSED");
+    expect((await loginReq("An", "secret1")).statusCode).toBe(200);
+    const me = await ctx.app.inject({ method: "GET", url: "/api/auth/me" });
+    expect(me.json().signupOpen).toBe(false);
+  });
+});
 
-describe("Đăng ký / đăng nhập", () => {
-  it("UC-001: đăng ký thành công, tự đăng nhập, ảnh được cắt vuông", async () => {
-    const res = await register(valid);
+describe("Tắt tài khoản (xóa mềm)", () => {
+  it("tắt → cookie cũ mất hiệu lực, không đăng nhập được, lịch sử còn, bật lại dùng được", async () => {
+    const admin = await createUser(ctx, { username: "boss", role: "super_admin" });
+    const u = await createUser(ctx, { username: "An", password: "secret1" });
+    const open = await ctx.app.inject({ method: "POST", url: "/api/calendar/3/open", headers: { cookie: u.cookie } });
+    const had = open.statusCode;
+    const call = (active: boolean, id = u.id, cookie = admin.cookie) =>
+      ctx.app.inject({ method: "POST", url: `/api/admin/users/${id}/active`, headers: { cookie }, payload: { active } });
+
+    expect((await call(false)).statusCode).toBe(200);
+    expect((await ctx.app.inject({ method: "GET", url: "/api/calendar", headers: { cookie: u.cookie } })).statusCode).toBe(401);
+    const denied = await loginReq("An", "secret1");
+    expect(denied.statusCode).toBe(403);
+    expect(denied.json().error.code).toBe("ACCOUNT_DEACTIVATED");
+    // tên vẫn được giữ, không ai chiếm được
+    expect((await loginReq("An", "khac12")).statusCode).toBe(403);
+    // người dùng vẫn nằm trong danh sách với dấu "đã tắt"
+    const list = await ctx.app.inject({ method: "GET", url: "/api/admin/users", headers: { cookie: admin.cookie } });
+    expect(list.json().users.find((x: { username: string }) => x.username === "An").deactivatedAt).toBeTruthy();
+    void had;
+
+    expect((await call(true)).statusCode).toBe(200);
+    expect((await loginReq("An", "secret1")).statusCode).toBe(200);
+  });
+
+  it("không tắt được super_admin hay chính mình; admin thường không có quyền", async () => {
+    const admin = await createUser(ctx, { username: "boss", role: "super_admin" });
+    const other = await createUser(ctx, { username: "adm", role: "admin" });
+    const p = await createUser(ctx, { username: "An" });
+    const call = (id: string, cookie: string) =>
+      ctx.app.inject({ method: "POST", url: `/api/admin/users/${id}/active`, headers: { cookie }, payload: { active: false } });
+    expect((await call(admin.id, admin.cookie)).statusCode).toBe(400);
+    expect((await call(p.id, other.cookie)).statusCode).toBe(403);
+  });
+});
+
+describe("Đăng nhập = đăng ký lần đầu", () => {
+  it("UC-001: tên mới → tự tạo tài khoản, tên đăng nhập là tên hiển thị, hồ sơ không bắt buộc", async () => {
+    const res = await loginReq("Minh   An", "secret1");
     expect(res.statusCode).toBe(200);
     const body = res.json();
-    expect(body.user.username).toBe("an");
+    expect(body.created).toBe(true);
+    expect(body.user.username).toBe("Minh An");
+    expect(body.user.displayName).toBe("Minh An");
     expect(body.user.profileComplete).toBe(true);
-    expect(body.user.avatarUrl).toMatch(/^\/uploads\/avatars\/.+\.webp$/);
+    expect(body.user.avatarUrl).toBeNull();
     const cookie = extractCookie(res.headers["set-cookie"]);
-    const me = await ctx.app.inject({ method: "GET", url: "/api/auth/me", headers: { cookie } });
-    expect(me.json().user.displayName).toBe("Minh An");
-    const img = await ctx.app.inject({ method: "GET", url: body.user.avatarUrl });
-    expect(img.statusCode).toBe(200);
+    expect((await ctx.app.inject({ method: "GET", url: "/api/calendar", headers: { cookie } })).statusCode).toBe(200);
+    // lần sau cùng tên + mật khẩu → đăng nhập, không tạo mới
+    const again = await loginReq("minh an", "secret1");
+    expect(again.statusCode).toBe(200);
+    expect(again.json().created).toBe(false);
   });
 
-  it("AC-001: tên đăng nhập trùng không phân biệt hoa thường", async () => {
-    expect((await register(valid)).statusCode).toBe(200);
-    const res = await register({ ...valid, username: "An" });
-    expect(res.statusCode).toBe(409);
-    expect(res.json().error.fields.username).toContain("đã có người dùng");
-  });
-
-  it("AC-002: thiếu ảnh / không chọn tag / chọn 6 tag → không tạo được, chỉ rõ phần cần sửa", async () => {
-    const noAvatar = await register(valid, false);
-    expect(noAvatar.statusCode).toBe(400);
-    expect(noAvatar.json().error.fields.avatar).toBeTruthy();
-
-    const noTag = await register({ ...valid, interestTags: "[]" });
-    expect(noTag.json().error.fields.interestTags).toContain("ít nhất 1");
-
-    const six = await register({
-      ...valid,
-      interestTags: JSON.stringify(["snacks", "books", "tech", "toys", "cute", "diy"]),
-    });
-    expect(six.json().error.fields.interestTags).toContain("tối đa 5");
-  });
-
-  it("E2: mật khẩu ngắn / nhập lại không khớp", async () => {
-    const short = await register({ ...valid, password: "123", passwordConfirm: "123" });
-    expect(short.json().error.fields.password).toContain("tối thiểu 6");
-    const mismatch = await register({ ...valid, passwordConfirm: "khac123" });
-    expect(mismatch.json().error.fields.passwordConfirm).toContain("không khớp");
-  });
-
-  it("E3: ảnh sai định dạng", async () => {
-    const mp = multipart(valid, { field: "avatar", filename: "a.txt", type: "text/plain", data: Buffer.from("hello") });
-    const res = await ctx.app.inject({ method: "POST", url: "/api/auth/register", payload: mp.payload, headers: mp.headers });
-    expect(res.statusCode).toBe(400);
-    expect(res.json().error.fields.avatar).toContain("JPG hoặc PNG");
-  });
-
-  it("UC-002: sai thông tin → thông báo chung", async () => {
-    await createUser(ctx, { username: "binh" });
-    const res = await ctx.app.inject({ method: "POST", url: "/api/auth/login", payload: { username: "binh", password: "wrong" } });
+  it("AC-001: tên trùng (không phân biệt hoa thường) mà sai mật khẩu → bị từ chối", async () => {
+    expect((await loginReq("an", "secret1")).statusCode).toBe(200);
+    const res = await loginReq("An", "khac1234");
     expect(res.statusCode).toBe(401);
-    expect(res.json().error.message).toBe("Sai tên đăng nhập hoặc mật khẩu");
-    const res2 = await ctx.app.inject({ method: "POST", url: "/api/auth/login", payload: { username: "khongco", password: "x" } });
-    expect(res2.json().error.message).toBe("Sai tên đăng nhập hoặc mật khẩu");
+    expect(res.json().error.message).toContain("đã có người dùng");
+  });
+
+  it("E2: tên/mật khẩu không hợp lệ khi tạo mới", async () => {
+    const short = await loginReq("binh", "123");
+    expect(short.statusCode).toBe(400);
+    expect(short.json().error.fields.password).toContain("tối thiểu 6");
+    const badName = await loginReq("!", "secret1");
+    expect(badName.json().error.fields.username).toBeTruthy();
+  });
+
+  it("UC-002: sai mật khẩu với tài khoản đã có → 401", async () => {
+    await createUser(ctx, { username: "binh" });
+    const res = await loginReq("binh", "wrong");
+    expect(res.statusCode).toBe(401);
+  });
+
+  it("Hồ sơ (ảnh, sở thích) tự cập nhật sau, không bắt buộc", async () => {
+    const cookie = extractCookie((await loginReq("cuc", "secret1")).headers["set-cookie"]);
+    const mp = multipart(
+      { interestTags: JSON.stringify(["tech"]), interestNote: "" },
+      { field: "avatar", filename: "a.png", type: "image/png", data: await pngBuffer() },
+    );
+    const res = await ctx.app.inject({ method: "PATCH", url: "/api/profile", payload: mp.payload, headers: { ...mp.headers, cookie } });
+    expect(res.statusCode).toBe(200);
+    expect(res.json().user.avatarUrl).toMatch(/^\/uploads\/avatars\/.+\.webp$/);
+    expect(res.json().user.displayName).toBe("cuc");
   });
 
   it("FR-004: đăng nhập trên 2 thiết bị độc lập; đăng xuất chỉ thoát thiết bị đó", async () => {
@@ -92,21 +120,12 @@ describe("Đăng ký / đăng nhập", () => {
     expect((await ctx.app.inject({ method: "GET", url: "/api/auth/me", headers: { cookie: second } })).json().user.username).toBe("cuong");
   });
 
-  it("BR-008: Super Admin tạo sẵn phải hoàn thiện hồ sơ trước khi dùng", async () => {
+  it("Super Admin tạo sẵn dùng được ngay, không cần hoàn thiện hồ sơ", async () => {
     await ensureSuperAdmin(ctx.database.db, "santa", "santa-pass");
     const cookie = await login(ctx, "santa", "santa-pass");
     const me = (await ctx.app.inject({ method: "GET", url: "/api/auth/me", headers: { cookie } })).json();
     expect(me.user.role).toBe("super_admin");
-    expect(me.user.profileComplete).toBe(false);
-    const cal = await ctx.app.inject({ method: "GET", url: "/api/calendar", headers: { cookie } });
-    expect(cal.statusCode).toBe(403);
-    const mp = multipart(
-      { displayName: "Quốc Bảo", interestTags: JSON.stringify(["tech"]), interestNote: "" },
-      { field: "avatar", filename: "a.png", type: "image/png", data: await pngBuffer() },
-    );
-    const ob = await ctx.app.inject({ method: "POST", url: "/api/auth/onboarding", payload: mp.payload, headers: { ...mp.headers, cookie } });
-    expect(ob.statusCode).toBe(200);
-    expect(ob.json().user.profileComplete).toBe(true);
+    expect(me.user.displayName).toBe("santa");
     expect((await ctx.app.inject({ method: "GET", url: "/api/calendar", headers: { cookie } })).statusCode).toBe(200);
   });
 

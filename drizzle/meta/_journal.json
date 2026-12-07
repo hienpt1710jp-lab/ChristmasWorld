@@ -8,6 +8,20 @@
       "when": 1796057624862,
       "tag": "0000_init",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796115643473,
+      "tag": "0001_huge_brother_voodoo",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796274085651,
+      "tag": "0002_silent_randall",
+      "breakpoints": true
     }
   ]
 }

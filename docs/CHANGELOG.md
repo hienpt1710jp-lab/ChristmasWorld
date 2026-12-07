@@ -1,0 +1,120 @@
+# Christmas World – Changelog
+
+Nhật ký mọi thay đổi **kể từ sau khi khởi tạo dự án** (bản R1 trong `tech/PROGRESS.md`, 01/12/2026). Quy trình: xem `CHANGE_REQUESTS.md`. Quyết định: `DECISION_LOG.md`.
+
+- Mỗi thay đổi có Change ID duy nhất `CHG-XXX`.
+- **Ghi nhận hồi tố:** CHG-001 → CHG-017 được triển khai trực tiếp theo yêu cầu của user trong chat (01–03/12/2026) trước khi quy trình Change Management có hiệu lực, nên chưa có Change Request riêng. Trạng thái trong `CHANGE_REQUESTS.md` là *Chờ xác nhận hồi tố* cho đến khi user xác nhận.
+- Ngày ghi theo ngày làm việc trong phiên (01–03/12/2026); không ghi giờ.
+- Kiểm thử sau thay đổi gần nhất: typecheck sạch, 38/38 test Vitest qua.
+
+Loại: **BR** Business Requirement/Rule · **UI** UI/UX · **TECH** Technical · **DB** Database · **API** · **DATA** dữ liệu vận hành · **OPS** vận hành.
+
+---
+
+## CHG-001 – Môi trường chạy local (OPS/TECH) · 01/12
+- **Before:** `.env` dùng PGlite mặc định, API cổng 3100.
+- **After:** PostgreSQL local, DB `christmas_world`, user `christmas`; `DATABASE_URL` trỏ DB local. API cổng **3101** (`PORT` trong `.env`), web Vite cổng **5180** (5173 bị WSL/Docker chiếm, 3100 bị app khác chiếm). Truy cập LAN: `http://192.168.1.9:5180`.
+- **Ảnh hưởng:** `.env`, `vite.config.ts` (proxy đọc `PORT` từ `.env`), `tech/PROGRESS.md` (còn ghi 3100/5173).
+
+## CHG-002 – Nhạc nền tự phát (UI/TECH) · 01–02/12
+- **Before:** phải bấm nút mới phát; bấm lần đầu bị tắt ngay.
+- **After:** thử tự phát khi mở web; nếu trình duyệt chặn thì phát ở lần chạm/click/phím đầu tiên; nút bật/tắt bắt đầu phát nếu đang bật mà chưa phát.
+- **Ảnh hưởng:** `web/src/lib/music.tsx`; GL-04 trong tài liệu design.
+
+## CHG-003 – Kho quà "Chúc may mắn" 142 câu + lệnh seed (DATA/TECH) · 01–02/12
+- **Before:** kho quà chưa có các câu "Chúc may mắn" do ban tổ chức soạn.
+- **After:** 142 câu lưu ở `seed/luck-gifts.json`; lệnh `npm run seed-luck` (`server/cli.ts`, `server/lib/seed-luck.ts`) nạp vào DB, chạy lại không tạo trùng. Mỗi quà tồn kho = 1.
+- **Ảnh hưởng:** bảng `gifts` (dữ liệu), package.json, CLI.
+
+## CHG-004 – Loại quà mới "Quà tặng" + ảnh (BR/UI/API) · 02/12
+- **Before:** 11 loại quà online (D-020); ảnh chỉ ở loại meme.
+- **After:** thêm loại `present` – "Quà tặng" (tiêu đề mặc định "Quà tặng dành cho bạn"), có ảnh tùy chọn; form admin cho upload ảnh với meme và quà tặng; hiển thị ảnh + nội dung ở màn mở quà. Dùng icon `gift`.
+- **Ảnh hưởng:** `shared/gift-types.ts`, `web/src/components/gift.tsx`, `web/src/pages/admin/gifts.tsx`, `admin-gifts.ts`, `icons.tsx`; D-020; SCREEN_SPECIFICATION (SCR-005/006/009).
+
+## CHG-005 – Popup thông báo hiện ngay khi mở web, chưa cần đăng nhập (BR/UI) · 02/12
+- **Before:** POP-001 chỉ hiện sau khi đăng nhập.
+- **After:** hiện ngay khi mở web; mỗi phiên bản thông báo 1 lần / trình duyệt (`localStorage cw-notice-seen`), người đã đăng nhập còn lưu `noticeSeenVersion` ở server. Nội dung popup được chỉnh theo yêu cầu (thể lệ Santa, loại "Quà tặng"; bỏ câu "nhớ giấu kín danh tính…").
+- **Ảnh hưởng:** `web/src/main.tsx`, `components/shell.tsx`, `CalendarPage.tsx`; POP-001, USER_FLOW, SCREEN_SPECIFICATION.
+
+## CHG-006 – Gộp đăng ký vào đăng nhập; hồ sơ tùy chọn (BR/UI/API) · 02/12
+- **Before:** có trang Đăng ký 3 bước + Onboarding; bắt buộc tên hiển thị, ảnh, sở thích (D-050); tên đăng nhập ≠ tên hiển thị.
+- **After:** chỉ còn trang "Vào chơi". Nhập tên chưa có → **tự tạo tài khoản** (`/api/auth/login` trả `{user, created}`). Tên đăng nhập = tên hiển thị, **không đổi được**; ảnh và sở thích tùy chọn; người dùng tự đặt lại mật khẩu trong "Cài đặt tài khoản". Bỏ route register/onboarding, bỏ trường displayName ở hồ sơ.
+- **Ảnh hưởng:** `server/modules/auth.ts`, `validation.ts`, `profile.ts`, `lib/auth.ts`, `lib/seed.ts`; `web/pages/auth.tsx`, `ProfilePage.tsx`, `main.tsx`, `shell.tsx`; `tests/auth.test.ts` viết lại. Tài liệu: D-028, D-029, D-050, R1_REQUIREMENTS (FR đăng ký/hồ sơ), SCR-002/003/007, DLG-007, USER_FLOW, SITEMAP.
+
+## CHG-007 – Chỉnh text trang đăng nhập và trang chủ (UI) · 02/12
+- Đăng nhập: nhãn "Tên" + ghi chú "Không đổi được đâu nhé!"; nút "Đăng nhập / Tạo tài khoản"; menu "Cài đặt tài khoản".
+- Trang chủ: "Event đổi quà 25/12"; ngày 25: "Chuẩn bị quà và chuẩn bị nhận quà nhé 🎁".
+- **Ảnh hưởng:** `auth.tsx`, `CalendarPage.tsx`, `shell.tsx`; microcopy trong SCREEN_SPECIFICATION.
+
+## CHG-008 – Câu đố: đáp án do admin nhập, hiện sau khi trả lời (BR/UI/DB/API) · 02/12
+- **Before:** người chơi chỉ nhập câu trả lời, không biết đáp án.
+- **After:** admin nhập ô "Đáp án" (chỉ loại câu đố). Người chơi trả lời xong (hoặc khi hết hạn trả lời) mới thấy đáp án, kèm câu "Dù đúng hay sai, chúc mừng bạn đã nhận được một tràng pháo tay 👏". Đáp án bị ẩn khỏi API cho đến lúc đó.
+- **DB:** thêm cột `gifts.solution` (migration `0001_huge_brother_voodoo`). **API:** `GiftSnapshot/GiftAdminDto/GiftInput.solution`.
+- **Ảnh hưởng:** `gift-engine.ts`, `admin-gifts.ts`, `gift.tsx`, `admin/gifts.tsx`, `tests/calendar.test.ts`; D-049, BR-024.
+
+## CHG-009 – Bài hát: phát mp3 ngay trên web (UI/API) · 02/12
+- **Before:** loại "Bài hát" chỉ mở link ngoài.
+- **After:** admin tải file MP3/OGG/M4A/WAV (≤ 20 MB, kiểm tra theo nội dung) lên `data/uploads/songs`; người chơi nghe bằng trình phát trên web (nhạc nền tự tạm dừng). URL .mp3… cũng phát trực tiếp.
+- **API:** `POST /api/admin/uploads/gift-audio`; multipart giới hạn 25 MB. **Ảnh hưởng:** `lib/images.ts`, `lib/multipart.ts`, `app.ts`, `gift.tsx`, `admin/gifts.tsx`, `tests/admin.test.ts`.
+
+## CHG-010 – Sửa ngày xem trước quà ở admin (UI) · 02/12
+- **Before:** xem trước hiện ngày cố định (8/12).
+- **After:** dùng ngày hôm nay (giờ Việt Nam).
+- **Ảnh hưởng:** `web/src/pages/admin/gifts.tsx`.
+
+## CHG-011 – Điều chỉnh tồn kho và trọng số quà (DATA/BR) · 02–03/12
+- Tồn kho mọi quà "Chúc may mắn" = 1.
+- Trọng số = số lượng còn lại của từng quà; quà không giới hạn = 1 (tại thời điểm chỉnh).
+- Nhân bản "Zai Zai vị Xoài" thành 8 quà (gốc + vị Đào, Khoai môn, Dâu, Chanh leo, Trân châu Đường đen, Trân châu Matcha, Trân châu Hồng Trà), mỗi quà số lượng 2, trọng số 2.
+- **Lưu ý:** trọng số là giá trị tĩnh, không tự cập nhật theo tồn kho. Thuật toán chọn không đổi (BR-017, D-047); đã kiểm tra: không ưu tiên người bốc trước.
+- **Ảnh hưởng:** bảng `gifts` (dữ liệu). Kết quả đo ngày 03/12: tổng trọng số 218 – Chúc may mắn 59,6%, Quà tặng 34,9%, còn lại 5,5%.
+
+## CHG-012 – Dọn dữ liệu vận hành và clone DB bk1202 (DATA/OPS) · 02–03/12
+- Reset kết quả bốc quà ngày 2026-12-01 (trả mã voucher và `issued_count` về kho).
+- Xóa tài khoản Test và Hien cùng dữ liệu liên quan (xóa cứng).
+- Clone DB `christmas_world` → `bk1202` (tài khoản `postgres`).
+
+## CHG-013 – Backup ngày 03/12/2026 (OPS) · 03/12
+- Thư mục `data/backup-20261203/`: `db.sql`, `db-before-deactivate.sql`, `uploads/`, `music/`.
+- Không tạo được DB `bk20261203` vì user `christmas` không có quyền tạo DB; chờ mật khẩu `postgres` nếu muốn clone.
+
+## CHG-015 – Tạm đóng tạo tài khoản mới (BR/UI/API) · 03/12
+- **Before:** tên chưa có → tự tạo tài khoản (CHG-006); D-029 ai trong LAN cũng tự đăng ký.
+- **After:** cấu hình `SIGNUP_OPEN` (`.env`, mặc định `true`; hiện đặt **`false`**). Khi `false`: tên chưa có bị từ chối `403 SIGNUP_CLOSED`; người đã có tài khoản đăng nhập bình thường. `/api/auth/me` trả thêm `signupOpen`; trang đăng nhập đổi nút thành "Đăng nhập" và ẩn ghi chú đặt tên. Mở lại: đặt `SIGNUP_OPEN=true` rồi restart.
+- **Ảnh hưởng:** `server/config.ts`, `modules/auth.ts`, `shared/api-types.ts`, `web/pages/auth.tsx`, `.env`, `.env.example`, `tests/auth.test.ts`; D-029.
+
+## CHG-016 – Tắt / bật tài khoản – xóa mềm (BR/DB/API/UI) · 03/12
+- **Before:** không có cách vô hiệu hóa tài khoản (D-051: không có chức năng khóa / xóa).
+- **After:** cột `users.deactivated_at` (nullable; migration `0002_silent_randall`). Tài khoản bị tắt: không đăng nhập được (`403 ACCOUNT_DEACTIVATED`), phiên hiện tại bị hủy ngay (cả lúc kiểm tra phiên), lịch sử bốc quà/mã voucher/câu trả lời giữ nguyên, tên đăng nhập vẫn được giữ. API `POST /api/admin/users/:id/active` (chỉ Super Admin; không tắt chính mình hoặc Super Admin; ghi audit `user.deactivate` / `user.activate`). Trang admin Người dùng có nút Tắt / Bật lại và nhãn "Đã tắt".
+- **Ảnh hưởng:** `server/db/schema.ts`, `lib/auth.ts`, `modules/auth.ts`, `modules/admin-other.ts`, `shared/api-types.ts` (`UserAdminDto.deactivatedAt`), `web/pages/admin/others.tsx`, `tests/auth.test.ts`; D-051, SCR-012.
+- **Dữ liệu:** migration đã chạy trên DB thật, chưa ai bị tắt (13 người dùng).
+
+## CHG-017 – Quy tắc vận hành dự án (OPS) · 03/12
+- Cổng cố định: API **3101**, web **5180** – tuyệt đối không đổi (ghi ở `CLAUDE.md`).
+- Áp dụng quy trình Change Management: ghi `CHANGE_REQUESTS.md` → phân tích → chờ user xác nhận → triển khai → cập nhật CHANGELOG / DECISION_LOG (ghi ở `CLAUDE.md`).
+- Tạo `CHANGELOG.md`, `CHANGE_REQUESTS.md`; `DECISION_LOG.md` giữ nguyên.
+
+## CHG-018 – Tạo System Change Specification (tài liệu) · 03/12
+- Thêm `docs/SYSTEM_CHANGE_SPEC.md` (v1.0, bản nháp): đặc tả hệ thống sau CHG-001 → CHG-017. Không đổi code, DB hay tài liệu gốc.
+
+## CHG-019 – Đồng bộ tài liệu thiết kế UI/UX (tài liệu) · 03/12
+- Cập nhật phần bị ảnh hưởng: `design/SCREEN_SPECIFICATION.md` (→ v1.1: SCR-001, 004, 005, 007, 008, 009, 012, POP-001, GL-04, bảng dialog; SCR-002 và SCR-003 đánh dấu **Superseded**), `design/USER_FLOW.md` (UF-01, UF-02, UF-03, UF-05, UF-06, thêm UF-09, bảng quan hệ màn), `design/SITEMAP.md`, `design/COMPONENT_SPECIFICATION.md`, `design/ui-reference/README.md`; đánh dấu Superseded ở `design/RESPONSIVE_SPECIFICATION.md` (SCR-002/003) và ghi chú đầu `design/DESIGN_VALIDATION_REPORT.md`.
+- Thêm ảnh thiết kế mới `design/ui-reference/screens-r1.1/` (18 ảnh PNG chụp từ app đang chạy).
+- `DECISION_LOG.md`: thêm D-057 → D-059 (quy trình, nguyên tắc design, cổng cố định).
+- Đổi tên `SYSTEM_CHANGE_SPECIFICATION.md` → `SYSTEM_CHANGE_SPEC.md`; bổ sung nội dung, lý do, phạm vi từng đợt và danh mục màn hình đổi design.
+- Không đổi code, DB, API. Trạng thái CR: Approved, chờ xác nhận hoàn tất.
+
+---
+
+## Tài liệu gốc chưa đồng bộ với các thay đổi trên
+Chưa sửa tài liệu gốc (chờ user xác nhận phạm vi theo quy trình). Các điểm mâu thuẫn đã biết:
+
+| Tài liệu | Nội dung cũ còn lại | Do thay đổi | Trạng thái |
+|---|---|---|---|
+| `DECISION_LOG.md` D-020, D-028/D-029, D-050, D-051 | Đăng ký riêng, bắt buộc hồ sơ, không có khóa tài khoản, danh sách loại quà | CHG-004, 006, 015, 016 | Chưa sửa (chờ duyệt) |
+| `R1_REQUIREMENTS.md` | FR đăng ký / hồ sơ / người dùng; danh sách loại quà | CHG-004, 006, 016 | Chưa sửa (chờ duyệt) |
+| `tech/PROGRESS.md`, `TECH_PLAN.md` | Cổng 3100/5173, Register/Onboarding, 33 test | CHG-001, 006 | Chưa sửa (chờ duyệt) |
+| `design/DESIGN_DISCOVERY.md`, `DESIGN_OVERVIEW.md`, `DESIGN_VALIDATION_REPORT.md` | Mô tả cũ của SCR-002/003 (tài liệu lịch sử) | CHG-006 | Giữ nguyên có chủ đích (lịch sử) |
+| `design/*` còn lại (SCREEN_SPEC, USER_FLOW, SITEMAP, COMPONENT_SPEC, ui-reference) | — | CHG-002, 004–010, 015–016 | **Đã đồng bộ (CHG-019)** |
+
+Đề xuất bước tiếp theo: lập Change Request cho từng nhóm để user duyệt rồi mới cập nhật các tài liệu trên.

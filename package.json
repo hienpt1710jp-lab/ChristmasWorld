@@ -22,7 +22,8 @@
     "db:migrate": "tsx server/cli.ts migrate",
     "backup": "tsx server/cli.ts backup",
     "reset-admin": "tsx server/cli.ts reset-admin",
-    "seed-demo": "tsx server/cli.ts seed-demo"
+    "seed-demo": "tsx server/cli.ts seed-demo",
+    "seed-luck": "tsx server/cli.ts seed-luck"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.1",

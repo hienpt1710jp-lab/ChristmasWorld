@@ -14,6 +14,7 @@ const schema = z.object({
   SUPER_ADMIN_PASSWORD: z.string().optional(),
   SESSION_DAYS: z.coerce.number().int().positive().default(120),
   BACKUP_KEEP: z.coerce.number().int().positive().default(30),
+  SIGNUP_OPEN: z.enum(["true","false"]).default("true"),
   FAKE_NOW: z.string().optional(),
 });
 
@@ -28,6 +29,7 @@ export type Config = {
   superAdminPassword: string | null;
   sessionDays: number;
   backupKeep: number;
+  signupOpen: boolean;
   fakeNow: string | null;
 };
 
@@ -50,6 +52,7 @@ export function parseConfig(env: Record<string, string | undefined>): Config {
     superAdminPassword: e.SUPER_ADMIN_PASSWORD?.trim() || null,
     sessionDays: e.SESSION_DAYS,
     backupKeep: e.BACKUP_KEEP,
+    signupOpen: e.SIGNUP_OPEN === "true",
     fakeNow: e.NODE_ENV === "production" ? null : e.FAKE_NOW?.trim() || null,
   };
 }

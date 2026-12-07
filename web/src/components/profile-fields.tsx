@@ -3,7 +3,7 @@ import { TAG_MAX, TAGS } from "../../../shared/tags";
 import { Icon } from "./icons";
 import { Avatar, Button, cx } from "./ui";
 
-/** TagChipGroup – chọn 1–5 sở thích (BR-005, BR-007) */
+/** TagChipGroup – chọn tối đa 5 sở thích, không bắt buộc (BR-005, BR-007) */
 export function TagChipGroup({ value, onChange, error }: { value: string[]; onChange: (v: string[]) => void; error?: string }) {
   const id = useId();
   const full = value.length >= TAG_MAX;
@@ -11,7 +11,7 @@ export function TagChipGroup({ value, onChange, error }: { value: string[]; onCh
     <div className="flex flex-col gap-2">
       <div className="flex items-baseline justify-between">
         <span id={id} className="text-[15px] font-semibold text-ink-900">
-          Chọn 1–5 sở thích
+          Sở thích (tối đa 5, không bắt buộc)
         </span>
         <span className="text-sm font-semibold text-noel-700" aria-live="polite">
           {value.length}/{TAG_MAX}

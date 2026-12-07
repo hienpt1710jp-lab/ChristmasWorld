@@ -3,7 +3,8 @@ import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import type { GiftAdminDto, GiftDetailDto, GiftInput, GiftListResponse, OpenDto } from "../../../../shared/api-types";
 import { GIFT_TYPE_META, GIFT_TYPES, LUCK_DEFAULT_TEXT, parseCodeList, WISH_DEFAULT_TEXT, type GiftType } from "../../../../shared/gift-types";
-import { GiftCard, GiftTypeBadge } from "../../components/gift";
+import { vnDateKey } from "../../../../shared/calendar";
+import { GiftCard, GiftTypeBadge, isPlayableAudio } from "../../components/gift";
 import { Icon } from "../../components/icons";
 import { Badge, Banner, Button, cx, Dialog, EmptyState, IconButton, SegmentedControl, SelectField, Skeleton, Spinner, TextArea, TextField } from "../../components/ui";
 import { api, errorFields, errorMessage } from "../../lib/api";
@@ -242,6 +243,7 @@ const EMPTY: GiftInput = {
   type: "joke",
   title: "",
   content: "",
+  solution: "",
   url: null,
   imagePath: null,
   delivery: null,
@@ -268,6 +270,8 @@ export function GiftFormPage() {
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+  const audioRef = useRef<HTMLInputElement>(null);
+  const [uploadingAudio, setUploadingAudio] = useState(false);
 
   useEffect(() => {
     const d = detail.data;
@@ -276,6 +280,7 @@ export function GiftFormPage() {
       type: d.type,
       title: d.title,
       content: d.content,
+      solution: d.solution,
       url: d.url,
       imagePath: d.imagePath,
       delivery: d.delivery,
@@ -339,6 +344,22 @@ export function GiftFormPage() {
     }
   };
 
+  const uploadAudio = async (file: File | undefined) => {
+    if (!file) return;
+    const fd = new FormData();
+    fd.set("audio", file);
+    setUploadingAudio(true);
+    try {
+      const r = await api<{ url: string }>("/api/admin/uploads/gift-audio", { form: fd });
+      set("url", r.url);
+      setErrors((x) => ({ ...x, audio: "", url: "" }));
+    } catch (e) {
+      setErrors((x) => ({ ...x, audio: errorFields(e).audio ?? errorMessage(e) }));
+    } finally {
+      setUploadingAudio(false);
+    }
+  };
+
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     setBanner(null);
@@ -373,9 +394,10 @@ export function GiftFormPage() {
     }
   };
 
+  const todayKey = vnDateKey(new Date());
   const previewOpen: OpenDto = {
-    day: 8,
-    date: "2026-12-08",
+    day: Number(todayKey.slice(8, 10)),
+    date: todayKey,
     openedAt: new Date().toISOString(),
     gift: {
       type: f.type,
@@ -384,9 +406,10 @@ export function GiftFormPage() {
       url: f.url,
       imageUrl,
       delivery: meta.hasDelivery ? f.delivery : null,
+      solution: f.type === "riddle" ? f.solution.trim() || null : null,
     },
     code: codeMode ? "XXXX-1234" : null,
-    answer: null,
+    answer: f.type === "riddle" ? "(Câu trả lời của người chơi)" : null,
     answeredAt: null,
     answerEdited: false,
     answerLocked: false,
@@ -450,11 +473,30 @@ export function GiftFormPage() {
           </div>
           <TextField label="Tiêu đề (hiển thị trên thẻ quà)" value={f.title} onChange={(e) => set("title", e.target.value)} error={errors.title} maxLength={80} />
           {(meta.requires === "url" || f.type === "link" || f.type === "song") && (
-            <TextField label="URL" type="url" placeholder="https://…" value={f.url ?? ""} onChange={(e) => set("url", e.target.value)} error={errors.url} />
+            <TextField
+              label={f.type === "song" ? "URL bài hát (hoặc tải file nhạc bên dưới)" : "URL"}
+              type={f.url?.startsWith("/uploads/") ? "text" : "url"}
+              placeholder="https://…"
+              value={f.url ?? ""}
+              onChange={(e) => set("url", e.target.value)}
+              error={errors.url}
+            />
           )}
-          {f.type === "meme" && (
+          {f.type === "song" && (
             <div className="flex flex-col gap-2">
-              <span className="text-[15px] font-semibold">Ảnh</span>
+              {f.url && isPlayableAudio(f.url) && <audio controls preload="none" src={f.url} className="w-full" />}
+              <div>
+                <Button type="button" variant="secondary" size="md" icon="music" loading={uploadingAudio} onClick={() => audioRef.current?.click()}>
+                  {f.url?.startsWith("/uploads/") ? "Đổi file nhạc" : "Tải file nhạc lên"}
+                </Button>
+              </div>
+              <input ref={audioRef} type="file" accept="audio/mpeg,audio/ogg,audio/mp4,audio/wav,.mp3,.ogg,.m4a,.wav" className="sr-only" onChange={(e) => uploadAudio(e.target.files?.[0])} />
+              {errors.audio ? <p className="text-sm font-medium text-error-700">{errors.audio}</p> : <p className="text-sm text-muted-600">MP3, OGG, M4A hoặc WAV, tối đa 20 MB. Người chơi nghe ngay trên web.</p>}
+            </div>
+          )}
+          {(f.type === "meme" || f.type === "present") && (
+            <div className="flex flex-col gap-2">
+              <span className="text-[15px] font-semibold">{f.type === "present" ? "Ảnh (không bắt buộc)" : "Ảnh"}</span>
               {imageUrl && <img src={imageUrl} alt="Ảnh quà" className="max-h-60 w-fit rounded-2xl border border-[#E3EAF3] object-contain" />}
               <div>
                 <Button type="button" variant="secondary" size="md" icon="image" loading={uploading} onClick={() => fileRef.current?.click()}>
@@ -466,6 +508,9 @@ export function GiftFormPage() {
             </div>
           )}
           <TextArea label={meta.contentLabel} value={f.content} onChange={(e) => set("content", e.target.value)} error={errors.content} maxLength={2000} />
+          {f.type === "riddle" && (
+            <TextArea label="Đáp án (chỉ hiện cho người chơi sau khi họ trả lời)" value={f.solution} onChange={(e) => set("solution", e.target.value)} error={errors.solution} maxLength={500} />
+          )}
           {meta.hasDelivery && (
             <SegmentedControl
               label="Cách trao"

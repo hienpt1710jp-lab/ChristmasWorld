@@ -53,12 +53,12 @@ export function MusicProvider({ children }: { children: ReactNode }) {
       .catch(() => setTracks([]));
   }, []);
 
-  const play = useCallback(() => {
+  const play = useCallback((): Promise<boolean> => {
     const a = audioRef.current;
-    if (!a || !tracks.length) return;
+    if (!a || !tracks.length) return Promise.resolve(false);
     if (!a.src) a.src = tracks[index % tracks.length].url;
     a.volume = 0;
-    a.play()
+    return a.play()
       .then(() => {
         setPlaying(true);
         fade(a, VOLUME, 1500);
@@ -77,8 +77,12 @@ export function MusicProvider({ children }: { children: ReactNode }) {
             },
           });
         }
+        return true;
       })
-      .catch(() => setPlaying(false));
+      .catch(() => {
+        setPlaying(false);
+        return false;
+      });
   }, [tracks, index, toast]);
 
   const pause = useCallback(() => {
@@ -88,24 +92,30 @@ export function MusicProvider({ children }: { children: ReactNode }) {
     setPlaying(false);
   }, []);
 
-  // Phát ở thao tác đầu tiên trên trang
+  // Tự phát ngay; nếu trình duyệt chặn thì thử lại ở mỗi thao tác cho tới khi phát được
   useEffect(() => {
     if (!tracks.length) return;
-    const onGesture = () => {
-      if (enabledRef.current && audioRef.current?.paused) play();
-      window.removeEventListener("pointerdown", onGesture);
-      window.removeEventListener("keydown", onGesture);
-    };
-    window.addEventListener("pointerdown", onGesture);
-    window.addEventListener("keydown", onGesture);
-    return () => {
-      window.removeEventListener("pointerdown", onGesture);
-      window.removeEventListener("keydown", onGesture);
-    };
+    const events = ["pointerdown", "pointerup", "click", "keydown", "touchend"] as const;
+    const remove = () => events.forEach((e) => window.removeEventListener(e, onGesture, true));
+    let busy = false;
+    function onGesture() {
+      if (busy || !enabledRef.current || !audioRef.current?.paused) return;
+      busy = true;
+      void play().then((ok) => {
+        busy = false;
+        if (ok) remove();
+      });
+    }
+    events.forEach((e) => window.addEventListener(e, onGesture, true));
+    onGesture();
+    return remove;
   }, [tracks, play]);
 
   const toggle = useCallback(() => {
-    if (enabledRef.current) {
+    if (enabledRef.current && audioRef.current && audioRef.current.paused) {
+      // Bật rồi nhưng chưa phát được (bị chặn tự phát) → bấm nút là phát luôn, không tắt
+      void play();
+    } else if (enabledRef.current) {
       localStorage.setItem(STORAGE_KEY, "off");
       setEnabled(false);
       pause();

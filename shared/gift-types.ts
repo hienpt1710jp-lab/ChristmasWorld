@@ -1,4 +1,4 @@
-// 11 loại quà online (D-020) và quy tắc nhập liệu theo loại (SCR-009).
+// 12 loại quà online (D-020) và quy tắc nhập liệu theo loại (SCR-009).
 
 export const GIFT_TYPES = [
   "joke",
@@ -11,6 +11,7 @@ export const GIFT_TYPES = [
   "voucher",
   "phone_card",
   "wish",
+  "present",
   "luck",
 ] as const;
 
@@ -43,6 +44,7 @@ export const GIFT_TYPE_META: Record<GiftType, GiftTypeMeta> = {
   voucher: { label: "Voucher", requires: null, contentLabel: "Mô tả (không bắt buộc)", answerable: false, hasDelivery: true, defaultTitle: "Voucher" },
   phone_card: { label: "Thẻ điện thoại", requires: null, contentLabel: "Mô tả (không bắt buộc)", answerable: false, hasDelivery: true, defaultTitle: "Thẻ điện thoại" },
   wish: { label: "Làm theo ý mình", requires: null, contentLabel: "Mô tả (không bắt buộc)", answerable: false, hasDelivery: false, defaultTitle: "Thẻ \"Làm theo ý mình\"" },
+  present: { label: "Quà tặng", requires: null, contentLabel: "Mô tả (không bắt buộc)", answerable: false, hasDelivery: false, defaultTitle: "Quà tặng dành cho bạn" },
   luck: { label: "Chúc may mắn", requires: null, contentLabel: "Lời nhắn (không bắt buộc)", answerable: false, hasDelivery: false, defaultTitle: "Chúc may mắn lần sau!" },
 };
 

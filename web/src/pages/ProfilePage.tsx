@@ -18,7 +18,6 @@ export function ProfilePage() {
   const toast = useToast();
   const logout = useLogout();
 
-  const [displayName, setDisplayName] = useState(me.displayName);
   const [tags, setTags] = useState(me.interestTags);
   const [note, setNote] = useState(me.interestNote);
   const [avatar, setAvatar] = useState<File | null>(null);
@@ -33,13 +32,8 @@ export function ProfilePage() {
 
   const saveProfile = async (e: FormEvent) => {
     e.preventDefault();
-    const errs: Record<string, string> = {};
-    if (!displayName.trim()) errs.displayName = "Hãy nhập tên hiển thị.";
-    if (!tags.length) errs.interestTags = "Hãy chọn ít nhất 1 sở thích.";
-    setPErrors(errs);
-    if (Object.keys(errs).length) return;
+    setPErrors({});
     const fd = new FormData();
-    fd.set("displayName", displayName.trim());
     fd.set("interestTags", JSON.stringify(tags));
     fd.set("interestNote", note.trim());
     if (avatar) fd.set("avatar", avatar);
@@ -90,15 +84,15 @@ export function ProfilePage() {
             <Link to="/" aria-label="Về Lịch" className="-ml-2 flex size-11 items-center justify-center rounded-xl text-white hover:bg-white/10">
               <Icon name="back" className="size-6" />
             </Link>
-            <h1 className="flex-1 text-[24px] font-bold text-white">Hồ sơ</h1>
+            <h1 className="flex-1 text-[24px] font-bold text-white">Cài đặt tài khoản</h1>
             <MusicToggle />
           </div>
           <div className="mt-5 flex items-center gap-4">
             <Avatar src={me.avatarUrl} name={me.displayName} size={72} className="border-2 border-white" />
             <div className="min-w-0">
-              <p className="truncate text-xl font-bold text-white">{me.displayName}</p>
+              <p className="truncate text-xl font-bold text-white">{me.username}</p>
               <p className="text-[15px] text-muted-dark">
-                @{me.username} · {ROLE_LABEL[me.role]}
+                {ROLE_LABEL[me.role]}
               </p>
               <button className="mt-1 text-sm font-semibold text-star-400 hover:underline" onClick={() => setShowAvatar((s) => !s)}>
                 Đổi ảnh
@@ -109,14 +103,14 @@ export function ProfilePage() {
 
         <div className="relative -mt-7 grid gap-8 rounded-t-[28px] bg-white px-5 pt-7 pb-10 md:px-10 lg:grid-cols-[1fr_340px]">
           <form onSubmit={saveProfile} noValidate className="flex flex-col gap-5">
-            <h2 className="text-lg font-bold">Thông tin cá nhân</h2>
+            <h2 className="text-lg font-bold">Thông tin cá nhân (không bắt buộc)</h2>
             {pBanner && <Banner tone="error">{pBanner}</Banner>}
             {showAvatar && (
               <AvatarUpload
                 size={120}
                 file={avatar}
                 currentUrl={me.avatarUrl}
-                name={displayName}
+                name={me.username}
                 error={pErrors.avatar}
                 onChange={(f, err) => {
                   setAvatar(f);
@@ -124,10 +118,9 @@ export function ProfilePage() {
                 }}
               />
             )}
-            <TextField label="Tên hiển thị" value={displayName} onChange={(e) => setDisplayName(e.target.value)} error={pErrors.displayName} maxLength={30} />
-            <TextField label="Tên đăng nhập" value={me.username} readOnly helper="Không đổi được" />
+            <TextField label="Tên đăng nhập (cũng là tên hiển thị)" value={me.username} readOnly helper="Không đổi được" />
             <TagChipGroup value={tags} onChange={setTags} error={pErrors.interestTags || undefined} />
-            <TextArea label="Mô tả thêm về sở thích (không bắt buộc)" value={note} onChange={(e) => setNote(e.target.value)} maxLength={200} />
+            <TextArea label="Mô tả thêm về sở thích" value={note} onChange={(e) => setNote(e.target.value)} maxLength={200} />
             <Button type="submit" loading={savingP} loadingText="Đang lưu…">
               Lưu thay đổi
             </Button>
@@ -135,12 +128,12 @@ export function ProfilePage() {
 
           <div className="flex flex-col gap-8">
             <form onSubmit={savePassword} noValidate className="flex flex-col gap-5 border-t border-[#E3EAF3] pt-6 lg:border-0 lg:pt-0">
-              <h2 className="text-lg font-bold">Đổi mật khẩu</h2>
+              <h2 className="text-lg font-bold">Đặt lại mật khẩu</h2>
               <PasswordField label="Mật khẩu hiện tại" autoComplete="current-password" value={pw.currentPassword} onChange={(e) => setPw({ ...pw, currentPassword: e.target.value })} error={wErrors.currentPassword} />
               <PasswordField label="Mật khẩu mới" autoComplete="new-password" helper="Tối thiểu 6 ký tự." value={pw.newPassword} onChange={(e) => setPw({ ...pw, newPassword: e.target.value })} error={wErrors.newPassword} />
               <PasswordField label="Nhập lại mật khẩu mới" autoComplete="new-password" value={pw.newPasswordConfirm} onChange={(e) => setPw({ ...pw, newPasswordConfirm: e.target.value })} error={wErrors.newPasswordConfirm} />
               <Button type="submit" variant="secondary" loading={savingW} loadingText="Đang đổi…">
-                Đổi mật khẩu
+                Lưu mật khẩu mới
               </Button>
             </form>
             <Button variant="ghost" icon="logout" onClick={logout}>

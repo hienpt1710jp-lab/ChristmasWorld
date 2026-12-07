@@ -2,7 +2,6 @@ import { createHash, randomBytes } from "node:crypto";
 import { and, eq, ne } from "drizzle-orm";
 import type { FastifyReply, FastifyRequest } from "fastify";
 import type { MeDto } from "../../shared/api-types";
-import { TAG_MIN } from "../../shared/tags";
 import type { DbOrTx } from "../db/client";
 import { sessions, users, type UserRow } from "../db/schema";
 import { now } from "./clock";
@@ -48,6 +47,11 @@ export async function loadSessionUser(db: DbOrTx, token: string | undefined): Pr
     await db.delete(sessions).where(eq(sessions.id, id));
     return null;
   }
+  // Tài khoản đã bị tắt → coi như chưa đăng nhập và hủy phiên
+  if (row.user.deactivatedAt) {
+    await db.delete(sessions).where(eq(sessions.id, id));
+    return null;
+  }
   // Cập nhật lastSeen tối đa 1 lần / giờ
   if (Date.now() - row.lastSeenAt.getTime() > 3600_000) {
     await db.update(sessions).set({ lastSeenAt: new Date() }).where(eq(sessions.id, id));
@@ -68,14 +72,16 @@ export async function destroyOtherSessions(db: DbOrTx, userId: string, keepSessi
 }
 
 export function isProfileComplete(u: UserRow): boolean {
-  return u.displayName.trim().length > 0 && !!u.avatarPath && u.interestTags.length >= TAG_MIN;
+  // Hồ sơ (ảnh, sở thích) không bắt buộc; tên hiển thị chính là tên đăng nhập
+  void u;
+  return true;
 }
 
 export function toMeDto(u: UserRow): MeDto {
   return {
     id: u.id,
     username: u.username,
-    displayName: u.displayName,
+    displayName: u.username,
     avatarUrl: uploadUrl(u.avatarPath),
     interestTags: u.interestTags,
     interestNote: u.interestNote,

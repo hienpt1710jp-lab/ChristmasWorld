@@ -23,6 +23,8 @@ export interface MeDto {
 export interface MeResponse {
   user: MeDto | null;
   noticeVersion: number;
+  /** false = tạm ngừng tạo tài khoản mới, chỉ người đã có tài khoản mới đăng nhập được */
+  signupOpen: boolean;
 }
 
 export interface CalendarTileDto {
@@ -52,6 +54,8 @@ export interface GiftSnapshot {
   url: string | null;
   imageUrl: string | null;
   delivery: Delivery | null;
+  /** Đáp án Câu đố – server chỉ gửi sau khi người chơi đã trả lời */
+  solution?: string | null;
   /** Quà do hệ thống trả khi kho hết (BR-016) */
   fallback?: boolean;
 }
@@ -81,6 +85,7 @@ export interface GiftAdminDto {
   type: GiftType;
   title: string;
   content: string;
+  solution: string;
   url: string | null;
   imageUrl: string | null;
   imagePath: string | null;
@@ -119,6 +124,7 @@ export interface GiftInput {
   type: GiftType;
   title: string;
   content: string;
+  solution: string;
   url: string | null;
   imagePath: string | null;
   delivery: Delivery | null;
@@ -166,6 +172,8 @@ export interface UserAdminDto {
   role: Role;
   createdAt: string;
   profileComplete: boolean;
+  /** Thời điểm bị tắt tài khoản; null = đang hoạt động */
+  deactivatedAt: string | null;
 }
 
 export interface SettingsDto {

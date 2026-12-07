@@ -132,6 +132,7 @@ export async function adminOtherRoutes(app: FastifyInstance) {
         role: u.role,
         createdAt: u.createdAt.toISOString(),
         profileComplete: isProfileComplete(u),
+        deactivatedAt: u.deactivatedAt?.toISOString() ?? null,
       })),
     };
   });
@@ -150,6 +151,23 @@ export async function adminOtherRoutes(app: FastifyInstance) {
     // Đăng xuất mọi thiết bị của người đó (trừ phiên hiện tại nếu tự đặt cho mình)
     await destroyOtherSessions(db, id, id === me.id ? req.sessionId : null);
     await audit(db, me.id, "user.reset_password", { type: "user", id }, { username: u.username });
+    return { ok: true };
+  });
+
+  // Tắt / bật lại tài khoản (xóa mềm – giữ nguyên lịch sử, mã voucher, câu trả lời)
+  app.post("/api/admin/users/:id/active", async (req) => {
+    const me = requireSuperAdmin(req);
+    const { id } = z.object({ id: z.uuid() }).parse(req.params);
+    const { active } = z.object({ active: z.boolean() }).parse(req.body ?? {});
+    if (id === me.id) throw badRequest("Không thể tắt tài khoản của chính bạn.");
+    const [target] = await db.select().from(users).where(eq(users.id, id)).limit(1);
+    if (!target) throw notFound("Không tìm thấy người dùng.");
+    if (target.role === "super_admin") throw badRequest("Không thể tắt tài khoản Super Admin.");
+    await db.transaction(async (tx) => {
+      await tx.update(users).set({ deactivatedAt: active ? null : new Date(), updatedAt: new Date() }).where(eq(users.id, id));
+      if (!active) await destroyOtherSessions(tx, id, null);
+    });
+    await audit(db, me.id, active ? "user.activate" : "user.deactivate", { type: "user", id }, { username: target.username });
     return { ok: true };
   });
 

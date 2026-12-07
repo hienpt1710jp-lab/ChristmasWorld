@@ -33,7 +33,7 @@ export function CalendarPage() {
   const [params, setParams] = useSearchParams();
   const [overlay, setOverlay] = useState<Overlay | null>(null);
   const [christmasOpen, setChristmasOpen] = useState(false);
-  const [notice, setNotice] = useState(me.noticeSeenVersion < noticeVersion);
+  const [notice, setNotice] = useState(false); // POP-001 tự hiện ở Root khi mở web; ở đây chỉ mở lại từ menu
   const tileRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const ctaRef = useRef<HTMLButtonElement>(null);
   useTick(1000);
@@ -162,7 +162,7 @@ export function CalendarPage() {
             <div className="flex flex-col gap-3">
               <p className="flex items-center gap-2 text-sm font-semibold text-muted-dark">
                 <Icon name="clock" className="size-4" />
-                Ghép quà lúc 11:11 · 25/12 còn
+                Event đổi quà 25/12
               </p>
               <Countdown msLeft={msLeft} size="lg" />
             </div>
@@ -241,7 +241,7 @@ export function CalendarPage() {
           </span>
           <h2 className="font-display text-[34px] font-bold text-red-500">Ngày Giáng sinh</h2>
           <p className="text-[15px] leading-6 text-ink-900">
-            Đúng 11:11 ngày 25/12 hệ thống ghép quà – món quà bạn góp sẽ đến với người hợp nhất. Ô này không có quà online.
+            Chuẩn bị quà và chuẩn bị nhận quà nhé 🎁
           </p>
           <div className="rounded-2xl bg-night-900 p-4">
             <Countdown msLeft={msLeft} />

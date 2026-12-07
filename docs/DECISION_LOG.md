@@ -1,6 +1,6 @@
 # Christmas World – Decision Log
 
-Cập nhật: 30/11/2026 · Bản Excel cùng nội dung: `ChristmasWorld_BA_Tracker_v6.xlsx` (sheet "Decision Log").
+Cập nhật: 03/12/2026 (thêm D-057 → D-059; các quyết định D-020, D-028/029, D-050, D-051 đang lệch với thay đổi CHG-004/006/015/016 – chờ user duyệt cập nhật) · Bản Excel cùng nội dung: `ChristmasWorld_BA_Tracker_v6.xlsx` (sheet "Decision Log").
 
 Trạng thái: **Confirmed** = đã chốt · **Superseded** = đã bị quyết định khác thay thế · **Approved / Rejected** = Change Request (CR) được duyệt / bị từ chối.
 
@@ -62,6 +62,9 @@ Trạng thái: **Confirmed** = đã chốt · **Superseded** = đã bị quyết
 | D-054 | Chấp nhận toàn bộ 38 mục BA đề xuất trong R1 v0.2 (chọn chung "Đồng ý tất cả", không có ý kiến riêng) | Confirmed | Vòng 4 – Chốt đề xuất | Danh sách: sheet "Chốt đề xuất – kết quả" |
 | D-055 | Danh sách tag: giữ nguyên 17 tag như đề xuất | Confirmed | Vòng 4 – Q14.3 (trả lời trong chat) | Danh sách: R1_REQUIREMENTS.md Phụ lục A |
 | D-056 | Ưu tiên R1: Must = bắt buộc có ngày go-live; Should = được ra muộn vài ngày sau go-live nếu thiếu thời gian | Confirmed | Chat 30/11/2026 | Chi tiết: sheet "Ưu tiên R1", R1 mục 13 |
+| D-057 | Áp dụng Change Management cho toàn dự án: mọi thay đổi BR / Business Rules / UI-UX / Technical / DB / API phải ghi `CHANGE_REQUESTS.md` (CHG-XXX), phân tích Impact, chờ user xác nhận rồi mới triển khai; sau đó ghi `CHANGELOG.md`, cập nhật `DECISION_LOG.md`, chỉ sửa phần tài liệu bị ảnh hưởng | Confirmed | Chat 03/12/2026 | Quy trình: `CHANGE_REQUESTS.md` · `CLAUDE.md` |
+| D-058 | Design documents luôn phản ánh thiết kế mới nhất đã duyệt; `SYSTEM_CHANGE_SPEC.md` lưu nội dung, lý do, phạm vi từng đợt; `CHANGELOG.md` lưu lịch sử tổng quan; **không dùng design cũ đã bị thay thế làm căn cứ triển khai** | Confirmed | Chat 03/12/2026 | Áp dụng đầu tiên: CHG-019 |
+| D-059 | Cổng cố định: API 3101, web 5180 – tuyệt đối không đổi | Confirmed | Chat 03/12/2026 | CHG-017 · `CLAUDE.md` |
 | CR-001 | ~~Đổi D-007: Gift Pool → Secret Santa~~ | Rejected | Vòng 1 – Q3.1 | Từ chối ở Q9.1 → giữ Gift Pool |
 | CR-002 | Đổi D-004: bỏ Guest, bắt buộc tạo tài khoản | Approved | Vòng 1 – Q4.1 | Duyệt ở Q7.1 → D-027 |
 

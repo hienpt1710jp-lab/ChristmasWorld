@@ -24,7 +24,7 @@ export async function ensureSuperAdmin(
     username,
     usernameLower: username.toLowerCase(),
     passwordHash: await hashPassword(pw),
-    displayName: "",
+    displayName: username,
     role: "super_admin",
   });
   return { created: true, generatedPassword: password ? null : pw };

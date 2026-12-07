@@ -46,6 +46,26 @@ export async function saveGiftImage(dataDir: string, file: UploadedFile): Promis
   return writeUpload(dataDir, "gifts", out);
 }
 
+export const MAX_AUDIO_BYTES = 20 * 1024 * 1024;
+
+/** File nhạc cho quà "Bài hát": mp3 / ogg / m4a / wav ≤ 20 MB (kiểm tra theo nội dung file). Trả về đường dẫn tương đối trong uploads */
+export async function saveGiftAudio(dataDir: string, file: UploadedFile): Promise<string> {
+  const msg = "File nhạc phải là MP3, OGG, M4A hoặc WAV và nhỏ hơn 20 MB.";
+  const b = file.buffer;
+  if (b.length > MAX_AUDIO_BYTES || b.length < 12) throw badRequest(msg, { audio: msg });
+  let ext: string | null = null;
+  if (b.subarray(0, 3).toString("latin1") === "ID3" || (b[0] === 0xff && (b[1] & 0xe0) === 0xe0)) ext = "mp3";
+  else if (b.subarray(0, 4).toString("latin1") === "OggS") ext = "ogg";
+  else if (b.subarray(4, 8).toString("latin1") === "ftyp") ext = "m4a";
+  else if (b.subarray(0, 4).toString("latin1") === "RIFF" && b.subarray(8, 12).toString("latin1") === "WAVE") ext = "wav";
+  if (!ext) throw badRequest(msg, { audio: msg });
+  const dir = path.join(dataDir, "uploads", "songs");
+  await fs.mkdir(dir, { recursive: true });
+  const name = `${randomUUID()}.${ext}`;
+  await fs.writeFile(path.join(dir, name), b);
+  return `songs/${name}`;
+}
+
 async function writeUpload(dataDir: string, folder: string, data: Buffer): Promise<string> {
   const dir = path.join(dataDir, "uploads", folder);
   await fs.mkdir(dir, { recursive: true });

@@ -85,5 +85,6 @@ export const GIFT_ICON: Record<GiftType, IconName> = {
   voucher: "ticket",
   phone_card: "phone",
   wish: "star",
+  present: "gift",
   luck: "clover",
 };

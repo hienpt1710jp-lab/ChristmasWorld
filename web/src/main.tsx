@@ -1,18 +1,20 @@
 import "./styles/app.css";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { StrictMode, type ReactNode } from "react";
+import { StrictMode, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { createBrowserRouter, Navigate, Outlet, RouterProvider, useLocation } from "react-router";
 import { NightScene } from "./components/scene";
+import { NoticePopup } from "./components/shell";
 import { Spinner } from "./components/ui";
-import { ApiError } from "./lib/api";
+import { api, ApiError } from "./lib/api";
 import { MusicProvider } from "./lib/music";
-import { useMe } from "./lib/queries";
+import type { MeResponse } from "../../shared/api-types";
+import { qk, useMe } from "./lib/queries";
 import { ToastProvider } from "./lib/toast";
 import { AdminLayout } from "./pages/admin/layout";
 import { GiftFormPage, GiftsPage } from "./pages/admin/gifts";
 import { AnswersPage, SettingsPage, UsersPage, WinnersPage } from "./pages/admin/others";
-import { LoginPage, OnboardingPage, RegisterPage } from "./pages/auth";
+import { LoginPage } from "./pages/auth";
 import { CalendarPage } from "./pages/CalendarPage";
 import { ErrorPage } from "./pages/ErrorPage";
 import { ProfilePage } from "./pages/ProfilePage";
@@ -38,14 +40,51 @@ function Splash() {
 /** Nạp phiên đăng nhập trước khi vào bất kỳ trang nào */
 function Root() {
   const me = useMe();
+  const [dismissed, setDismissed] = useState(false);
   if (me.isLoading) return <Splash />;
   if (me.isError) return <ErrorPage variant="offline" />;
-  return <Outlet />;
+
+  // POP-001 hiện ngay khi mở web (chưa cần đăng nhập), mỗi phiên bản thông báo 1 lần / trình duyệt
+  const version = me.data?.noticeVersion ?? 1;
+  const user = me.data?.user;
+  const seenLocal = readSeen() >= version;
+  const seenServer = !!user && user.noticeSeenVersion >= version;
+  const showNotice = !dismissed && !seenLocal && !seenServer;
+  const closeNotice = () => {
+    setDismissed(true);
+    writeSeen(version);
+    if (user) {
+      api("/api/profile/notice-seen", { json: { version } }).catch(() => {});
+      queryClient.setQueryData<MeResponse>(qk.me, (old) => (old?.user ? { ...old, user: { ...old.user, noticeSeenVersion: version } } : old));
+    }
+  };
+  return (
+    <>
+      <Outlet />
+      <NoticePopup open={showNotice} onClose={closeNotice} />
+    </>
+  );
+}
+
+const NOTICE_KEY = "cw-notice-seen";
+function readSeen(): number {
+  try {
+    return Number(localStorage.getItem(NOTICE_KEY)) || 0;
+  } catch {
+    return 0;
+  }
+}
+function writeSeen(v: number) {
+  try {
+    localStorage.setItem(NOTICE_KEY, String(v));
+  } catch {
+    /* bỏ qua */
+  }
 }
 
 function GuestOnly({ children }: { children: ReactNode }) {
   const user = useMe().data?.user;
-  if (user) return <Navigate to={user.profileComplete ? "/" : "/onboarding"} replace />;
+  if (user) return <Navigate to="/" replace />;
   return <>{children}</>;
 }
 
@@ -56,15 +95,7 @@ function RequireUser() {
     const next = loc.pathname + loc.search;
     return <Navigate to={next === "/" ? "/login" : `/login?next=${encodeURIComponent(next)}`} replace />;
   }
-  if (!user.profileComplete) return <Navigate to="/onboarding" replace />;
   return <Outlet />;
-}
-
-function OnboardingGate() {
-  const user = useMe().data?.user;
-  if (!user) return <Navigate to="/login" replace />;
-  if (user.profileComplete) return <Navigate to="/" replace />;
-  return <OnboardingPage />;
 }
 
 function RequireAdmin() {
@@ -85,8 +116,6 @@ const router = createBrowserRouter([
     errorElement: <ErrorPage variant="notfound" />,
     children: [
       { path: "/login", element: <GuestOnly><LoginPage /></GuestOnly> },
-      { path: "/register", element: <GuestOnly><RegisterPage /></GuestOnly> },
-      { path: "/onboarding", element: <OnboardingGate /> },
       {
         element: <RequireUser />,
         children: [

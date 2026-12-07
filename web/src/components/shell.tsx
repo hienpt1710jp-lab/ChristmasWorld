@@ -94,7 +94,7 @@ export function AccountMenu({
   }, [open, desktop]);
 
   const items: { icon: IconName; label: string; to?: string; onClick?: () => void; badge?: string }[] = [
-    { icon: "user", label: "Hồ sơ", to: "/profile" },
+    { icon: "user", label: "Cài đặt tài khoản", to: "/profile" },
     ...(isAdmin ? [{ icon: "box" as IconName, label: "Quản trị", to: "/admin/gifts", badge: stockEmpty ? "Kho hết" : undefined }] : []),
     ...(onShowNotice ? [{ icon: "gift" as IconName, label: "Thể lệ đổi quà", onClick: onShowNotice }] : []),
     { icon: "logout", label: "Đăng xuất", onClick: logout },
@@ -233,7 +233,7 @@ export function NoticePopup({ open, onClose }: { open: boolean; onClose: () => v
                 Đẹp, xấu, dễ thương hay khó hiểu đều được, miễn là có tâm (hoặc ít nhất là có giấy gói).
               </p>
               <p className="hidden rounded-2xl border-2 border-dashed border-star-400 bg-[#FFF8E6] p-4 text-[15px] leading-6 md:block">
-                Chúc mọi người có một mùa Noel vui vẻ, bốc trúng quà xịn, tránh xa quà troll và đặc biệt là không ai ra về tay trắng (trừ khi Santa giao nhầm địa chỉ)!
+                Chúc mọi người có một mùa Noel vui vẻ, bốc trúng quà xịn, tránh xa quà troll và đặc biệt là không ai ra về tay trắng (trừ khi Santa biển thủ)!
               </p>
             </div>
             <div className="flex flex-col gap-6">
@@ -245,7 +245,7 @@ export function NoticePopup({ open, onClose }: { open: boolean; onClose: () => v
                 <ol className="flex flex-col gap-3 border-l-2 border-ice-200 pl-4">
                   <li>
                     <p className="font-bold text-red-500">24/12/2026</p>
-                    <p className="text-[15px] leading-6">Mỗi người mang quà đến công ty và đặt dưới gốc cây thông Noel. Nhớ giấu kín danh tính, đừng để lộ hint nhé!</p>
+                    <p className="text-[15px] leading-6">Mỗi người mang quà đến công ty và đặt dưới gốc cây thông Noel.</p>
                   </li>
                   <li>
                     <p className="font-bold text-red-500">25/12/2026</p>
@@ -262,7 +262,7 @@ export function NoticePopup({ open, onClose }: { open: boolean; onClose: () => v
                   {[
                     ["ticket", "Ngân sách tối đa:", "100.000 VNĐ/món quà."],
                     ["gift", "Phong cách gói quà:", "Tự do sáng tạo, không giới hạn trí tưởng tượng."],
-                    ["heart", "Quà tặng:", "Vui lòng có giá trị sử dụng hoặc giá trị tinh thần, hạn chế quà mang tính thử thách lòng kiên nhẫn của người nhận."],
+                    ["heart", "Quà tặng:", "Vui lòng có giá trị sử dụng hoặc không, có giá trị tinh thần hoặc không, có thể hữu ích hoặc là không, có thể vô tri hoặc là không, có thể to, có thể nhỏ, có thể khiến người nhận vui vẻ, cũng có thể khiến người nhận suy ngẫm về cuộc đời. Nói chung, quà là được, còn lại tùy duyên! 🐰"],
                   ].map(([icon, b, t]) => (
                     <li key={b} className="flex gap-3 rounded-2xl bg-snow-50 p-3 text-[15px] leading-6">
                       <Icon name={icon} className="mt-0.5 size-5 shrink-0 text-noel-700" />
@@ -274,7 +274,7 @@ export function NoticePopup({ open, onClose }: { open: boolean; onClose: () => v
                 </ul>
               </section>
               <p className="rounded-2xl border-2 border-dashed border-star-400 bg-[#FFF8E6] p-4 text-[15px] leading-6 md:hidden">
-                Chúc mọi người có một mùa Noel vui vẻ, bốc trúng quà xịn, tránh xa quà troll và đặc biệt là không ai ra về tay trắng (trừ khi Santa giao nhầm địa chỉ)!
+                Chúc mọi người có một mùa Noel vui vẻ, bốc trúng quà xịn, tránh xa quà troll và đặc biệt là không ai ra về tay trắng (trừ khi Santa biển thủ)!
               </p>
             </div>
           </div>

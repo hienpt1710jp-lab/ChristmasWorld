@@ -3,15 +3,16 @@ import { badRequest } from "./http";
 import { MAX_IMAGE_BYTES, type UploadedFile } from "./images";
 
 /** Đọc toàn bộ form multipart: trường chữ + tối đa 1 file (giữ trong bộ nhớ, ≤ 5 MB) */
-export async function readMultipart(req: FastifyRequest): Promise<{ fields: Record<string, string>; file: UploadedFile | null }> {
+export async function readMultipart(req: FastifyRequest, maxBytes: number = MAX_IMAGE_BYTES): Promise<{ fields: Record<string, string>; file: UploadedFile | null }> {
   if (!req.isMultipart()) throw badRequest("Yêu cầu phải là multipart/form-data.");
   const fields: Record<string, string> = {};
   let file: UploadedFile | null = null;
-  for await (const part of req.parts({ limits: { fileSize: MAX_IMAGE_BYTES, files: 1 } })) {
+  for await (const part of req.parts({ limits: { fileSize: maxBytes, files: 1 } })) {
     if (part.type === "file") {
       const buffer = await part.toBuffer();
       if (part.file.truncated) {
-        throw badRequest("Ảnh phải là JPG hoặc PNG và nhỏ hơn 5 MB.", { [part.fieldname]: "Ảnh phải là JPG hoặc PNG và nhỏ hơn 5 MB." }, "FILE_TOO_LARGE");
+        const msg = maxBytes > MAX_IMAGE_BYTES ? `File quá lớn (tối đa ${Math.round(maxBytes / 1048576)} MB).` : "Ảnh phải là JPG hoặc PNG và nhỏ hơn 5 MB.";
+        throw badRequest(msg, { [part.fieldname]: msg }, "FILE_TOO_LARGE");
       }
       if (buffer.length > 0) file = { filename: part.filename, mimetype: part.mimetype, buffer };
     } else {

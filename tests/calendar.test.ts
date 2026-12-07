@@ -86,6 +86,17 @@ describe("Màn hình Lịch – mở quà", () => {
     expect(list.stockEmpty).toBe(true);
   });
 
+  it("Câu đố: đáp án chỉ hiện cho người chơi sau khi họ trả lời", async () => {
+    const admin = await createUser(ctx, { role: "admin" });
+    await createGift(ctx, admin.cookie, { type: "riddle", title: "Đố vui", content: "Con gì có bốn chân?", solution: "Con mèo" });
+    const a = await createUser(ctx);
+    const opened = (await openToday(ctx, a.cookie, 8)).json();
+    expect(opened.open.gift.solution ?? null).toBeNull();
+    const ans = await ctx.app.inject({ method: "PUT", url: "/api/calendar/days/8/answer", headers: { cookie: a.cookie }, payload: { answer: "Con chó" } });
+    expect(ans.statusCode).toBe(200);
+    expect(ans.json().open.gift.solution).toBe("Con mèo");
+  });
+
   it("BR-027: voucher trao tận tay hiển thị cách trao", async () => {
     const admin = await createUser(ctx, { role: "admin" });
     await createGift(ctx, admin.cookie, { type: "phone_card", title: "Thẻ 50k", delivery: "hand" });

@@ -237,6 +237,7 @@ export function UsersPage() {
   const q = useQuery({ queryKey: ["admin", "users", search], queryFn: () => api<{ users: UserAdminDto[] }>(`/api/admin/users?q=${encodeURIComponent(search)}`) });
   const [reset, setReset] = useState<UserAdminDto | null>(null);
   const [role, setRole] = useState<UserAdminDto | null>(null);
+  const [toggle, setToggle] = useState<UserAdminDto | null>(null);
   const [busy, setBusy] = useState(false);
 
   const changeRole = async () => {
@@ -248,6 +249,22 @@ export function UsersPage() {
       toast(next === "admin" ? `Đã cấp quyền Admin cho ${role.displayName}` : `Đã thu quyền Admin của ${role.displayName}`, { icon: "check" });
       qc.invalidateQueries({ queryKey: ["admin", "users"] });
       setRole(null);
+    } catch (e) {
+      toast(errorMessage(e), { icon: "warn" });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const changeActive = async () => {
+    if (!toggle) return;
+    const enable = !!toggle.deactivatedAt;
+    setBusy(true);
+    try {
+      await api(`/api/admin/users/${toggle.id}/active`, { json: { active: enable } });
+      toast(enable ? `Đã bật lại tài khoản ${toggle.displayName}` : `Đã tắt tài khoản ${toggle.displayName}`, { icon: "check" });
+      qc.invalidateQueries({ queryKey: ["admin", "users"] });
+      setToggle(null);
     } catch (e) {
       toast(errorMessage(e), { icon: "warn" });
     } finally {
@@ -278,7 +295,8 @@ export function UsersPage() {
                   <Td>
                     <span className="flex items-center gap-2">
                       <Avatar src={u.avatarUrl} name={u.displayName || u.username} size={36} />
-                      <span className="font-semibold">{u.displayName || <em className="text-muted-600">(chưa có hồ sơ)</em>}</span>
+                      <span className={u.deactivatedAt ? "font-semibold text-muted-600 line-through" : "font-semibold"}>{u.displayName || u.username}</span>
+                      {u.deactivatedAt && <Badge icon="warn" className="bg-[#FBE9EA] text-red-700">Đã tắt</Badge>}
                     </span>
                   </Td>
                   <Td>@{u.username}</Td>
@@ -297,6 +315,11 @@ export function UsersPage() {
                         Đặt lại mật khẩu
                       </Button>
                       {u.id !== me.id && u.role !== "super_admin" && (
+                        <Button size="sm" variant="ghost" icon={u.deactivatedAt ? "check" : "warn"} onClick={() => setToggle(u)}>
+                          {u.deactivatedAt ? "Bật lại" : "Tắt tài khoản"}
+                        </Button>
+                      )}
+                      {u.id !== me.id && u.role !== "super_admin" && !u.deactivatedAt && (
                         <Button size="sm" variant="ghost" icon="shield" onClick={() => setRole(u)}>
                           {u.role === "admin" ? "Thu quyền Admin" : "Cấp quyền Admin"}
                         </Button>
@@ -310,6 +333,27 @@ export function UsersPage() {
           {q.data?.users.length === 0 && <p className="p-6 text-center text-muted-600">Không tìm thấy người dùng.</p>}
         </Card>
       )}
+      <Dialog
+        open={!!toggle}
+        onClose={() => setToggle(null)}
+        title={toggle?.deactivatedAt ? `Bật lại tài khoản ${toggle.displayName}?` : `Tắt tài khoản ${toggle?.displayName}?`}
+        footer={
+          <>
+            <Button variant="secondary" size="md" onClick={() => setToggle(null)}>
+              Hủy
+            </Button>
+            <Button size="md" onClick={changeActive} loading={busy}>
+              {toggle?.deactivatedAt ? "Bật lại" : "Tắt tài khoản"}
+            </Button>
+          </>
+        }
+      >
+        <p className="text-[15px] leading-6">
+          {toggle?.deactivatedAt
+            ? "Người này sẽ đăng nhập và bốc quà lại được bình thường."
+            : "Người này sẽ bị đăng xuất khỏi mọi thiết bị và không đăng nhập được nữa. Lịch sử bốc quà, mã voucher và câu trả lời vẫn được giữ nguyên. Bạn có thể bật lại bất cứ lúc nào."}
+        </p>
+      </Dialog>
       <ResetPasswordDialog user={reset} onClose={() => setReset(null)} />
       <Dialog
         open={!!role}
@@ -412,7 +456,7 @@ function ResetPasswordDialog({ user, onClose }: { user: UserAdminDto | null; onC
                   Tạo ngẫu nhiên
                 </Button>
               </div>
-              <Banner tone="warn">Sau khi lưu, mật khẩu tạm chỉ hiện một lần. Người dùng sẽ bị đăng xuất khỏi mọi thiết bị và tự đổi mật khẩu trong Hồ sơ.</Banner>
+              <Banner tone="warn">Sau khi lưu, mật khẩu tạm chỉ hiện một lần. Người dùng sẽ bị đăng xuất khỏi mọi thiết bị và tự đổi mật khẩu trong Cài đặt tài khoản.</Banner>
             </>
           )}
         </div>
