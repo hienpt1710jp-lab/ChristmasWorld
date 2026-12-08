@@ -1,6 +1,6 @@
 # Christmas World – Decision Log
 
-Cập nhật: 07/12/2026 (CHG-020: thêm D-060 → D-079; D-020, D-028/029, D-050, D-051 đã ghi chú theo CHG-004/006/015/016 – xem cột Ghi chú) · Bản Excel `ChristmasWorld_BA_Tracker_v6.xlsx` (sheet "Decision Log") **dừng ở D-056** – từ D-057 trở đi chỉ có bản Markdown này (script sinh tracker đã mất; dựng lại khi cần).
+Cập nhật: 09/12/2026 (CHG-021 / CHG-022: thêm D-081 → D-088 và C-28 → C-30) · 07/12/2026 (CHG-023: thêm D-060 → D-080 và C-24 → C-27; D-020, D-028/029, D-050, D-051 đã ghi chú theo CHG-004/006/015/016 – xem cột Ghi chú) · Bản Excel `ChristmasWorld_BA_Tracker_v6.xlsx` (sheet "Decision Log") **dừng ở D-056** – từ D-057 trở đi chỉ có bản Markdown này (script sinh tracker đã mất; dựng lại khi cần).
 
 Trạng thái: **Confirmed** = đã chốt · **Confirmed (ngầm định)** = chưa có xác nhận bằng văn bản nhưng đã được triển khai và dùng tiếp, sửa lại nếu không đúng ý · **Implemented – chờ xác nhận** = đã dựng theo yêu cầu trực tiếp hoặc quyết định khi dựng bản chạy, chờ user xác nhận hồi tố (CHG-001 → CHG-019 cũng ở trạng thái này) · **Superseded** = đã bị quyết định khác thay thế (một phần hoặc toàn bộ) · **Approved / Rejected** = Change Request (CR) được duyệt / bị từ chối.
 
@@ -27,7 +27,7 @@ Trạng thái: **Confirmed** = đã chốt · **Confirmed (ngầm định)** = c
 | D-019 | Trần ngân sách: 100.000 VND/món quà vật lý | Confirmed | Vòng 1 – Q3.3 | Áp dụng cho quà vật lý (D-031) |
 | D-020 | Quà online gồm: đường link, câu đố, thử thách, câu hỏi thật lòng, ảnh meme, bài hát, câu chuyện hài, gift voucher, thẻ điện thoại, "chúc may mắn lần sau", thẻ "1 người trong nhóm phải làm theo ý mình" | Confirmed | Vòng 1 – Q3.4 | **Mở rộng thành 12 loại**: thêm "Quà tặng" (`present`) – D-079 · CHG-004 |
 | D-021 | Quà online do Admin / ban tổ chức cung cấp | Confirmed | Vòng 1 – Q3.5 |  |
-| D-022 | Admin gồm bạn (Super Admin) và người khác. Chỉ bạn được xem quà và điều ước; admin khác chỉ thấy thông tin ẩn danh | Confirmed | Vòng 1 – Q5.1, Q5.2 | Quyền admin khác: D-041 · C-16, C-17 xử lý bởi D-054 |
+| D-022 | Admin gồm bạn (Super Admin) và người khác. Chỉ bạn được xem quà và điều ước; admin khác chỉ thấy thông tin ẩn danh | Confirmed | Vòng 1 – Q5.1, Q5.2 | Quyền admin khác: D-041 · C-16, C-17 xử lý bởi D-054 · Ngoại lệ D-083 (CHG-021): bài chia sẻ ở Quảng trường ẩn danh với mọi người, kể cả Super Admin |
 | D-023 | Admin cũng tham gia nhận quà | Confirmed | Vòng 1 – Q5.2 |  |
 | D-024 | Admin không được xem ai là người gửi thư ẩn danh | Confirmed | Vòng 1 – Q5.3 |  |
 | D-025 | Fast-track: Release 1 gồm Tài khoản + Màn hình Lịch + Admin nhập quà online; các chức năng khác phân tích song song | Confirmed | Vòng 2 – Q6.1 | Tài liệu: docs/R1_REQUIREMENTS.md (v1.0) |
@@ -37,7 +37,7 @@ Trạng thái: **Confirmed** = đã chốt · **Confirmed (ngầm định)** = c
 | D-029 | Ai trong mạng LAN cũng tự đăng ký được | Confirmed | Vòng 2 – Q7.3 | Rủi ro C-12 được chấp nhận (D-051). Từ CHG-015: BTC có thể tạm đóng việc tạo tài khoản mới (D-077) – hiện ở máy của PO đang đóng |
 | D-030 | Quên mật khẩu: admin đặt lại mật khẩu | Confirmed | Vòng 2 – Q7.4 | Chỉ Super Admin làm (FR-006, D-054) |
 | D-031 | Quà online = quà random hằng ngày trên Màn hình Lịch (admin nhập). Quà vật lý = quà người tham gia góp (≤ 100.000đ), trao ngày 25/12 | Confirmed | Vòng 2 – Q8.1 |  |
-| D-032 | Mỗi người mở quà Lịch 1 lần/ngày; kết quả cố định | Confirmed | Vòng 2 – Q8.2 |  |
+| D-032 | Mỗi người mở quà Lịch 1 lần/ngày; kết quả cố định | Confirmed | Vòng 2 – Q8.2 | Bổ sung bởi D-082 (CHG-021): thêm tối đa 1 lượt thưởng chia sẻ / ngày · D-088 (CHG-022): số lượt cơ bản cấu hình `DAILY_DRAW_LIMIT`, mặc định 1 |
 | D-033 | Bỏ lỡ ngày nào là mất quà ngày đó, không mở bù | Confirmed | Vòng 2 – Q8.3 | Trước go-live: D-052 · cuối tuần: D-045 · máy chủ lỗi: D-053 |
 | D-034 | Quà có số lượng giới hạn: hết là tự rút khỏi danh sách random | Confirmed | Vòng 2 – Q8.4 |  |
 | D-035 | Thẻ "làm theo ý mình": mỗi người trúng tối đa 1 thẻ (random) | Confirmed | Vòng 2 – Q8.5 |  |
@@ -86,6 +86,14 @@ Trạng thái: **Confirmed** = đã chốt · **Confirmed (ngầm định)** = c
 | D-078 | Tắt / bật tài khoản (xóa mềm, chỉ Super Admin): giữ nguyên lịch sử, xóa mọi phiên, giữ tên đăng nhập, ghi audit. Không tắt được Super Admin / chính mình | Implemented – chờ xác nhận | PO yêu cầu 03/12/2026 · CHG-016 | Thay D-051 (phần "không có chức năng khóa"). Từ nay dùng tắt tài khoản thay cho xóa cứng (CHG-012) |
 | D-079 | 12 loại quà: thêm "Quà tặng" (ảnh tùy chọn, quà thường tham gia random); câu đố có ô "Đáp án" (người chơi chỉ thấy sau khi trả lời hoặc hết hạn); bài hát phát mp3 trên web (tải file MP3 / OGG / M4A / WAV ≤ 20 MB) | Implemented – chờ xác nhận | PO yêu cầu 02/12/2026 · CHG-004, CHG-008, CHG-009 | Mở rộng D-020; thay quy tắc "câu đố không có đáp án" ở D-069 |
 | D-080 | Repo chỉ là bản mã nguồn: **giữ nguyên** `.env` (PORT 3100, PGlite, không có `SIGNUP_OPEN`), `vite.config.ts` và `.claude/launch.json` (5173) trong repo; **không** lập CR đồng bộ cổng 3101 / 5180, PostgreSQL, `SIGNUP_OPEN=false` vào repo. Cấu hình thật của PO (cổng cố định D-059, PostgreSQL local, `SIGNUP_OPEN=false`, `data/backup-20261203/`, `data/music/`) tiếp tục chỉ nằm trên máy PO | Confirmed | Chat 09/12/2026 (PO chọn "Giữ nguyên" cho C-27) | Đóng C-27. Hệ quả: clone repo mới chạy cổng 3100 / 5173 với DB PGlite demo, không có dữ liệu thật – đã ghi rõ ở `README.md`, `tech/BUILD_GUIDE.md`, `tech/TECH_PLAN.md`. Khi chạy trên máy PO vẫn tuân thủ `CLAUDE.md` (3101 / 5180). Đổi quyết định này cần CHG mới |
+| D-081 | Phase 2: thêm **Quảng trường Giáng sinh** dạng 2.5D isometric (đi lại bằng click / chạm, WASD tùy chọn) với Cây thông chung và Hòm thư Giáng sinh; bài chia sẻ hoá thành vật trang trí trên cây. Màn mới SCR-015, SCR-016, SCR-017, DLG-010. Lịch Advent vẫn là nơi mở quà | Confirmed | Chat 09/12/2026 – duyệt CHG-021 | Prototype `design/prototype/christmas-plaza.html` · `design/PLAZA_DESIGN_SPEC.md` |
+| D-082 | Lượt thưởng chia sẻ: bài hợp lệ **đầu tiên** trong ngày → +1 lượt mở quà; tối đa 1 lượt / ngày, dùng trong ngày (hết 23:59:59), không cộng dồn; quà thưởng dùng chung kho và quy tắc BR-013 → BR-017 (BR-015 vẫn 1 thẻ / người) | Confirmed | Chat 09/12/2026 – Q-01, Q-06 (CHG-021) | Bổ sung D-032 / BR-010 · rủi ro C-29 |
+| D-083 | Bài chia sẻ **luôn ẩn danh**: không ai thấy người viết, kể cả Super Admin; tài khoản chỉ dùng để xác thực khi trao lượt thưởng, không trả ra API hay trang quản trị | Confirmed | Chat 09/12/2026 – Q-03 (CHG-021) | Ngoại lệ của D-022 · rủi ro C-28 |
+| D-084 | **Không kiểm duyệt** bài chia sẻ: không duyệt trước, không ẩn bài, không báo cáo | Confirmed | Chat 09/12/2026 – Q-04 (CHG-021) | Theo tinh thần D-011 · rủi ro C-28 |
+| D-085 | Bài chia sẻ chỉ văn bản 5–300 ký tự; không sửa, không xóa sau khi gửi; người viết không chọn loại – hình vật trang trí do hệ thống chọn ngẫu nhiên (quả châu, ngôi sao, tất Giáng sinh đỏ, chuông, lá thư); cây hiện 154 bài mới nhất, mọi bài đọc được trong Bộ sưu tập | Confirmed | Chat 09/12/2026 – Q-02, Q-05 (CHG-021, mặc định Design được duyệt) | Trái tim đổi thành tất Giáng sinh theo PO |
+| D-086 | Gửi bài được từ 01 → 24/12 (giờ VN); từ 25/12 Quảng trường chỉ xem | Confirmed | Chat 09/12/2026 – Q-07 (CHG-021) | |
+| D-087 | Tạm thời: Ghế ký ức, Góc quà, quầy Ca cao nóng chỉ là trang trí (tắt chức năng, bỏ chữ / thư); cột chỉ đường ẩn; không có nút nổi "Viết lời chúc". Bộ sưu tập vào qua panel Địa điểm (desktop) / tab Điều ước (mobile) | Confirmed | Chat 09/12/2026 | Bật lại bằng cờ `OFF` / `HIDE` trong prototype |
+| D-088 | Số lượt mở quà cơ bản mỗi ngày cấu hình bằng `DAILY_DRAW_LIMIT` trong `.env` (1–10, mặc định 1); lượt thưởng chia sẻ là biến riêng `SHARE_BONUS_DRAWS_PER_DAY` (0–1, mặc định 1, 0 = tắt) cộng thêm. Mở bù ngày hôm trước: 1 lượt. Lượt không dùng không cộng dồn. Đổi giá trị cần khởi động lại server | Confirmed | Chat 09/12/2026 – duyệt CHG-022 | Bổ sung D-032 / BR-010 · kho quà tiêu hao theo số lượt (C-29) · **Rà soát khi gộp (CHG-023, 09/12):** code hiện **không có** mở bù ngày đã qua (D-053; `calendar.ts` báo `MISSED`) – chỉ có dung sai 10 giây quanh 00:00 (`MIDNIGHT_GRACE_MS`); câu "Mở bù ngày hôm trước: 1 lượt" cần PO xác nhận lại ý |
 | CR-001 | ~~Đổi D-007: Gift Pool → Secret Santa~~ | Rejected | Vòng 1 – Q3.1 | Từ chối ở Q9.1 → giữ Gift Pool |
 | CR-002 | Đổi D-004: bỏ Guest, bắt buộc tạo tài khoản | Approved | Vòng 1 – Q4.1 | Duyệt ở Q7.1 → D-027 |
 
@@ -96,6 +104,8 @@ Trạng thái: **Confirmed** = đã chốt · **Confirmed (ngầm định)** = c
 | C-8 | Không kiểm duyệt + admin không xem người gửi ẩn danh. | Rủi ro bạn chấp nhận (D-011, D-024). |
 | C-12 | Ai cũng tự đăng ký + Lịch có quà giá trị → một người tạo nhiều tài khoản. | Bạn chấp nhận rủi ro (D-051). |
 | C-15 | Máy chủ lỗi cả ngày + không mở bù → mọi người mất ngày đó. | Bạn chấp nhận mất (D-053); giảm rủi ro bằng NFR-005, NFR-007. |
+| C-28 | Bài chia sẻ công khai, ẩn danh tuyệt đối (kể cả Super Admin) và không kiểm duyệt → không có cách xử lý hay truy người viết nội dung không phù hợp. | Bạn chấp nhận rủi ro (D-083, D-084). Giảm nhẹ: nhắc trong form "đừng viết chi tiết giúp người khác đoán ra bạn"; môi trường nội bộ ~20 người. |
+| C-29 | Lượt thưởng (CHG-021) và số lượt cơ bản > 1 (CHG-022) làm kho quà tiêu hao nhanh hơn theo số lượt. | Bạn chấp nhận (D-082, D-088); BTC theo dõi tồn kho, hết kho thì rơi vào quà dự phòng (BR-016). |
 
 ## Đang chờ trả lời
 
@@ -106,6 +116,7 @@ Trạng thái: **Confirmed** = đã chốt · **Confirmed (ngầm định)** = c
 | C-20 | D-022 "chỉ bạn xem quà và điều ước" nhưng ý tưởng gốc có hint hộp quà và điều ước trên cây thông cho mọi người xem. | Tách nội dung công khai (ẩn danh) với thông tin ai viết: Q16.1, Q17.2 (Vòng 5) |
 | C-21 | Thư ẩn danh + không kiểm duyệt (D-011) + admin không xem người gửi (D-024) → người nhận không có cách xử lý tin nhắn khó chịu. | Q18.2 (Vòng 5) |
 | C-22 | "Ẩn danh 2 phía" chỉ có nghĩa khi hệ thống random người nhận. | Q18.1 (Vòng 5) |
+| C-30 | Quan hệ Quảng trường (Phase 2) với R2 cũ: "điều ước trên cây", góp quà vật lý, ghép quà 11:11. | Q-08 trong CHG-021 – chờ PO. |
 
 ## Vấn đề còn mở
 
@@ -117,4 +128,4 @@ Trạng thái: **Confirmed** = đã chốt · **Confirmed (ngầm định)** = c
 | C-24 | DB PGlite trong repo (`data/pglite`) còn tài khoản "Hien" có lượt mở quà ngày 08/12 (kèm câu trả lời) tạo lúc còn giả lập giờ; tới 08/12 thật tài khoản này sẽ thấy ô đã mở sẵn. (9 lượt tương tự của `minhanh`, `thuha` ngày 01/12 đã xóa.) Trên DB PostgreSQL của PO, "Hien" và "Test" đã bị xóa cứng (CHG-012) nên không còn vấn đề. | Chỉ cần xử lý nếu còn dùng DB PGlite trong repo: xóa hoặc giữ. |
 | C-25 | Chưa có lệnh nhập lại bản sao lưu JSON và lệnh chuyển dữ liệu PGlite → PostgreSQL (D-075). PO đã có bản `pg_dump` thủ công (`data/backup-20261203/db.sql`, CHG-013) nhưng chưa có quy trình khôi phục viết thành lệnh. | Viết lệnh khi quyết định cách chuyển / khôi phục. |
 | C-26 | Mốc go-live R1 trễ nhất 06/12 (D-026) đã qua. Chưa có thông tin về máy chủ sự kiện (máy PO chạy LAN `192.168.1.9:5180` theo CHG-001) và việc mở cho mọi người; `SIGNUP_OPEN` đang `false` (D-077). | BTC xác nhận máy chủ, IP, thời điểm mở cho mọi người (`tech/TECH_PLAN.md` mục 10). |
-| C-27 | **Repo lệch với tài liệu và môi trường thật của PO.** Tài liệu (`CLAUDE.md`, CHG-001, CHG-017, D-059) nói API 3101 + web 5180 + PostgreSQL local + `SIGNUP_OPEN=false`; nhưng trong repo (nhánh `develop` 5ec90ad): `.env` = `PORT=3100`, không có `DATABASE_URL` / `SIGNUP_OPEN` (→ PGlite, tạo tài khoản mở); `vite.config.ts` và `.claude/launch.json` = cổng 5173; `data/backup-20261203/` và `data/music/` không có trong repo. Nghĩa là clone repo về sẽ chạy cổng 3100 / 5173 với DB PGlite cũ (không có dữ liệu thật của PO). | **Đã quyết 09/12/2026 – giữ nguyên (D-080).** Không đổi cấu hình trong repo; chỉ ghi nhận lệch trong tài liệu. (Phương án đã loại: commit `vite.config.ts` / `launch.json` và `.env.example` ghi cổng 3101 / 5180 qua CHG-021.) Không commit mật khẩu / `DATABASE_URL` thật. |
+| C-27 | **Repo lệch với tài liệu và môi trường thật của PO.** Tài liệu (`CLAUDE.md`, CHG-001, CHG-017, D-059) nói API 3101 + web 5180 + PostgreSQL local + `SIGNUP_OPEN=false`; nhưng trong repo (nhánh `develop` 5ec90ad): `.env` = `PORT=3100`, không có `DATABASE_URL` / `SIGNUP_OPEN` (→ PGlite, tạo tài khoản mở); `vite.config.ts` và `.claude/launch.json` = cổng 5173; `data/backup-20261203/` và `data/music/` không có trong repo. Nghĩa là clone repo về sẽ chạy cổng 3100 / 5173 với DB PGlite cũ (không có dữ liệu thật của PO). | **Đã quyết 09/12/2026 – giữ nguyên (D-080).** Không đổi cấu hình trong repo; chỉ ghi nhận lệch trong tài liệu. (Phương án đã loại: commit `vite.config.ts` / `launch.json` và `.env.example` ghi cổng 3101 / 5180 qua một CR riêng.) Không commit mật khẩu / `DATABASE_URL` thật. |

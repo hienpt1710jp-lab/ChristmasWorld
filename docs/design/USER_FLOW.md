@@ -105,6 +105,17 @@ flowchart LR
 
 `Quản trị → SCR-010` → xem theo từng quà → SA thấy tên người trả lời, Admin không thấy (BR-024, AC-013).
 
+### UF-10 Chia sẻ ở Quảng trường và nhận lượt thưởng (mới – CHG-021)
+
+`SCR-004` tab / banner "Quảng trường" → `SCR-015` → đi tới Hòm thư (hoặc panel Địa điểm, chip "+1 lượt", Prompt cây) → `SCR-016` viết 5–300 ký tự → "Treo lên cây" → hoạt ảnh lá thư gấp lại, quả cầu sáng bay lên cây, vật trang trí xuất hiện → thẻ thành công:
+- Bài đầu tiên hôm nay: vé "+1 lượt mở quà hôm nay" → "Mở quà ở Lịch Advent" → `SCR-004` (CTA "Mở thêm 1 quà · lượt thưởng") → `OVL-001` → `SCR-005`.
+- Đã nhận trước đó: "đã nhận lượt thưởng hôm nay" → "Viết thêm lời chúc" hoặc "Ở lại ngắm cây".
+- Lỗi kiểm tra: báo ngay dưới ô chữ, không gửi. Lỗi mạng: giữ nội dung, "Thử lại".
+
+### UF-11 Đọc điều ước (mới – CHG-021)
+
+`SCR-015` → "Ngắm cây" (hoặc click vật trang trí) → hover / chạm vật trang trí → `DLG-010` (‹ › đọc tiếp) · hoặc `SCR-017` Bộ sưu tập → tìm / lọc → "Xem trên cây" → camera tới vật trang trí → `DLG-010`.
+
 ## 7. Quan hệ giữa các màn hình
 
 | Từ | Đến | Hành động | Ghi chú |
@@ -119,5 +130,10 @@ flowchart LR
 | SCR-009 | SCR-008 | Lưu · Hủy | Hủy khi có thay đổi → DLG-007 (P) |
 | SCR-012 | DLG-004 · DLG-005 · DLG-009 | Đặt lại mật khẩu · Cấp / thu quyền · Tắt / bật tài khoản | |
 | SCR-014 | SCR-004 hoặc SCR-001 | "Về trang chính" | P |
+| SCR-004 ↔ SCR-015 | — | Tab "Lịch Advent" / "Quảng trường"; banner chia sẻ | CHG-021 |
+| SCR-015 | SCR-016 | Hòm thư · chip "+1 lượt" · Prompt cây "Viết điều ước" · thẻ cây trống | Không có nút nổi riêng (D-087) |
+| SCR-016 | SCR-015 → SCR-004 | Gửi thành công → thẻ thành công → "Mở quà ở Lịch Advent" | Khi vừa nhận +1 lượt |
+| SCR-015 · SCR-017 | DLG-010 | Chạm vật trang trí · "Xem trên cây" | |
+| SCR-015 | SCR-017 | Panel Địa điểm "Bộ sưu tập điều ước" · tab "Điều ước" (mobile) | |
 
 Mọi màn đều có đường quay về Lịch; không có ngõ cụt.

@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| Phiên bản | 1.2 – 07/12/2026 (CHG-020; v1.0: bàn giao cho Claude Code 30/11/2026; bản dựng xong 01/12/2026) |
-| Nguồn | `R1_REQUIREMENTS.md` v1.2 · `R1_DESIGN_BRIEF.md` v1.0 · `DECISION_LOG.md` (D-001 → D-079) · các quyết định thiết kế DQ-01 → DQ-08 (D-061 → D-068); thay đổi sau bàn giao: CHG-001 → CHG-020 (`../CHANGE_REQUESTS.md`, `../SYSTEM_CHANGE_SPEC.md`) |
+| Phiên bản | 1.2 – 07/12/2026 (CHG-023; v1.0: bàn giao cho Claude Code 30/11/2026; bản dựng xong 01/12/2026) |
+| Nguồn | `R1_REQUIREMENTS.md` v1.2 · `R1_DESIGN_BRIEF.md` v1.0 · `DECISION_LOG.md` (D-001 → D-079) · các quyết định thiết kế DQ-01 → DQ-08 (D-061 → D-068); thay đổi sau bàn giao: CHG-001 → CHG-023 (`../CHANGE_REQUESTS.md`, `../SYSTEM_CHANGE_SPEC.md`) |
 | Canvas | Design artifact "Christmas World – R1 UI/UX": trang 2.1 Discovery · 2.2 Direction · 2.3 Wireframe · 2.4 UI · 2.6 Design System |
 | Go-live | ≤ 06/12/2026 – toàn bộ màn Must đã có UI |
 | Bản dựng | Đã code toàn bộ màn (01/12/2026). Đối chiếu trực quan và những chỗ khác spec: mục 7 và `DESIGN_VALIDATION_REPORT.md` mục 6 |

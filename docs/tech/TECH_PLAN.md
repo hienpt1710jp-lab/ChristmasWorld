@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Phiên bản | 1.2 – 07/12/2026 (CHG-020; v1.1: cập nhật theo bản dựng R1; v1.0: 30/11/2026) · đã đồng bộ với CHG-001 → CHG-019 (`../CHANGELOG.md`) |
+| Phiên bản | 1.2 – 07/12/2026 (CHG-023; v1.1: cập nhật theo bản dựng R1; v1.0: 30/11/2026) · đã đồng bộ với CHG-001 → CHG-019 (`../CHANGELOG.md`) |
 | Phạm vi | R1 (Tài khoản + Lịch + Admin quà online) → R2 (Cây giáng sinh + Gửi thư) → R3 (Ghép quà 11:11 ngày 25/12) → Phase 2 (Quả cầu ký ức) → Phase 3 (Time Capsule) |
 | Đầu vào | `R1_REQUIREMENTS.md` v1.2 · `DECISION_LOG.md` (D-001 → D-079) · bộ `design/` (A3 Đêm Advent, DQ-01 → DQ-08) |
 | Hướng dẫn build | [`BUILD_GUIDE.md`](BUILD_GUIDE.md) |
@@ -271,4 +271,4 @@ Hiện có **38 test** ở 4 file (`auth`, `calendar`, `admin`, `db`), chạy b�
 6. **Máy chủ sự kiện đã chạy chưa?** Mốc go-live 06/12 đã qua; trên máy dev không có thay đổi dữ liệu sau 01/12 (C-26).
 7. Lượt mở quà 08/12 của "Hien" chỉ còn trong DB PGlite của repo (DB PostgreSQL của PO đã xóa tài khoản này – CHG-012): xóa hay giữ nếu còn dùng DB repo (C-24).
 8. Có chuyển sang PostgreSQL server không (cần viết lệnh chuyển dữ liệu – C-25).
-9. Xác nhận D-070 / D-071 / D-072 (khác nhẹ so với đề xuất thiết kế) và xác nhận hồi tố CHG-001 → CHG-020 (D-076 → D-079).
+9. Xác nhận D-070 / D-071 / D-072 (khác nhẹ so với đề xuất thiết kế) và xác nhận hồi tố CHG-001 → CHG-023 (D-076 → D-079).

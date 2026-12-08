@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Phiên bản | 1.2 – 07/12/2026 (CHG-020; v1.1: 07/12/2026; v1.0: 01/12/2026) |
+| Phiên bản | 1.2 – 07/12/2026 (CHG-023; v1.1: 07/12/2026; v1.0: 01/12/2026) |
 | Áp dụng | Windows 10/11 (chính) · Linux / macOS (tương tự) |
 | Kiến trúc | Xem [`TECH_PLAN.md`](TECH_PLAN.md) |
 

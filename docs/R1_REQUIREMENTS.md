@@ -2,12 +2,12 @@
 
 | | |
 |---|---|
-| Phiên bản | **1.2 – Finalized**, cập nhật theo bản dựng, các quyết định thiết kế và CHG-001 → CHG-019 (CHG-020) |
-| Ngày | 07/12/2026 (v1.0: 30/11/2026) |
+| Phiên bản | **1.3 – Finalized**, cập nhật theo bản dựng, các quyết định thiết kế và CHG-001 → CHG-019 (CHG-023, v1.2) · thêm Phase 2 CHG-021 / CHG-022 (v1.3, đã duyệt, chưa code) |
+| Ngày | 09/12/2026 (v1.2: 07/12/2026 · v1.0: 30/11/2026) |
 | Phạm vi | Tài khoản · Màn hình Lịch · Admin quản lý quà online |
 | Go-live | Sớm nhất có thể, **trễ nhất 06/12/2026** (D-026) |
 | Trạng thái | Finalized · đã code xong 01/12/2026 – xem Phụ lục C |
-| Decision Log | [`DECISION_LOG.md`](DECISION_LOG.md) (D-001 → D-079) · Change Request: [`CHANGE_REQUESTS.md`](CHANGE_REQUESTS.md) · Đặc tả sau thay đổi: [`SYSTEM_CHANGE_SPEC.md`](SYSTEM_CHANGE_SPEC.md) |
+| Decision Log | [`DECISION_LOG.md`](DECISION_LOG.md) (D-001 → D-088) · Change Request: [`CHANGE_REQUESTS.md`](CHANGE_REQUESTS.md) · Đặc tả sau thay đổi: [`SYSTEM_CHANGE_SPEC.md`](SYSTEM_CHANGE_SPEC.md) |
 
 **Cách đọc:** cột *Nguồn* là mã quyết định trong Decision Log (D-054 = mục BA đề xuất đã được bạn duyệt). *Ưu tiên*: **M** = Must (bắt buộc có ngày go-live) · **S** = Should (được ra muộn vài ngày sau go-live nếu thiếu thời gian) · ❌ = Won't Have.
 
@@ -28,12 +28,17 @@
 - Thêm BR-009 (định dạng trường – tên đăng nhập **2 – 30 ký tự**, D-070) và BR-029 (ảnh quà, D-071); UC-005 E1 liệt kê trường bắt buộc theo loại quà (D-069).
 - Thêm AC-017 → AC-019, trạng thái "Đã trao" ở mục 8, Phụ lục C (trạng thái triển khai).
 
-**Thay đổi so với v1.1 (CHG-020, 07/12/2026)** – đồng bộ với CHG-001 → CHG-019 trên nhánh `develop` (đang chờ user xác nhận hồi tố; xem `CHANGE_REQUESTS.md`)
+**Thay đổi so với v1.1 (CHG-023, 07/12/2026)** – đồng bộ với CHG-001 → CHG-019 trên nhánh `develop` (đang chờ user xác nhận hồi tố; xem `CHANGE_REQUESTS.md`)
 
 - **Tài khoản:** đăng nhập = đăng ký, tên đăng nhập = tên hiển thị, hồ sơ tùy chọn, bỏ Đăng ký 3 bước và Onboarding (FR-001, FR-002, FR-003, FR-009, BR-003, BR-005, BR-008 bỏ, BR-009, UC-001, UC-002, UC-009; D-076). Tạm đóng tạo tài khoản mới – FR-033, D-077. Tắt / bật tài khoản (xóa mềm) thay cho "Won't Have: khóa / xóa tài khoản" – FR-007, BR-030, UC-010, D-078.
 - **Quà online:** 12 loại (thêm "Quà tặng"), câu đố có đáp án, bài hát phát mp3 trên web (FR-013, FR-015, FR-020, BR-029, BR-031, BR-032, UC-005, UC-007; D-079).
 - **Popup / nhạc:** POP-001 hiện trước đăng nhập; nhạc tự phát (FR-031, FR-032).
 - Thêm AC-020 → AC-023, trạng thái "Tài khoản" ở mục 8, EC-13; Phụ lục C cập nhật (38 test).
+
+**Thay đổi so với v1.2 (CHG-021 / CHG-022, 09/12/2026)** – Phase 2, đã duyệt, **chưa có code**
+
+- Quảng trường Giáng sinh + lượt thưởng chia sẻ (mục 4.4, 5.3, UC-011); số lượt mở quà mỗi ngày cấu hình bằng `DAILY_DRAW_LIMIT` (mục 5.4); BR-010, BR-018 sửa.
+- Số hiệu mới sau khi gộp với CHG-023: FR-034 → FR-040 · BR-033 → BR-043 · UC-011 · AC-024 → AC-031 · D-081 → D-088 · C-28 → C-30 (trước đó bản Design dùng FR-029…, BR-029…, AC-017…, UC-010, D-060…, C-24… – trùng với phần đã push).
 
 ---
 
@@ -143,6 +148,18 @@ Gửi thư / chat ẩn danh · Bầu trời sao · Cây giáng sinh (góp quà v
 | FR-032 | Nhạc nền mặc định bật, tự phát khi mở web (bị trình duyệt chặn thì phát ở tương tác đầu tiên), nút bật / tắt ở mọi màn, nhớ lựa chọn trên thiết bị. File nhạc do BTC thả vào `data/music/`; chưa có file thì ẩn nút | Participant | S | D-068 |
 | FR-033 | Tạm đóng / mở việc tạo tài khoản mới bằng biến môi trường `SIGNUP_OPEN` (`true` mặc định; `false` = tên chưa có bị từ chối `403 SIGNUP_CLOSED`, người đã có tài khoản vẫn đăng nhập). Đổi `.env` rồi khởi động lại API; `GET /api/auth/me` trả `signupOpen` để giao diện đổi nút và ghi chú | System | S | D-077 |
 
+### 4.4 Quảng trường Giáng sinh (Phase 2 – CHG-021)
+
+| ID | Requirement | Actor | Ưu tiên | Nguồn |
+|---|---|---|---|---|
+| FR-034 | Màn Quảng trường 2.5D: đi lại bằng click / chạm (tìm đường), phím W A S D / mũi tên trên máy tính, phím di chuyển tùy chọn trên điện thoại; địa điểm Cây thông chung và Hòm thư Giáng sinh; panel Địa điểm để đi nhanh | Participant | M | D-081 |
+| FR-035 | Gửi bài chia sẻ (lời chúc, điều ước, tâm sự, nội dung bất kỳ) ở Hòm thư; bài hoá thành vật trang trí trên cây với hoạt ảnh bay lên cây | Participant | M | D-081, D-085 |
+| FR-036 | Gửi bài hợp lệ đầu tiên trong ngày được +1 lượt mở quà; trạng thái thưởng hiện ở chip header, trong form và thẻ thành công | Participant / System | M | D-082 |
+| FR-037 | Chạm vật trang trí để đọc bài (nhãn "Ẩn danh", ngày giờ, xem bài trước / sau) | Participant | M | D-083 |
+| FR-038 | Bộ sưu tập điều ước: danh sách mới nhất / ngẫu nhiên, tìm (không dấu vẫn khớp), lọc theo dạng vật trang trí, "Xem trên cây" | Participant | S | D-085 |
+| FR-039 | Lịch cho mở thêm 1 quà bằng lượt thưởng trong ngày và hiển thị lượt thưởng còn lại | Participant | M | D-082 |
+| FR-040 | Lịch và thẻ quà hiển thị số lượt còn lại trong ngày, cho "Mở tiếp" khi còn lượt; ngày có nhiều quà xem lại được từng quà. Khi `DAILY_DRAW_LIMIT = 1` và chưa có lượt thưởng, giao diện giữ như R1 | Participant | M | D-088 |
+
 ## 5. Business Rules
 
 ### 5.1 Tài khoản
@@ -163,7 +180,7 @@ Gửi thư / chat ẩn danh · Bầu trời sao · Cây giáng sinh (góp quà v
 
 | ID | Rule | Nguồn |
 |---|---|---|
-| BR-010 | Mỗi tài khoản mở tối đa 1 quà / ngày. Kết quả cố định: refresh, đổi trình duyệt hay đổi thiết bị vẫn thấy đúng quà đó | D-032 |
+| BR-010 | Mỗi tài khoản mở tối đa **`DAILY_DRAW_LIMIT` quà / ngày (mặc định 1 – CHG-022, BR-041)**. Kết quả của từng lượt cố định: refresh, đổi trình duyệt hay đổi thiết bị vẫn thấy đúng quà đó. **Phase 2 (CHG-021):** cộng tối đa 1 lượt thưởng / ngày khi gửi bài chia sẻ hợp lệ đầu tiên trong ngày (BR-036) | D-032, D-082, D-088 |
 | BR-011 | Ngày tính theo giờ Việt Nam (UTC+7): ô mở lúc 00:00 và hết hạn lúc 23:59:59 cùng ngày | D-054 |
 | BR-012 | Chỉ mở được ô của hôm nay. Ô tương lai bị khóa. Ô đã qua mà chưa mở thành "Đã lỡ" – không có ngoại lệ, kể cả cuối tuần hay ngày máy chủ lỗi | D-033, D-045, D-053 |
 | BR-013 | Random chỉ chọn trong các quà đang hiện và còn số lượng | D-034 |
@@ -171,7 +188,7 @@ Gửi thư / chat ẩn danh · Bầu trời sao · Cây giáng sinh (góp quà v
 | BR-015 | Thẻ "làm theo ý mình": mỗi tài khoản trúng tối đa 1 thẻ; ai đã có thẻ thì thẻ bị loại khỏi random của người đó | D-035 |
 | BR-016 | Nếu không còn quà hợp lệ nào, hệ thống trả "Chúc may mắn lần sau" và báo cho admin | D-054 |
 | BR-017 | Mỗi quà có trọng số (số nguyên ≥ 1, mặc định 1). Xác suất trúng = trọng số của quà / tổng trọng số các quà còn hợp lệ với người đó lúc mở. Trang admin hiện % ước tính | D-047, D-054 |
-| BR-018 | Bấm mở cùng lúc từ 2 tab / 2 thiết bị vẫn chỉ tạo đúng 1 kết quả | D-054 |
+| BR-018 | Bấm mở cùng lúc từ 2 tab / 2 thiết bị vẫn chỉ tạo đúng 1 kết quả – áp dụng cho từng lượt, kể cả lượt thưởng (CHG-021) | D-054 |
 | BR-019 | Người trúng giữ nội dung quà tại thời điểm trúng; admin sửa quà sau đó không làm đổi quà đã trúng | D-054 |
 | BR-020 | Admin thường chỉ quản lý quà online; không xem được ai trúng gì, không xem quà vật lý và điều ước | D-022, D-041 |
 | BR-021 | Admin vẫn mở quà như người tham gia, dù biết nội dung kho quà | D-023 |
@@ -186,6 +203,27 @@ Gửi thư / chat ẩn danh · Bầu trời sao · Cây giáng sinh (góp quà v
 | BR-030 | Tắt tài khoản: chỉ Super Admin; không tắt được Super Admin hoặc chính mình; đăng nhập trả `403 ACCOUNT_DEACTIVATED`; mọi phiên của người đó bị xóa cùng lúc; lượt mở quà, mã đã gán, câu trả lời giữ nguyên; tên đăng nhập vẫn bị giữ; bật lại = dùng được ngay; mỗi lần tắt / bật ghi audit | D-078 |
 | BR-031 | Đáp án câu đố: admin nhập (tùy chọn). Người chơi chỉ thấy đáp án sau khi đã trả lời hoặc khi hết hạn trả lời (trước đó API trả `solution: null`); đáp án lưu trong bản chụp nội dung lúc trúng (BR-019). Sau khi thấy đáp án hiện câu chúc mừng "Dù đúng hay sai, chúc mừng bạn đã nhận được một tràng pháo tay" | D-079 |
 | BR-032 | Bài hát: admin dán URL hoặc tải file MP3 / OGG / M4A / WAV ≤ 20 MB (kiểm tra theo nội dung file, lưu `data/uploads/songs`). URL là file nhạc hoặc nằm trong `/uploads/songs/` → phát bằng trình phát trên web (nhạc nền tự tạm dừng); URL khác → nút "Nghe bài hát" mở tab mới | D-079 |
+
+### 5.3 Quảng trường & lượt thưởng (Phase 2 – CHG-021)
+
+| ID | Rule | Nguồn |
+|---|---|---|
+| BR-033 | Bài chia sẻ chỉ là văn bản, 5–300 ký tự (không tính khoảng trắng đầu / cuối); không sửa, không xóa sau khi gửi | D-085 |
+| BR-034 | Bài luôn ẩn danh: không ai thấy người viết, kể cả Super Admin; tài khoản người viết chỉ dùng để xác thực lượt thưởng, không hiển thị và không trả ra API / trang quản trị | D-083 |
+| BR-035 | Không kiểm duyệt bài: không duyệt trước, không ẩn, không báo cáo | D-084 |
+| BR-036 | Bài hợp lệ đầu tiên trong ngày (giờ VN) → +1 lượt mở quà; tối đa 1 lượt thưởng / ngày; bài sau vẫn lên cây nhưng không cộng lượt; lượt thưởng hết hạn 23:59:59 cùng ngày, không cộng dồn | D-082 |
+| BR-037 | Lượt thưởng mở ở Lịch, dùng chung kho và quy tắc BR-013 → BR-017 (BR-015: vẫn tối đa 1 thẻ "làm theo ý mình" / người) | D-082 |
+| BR-038 | Hình vật trang trí do hệ thống chọn ngẫu nhiên trong 5 dạng; cây hiện tối đa 154 bài mới nhất, mọi bài đọc được trong Bộ sưu tập | D-085 |
+| BR-039 | Gửi bài được từ 01 → 24/12 (giờ VN); từ 25/12 Quảng trường chỉ xem | D-086 |
+| BR-040 | Gửi trùng / 2 tab / mạng chập chờn: mỗi tài khoản chỉ được cộng tối đa 1 lượt thưởng mỗi ngày (idempotent) | D-082 |
+
+### 5.4 Số lượt mở quà mỗi ngày (CHG-022)
+
+| ID | Rule | Nguồn |
+|---|---|---|
+| BR-041 | Số lượt cơ bản / tài khoản / ngày = `DAILY_DRAW_LIMIT` trong `.env` (số nguyên 1–10, mặc định 1); lượt thưởng chia sẻ = `SHARE_BONUS_DRAWS_PER_DAY` (0–1, mặc định 1; 0 = tắt) cộng thêm. Tổng lượt hôm nay = lượt cơ bản + lượt thưởng đã nhận. Lượt cơ bản dùng trước, lượt thưởng sau | D-088 |
+| BR-042 | Lượt không dùng hết trong ngày không cộng dồn sang ngày sau; mở bù ngày hôm trước (nếu có) chỉ được 1 lượt | D-088 |
+| BR-043 | Đổi giá trị cấu hình cần khởi động lại server; chỉ áp dụng từ lúc đổi, không bù cho các ngày trước; kết quả đã mở luôn được giữ | D-088 |
 
 ## 6. Use Cases
 
@@ -266,6 +304,13 @@ Gửi thư / chat ẩn danh · Bầu trời sao · Cây giáng sinh (góp quà v
 - **Main flow:** chọn tài khoản → "Tắt tài khoản" (có hộp xác nhận) hoặc "Bật lại" → hệ thống áp dụng BR-030, ghi audit `user.deactivate` / `user.activate`. Tài khoản bị tắt hiển thị nhãn "Đã tắt", tên gạch ngang, ẩn nút cấp quyền Admin.
 - **Exception:** E1: chọn Super Admin hoặc chính mình → `400`; Admin thường gọi API → `403`.
 
+### UC-011 Chia sẻ ở Quảng trường và nhận lượt thưởng · M (Phase 2 – CHG-021)
+1. Người tham gia mở tab "Quảng trường" → đi tới Hòm thư (hoặc chọn Hòm thư trong panel Địa điểm / chip thưởng / Prompt của cây).
+2. Viết nội dung 5–300 ký tự → "Treo lên cây".
+3. Hệ thống lưu bài ẩn danh, chọn ngẫu nhiên hình vật trang trí, treo lên cây (hoạt ảnh).
+4. Nếu là bài hợp lệ đầu tiên hôm nay → +1 lượt mở quà, thẻ thành công có nút "Mở quà ở Lịch Advent"; nếu đã nhận → báo "đã nhận lượt thưởng hôm nay".
+- Ngoại lệ: nội dung trống / quá ngắn / quá dài → báo lỗi, không lưu; lỗi mạng → giữ nguyên nội dung, cho thử lại.
+
 ## 7. User Journey
 
 **Người tham gia**
@@ -310,7 +355,9 @@ Gửi thư / chat ẩn danh · Bầu trời sao · Cây giáng sinh (góp quà v
 | Danh sách tag | 17 tag cố định (Phụ lục A), dùng chung cho R1 – R3 |
 | Quà online | Loại (12 loại), tiêu đề, nội dung / link / ảnh / file nhạc, đáp án (câu đố), cách trao (với voucher / thẻ), số lượng (giới hạn / không), số đã phát, trọng số, trạng thái, người tạo |
 | Mã quà | Mã, thuộc quà nào, trạng thái, người được cấp, thời điểm cấp |
-| Kết quả mở quà | Tài khoản, ngày, quà trúng (bản lưu nội dung lúc trúng – BR-019), mã được cấp (nếu có), câu trả lời (nếu có), thời điểm mở, thời điểm trả lời, thời điểm và người đánh dấu "Đã trao" (FR-029). **Mỗi (tài khoản, ngày) chỉ có 1 kết quả** |
+| Kết quả mở quà | Tài khoản, ngày, quà trúng (bản lưu nội dung lúc trúng – BR-019), mã được cấp (nếu có), câu trả lời (nếu có), thời điểm mở, thời điểm trả lời, thời điểm và người đánh dấu "Đã trao" (FR-029). **Mỗi (tài khoản, ngày) có 1 kết quả; nhiều kết quả / ngày chỉ khi `DAILY_DRAW_LIMIT` > 1 hoặc có lượt thưởng (BR-010, BR-041 → BR-043; CHG-021 / CHG-022)** |
+| Bài chia sẻ (Phase 2) | Nội dung (5–300 ký tự), hình + màu vật trang trí, thời điểm gửi; tài khoản người viết chỉ dùng xác thực lượt thưởng – không hiển thị, không trả ra API / quản trị (BR-034) |
+| Lượt thưởng (Phase 2) | Tài khoản, ngày, đã nhận / đã dùng; kết quả mở quà gắn cờ "lượt thưởng" |
 | Cấu hình | Ngày bắt đầu lịch (trong DB) · `SIGNUP_OPEN` đóng / mở tạo tài khoản (biến môi trường `.env`, cần khởi động lại API) |
 | Nhật ký quản trị (DATA-01 · S) | Ai thêm / sửa / ẩn quà, ai đặt lại mật khẩu, ai cấp quyền, lúc nào (D-054) |
 
@@ -367,13 +414,20 @@ Gửi thư / chat ẩn danh · Bầu trời sao · Cây giáng sinh (góp quà v
 | AC-017 | Quà "trao tận tay" mà A đã trúng | Super Admin đánh dấu "Đã trao", sau đó bấm "Hoàn tác" | Dòng chuyển "Đã trao" và rời bộ lọc "Chưa trao"; Hoàn tác đưa về "Chưa trao"; admin thường không thấy trang này |
 | AC-018 | Quà X đã có người trúng, quà Y chưa ai trúng | Admin xóa X, rồi xóa Y | X bị từ chối (chỉ ẩn được); Y xóa được sau khi xác nhận |
 | AC-019 | Lịch đã bắt đầu từ 03/12 (hôm nay ≥ 03/12) | Super Admin đổi ngày bắt đầu | Bị từ chối: "Lịch đã bắt đầu từ 03/12 – không thể đổi." |
-
 | AC-020 | `SIGNUP_OPEN=false`, tên "Moi" chưa có | Nhập "Moi" + mật khẩu | `403 SIGNUP_CLOSED`, không tạo tài khoản; người đã có tài khoản vẫn đăng nhập được; `GET /api/auth/me` luôn trả `signupOpen` |
 | AC-021 | Super Admin tắt tài khoản B | B dùng cookie cũ, rồi đăng nhập lại | Cookie cũ `401`; đăng nhập `403 ACCOUNT_DEACTIVATED`; B vẫn nằm trong danh sách admin với `deactivatedAt`; lịch sử của B còn nguyên. Bật lại → B đăng nhập được. Tắt Super Admin / chính mình → `400`; Admin thường gọi → `403` |
 | AC-022 | Câu đố X có đáp án; A trúng X, chưa trả lời | A xem thẻ quà, rồi gửi câu trả lời | Trước khi trả lời API trả `solution: null`; sau khi trả lời (hoặc hết hạn) hiện đáp án + câu chúc mừng |
 | AC-023 | Admin tải file mp3 hợp lệ ≤ 20 MB cho quà "Bài hát" | Admin lưu quà; người chơi mở quà | Người chơi nghe bằng trình phát trên web; file sai định dạng (theo nội dung file) bị từ chối |
+| AC-024 | A chưa gửi bài hôm nay | A gửi bài hợp lệ ở Quảng trường | Bài lên cây; A được +1 lượt; Lịch cho mở thêm 1 quà hôm nay |
+| AC-025 | A đã nhận lượt thưởng hôm nay | A gửi bài thứ hai | Bài lên cây; không cộng lượt; thông báo "đã nhận lượt thưởng hôm nay" |
+| AC-026 | Có bài của A trên cây | Bất kỳ ai, kể cả Super Admin, xem cây / Bộ sưu tập / trang quản trị / API | Không thấy người viết, chỉ thấy "Ẩn danh" |
+| AC-027 | A nhập 3 ký tự hoặc 320 ký tự | Bấm "Treo lên cây" | Báo lỗi thân thiện; không lưu; không cộng lượt |
+| AC-028 | A chưa nhận thưởng, mở 2 tab | Gửi bài ở cả 2 tab cùng lúc | Cả 2 bài có thể lên cây nhưng A chỉ được +1 lượt |
+| AC-029 | `DAILY_DRAW_LIMIT=3`, A chưa mở hôm nay | A mở 3 lần | Có 3 kết quả cố định; lần thứ 4 báo "Hôm nay bạn đã mở hết lượt"; ô hôm nay hiện ×3 |
+| AC-030 | `DAILY_DRAW_LIMIT=2`, A đã nhận lượt thưởng | A mở hết lượt | Có tối đa 3 kết quả (2 cơ bản + 1 thưởng, thưởng ghi "Lượt thưởng") |
+| AC-031 | Không khai báo `DAILY_DRAW_LIMIT` | Chạy như R1 | Mỗi ngày 1 lượt; giao diện không đổi |
 
-AC-017 → AC-019 có test liên quan trong `tests/admin.test.ts` ("FR-024 / DQ-01", "DQ-02", "FR-028 / DQ-05"); AC-001, AC-002, AC-020, AC-021 trong `tests/auth.test.ts` ("Tạm đóng tạo tài khoản mới", "Tắt tài khoản (xóa mềm)"); AC-022 trong `tests/calendar.test.ts` ("Câu đố: đáp án chỉ hiện…"); AC-023 trong `tests/admin.test.ts` ("Bài hát: tải file mp3 lên…"). Chưa có test tự động cho giao diện nút "Hoàn tác" và nút Tắt / Bật tài khoản.
+AC-017 → AC-019 có test liên quan trong `tests/admin.test.ts` ("FR-024 / DQ-01", "DQ-02", "FR-028 / DQ-05"); AC-001, AC-002, AC-020, AC-021 trong `tests/auth.test.ts` ("Tạm đóng tạo tài khoản mới", "Tắt tài khoản (xóa mềm)"); AC-022 trong `tests/calendar.test.ts` ("Câu đố: đáp án chỉ hiện…"); AC-023 trong `tests/admin.test.ts` ("Bài hát: tải file mp3 lên…"). Chưa có test tự động cho giao diện nút "Hoàn tác" và nút Tắt / Bật tài khoản. AC-024 → AC-031 (CHG-021 / CHG-022) chưa có code và chưa có test.
 
 ## 13. Priority Matrix (D-056)
 

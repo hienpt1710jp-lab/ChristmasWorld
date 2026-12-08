@@ -104,26 +104,45 @@ Loại: **BR** Business Requirement/Rule · **UI** UI/UX · **TECH** Technical �
 - Đổi tên `SYSTEM_CHANGE_SPECIFICATION.md` → `SYSTEM_CHANGE_SPEC.md`; bổ sung nội dung, lý do, phạm vi từng đợt và danh mục màn hình đổi design.
 - Không đổi code, DB, API. Trạng thái CR: Approved, chờ xác nhận hoàn tất.
 
-## CHG-020 – Đồng bộ tài liệu gốc và phần design còn lại với bản dựng (tài liệu) · 07/12
+## CHG-020 – Vẽ lại thiết kế R1.1 trên canvas Design + HTML tham chiếu (UI) · 08/12
+- **Before:** thiết kế R1.1 chỉ có ảnh chụp bản chạy (`screens-r1.1/*.png`); canvas Design và HTML tham chiếu còn bản R1; thiếu thiết kế thẻ quà mới, admin 390, lỗi đăng nhập.
+- **After:** trang canvas "R1.1 · CHG-020" (22 artboard: SCR-001 đóng / mở tạo tài khoản + trạng thái, POP-001 trước đăng nhập, SCR-004 + Menu, SCR-007 Cài đặt tài khoản, thẻ quà Quà tặng / câu đố có đáp án / bài hát có trình phát, SCR-008, SCR-009 ×3 + 390, SCR-012 + 390, DLG-009 tắt / bật lại). Artboard cũ gắn "SUPERSEDED (R1.1)". Xuất 22 file `design/ui-reference/screens-r1.1/*.html`; cập nhật `ui-reference/README.md` (bảng file + 7 điểm lệch spec ↔ bản chạy), `SYSTEM_CHANGE_SPEC.md` §13.
+- **Ảnh hưởng:** chỉ tài liệu thiết kế; không đổi code, DB, API, spec.
+
+## CHG-021 – Phase 2: Quảng trường cây thông + lượt thưởng chia sẻ (BR/UI/DB/API) · 09/12
+- **Before:** mỗi tài khoản mở tối đa 1 quà / ngày; chưa có nơi viết / đọc chia sẻ công khai.
+- **After (tài liệu + thiết kế, đã duyệt 09/12):** màn Quảng trường 2.5D (SCR-015), form "Chia sẻ Giáng sinh của bạn" (SCR-016), thẻ đọc điều ước (DLG-010), Bộ sưu tập điều ước (SCR-017); bài luôn ẩn danh (kể cả Super Admin), không kiểm duyệt, 5–300 ký tự, vật trang trí ngẫu nhiên (quả châu, ngôi sao, tất Giáng sinh, chuông, lá thư); bài hợp lệ đầu tiên trong ngày được +1 lượt mở quà (tối đa 1 / ngày). Prototype `design/prototype/christmas-plaza.html`, spec `design/PLAZA_DESIGN_SPEC.md`, ảnh `design/ui-reference/screens-p2/`, canvas trang "Phase 2 · Quảng trường (CHG-021)".
+- **Tài liệu đã sửa:** `R1_REQUIREMENTS.md`, `DECISION_LOG.md` (D-081 → D-087), `SYSTEM_CHANGE_SPEC.md`, `design/*`.
+- **Chưa làm:** code (DB, API, web) – chờ dev triển khai theo spec.
+
+## CHG-022 – Số lượt mở quà mỗi ngày cấu hình trong `.env` (BR/TECH/DB/API/UI) · 09/12
+- **Before:** cứng 1 lượt / tài khoản / ngày (unique `daily_opens (user_id, day)`).
+- **After (tài liệu, đã duyệt 09/12):** `DAILY_DRAW_LIMIT` (mặc định 1) + `SHARE_BONUS_DRAWS_PER_DAY` (mặc định 1) cộng thêm; không cộng dồn; mở bù 1 lượt; đổi cần khởi động lại. Spec giao diện "Còn N lượt" / "Mở tiếp" trong `design/SCREEN_SPECIFICATION.md`.
+- **Chưa làm:** code – triển khai cùng CHG-021 trên branch `wish_plaza`.
+
+## CHG-023 – Đồng bộ tài liệu gốc và phần design còn lại với bản dựng (tài liệu) · 07/12
 - Review nhánh `develop` (`5ec90ad`, 66 file) và cập nhật **phần bị ảnh hưởng** của tài liệu gốc:
-  - `DECISION_LOG.md`: thêm D-060 → D-079 (D-057 → D-059 đã dùng cho CHG-017 / CHG-019 nên các quyết định ghi nhận ngày 07/12 đánh số từ D-060); ghi chú lại D-020, D-028, D-029, D-050 và D-051 (hai quyết định cuối: Superseded một phần); thêm C-24 → C-27; bổ sung chú giải trạng thái.
+  - `DECISION_LOG.md`: thêm D-060 → D-080 (D-057 → D-059 đã dùng cho CHG-017 / CHG-019 nên các quyết định ghi nhận ngày 07/12 đánh số từ D-060); ghi chú lại D-020, D-028, D-029, D-050 và D-051 (hai quyết định cuối: Superseded một phần); thêm C-24 → C-27; bổ sung chú giải trạng thái.
   - `R1_REQUIREMENTS.md` → v1.2: viết lại FR-001, 002, 003, 007, 009, 013, 015, 020, 031, 032; thêm FR-029 → FR-033; BR-003, 005, 008 (bỏ), 009, 029; thêm BR-030 → BR-032; UC-001, 002, 005, 007, 009, thêm UC-010; AC-001, 002, thêm AC-020 → AC-023; trạng thái "Tài khoản", EC-06, EC-13; Priority Matrix; Phụ lục C.
   - `tech/TECH_PLAN.md` → v1.2, `tech/BUILD_GUIDE.md` → v1.2, `tech/PROGRESS.md`, `README.md`: API đăng nhập = đăng ký, `SIGNUP_OPEN`, tắt / bật tài khoản, tải nhạc, migration 0001 / 0002, `seed-luck`, 38 test, rủi ro T-10 → T-12, mô tả lệch giữa repo và máy của PO (C-27).
   - `design/SCREEN_SPECIFICATION.md` → v1.2 (ghi chú bản dựng, deep link `/?day=dd`, ảnh GIF, ngày bắt đầu không chọn ngày đã qua + "Giờ máy chủ", nhạc ở `data/music`), `SITEMAP.md` → v1.2, `RESPONSIVE_SPECIFICATION.md`, `DESIGN_OVERVIEW.md` → v1.2, `DESIGN_VALIDATION_REPORT.md` (mục 6; đánh dấu phần SCR-002 / SCR-003 đã bỏ).
 - Kiểm tra: `npm run typecheck` sạch, `npm test` 38/38 qua (07/12, nhánh `develop`).
-- **Phát hiện C-27 – PO chọn "Giữ nguyên" (09/12/2026, D-080), không lập CHG-021:** `.env`, `vite.config.ts`, `.claude/launch.json` trong repo vẫn là cổng 3100 / 5173, PGlite, không có `SIGNUP_OPEN`; `data/backup-20261203/` và `data/music/` không nằm trong repo – lệch với `CLAUDE.md`, CHG-001, CHG-013, CHG-017.
+- **Phát hiện C-27 – PO chọn "Giữ nguyên" (09/12/2026, D-080), không lập CR đồng bộ cấu hình:** `.env`, `vite.config.ts`, `.claude/launch.json` trong repo vẫn là cổng 3100 / 5173, PGlite, không có `SIGNUP_OPEN`; `data/backup-20261203/` và `data/music/` không nằm trong repo – lệch với `CLAUDE.md`, CHG-001, CHG-013, CHG-017.
+- **Gộp 09/12/2026:** gộp thay đổi tài liệu / design của CHG-020 → CHG-022 (bản Design) vào cùng nhánh; đổi nhãn CHG-020 của mục này thành **CHG-023** (commit `abc72db` vẫn ghi nhãn cũ) và đánh số lại số hiệu Phase 2: FR-029 → FR-035 ⇒ FR-034 → FR-040 · BR-029 → BR-039 ⇒ BR-033 → BR-043 · AC-017 → AC-024 ⇒ AC-024 → AC-031 · UC-010 ⇒ UC-011 · D-060 → D-067 ⇒ D-081 → D-088 · C-24 → C-26 ⇒ C-28 → C-30.
 - Không đổi code, DB, API, cấu hình. Trạng thái CR: Approved (user yêu cầu trực tiếp 07/12), chờ xác nhận hoàn tất.
 
 ---
 
-## Tài liệu gốc – trạng thái đồng bộ (cập nhật 07/12/2026, CHG-020)
+## Tài liệu gốc – trạng thái đồng bộ (cập nhật 07/12/2026, CHG-023)
 
 | Tài liệu | Nội dung | Do thay đổi | Trạng thái |
 |---|---|---|---|
-| `DECISION_LOG.md` D-020, D-028/D-029, D-050, D-051 | Đăng ký riêng, bắt buộc hồ sơ, không có khóa tài khoản, danh sách loại quà | CHG-004, 006, 015, 016 | **Đã ghi chú (CHG-020)**; quyết định mới D-076 → D-079 |
-| `R1_REQUIREMENTS.md` | FR đăng ký / hồ sơ / người dùng; danh sách loại quà | CHG-004, 006, 016 | **Đã sửa (CHG-020, v1.2)** |
-| `tech/PROGRESS.md`, `TECH_PLAN.md`, `BUILD_GUIDE.md`, `README.md` | Cổng 3100/5173, Register/Onboarding, số test | CHG-001, 006 | **Đã sửa (CHG-020)**; cổng thật của PO ≠ cấu hình trong repo (C-27) – PO chọn giữ nguyên 09/12 (D-080) |
+| `DECISION_LOG.md` D-020, D-028/D-029, D-050, D-051 | Đăng ký riêng, bắt buộc hồ sơ, không có khóa tài khoản, danh sách loại quà | CHG-004, 006, 015, 016 | **Đã ghi chú (CHG-023)**; quyết định mới D-076 → D-079 |
+| `R1_REQUIREMENTS.md` | FR đăng ký / hồ sơ / người dùng; danh sách loại quà | CHG-004, 006, 016 | **Đã sửa (CHG-023, v1.2)** |
+| `tech/PROGRESS.md`, `TECH_PLAN.md`, `BUILD_GUIDE.md`, `README.md` | Cổng 3100/5173, Register/Onboarding, số test | CHG-001, 006 | **Đã sửa (CHG-023)**; cổng thật của PO ≠ cấu hình trong repo (C-27) – PO chọn giữ nguyên 09/12 (D-080) |
 | `design/DESIGN_DISCOVERY.md`, `R1_DESIGN_BRIEF.md` | Mô tả cũ của SCR-002/003, 11 loại quà (tài liệu lịch sử / đầu vào) | CHG-006, 004 | Giữ nguyên có chủ đích (lịch sử) |
-| `design/*` còn lại | — | CHG-002, 004–010, 015–016 | **Đã đồng bộ (CHG-019, CHG-020)** |
+| `design/*` còn lại | — | CHG-002, 004–010, 015–016 | **Đã đồng bộ (CHG-019, CHG-023)** |
+| `R1_REQUIREMENTS.md`, `DECISION_LOG.md`, `SYSTEM_CHANGE_SPEC.md`, `design/*` | Phase 2 Quảng trường | CHG-021 | **Đã cập nhật 09/12** |
+| `tech/TECH_PLAN.md`, `tech/PROGRESS.md` | Chưa có phần Quảng trường | CHG-021 | Chưa sửa – thuộc phần triển khai code |
 
-Chờ user xác nhận: CHG-020 → `Implemented`; xác nhận hồi tố CHG-001 → CHG-019. (C-27 đã chốt giữ nguyên ngày 09/12/2026 – D-080.)
+Chờ user xác nhận: CHG-023 → `Implemented`; xác nhận hồi tố CHG-001 → CHG-019. (C-27 đã chốt giữ nguyên ngày 09/12/2026 – D-080.)

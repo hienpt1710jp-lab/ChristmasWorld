@@ -2,6 +2,31 @@
 
 Bản HTML tĩnh xuất từ canvas Design (hướng A3 · Đêm Advent), dùng làm **tham chiếu giao diện** khi triển khai. Đọc cùng `../SCREEN_SPECIFICATION.md`, `../DESIGN_SYSTEM.md`, `../COMPONENT_SPECIFICATION.md`, `../RESPONSIVE_SPECIFICATION.md`.
 
+## Phase 2 – Quảng trường (CHG-021, duyệt 09/12/2026)
+
+Nguồn chuẩn là **prototype tương tác** `../prototype/christmas-plaza.html` (mở trực tiếp bằng trình duyệt; bảng "Trạng thái thiết kế" mở 16 trạng thái, hash `#s1` → `#s16`). Ảnh chụp từ prototype 09/12 trong **`screens-p2/`** (desktop 1440 × 900; mobile 390 × 844 chụp ở 2×). Spec: `../PLAZA_DESIGN_SPEC.md` và `../SCREEN_SPECIFICATION.md` (SCR-015, SCR-016, DLG-010, SCR-017).
+
+| File | Trạng thái | Màn |
+|---|---|---|
+| `P2-s01-1440.jpg` | 1 · Lần đầu vào | SCR-015 |
+| `P2-s02-1440.jpg` | 2 · Cây đầy điều ước (ngắm cây) | SCR-015 |
+| `P2-s03-1440.jpg` | 3 · Dạo bước desktop | SCR-015 |
+| `P2-s04-390.jpg` | 4 · Dạo bước mobile | SCR-015 |
+| `P2-s05-1440.jpg` | 5 · Đến gần cây thông | SCR-015 |
+| `P2-s06-1440.jpg` · `P2-s06-390.jpg` | 6 · Form chia sẻ | SCR-016 |
+| `P2-s07-1440.jpg` | 7 · Ẩn danh – giải thích | SCR-016 |
+| `P2-s08-1440.jpg` | 8 · Gửi thành công (+1 lượt) | SCR-016 |
+| `P2-s09-1440.jpg` | 9 · Vật trang trí bay lên cây | SCR-016 |
+| `P2-s10-1440.jpg` | 10 · Hover vật trang trí | DLG-010 |
+| `P2-s11-1440.jpg` | 11 · Đã chọn vật trang trí | DLG-010 |
+| `P2-s12-1440.jpg` · `P2-s12-390.jpg` | 12 · Đọc lời chúc | DLG-010 |
+| `P2-s13-1440.jpg` · `P2-s13-390.jpg` | 13 · Bộ sưu tập điều ước | SCR-017 |
+| `P2-s14-1440.jpg` | 14 · Đã nhận thưởng hôm nay | SCR-016 |
+| `P2-s15-1440.jpg` · `P2-s15-390.jpg` | 15 · Chưa có điều ước | SCR-015 |
+| `P2-s16-1440.jpg` | 16 · Lỗi tải | SCR-015 |
+
+Bản v1 (phương án A / B / C và luồng chia sẻ cũ trên canvas) đã bị thay – không dùng làm căn cứ.
+
 ## ⚠️ Cập nhật thiết kế 03/12/2026 (CHG-019) – đọc trước
 
 Thiết kế mới nhất nằm trong **`screens-r1.1/`** (ảnh PNG chụp từ bản chạy thật, phản ánh các thay đổi do PO yêu cầu trực tiếp; chưa vẽ lại trên canvas Design). Quy tắc: **spec thắng**, rồi tới `screens-r1.1/`, rồi mới tới các file HTML cũ; file cũ ghi **Superseded** không được dùng làm căn cứ triển khai. Nội dung, lý do và phạm vi từng đợt: `../../SYSTEM_CHANGE_SPEC.md`.
@@ -22,6 +47,37 @@ Thiết kế mới nhất nằm trong **`screens-r1.1/`** (ảnh PNG chụp từ
 | `UI-SCR-009-song-1440.png` | SCR-009 Bài hát: tải file nhạc + trình nghe thử | 009 |
 | `UI-SCR-012-1440.png` | SCR-012 Người dùng (nút Tắt tài khoản / Bật lại, badge "Đã tắt") | 016 |
 | `UI-DLG-009-deactivate-1440.png` · `UI-DLG-009-reactivate-1440.png` | DLG-009 Tắt / Bật lại tài khoản | 016 |
+
+### Thiết kế R1.1 vẽ lại trên canvas – `screens-r1.1/*.html` (CHG-020, 08/12/2026)
+
+Bản HTML vẽ lại theo `SCREEN_SPECIFICATION.md` v1.1 (canvas Design, trang **"R1.1 · CHG-020"**). Đặt cạnh ảnh PNG: **PNG = bản chạy thật 03/12, HTML = thiết kế chuẩn**. Thứ tự căn cứ: spec → HTML R1.1 → PNG → file cũ. Bổ sung các phần trước đây chưa có thiết kế: thẻ quà Quà tặng / câu đố sau khi trả lời / bài hát có trình phát, SCR-009 & SCR-012 bản 390, trạng thái lỗi đăng nhập, DLG-009.
+
+| File | Màn | Khung (px) |
+|---|---|---|
+| `screens-r1.1/R11-SCR-001-390.html` | SCR-001 · Đăng nhập (đóng tạo tài khoản – mặc định) · 390 | 390 × 844 |
+| `screens-r1.1/R11-SCR-001-390-open.html` | SCR-001 · Đăng nhập / Tạo tài khoản (đang mở) · 390 | 390 × 844 |
+| `screens-r1.1/R11-SCR-001-states.html` | SCR-001 · Trạng thái & lỗi · 390 | 390 × 1560 |
+| `screens-r1.1/R11-SCR-001-1440.html` | SCR-001 · Đăng nhập · 1440 | 1440 × 900 |
+| `screens-r1.1/R11-POP-001-390.html` | POP-001 · hiện trước đăng nhập · 390 | 390 × 844 |
+| `screens-r1.1/R11-POP-001-390-full.html` | POP-001 · 390 · toàn bộ nội dung khi cuộn | 390 × 1640 |
+| `screens-r1.1/R11-POP-001-1440.html` | POP-001 · hiện trước đăng nhập · 1440 | 1440 × 1000 |
+| `screens-r1.1/R11-SCR-004-390.html` | SCR-004 · Lịch – “Event đổi quà 25/12” · 390 | 390 × 844 |
+| `screens-r1.1/R11-SCR-004-1440.html` | SCR-004 · Lịch · 1440 | 1440 × 960 |
+| `screens-r1.1/R11-Menu-390.html` | Menu tài khoản – “Cài đặt tài khoản” · 390 | 390 × 844 |
+| `screens-r1.1/R11-SCR-007-390.html` | SCR-007 · Cài đặt tài khoản · 390 | 390 × 1760 |
+| `screens-r1.1/R11-SCR-005-types.html` | SCR-005 · Thẻ quà – biến thể mới | 1520 × 1000 |
+| `screens-r1.1/R11-SCR-005-390-riddle.html` | SCR-005 · Câu đố sau khi trả lời · 390 | 390 × 1000 |
+| `screens-r1.1/R11-SCR-008-1440.html` | SCR-008 · Kho quà – có loại “Quà tặng” · 1440 | 1440 × 900 |
+| `screens-r1.1/R11-SCR-009-present-1440.html` | SCR-009 · Sửa quà – Quà tặng · 1440 | 1440 × 1000 |
+| `screens-r1.1/R11-SCR-009-riddle-1440.html` | SCR-009 · Sửa quà – Câu đố có đáp án · 1440 | 1440 × 1000 |
+| `screens-r1.1/R11-SCR-009-song-1440.html` | SCR-009 · Sửa quà – Bài hát tải file · 1440 | 1440 × 1040 |
+| `screens-r1.1/R11-SCR-009-390.html` | SCR-009 · Sửa quà (câu đố) · 390 | 390 × 1240 |
+| `screens-r1.1/R11-SCR-012-1440.html` | SCR-012 · Người dùng – Tắt / Bật lại · 1440 | 1440 × 900 |
+| `screens-r1.1/R11-DLG-009-deactivate-1440.html` | DLG-009 · Tắt tài khoản (+ toast sau khi tắt) · 1440 | 1440 × 900 |
+| `screens-r1.1/R11-DLG-009-reactivate-1440.html` | DLG-009 · Bật lại tài khoản (+ toast) · 1440 | 1440 × 900 |
+| `screens-r1.1/R11-SCR-012-390.html` | SCR-012 · Người dùng · 390 (bảng → thẻ) | 390 × 844 |
+
+**Điểm lệch giữa spec và bản chạy (thiết kế đi theo spec, chờ user chốt):** (1) ô "Chưa đến" – app phủ lớp sáng, spec A3 là sương đêm tối; (2) câu pháo tay – app dùng emoji 👏, thiết kế dùng icon SVG; (3) SCR-001 mobile – sheet trắng của app không kéo tới đáy màn; (4) `UI-SCR-012-1440.png`, `UI-DLG-009-*.png` được liệt kê ở bảng trên nhưng **không có trong thư mục** → HTML R1.1 thay thế; (5) SCR-009 – "Số suất", bộ đếm ký tự, Trạng thái dạng nút có ở app nhưng chưa ghi trong spec; (6) POP-001 – emoji thỏ cuối mục "Quà tặng" bỏ theo quy ước DS; (7) chưa vẽ biến thể chữ ngày 25/12.
 
 ### File cũ đã bị thay thế (Superseded) – không dùng làm căn cứ
 

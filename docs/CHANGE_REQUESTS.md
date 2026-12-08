@@ -33,7 +33,10 @@ Trạng thái: `Proposed` → `Approved` → `Implemented` · hoặc `Rejected` 
 
 | ID | Tiêu đề | Trạng thái | Ghi chú |
 |---|---|---|---|
-| CHG-020 | Đồng bộ tài liệu gốc (Decision Log, Requirements, Tech, README) và phần design còn lại với bản dựng | **Approved** (đã triển khai, chờ xác nhận) | Xem chi tiết bên dưới |
+| CHG-023 | Đồng bộ tài liệu gốc (Decision Log, Requirements, Tech, README) và phần design còn lại với bản dựng develop | **Approved** (đã triển khai, chờ xác nhận) | Xem chi tiết bên dưới. Đổi số từ CHG-020 (trùng với CHG-020 vẽ lại canvas) – commit `abc72db` vẫn ghi nhãn cũ |
+| CHG-022 | Số lượt mở quà tối đa mỗi ngày cấu hình được trong `.env` (`DAILY_DRAW_LIMIT`) | **Approved** (09/12/2026) | Tài liệu đã cập nhật; code chưa triển khai (làm cùng CHG-021 trên branch `wish_plaza`) |
+| CHG-021 | Phase 2 – Quảng trường cây thông + viết chia sẻ được +1 lượt mở quà / ngày | **Approved** (09/12/2026) | Tài liệu nghiệp vụ + thiết kế đã cập nhật 09/12; code chưa triển khai (giao Claude Code). Còn mở Q-08 |
+| CHG-020 | Vẽ lại canvas Design + HTML tham chiếu theo thiết kế R1.1 | **Approved** (đã triển khai 08/12, chờ xác nhận) | Trang canvas "R1.1 · CHG-020" + 22 file `screens-r1.1/*.html` |
 | CHG-019 | Đồng bộ tài liệu thiết kế UI/UX | **Approved** (đã triển khai, chờ xác nhận) | Xem chi tiết bên dưới |
 | CHG-001 → CHG-018 | Các thay đổi 01–03/12/2026 (xem `CHANGELOG.md`) | **Chờ xác nhận hồi tố** | Triển khai theo yêu cầu trực tiếp của user trước khi có quy trình này; chưa có Change Request chi tiết. Khi user xác nhận sẽ chuyển sang `Implemented`. |
 
@@ -49,24 +52,121 @@ Trạng thái: `Proposed` → `Approved` → `Implemented` · hoặc `Rejected` 
 - Rủi ro: ảnh chụp là trạng thái app lúc 03/12; wireframe (`WF-*`) và HTML canvas cũ không được vẽ lại.
 - Hoàn tác: các file cũ được giữ nguyên, chỉ gắn nhãn Superseded.
 
-## CHG-020 – Đồng bộ tài liệu gốc và phần design còn lại với bản dựng
+## CHG-020 – Vẽ lại canvas Design và HTML tham chiếu theo thiết kế R1.1
+- Trạng thái: **Approved** (user duyệt 08/12/2026: "duyệt, vẽ lại thiết kế" – phương án A) | Ngày đề xuất: 08/12/2026 | Người yêu cầu: user (hỏi "đã cập nhật design mới từ repo chưa") · đề xuất bởi Claude (Design)
+- Loại: UI/UX Design (artifact thiết kế + tài liệu tham chiếu)
+- Lý do / yêu cầu: CHG-019 chỉ đồng bộ tài liệu chữ; thiết kế mới `ui-reference/screens-r1.1/` là **ảnh chụp bản chạy**, canvas Design chưa vẽ lại (SYSTEM_CHANGE_SPEC §13.1). Còn thiếu thiết kế cho: thẻ quà thật (Quà tặng, câu đố sau khi trả lời + đáp án, bài hát có trình phát), SCR-008/009/012 bản 390, lỗi form đăng nhập (§13.2); câu pháo tay đang dùng emoji, trái quy ước icon SVG (§13.6).
+- Before: canvas trang 2.3 / 2.4 còn thiết kế R1 (Đăng ký 3 bước, Hoàn thiện hồ sơ, Hồ sơ có tên hiển thị, 11 loại quà, POP-001 sau đăng nhập, không có Tắt tài khoản). `ui-reference/screens-r1.1/` chỉ có PNG.
+- After:
+  1. Canvas: thêm trang mới **"R1.1"**, vẽ lại theo `SCREEN_SPECIFICATION.md` v1.1 (spec thắng, ảnh PNG để đối chiếu): SCR-001 (đóng / mở tạo tài khoản, lỗi; 390 + 1440) · POP-001 trước đăng nhập (390, 390 cuộn, 1440) · SCR-004 chữ mới (390, 1440) · Menu "Cài đặt tài khoản" · SCR-007 Cài đặt tài khoản (390) · GiftCard biến thể mới: Quà tặng có ảnh, Câu đố trước / sau trả lời có đáp án, Bài hát có trình phát · SCR-008, SCR-009 (quà tặng / câu đố / bài hát), SCR-012 + DLG-009 (1440 + 390).
+  2. Trang canvas cũ giữ nguyên làm lịch sử; các artboard bị thay thế (SCR-002, SCR-003, …) gắn nhãn **Superseded**.
+  3. Xuất HTML tham chiếu vào `docs/design/ui-reference/screens-r1.1/*.html` (đặt cạnh PNG, PNG giữ nguyên) + cập nhật bảng trong `ui-reference/README.md`.
+  4. Câu pháo tay: thiết kế dùng icon SVG; việc sửa code cho khớp **tách thành CR riêng** nếu user muốn.
+- Ảnh hưởng – tài liệu: `design/ui-reference/README.md`, `SYSTEM_CHANGE_SPEC.md` §13 (đóng mục 1–2, 6 nếu duyệt), `CHANGELOG.md`. `SCREEN_SPECIFICATION.md` chỉ sửa nếu khi vẽ phát hiện mâu thuẫn spec ↔ bản chạy – sẽ báo user trước, không tự quyết.
+- Ảnh hưởng – chức năng / màn hình: không đổi chức năng; chỉ bổ sung / làm mới thiết kế các màn ở mục After.
+- Ảnh hưởng – kỹ thuật (code, DB, API, dữ liệu): **không**.
+- Impact Analysis & rủi ro: ảnh chụp và spec có thể lệch nhau → ghi danh sách điểm lệch để user chốt; tốn thời gian / token (≈ 20–25 artboard, sinh bằng generator có sẵn).
+- Phương án: (A – đề xuất) trang canvas mới "R1.1", giữ lịch sử · (B) sửa đè lên trang 2.4 – gọn hơn nhưng mất đối chiếu R1.
+- Xác nhận của user: Approved 08/12/2026 (chat). Chờ xác nhận hoàn tất → Implemented.
+- Kết quả triển khai (08/12/2026): canvas Design thêm trang **"R1.1 · CHG-020"** với 22 artboard; 20 artboard cũ ở trang 2.3 / 2.4 đổi tên "SUPERSEDED (R1.1) · …" (không xóa); xuất 22 file `docs/design/ui-reference/screens-r1.1/*.html`; cập nhật `ui-reference/README.md`, `SYSTEM_CHANGE_SPEC.md` §13, `CHANGELOG.md`. Không đổi code / DB / API / spec. **7 điểm lệch spec ↔ bản chạy** ghi ở `ui-reference/README.md` – chờ user chốt (có thể cần CR riêng để sửa code hoặc spec).
+- Kế hoạch kiểm thử / hoàn tác: user rà trực quan trên canvas và so với `screens-r1.1/*.png`; hoàn tác = xóa trang "R1.1" và các file `.html` mới, PNG và file cũ không bị đụng tới.
+
+## CHG-021 – Phase 2: Quảng trường cây thông + viết chia sẻ nhận thêm lượt mở quà
+- Trạng thái: **Approved** (09/12/2026) – tài liệu đã cập nhật, code chưa triển khai | Ngày đề xuất: 09/12/2026 | Người yêu cầu: user (PO) · phân tích & đề xuất bởi Claude (Design)
+- Loại: BR / UI / API / DB (+ TECH nếu chọn 3D)
+- Lý do / yêu cầu (nguyên văn ý PO): viết lời chúc / điều ước / tâm sự / nội dung bất kỳ → được cộng thêm 1 lượt quay số / ngày; thêm màn "Quảng trường" có cây thông Noel, các bài chia sẻ thành vật trang trí trên và quanh cây; đồng nhất design hiện tại; nếu được thì đi lại trong quảng trường kiểu 3D.
+- Before: mỗi tài khoản mở tối đa **1 quà / ngày** (BR-010, D-032, G-04, AC-003/004; dữ liệu "mỗi (tài khoản, ngày) chỉ 1 kết quả"). Chưa có nơi viết / đọc chia sẻ công khai. R2 cũ (Cây giáng sinh góp quà vật lý, điều ước, Gửi thư, Bầu trời sao – Vòng 5 chưa trả lời) chưa làm.
+- After (đề xuất – chờ chốt):
+  1. Màn mới **SCR-015 Quảng trường** + **SCR-016 Viết chia sẻ** (bottom sheet) + **DLG-010 Đọc chia sẻ**; điều hướng thêm tab "Quảng trường" (mobile: thanh tab Lịch · Quảng trường).
+  2. Bài chia sẻ: 4 loại → vật trang trí: Lời chúc = quả châu · Điều ước = ngôi sao · Tâm sự = đèn lồng · Chia sẻ = hộp quà.
+  3. Lượt thưởng: bài hợp lệ đầu tiên trong ngày → +1 lượt mở quà, dùng trong ngày; Lịch hiện "Mở thêm 1 quà · lượt thưởng"; một ngày có thể có 2 kết quả (chính + thưởng).
+  4. Quản trị: ẩn bài không phù hợp; Super Admin thấy người viết.
+- Câu hỏi cần PO chốt (đề xuất mặc định trong ngoặc):
+  - Q-01 Lượt thưởng tối đa mỗi ngày? (1 lượt, không cộng dồn, hết hạn 23:59:59)
+  - Q-02 Điều kiện bài hợp lệ? (20–500 ký tự, chỉ văn bản; không cần duyệt trước)
+  - Q-03 Hiện tên người viết? (người viết tự chọn hiện tên hoặc "Ẩn danh"; SA luôn biết) – liên quan D-022, C-20, C-23
+  - Q-04 Kiểm duyệt? (không duyệt trước theo D-011, nhưng Admin / SA ẩn được bài) – liên quan C-21
+  - Q-05 Người viết sửa / xóa bài? (không sửa; được xóa; lượt đã nhận không thu hồi)
+  - Q-06 Quà thưởng dùng chung kho và quy tắc random? (có – BR-013 → BR-017, BR-015 vẫn 1 thẻ / người)
+  - Q-07 Thời gian: viết được đến khi nào; sau 25/12? (lượt thưởng đến 24/12; sau 25/12 chỉ xem)
+  - Q-08 Quan hệ với R2 cũ: tính năng này thay phần "điều ước trên cây" của R2? Phần góp quà vật lý / ghép quà 11:11 còn làm không (POP-001 đang nói bốc thăm trực tiếp)?
+- Phương án giao diện Quảng trường (canvas trang "Phase 2 · Quảng trường (đề xuất)"):
+  - **A – 2D minh họa**: SVG / CSS, kéo – phóng; nhẹ nhất; ~2–3 ngày.
+  - **B – 2.5D có nhân vật đi lại** (cuộn ngang, chạm để đi): Canvas 2D / PixiJS; ~4–5 ngày.
+  - **C – 3D** (three.js / react-three-fiber, low-poly dựng bằng code): C1 xoay / phóng quanh cây ~5–7 ngày · C2 đi bộ tự do (joystick / WASD) ~8–12 ngày; bắt buộc có chế độ 2D dự phòng.
+  - **Đề xuất của Design:** làm 2 bước dùng chung dữ liệu / API – Bước 1: luồng viết + lượt thưởng + Quảng trường A (để mọi người viết sớm); Bước 2: nâng lên C1, giữ A làm chế độ dự phòng / trợ năng. C2 chỉ khi còn thời gian sau 20/12.
+- Ảnh hưởng – tài liệu: `R1_REQUIREMENTS.md` (BR-010, G-04, AC-003/004, mục 9 dữ liệu), `DECISION_LOG.md` (D-032 và quyết định mới), `design/*` (SITEMAP, USER_FLOW, SCREEN_SPECIFICATION thêm SCR-015/016, DLG-010; COMPONENT_SPECIFICATION thêm Ornament, PlazaScene, ShareComposer, BonusDrawBadge; RESPONSIVE), `tech/TECH_PLAN.md`.
+- Ảnh hưởng – chức năng / màn hình: SCR-004 Lịch (lượt thưởng, thanh tab), SCR-005 / 006 (2 thẻ quà trong 1 ngày), SCR-008 / 011 (quà thưởng trong thống kê), menu, quản trị bài chia sẻ (màn mới cho Admin / SA).
+- Ảnh hưởng – kỹ thuật: bảng mới `posts` (loại, nội dung, ẩn danh, trạng thái ẩn, thời điểm); bảng kết quả mở quà cho phép 2 kết quả / (tài khoản, ngày) với cờ `is_bonus` + ràng buộc idempotent riêng; API viết / đọc / ẩn bài, lấy lượt thưởng; nếu chọn C: thêm three.js đóng gói offline, kiểm thử hiệu năng điện thoại tầm trung.
+- Impact Analysis & rủi ro: đổi luật cốt lõi "1 quà / ngày" → kho quà tiêu hao nhanh gấp tối đa 2 lần (cần BTC bổ sung quà, xem CHG-011); người dùng có thể viết cho có để lấy lượt (giảm bằng độ dài tối thiểu + 1 lượt / ngày); nội dung công khai không kiểm duyệt (C-21); 3D có rủi ro tiến độ (còn 16 ngày tới 25/12) và hiệu năng / pin.
+- Phương án thay thế: không cộng lượt mà tặng "vật phẩm trang trí" / huy hiệu (giữ BR-010); hoặc lượt thưởng chỉ 1 lần trong cả mùa.
+- **Cập nhật 09/12/2026 – câu trả lời PO + thiết kế 2.5D (vẫn Proposed):**
+  - Q-01 → **tối đa +1 lượt / ngày** (bài hợp lệ đầu tiên trong ngày).
+  - Q-03 → **luôn ẩn danh**: không ai thấy người viết, kể cả Super Admin; tài khoản chỉ dùng để xác thực khi trao lượt thưởng (không trả ra API / trang quản trị). Thay đổi so với D-022 (SA thấy tất cả) – cần ghi quyết định mới vào DECISION_LOG khi duyệt.
+  - Q-04 → **không kiểm duyệt** (không duyệt, không ẩn bài, không báo cáo) – chấp nhận rủi ro C-21. Bỏ mục 4 "Quản trị: ẩn bài" ở phần After.
+  - Hướng giao diện: PO gửi brief "Premium 2.5D Immersive Christmas Plaza" → chọn **2.5D isometric** (làng Giáng sinh, đi lại bằng click / chạm, WASD tùy chọn), thay cho A / B / C. Bản đề xuất A / B / C cũ trên canvas coi là v1 (PO nhận xét "hơi xấu").
+  - Bỏ chọn loại bài (4 chip): hình vật trang trí do hệ thống chọn ngẫu nhiên trong 5 dạng (quả châu, ngôi sao, trái tim, chuông, lá thư).
+  - Mặc định Design đề xuất (chờ PO xác nhận): Q-02 5–300 ký tự; Q-05 không sửa / không xóa; Q-07 viết được 01 → 24/12, lượt thưởng hết hạn 23:59:59 cùng ngày; cây hiện 154 bài mới nhất, bài cũ hơn đọc trong Bộ sưu tập.
+  - Điểm brief khác thực tế đã xử lý: lựa chọn hiện tên / trạng thái private-rejected-reported (bỏ theo Q-03, Q-04); stack Laravel + Inertia (repo dùng React + Vite, Node TS, Drizzle + PostgreSQL – thiết kế chỉ cần SVG + CSS + Canvas, không cần three.js); microcopy tiếng Anh (giữ tiếng Việt theo NFR-006); ảnh tham chiếu làng Giáng sinh không nhận được.
+  - Màn hình đề xuất: SCR-015 Quảng trường · SCR-016 Chia sẻ (Letter) · DLG-010 Đọc điều ước (Gift tag) · SCR-017 Bộ sưu tập điều ước · banner trên SCR-004.
+  - Chỉnh theo PO (09/12): giữ hình Ghế ký ức, Góc quà, quầy Ca cao nóng nhưng bỏ chức năng (ẩn thư trên ghế, bỏ chữ "Góc quà" và "Ca cao nóng"); tạm ẩn cột chỉ đường; đổi trái tim → tất Giáng sinh; bỏ nút nổi "Viết lời chúc" (vào form qua Hòm thư, chip thưởng, Prompt cây); Bộ sưu tập vào qua panel Địa điểm / tab Điều ước.
+  - Chỉnh theo PO (09/12): ghế ở vị trí Ghế ký ức xoay 180° (lưng ghế quay ra ngoài, mặt ghế hướng về cây).
+  - Sản phẩm thiết kế: `design/prototype/christmas-plaza.html` (prototype tương tác, 16 trạng thái, desktop + mobile) · `design/PLAZA_DESIGN_SPEC.md` (spec + handoff).
+- Xác nhận của user: **Approved 09/12/2026** (chat: "oke, duyệt") – duyệt kèm các mặc định Design (Q-02 5–300 ký tự, Q-05 không sửa / xóa, Q-06 dùng chung kho và quy tắc random, Q-07 viết 01 → 24/12, lượt thưởng hết hạn 23:59:59). Còn mở: Q-08 (quan hệ với R2 cũ – C-30).
+- Đã cập nhật (09/12): `R1_REQUIREMENTS.md` (BR-010, BR-018, FR-034 → FR-039, BR-033 → BR-040, UC-011, AC-024 → AC-028, mục 9), `DECISION_LOG.md` (D-081 → D-087, C-28 → C-30), `SYSTEM_CHANGE_SPEC.md` (§3.9, §11, §12), `CHANGELOG.md`, `design/SCREEN_SPECIFICATION.md` (SCR-015/016/017, DLG-010, SCR-004 bổ sung), `SITEMAP.md`, `USER_FLOW.md` (UF-10, UF-11), `COMPONENT_SPECIFICATION.md` (§4), `RESPONSIVE_SPECIFICATION.md` (§5), `DESIGN_SYSTEM.md` (§6), `design/ui-reference/README.md` + `screens-p2/` (20 ảnh), canvas Design trang "Phase 2 · Quảng trường (CHG-021)".
+- Chưa làm: code (DB `posts` / lượt thưởng, API, màn web) và `tech/TECH_PLAN.md`, `tech/PROGRESS.md` – phần của dev.
+- Kế hoạch kiểm thử / hoàn tác: test idempotent lượt thưởng (2 tab), đổi ngày lúc 00:00, kho hết khi mở quà thưởng; tắt lượt thưởng bằng `SHARE_BONUS_DRAWS_PER_DAY=0` (CHG-022) nếu có sự cố.
+- **Rà soát khi gộp (CHG-023, 09/12/2026) – chờ PO / dev chốt trước khi code** (không sửa nội dung đã duyệt ở trên):
+  1. *Số hiệu đã đổi khi gộp vào `develop`* (trùng với CHG-023 đã push): FR-029 → FR-035 ⇒ FR-034 → FR-040 · BR-029 → BR-039 ⇒ BR-033 → BR-043 · AC-017 → AC-024 ⇒ AC-024 → AC-031 · UC-010 ⇒ UC-011 · D-060 → D-067 ⇒ D-081 → D-088 · C-24 → C-26 ⇒ C-28 → C-30. Nội dung CR này ở trên đã dùng số mới.
+  2. *Bảng dữ liệu:* dòng "Ảnh hưởng – kỹ thuật" (bảng `posts` có cột ẩn danh / trạng thái ẩn / loại) đã cũ so với Q-03, Q-04 và việc bỏ chip loại; căn cứ để code là mục 9 `R1_REQUIREMENTS.md` (đã sửa).
+  3. *Cờ lượt thưởng:* CR này nói cột `is_bonus` trên `daily_opens`, CHG-022 nói cột `draw_no` + unique `(user_id, day, draw_no)`. Hai thiết kế khác nhau cho cùng một bảng – cần chốt một (đề xuất: chỉ dùng `draw_no`).
+  4. *Mức ẩn danh (D-083):* để chặn trùng lượt thưởng vẫn phải lưu được ai đã nhận thưởng; `server/lib/backup.ts` hiện xuất mọi bảng (`users`, `daily_opens`, …) ra JSON mỗi 03:00. Cần chốt "ẩn danh" là chỉ ở giao diện / API hay cả trong DB và file backup (nếu cả backup: không lưu người viết trong `posts`, tách bảng lượt thưởng và loại khỏi backup).
+
+## CHG-022 – Số lượt mở quà tối đa mỗi ngày cấu hình được trong `.env`
+- Trạng thái: **Approved** (09/12/2026) – tài liệu đã cập nhật, code chưa triển khai | Ngày đề xuất: 09/12/2026 | Người yêu cầu: user (PO) · phân tích: Claude (Design)
+- Loại: BR / TECH / DB / API / UI
+- Lý do / yêu cầu (ý PO): "số lượt bốc quà tối đa trong ngày có thể set được trong file config hoặc env".
+- Before: cứng 1 lượt / tài khoản / ngày – `daily_opens` có unique index `daily_opens_user_day_uq (user_id, day)`; `gift-engine.ts` trả lại kết quả cũ khi đã mở (`alreadyOpened`); `calendar.ts` gom kết quả theo ngày (`openedMap`, `todayOpened`); `server/config.ts` chưa có biến giới hạn.
+- After (đề xuất):
+  1. Biến mới trong `.env` (schema zod ở `server/config.ts`): `DAILY_DRAW_LIMIT` – số nguyên 1–10, mặc định **1** (không khai báo thì hành vi giữ y như hiện tại). Đọc lúc khởi động server; đổi giá trị cần khởi động lại. Ghi vào `.env.example`.
+  2. Nếu CHG-021 được duyệt: thêm `SHARE_BONUS_DRAWS_PER_DAY` (0–1, mặc định 1; 0 = tắt thưởng chia sẻ). Tổng lượt trong ngày = `DAILY_DRAW_LIMIT` + lượt thưởng đã nhận.
+  3. DB: thêm cột `draw_no` vào `daily_opens`, đổi unique thành `(user_id, day, draw_no)`, migration Drizzle (dữ liệu cũ `draw_no = 1`). Mở quà trong transaction: đếm lượt đã mở trong ngày, còn lượt thì chèn `draw_no` kế tiếp; unique index chặn bấm đúp / 2 tab.
+  4. API: lịch trả thêm `drawLimitToday`, `drawsUsedToday`, `drawsLeftToday` và danh sách kết quả mỗi ngày; mở quà trả `drawNo`, `drawsLeftToday`; hết lượt trả lỗi thân thiện mã `DAILY_LIMIT_REACHED`.
+  5. UI (Design vẽ sau khi duyệt): ô "Hôm nay" hiện "Còn N lượt" khi còn nhiều hơn 1; màn kết quả có nút "Mở tiếp · còn N lượt"; ô ngày mở nhiều quà có huy hiệu "×2"; Hồ sơ / thống kê liệt kê nhiều quà một ngày; câu đố gắn theo từng lượt. Khi `DAILY_DRAW_LIMIT=1` giao diện không đổi.
+- Câu hỏi PO (mặc định đề xuất trong ngoặc):
+  - Q-22.1 Giới hạn là lượt cơ bản, lượt thưởng chia sẻ (CHG-021) cộng thêm ngoài giới hạn? (có – 2 biến riêng)
+  - Q-22.2 Mở bù ngày hôm trước (grace) được mấy lượt? (1 lượt như hiện tại)
+  - Q-22.3 Lượt chưa dùng có cộng dồn sang hôm sau? (không)
+  - Q-22.4 Cần đổi giới hạn khi đang chạy mà không khởi động lại? (không – dùng `.env`; nếu cần thì làm CR riêng: bảng settings + màn quản trị)
+- Ảnh hưởng – tài liệu: `R1_REQUIREMENTS.md` (BR-010, G-04, AC-003/004, mục dữ liệu), `DECISION_LOG.md` (D-032 + quyết định mới), `SYSTEM_CHANGE_SPEC.md`, `design/SCREEN_SPECIFICATION.md` (SCR-004/005/006/008/011), `.env.example`, hướng dẫn triển khai.
+- Ảnh hưởng – kỹ thuật: `server/config.ts`, `server/db/schema.ts` + migration trong `drizzle/`, `server/modules/gift-engine.ts`, `server/modules/calendar.ts`, thống kê quản trị (`admin-gifts.ts`, `admin-other.ts`), kiểu dữ liệu trong `shared/`, màn Lịch + kết quả trong `web/`, tests.
+- Impact Analysis & rủi ro: kho quà tiêu hao nhanh gấp N lần (cộng thêm lượt thưởng nếu có CHG-021) – BTC cần đủ quà, khi hết kho sẽ rơi vào quà dự phòng; tăng giới hạn giữa mùa chỉ áp dụng từ lúc đổi (người mở các ngày trước không được bù); migration đổi unique index – backup trước khi chạy.
+- Phương án thay thế: giữ cứng 1 lượt; hoặc đặt giới hạn trong bảng settings + màn Admin cho Super Admin đổi không cần khởi động lại.
+- Xác nhận của user: **Approved 09/12/2026** (chat: "duyệt CHG-022") – theo các mặc định: Q-22.1 hai biến riêng (lượt cơ bản + lượt thưởng chia sẻ); Q-22.2 mở bù ngày hôm trước chỉ 1 lượt; Q-22.3 không cộng dồn; Q-22.4 đặt trong `.env`, đổi giá trị cần khởi động lại.
+- Ghi chú kết hợp CHG-021: `SHARE_BONUS_DRAWS_PER_DAY=0` thay cho cờ tắt `SHARE_BONUS_ENABLED=false` nêu trong kế hoạch hoàn tác của CHG-021 (chỉ dùng một biến).
+- Đã cập nhật (09/12): `R1_REQUIREMENTS.md` (BR-010, BR-041 → BR-043, FR-040, AC-029 → AC-031), `DECISION_LOG.md` (D-088), `SYSTEM_CHANGE_SPEC.md` (§3.10), `CHANGELOG.md`, `design/SCREEN_SPECIFICATION.md` (mục "Nhiều lượt mở quà / ngày – CHG-022").
+- Kế hoạch kiểm thử / hoàn tác: hồi quy với giới hạn 1 (phải giống hiện tại); giới hạn 2, 3; bấm đúp / 2 tab; qua 00:00 giờ VN (`FAKE_NOW`); hết kho giữa lượt; hoàn tác = đặt `DAILY_DRAW_LIMIT=1` (kết quả đã mở vẫn giữ).
+- **Rà soát khi gộp (CHG-023, 09/12/2026) – chờ PO chốt:** Q-22.2 ghi "mở bù ngày hôm trước (grace) 1 lượt như hiện tại", nhưng code **không có mở bù**: `calendar.ts` báo `MISSED` "ô … không mở bù được" (D-053); thứ duy nhất có là dung sai 10 giây quanh 00:00 (`MIDNIGHT_GRACE_MS`). Đề nghị sửa Q-22.2 thành "không mở bù; giữ dung sai 10 giây" (D-088 đã ghi chú). Số hiệu đã đổi khi gộp: FR-029 → FR-035 ⇒ FR-034 → FR-040 · BR-029 → BR-039 ⇒ BR-033 → BR-043 · AC-017 → AC-024 ⇒ AC-024 → AC-031 · UC-010 ⇒ UC-011 · D-060 → D-067 ⇒ D-081 → D-088 · C-24 → C-26 ⇒ C-28 → C-30.
+
+## CHG-023 – Đồng bộ tài liệu gốc và phần design còn lại với bản dựng
 - Trạng thái: **Approved** (user yêu cầu trực tiếp 07/12/2026: "check lại thay đổi trong branch develop và update tài liệu, design") · Triển khai xong phần tài liệu, **chờ user xác nhận hoàn tất** trước khi chuyển `Implemented`.
 - Loại: BR / UI / TECH (chỉ tài liệu)
 - Lý do: sau CHG-001 → CHG-019, `DECISION_LOG.md`, `R1_REQUIREMENTS.md`, `tech/*` và `README.md` còn mô tả đăng ký 3 bước, cổng 3100 / 5173, 11 loại quà, 33 test; đồng thời nhiều chỗ bản dựng đã khác spec 1.0 mà chưa ghi lại (FR-029 → FR-032, quy tắc ảnh GIF, ngày bắt đầu lịch, giờ thật, DB trong git).
 - Before: `SYSTEM_CHANGE_SPEC.md` mục 10 liệt kê các tài liệu gốc còn mâu thuẫn "chờ duyệt".
 - After:
-  - `DECISION_LOG.md`: D-060 → D-079 (D-057 → D-059 đã dùng cho CHG-017 / CHG-019); ghi chú lại D-020, D-028, D-029, D-050, D-051; thêm C-24 → C-27 (C-27 = repo lệch môi trường thật của PO).
+  - `DECISION_LOG.md`: D-060 → D-080 (D-057 → D-059 đã dùng cho CHG-017 / CHG-019); ghi chú lại D-020, D-028, D-029, D-050, D-051; thêm C-24 → C-27 (C-27 = repo lệch môi trường thật của PO).
   - `R1_REQUIREMENTS.md` v1.2: FR đăng nhập / hồ sơ / người dùng, 12 loại quà, FR-029 → FR-032, BR-009, BR-028, BR-029, UC, AC.
   - `tech/TECH_PLAN.md`, `BUILD_GUIDE.md`, `PROGRESS.md`, `README.md`: API đăng nhập, `SIGNUP_OPEN`, migration 0001 / 0002, `seed-luck`, 38 test, quy tắc cổng 3101 / 5180 và PostgreSQL local so với mặc định trong repo, Change Management.
   - `design/*`: chỉ bổ sung phần CHG-019 chưa có (ghi chú bản dựng, deep link `/?day=dd`, GIF, ngày bắt đầu không chọn được ngày đã qua, khối "Giờ máy chủ", nhạc ở `data/music`); không vẽ lại ảnh.
 - Ảnh hưởng – tài liệu: các file trên. **Không đổi code, DB, API, cấu hình.**
 - Ảnh hưởng – chức năng / màn hình / kỹ thuật: không.
 - Impact Analysis & rủi ro:
-  - Tài liệu ghi cổng 3101 / 5180 và PostgreSQL local là môi trường của PO, nhưng repo vẫn mặc định 3100 / 5173 / PGlite (**C-27**) – tài liệu ghi rõ cả hai, không sửa cấu hình (đổi cấu hình cần CR riêng; `CLAUDE.md` cấm đổi cổng). **PO chọn "Giữ nguyên" 09/12/2026 (D-080)** → không lập CHG-021, C-27 đóng.
+  - Tài liệu ghi cổng 3101 / 5180 và PostgreSQL local là môi trường của PO, nhưng repo vẫn mặc định 3100 / 5173 / PGlite (**C-27**) – tài liệu ghi rõ cả hai, không sửa cấu hình (đổi cấu hình cần CR riêng; `CLAUDE.md` cấm đổi cổng). **PO chọn "Giữ nguyên" 09/12/2026 (D-080)** → không lập CR, C-27 đóng.
   - Các quyết định D-070 → D-072 và D-076 → D-079 ở trạng thái *Implemented – chờ xác nhận*: nếu user không đồng ý thì phải sửa lại cả code và tài liệu.
 - Phương án thay thế: chỉ ghi chú vào `SYSTEM_CHANGE_SPEC.md` mà không sửa tài liệu gốc (bị loại vì gốc vẫn mâu thuẫn).
-- Hoàn tác: `git revert` commit tài liệu; bản gốc trước CHG-020 ở commit `5ec90ad`.
+- Hoàn tác: `git revert` commit tài liệu; bản gốc trước CHG-023 ở commit `5ec90ad`.
+- **Gộp với CHG-021 / CHG-022 (09/12/2026):** CR này lập 07/12 với nhãn CHG-020 (commit `abc72db` vẫn ghi nhãn đó) nhưng trùng số với "CHG-020 vẽ lại canvas" của bản Design → **đổi thành CHG-023** (PO duyệt đổi số CHG của bản này). Các số hiệu phần Phase 2 cũng được đánh số lại cho nối tiếp: FR-029 → FR-035 ⇒ FR-034 → FR-040 · BR-029 → BR-039 ⇒ BR-033 → BR-043 · AC-017 → AC-024 ⇒ AC-024 → AC-031 · UC-010 ⇒ UC-011 · D-060 → D-067 ⇒ D-081 → D-088 · C-24 → C-26 ⇒ C-28 → C-30.
 
 **CHG-014** đã gỡ (đổi nhạc nền không ghi log) – số này **không dùng lại**.
 
-Số CHG kế tiếp: **CHG-021**.
+Số CHG kế tiếp: **CHG-024**.

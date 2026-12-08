@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Phiên bản | 1.0 – 30/11/2026 · component chi tiết: `COMPONENT_SPECIFICATION.md` |
+| Phiên bản | 1.1 – 09/12/2026 (CHG-021: §6 Quảng trường) · 1.0 – 30/11/2026 · component chi tiết: `COMPONENT_SPECIFICATION.md` |
 | Hướng | A3 · Đêm Advent = nền đêm của Hướng A + ô lịch minh họa của Hướng A2 (chốt 30/11) |
 | Canvas | Trang **2.4 UI · 2.6 Design System** → artboard `DS-Foundations` |
 | Nguyên tắc | Người tham gia: nền tối, giàu không khí Giáng sinh · Quản trị: nền sáng, tối giản, cùng token |
@@ -84,3 +84,29 @@ Cả 3 font hỗ trợ tiếng Việt (Caveat Brush chỉ dùng cho chữ số).
 | Countdown | 4 "quả châu" Ngày · Giờ · Phút · Giây | Đến 11:11 25/12, theo giờ máy chủ (DQ-04) |
 
 Dialog / bottom sheet, điều hướng, bảng, stepper, upload ảnh, empty state: xem `COMPONENT_SPECIFICATION.md`.
+
+## 6. Bổ sung Phase 2 – Quảng trường (CHG-021)
+
+Giữ nguyên token A3; thêm token cho cảnh và vật liệu. Màu chủ đạo vẫn là đêm navy lạnh, mọi nguồn sáng vàng ấm.
+
+| Token | Giá trị | Dùng cho |
+|---|---|---|
+| pine-500 / 700 / 900 | #2F8F5D / #1D6C47 / #0A3124 | Lá thông (gradient sáng trái → tối phải) |
+| snow-ground | #F6EAD3 → #DDE5EE → #AFC1D7 → #6F87A8 | Nền tuyết radial (ấm gần cây, lạnh ở xa) |
+| cobble | #25385A vữa · #46597F đá · #7A90B6 viền sáng | Đá lát isometric |
+| window-warm | #FFE9AE → #F4A43A | Cửa sổ, quầy, đèn lồng |
+| glow-warm | #FFF0C4 → #FFC95E 50% → trong suốt | Quầng đèn, vũng sáng trên tuyết |
+| paper | #FBF4E4 (khối phụ #EFE3C8) | Lá thư, thẻ đọc, thẻ Bộ sưu tập |
+| airmail | sọc 135°: red-500 14 · #FFFDF7 10 · noel-700 14 · #FFFDF7 10 | Viền form chia sẻ |
+| wood | #8A5A3B → #5A3723 | Ghế, quầy, hàng rào |
+| ornament-red / gold / ice / silver | gradient radial từ #FFB8B8 / #FFF6CF / #F2FAFF / #FFFFFF | Quả châu; tất Giáng sinh dùng ornament-red + cổ #F7FAFD |
+
+| Motion | Giá trị | Dùng cho |
+|---|---|---|
+| plaza-walk | 3.3 ô / giây, nhún 2.4 px | Nhân vật |
+| plaza-camera | nội suy k ≈ 4 / giây (ngắm cây 5) | Camera bám nhân vật |
+| twinkle | đổi 1 trong 3 nhóm đèn mỗi 650 ms | Dây đèn cây, nhà, quầy, header |
+| letter-fold | 420 ms ease-in (scale 0.25, xoay −8°) | Lá thư khi gửi |
+| wish-flight | 1.050 ms Bézier + vệt tia sáng | Quả cầu bay lên cây |
+| ornament-pop | 700 ms `cubic-bezier(.2,1.6,.4,1)` + 16 tia + vòng lan 900 ms | Vật trang trí mới |
+| reduce-motion | tắt bay / pop / nhấp nháy / tuyết rơi; camera chuyển thẳng | `prefers-reduced-motion` |

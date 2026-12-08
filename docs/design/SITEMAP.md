@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Phiên bản | 1.2 – 07/12/2026 (CHG-020: route đã dựng đúng như mục 5.2) · 1.1 – 03/12/2026 (CHG-019) · gốc 1.0 – 30/11/2026 (tách từ `DESIGN_DISCOVERY.md` v0.3) |
+| Phiên bản | 1.2 – 07/12/2026 (CHG-023: route đã dựng đúng như mục 5.2) · 1.1 – 03/12/2026 (CHG-019) · gốc 1.0 – 30/11/2026 (tách từ `DESIGN_DISCOVERY.md` v0.3) |
 | Canvas | Trang **2.1 Discovery** |
 
 ## 5. Sitemap
@@ -20,7 +20,11 @@ Christmas World (web LAN)
 │   │   ├── SCR-006 Xem lại quà  [M – DQ-06]
 │   │   ├── DLG-002 Thông báo ô: Chưa đến / Đã lỡ
 │   │   └── DLG-003 Ngày Giáng sinh (25/12)
-│   └── SCR-007 Cài đặt tài khoản: hồ sơ tùy chọn · đặt lại mật khẩu  [S]
+│   ├── SCR-007 Cài đặt tài khoản: hồ sơ tùy chọn · đặt lại mật khẩu  [S]
+│   └── SCR-015 Quảng trường Giáng sinh  [Phase 2 – CHG-021]
+│       ├── SCR-016 Chia sẻ Giáng sinh của bạn (lá thư)
+│       ├── DLG-010 Đọc điều ước (thẻ treo)
+│       └── SCR-017 Bộ sưu tập điều ước
 ├── Quản trị – Admin + Super Admin
 │   ├── SCR-008 Kho quà  [trang đầu khu Quản trị]
 │   │   ├── SCR-009 Thêm / sửa quà
@@ -32,7 +36,7 @@ Christmas World (web LAN)
 │   └── SCR-013 Cài đặt – ngày bắt đầu lịch
 └── Khác
     ├── SCR-014 Trang lỗi chung  [P]
-    └── (R2+) Cây giáng sinh · Gửi thư · Ghép quà 25/12 – chừa chỗ trong điều hướng
+    └── (R2+) Cây giáng sinh · Gửi thư · Ghép quà 25/12 – chừa chỗ trong điều hướng  (quan hệ với Quảng trường: chờ PO – C-30)
 ```
 
 Bản trực quan: trang **2.1 Discovery** trên canvas Design.
@@ -44,6 +48,8 @@ Bản trực quan: trang **2.1 Discovery** trên canvas Design.
 | Người tham gia | Thanh trên cùng: logo + avatar; avatar mở bottom sheet (Cài đặt tài khoản · Quản trị · Thể lệ đổi quà · Đăng xuất). R1 chỉ có 1 khu vực nên **không dùng bottom tab bar**; khi R2 thêm Cây giáng sinh / Thư sẽ chuyển thành tab bar 3 mục | Như điện thoại, menu dạng dropdown | Header ngang, menu avatar dạng dropdown; chừa chỗ cho mục điều hướng R2 |
 | Quản trị | Thanh trên + nút mở drawer điều hướng; bảng chuyển thành danh sách thẻ | Drawer hoặc tab ngang | Sidebar trái cố định + nội dung; "← Về Lịch" ở đầu sidebar |
 
+**Phase 2 (CHG-021):** thêm tab **Quảng trường** – desktop: tab ở header ("Lịch Advent" · "Quảng trường"); mobile: thanh tab dưới ("Lịch Advent" · "Quảng trường" · "Điều ước").
+
 ### 5.2 Route (đã dựng đúng như bảng này)
 
 | Route | Màn |
@@ -51,6 +57,7 @@ Bản trực quan: trang **2.1 Discovery** trên canvas Design.
 | `/login` | SCR-001 (đăng nhập + tạo tài khoản). `/register` và `/onboarding` **không còn** |
 | `/` | SCR-004 (SCR-005 / SCR-006 mở dạng overlay, có thể deep link `/?day=08`) |
 | `/profile` | SCR-007 (Cài đặt tài khoản) |
+| `/plaza` | SCR-015 (SCR-016 / DLG-010 / SCR-017 mở dạng overlay; deep link `/plaza?wish=<id>` – P) |
 | `/admin/gifts` · `/admin/gifts/new` · `/admin/gifts/:id` | SCR-008 · SCR-009 |
 | `/admin/answers` · `/admin/winners` · `/admin/users` · `/admin/settings` | SCR-010 · SCR-011 · SCR-012 · SCR-013 |
 
@@ -60,4 +67,4 @@ Bản trực quan: trang **2.1 Discovery** trên canvas Design.
 - DLG-008 Xác nhận xóa quà dưới SCR-008 (DQ-02).
 - SCR-011 có cột / bộ lọc "Đã trao" (DQ-01).
 - Menu avatar (UI-Menu) là bottom sheet trên mobile, dropdown trên desktop.
-- Khu Quản trị dưới 1280 px dùng thanh trên + drawer (không dùng "tab ngang" ở bảng 5.1) – CHG-020.
+- Khu Quản trị dưới 1280 px dùng thanh trên + drawer (không dùng "tab ngang" ở bảng 5.1) – CHG-023.

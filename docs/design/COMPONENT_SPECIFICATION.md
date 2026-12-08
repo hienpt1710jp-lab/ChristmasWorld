@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Phiên bản | 1.1 – 03/12/2026 (CHG-019) · gốc 1.0 – 30/11/2026 |
+| Phiên bản | 1.2 – 09/12/2026 (CHG-021: §4 Quảng trường) · 1.1 – 03/12/2026 (CHG-019) · gốc 1.0 – 30/11/2026 |
 | Token | `DESIGN_SYSTEM.md` (tên token in `nghiêng-dạng-code`) |
 | Canvas | Trang 2.4 → artboard `DS-Foundations` |
 
@@ -61,3 +61,26 @@ Quy tắc chung: vùng bấm ≥ 44 × 44 px · focus thấy rõ (viền 2 px `-
 | **AudioUploadField** (mới – CHG-009) | Dùng ở SCR-009 loại Bài hát: Button secondary "Tải file nhạc lên" / "Đổi file nhạc" (loading khi đang tải) + `<audio controls>` nghe thử + helper "MP3, OGG, M4A hoặc WAV, tối đa 20 MB. Người chơi nghe ngay trên web." + lỗi "File nhạc phải là MP3, OGG, M4A hoặc WAV và nhỏ hơn 20 MB." |
 | **SolutionField** (mới – CHG-008) | Dùng ở SCR-009 loại Câu đố: textarea "Đáp án (chỉ hiện cho người chơi sau khi họ trả lời)", ≤ 500 ký tự, đếm ký tự, không bắt buộc |
 | **DeliveredCheckbox** | Checkbox 22 px trong vùng bấm 44; tick → toast + "Hoàn tác" 5 s |
+
+## 4. Quảng trường (Phase 2 – CHG-021)
+
+Chi tiết hình học, camera, timing: `PLAZA_DESIGN_SPEC.md`. Nguồn chuẩn: `prototype/christmas-plaza.html`.
+
+| Component | Spec |
+|---|---|
+| **PlazaScene** | Một SVG isometric (`x' = (x − y)·48`, `y' = (x + y)·24 − z`), sắp lớp theo `x + y`; camera = CSS transform trên phần tử SVG; lớp bầu trời (parallax 0.03), tuyết Canvas 3 lớp, tiền cảnh cành thông mờ 2 góc, vignette |
+| **IsoProp** | House (tường + cửa sổ ấm + mái tuyết + dây đèn), Stall, Lamp, Pine, Mailbox, Bench, GiftBox, Snowman. Đèn nhấp nháy theo 3 nhóm, đổi nhóm mỗi 650 ms |
+| **Avatar** | Nhân vật mũ Noel, khăn đỏ, áo xanh noel; bóng; nhún + vung chân khi đi; quay mặt theo hướng; nhãn "Bạn" kích thước cố định |
+| **LocationLabel** | Pill navy 92% + viền vàng, icon tròn vàng + tên 14/700; kích thước cố định khi zoom; hover / đến gần: phóng 1.08 |
+| **PlacesPanel / QuickTravelChips** | Desktop: card 268 (tiêu đề + số điều ước, dòng địa điểm 54 px, gợi ý phím). Mobile: chip 40 px cuộn ngang trên thanh tab; chip đang ở gần nền vàng |
+| **ProximityPrompt** | Card navy viền vàng 45%, icon 52 vàng, tiêu đề 18/700, mô tả 14.5, 2 nút (ghost + gold), gợi ý phím "E" (desktop) |
+| **FocusBar** | Pill trên cùng giữa: icon mắt vàng · "Cây thông chung · n điều ước · nhấn vào một vật trang trí để đọc" · "Rời cây" |
+| **Ornament** | 5 dạng ~16 px: quả châu (đỏ / vàng / xanh băng / bạc), ngôi sao vàng, **tất Giáng sinh đỏ cổ trắng có nhánh nhựa ruồi**, chuông vàng nơ đỏ, lá thư dấu sáp. Trạng thái: default · hover (1.5×, quầng) · selected (1.65×, vòng sáng lan, vật khác mờ 42%) · new (quầng nhấp nháy) · pop (0 → 1, 700 ms) |
+| **GiftTag (DLG-010)** | Giấy kem #FBF4E4, cắt góc trái (hoặc phải khi lật), lỗ xỏ viền vàng, dây vàng 2.2 px nối vật trang trí; mobile: bottom sheet bo 20 |
+| **ShareLetter (SCR-016)** | Viền sọc hàng không 12 px, giấy kem, tem + dấu bưu điện, tiêu đề Dancing Script 40 đỏ 700, textarea dòng kẻ 32 px, khối ẩn danh nền #EFE3C8, nút chính đỏ |
+| **BonusChip** | Header 42 px: chưa nhận = viền vàng + chấm đỏ; đã nhận = viền băng nhạt + chữ băng |
+| **BonusTicket** | Vé vàng gradient, khuyết 2 bên, "+1" 36/700 + gạch đứt, xuất hiện bật (600 ms) |
+| **SuccessCard** | Desktop: card 380 góc phải trên; mobile: sheet dưới; icon vật trang trí 60 trong quầng, tiêu đề script 32 |
+| **WishCollection / WishCard** | Panel 430 (desktop) / sheet (mobile); thẻ giấy kem: icon tròn navy 40, nội dung 15.5, "Ẩn danh · ngày giờ", "Xem trên cây" đỏ |
+| **DPad** | 3 × 3 lưới nút 46 px; nút bật / tắt tròn 48 (icon joystick); giữ để đi |
+| **PlazaLoading / PlazaError** | Nền radial navy; ngôi sao quay chậm, "Christmas World" script 44, thanh % vàng; lỗi: đèn lồng tắt, tiêu đề script, 2 nút, mã lỗi 13 px |

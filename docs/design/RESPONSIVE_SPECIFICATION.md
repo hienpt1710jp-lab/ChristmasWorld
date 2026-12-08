@@ -52,7 +52,24 @@ Cảnh minh họa (núi, đồi tuyết, dây đèn) là SVG co giãn theo chi�
 - Ảnh meme: `max-width: 100%`, tối đa cao 360 (mobile) / 420 (desktop).
 - Dùng container query cho CalendarGrid và GiftCard để dùng lại trong modal / trang.
 
-## 5. Ghi chú bản dựng (07/12/2026)
+## 5. Quảng trường (Phase 2 – CHG-021)
+
+Chuyển bố cục theo **bề rộng của app** (< 720 px = mobile), không theo màn hình thiết bị.
+
+| Phần | < 720 (xs 360 · sm 390) | ≥ 720 (md 768 · lg 1280 · xl 1440) |
+|---|---|---|
+| Header | 64 px: logo 26 · chip thưởng chỉ icon + "+1" / "Đã nhận" · nút nhạc | 78 px: logo 32 · tab "Lịch Advent / Quảng trường" · chip đầy đủ · nhạc · avatar |
+| Zoom cảnh | `clamp(0.5, vw / 620, 0.72)`; nhân vật ở 62% chiều cao | `clamp(0.62, vh / 980, 1.05)`; nhân vật ở 72% |
+| Ngắm cây | zoom ≈ (vw − 16) / 430 | zoom ≤ 1.32, theo (vh − 200) / 560 |
+| Điều hướng | Chip đi nhanh + thanh tab 72 (Lịch Advent · Quảng trường · Điều ước) + nút D-pad | Panel Địa điểm 268 góc trái dưới + gợi ý phím |
+| Prompt | Card trên chip, lề 10 | Card 500 giữa đáy |
+| SCR-016 | Toàn màn, nút cố định đáy | Modal 580 |
+| DLG-010 | Bottom sheet | Thẻ treo 340 cạnh vật trang trí |
+| SCR-017 | Sheet từ dưới, cách đỉnh 64 | Panel phải 430 |
+| Thẻ thành công | Sheet trên thanh tab | Card 380 góc phải trên |
+| Tiền cảnh / tuyết | Cành thông scale 0.5 · ≤ 240 bông | Scale theo vh/900 · ≤ 240 bông |
+
+## 6. Ghi chú bản dựng (07/12/2026)
 
 - **Quản trị:** dưới 1280 px dùng thanh trên + drawer (không làm rail icon 72 ở 768 – 1279, đây là phương án "drawer" của bảng mục 3); từ 1280 px sidebar cố định 260.
 - **Điểm đổi 768:** menu tài khoản và popup POP-001 đổi từ bottom sheet sang dropdown / modal tại 768 px (Đăng ký 3 bước không còn – CHG-006).

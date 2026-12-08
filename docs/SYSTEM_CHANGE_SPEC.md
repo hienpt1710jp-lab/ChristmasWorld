@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| Phiên bản | 1.2 (07/12/2026 – CHG-020: tài liệu gốc đã đồng bộ, thêm vấn đề C-27; 1.1: 03/12/2026, CHG-019) |
-| Ngày | 03/12/2026 (cập nhật 07/12/2026) |
-| Phạm vi | Toàn bộ thay đổi kể từ sau khi khởi tạo dự án (R1, 01/12/2026): **CHG-001 → CHG-019** (không có CHG-014) |
+| Phiên bản | 1.3 (09/12/2026 – gộp Phase 2 CHG-021 / CHG-022 và design CHG-020) · 1.2 (07/12/2026 – CHG-023: tài liệu gốc đã đồng bộ, thêm vấn đề C-27) · 1.1: 03/12/2026, CHG-019 |
+| Ngày | 03/12/2026 (cập nhật 09/12/2026) |
+| Phạm vi | Toàn bộ thay đổi kể từ sau khi khởi tạo dự án (R1, 01/12/2026): **CHG-001 → CHG-023** (không có CHG-014); CHG-020 = vẽ lại design R1.1, CHG-021 / CHG-022 = Phase 2 (mục 3.9, 3.10; đã duyệt, chưa code), CHG-023 = đồng bộ tài liệu gốc |
 | Nguồn | `CHANGELOG.md` (nhật ký), `CHANGE_REQUESTS.md` (quy trình), `DECISION_LOG.md` (quyết định) |
 | Trạng thái | **Bản nháp chờ user xác nhận.** Các thay đổi đã được triển khai theo yêu cầu trực tiếp (hồi tố), chưa chuyển `Implemented`. |
 
@@ -106,6 +106,19 @@ Tài liệu này mô tả **hệ thống sau thay đổi** (To-Be hiện hành) 
 
 ---
 
+### 3.9 Quảng trường Giáng sinh & lượt thưởng chia sẻ (CHG-021 – đã duyệt 09/12, chưa code)
+- **Nghiệp vụ:** BR-033 → BR-040, FR-034 → FR-039 (`R1_REQUIREMENTS.md`); quyết định D-081 → D-087. BR-010 bổ sung: + tối đa 1 lượt thưởng / ngày.
+- **Màn hình:** SCR-015 Quảng trường · SCR-016 Chia sẻ · DLG-010 Đọc điều ước · SCR-017 Bộ sưu tập · bổ sung SCR-004 (banner + lượt thưởng). Chi tiết: `design/PLAZA_DESIGN_SPEC.md`, prototype `design/prototype/christmas-plaza.html`.
+- **Dữ liệu (đề xuất cho dev):** bảng `posts` (nội dung, hình / màu vật trang trí, thời điểm, tài khoản người viết – không bao giờ trả ra API / quản trị); kết quả mở quà thêm cờ lượt thưởng, ràng buộc tối đa 1 lượt thưởng / (tài khoản, ngày).
+- **API (đề xuất):** `GET /plaza/posts` (không có người viết), `POST /plaza/posts` → `{post, bonusGranted, bonusClaimedToday}`, `GET /me/bonus-today`; Lịch trả thêm trạng thái lượt thưởng.
+- **Rủi ro chấp nhận:** C-28 (ẩn danh tuyệt đối + không kiểm duyệt), C-29 (kho quà tiêu hao nhanh hơn).
+
+### 3.10 Số lượt mở quà mỗi ngày cấu hình được (CHG-022 – đã duyệt 09/12, chưa code)
+- **Nghiệp vụ:** BR-010 (sửa), BR-041 → BR-043, FR-040, AC-029 → AC-031; quyết định D-088.
+- **Cấu hình mới** (`server/config.ts`, `.env.example`): `DAILY_DRAW_LIMIT` (1–10, mặc định 1) · `SHARE_BONUS_DRAWS_PER_DAY` (0–1, mặc định 1, 0 = tắt lượt thưởng – dùng thay `SHARE_BONUS_ENABLED`).
+- **Dữ liệu (đề xuất):** `daily_opens` thêm `draw_no` (1..N, liên tục trong ngày) và `is_bonus`; unique `(user_id, day, draw_no)`; dữ liệu cũ `draw_no = 1`, `is_bonus = false`. Mở quà trong transaction: đếm lượt đã mở, còn lượt thì chèn `draw_no` kế tiếp.
+- **API (đề xuất):** lịch trả `drawLimitToday`, `drawsUsedToday`, `drawsLeftToday`, `bonusAvailable` và danh sách kết quả mỗi ngày; mở quà trả `drawNo`, `isBonus`, `drawsLeftToday`; hết lượt → lỗi `DAILY_LIMIT_REACHED`.
+
 ## 4. Thay đổi cơ sở dữ liệu
 
 | Migration | Bảng | Thay đổi | CHG | Tương thích ngược |
@@ -168,11 +181,11 @@ Hoàn tác: CHG-015 → đặt `SIGNUP_OPEN=true`; CHG-016 → bật lại tài 
 
 | Tài liệu | Phần | Cần đổi theo |
 |---|---|---|
-| `DECISION_LOG.md` | D-020, D-028/D-029, D-050, D-051 (+ quyết định mới: đăng nhập = đăng ký, tắt tài khoản, đóng đăng ký tạm) | 004, 006, 015, 016  (**đã đồng bộ – CHG-020**: ghi chú + D-076 → D-079) |
-| `R1_REQUIREMENTS.md` | FR đăng ký / hồ sơ / quản lý người dùng; danh sách loại quà | 004, 006, 016  (**đã đồng bộ – CHG-020**, v1.2) |
+| `DECISION_LOG.md` | D-020, D-028/D-029, D-050, D-051 (+ quyết định mới: đăng nhập = đăng ký, tắt tài khoản, đóng đăng ký tạm) | 004, 006, 015, 016  (**đã đồng bộ – CHG-023**: ghi chú + D-076 → D-079) |
+| `R1_REQUIREMENTS.md` | FR đăng ký / hồ sơ / quản lý người dùng; danh sách loại quà | 004, 006, 016  (**đã đồng bộ – CHG-023**, v1.2) |
 | `design/SCREEN_SPECIFICATION.md` | SCR-002, SCR-003 (bỏ), SCR-001, SCR-007, SCR-009, SCR-012, POP-001, DLG-007 | 004–006, 008, 009, 016  (**đã đồng bộ – CHG-019**) |
 | `design/USER_FLOW.md`, `SITEMAP.md` | Luồng đăng ký/onboarding | 006  (**đã đồng bộ – CHG-019**) |
-| `tech/PROGRESS.md`, `TECH_PLAN.md` | Cổng 3100/5173, số test, API đăng ký | 001, 006  (**đã đồng bộ – CHG-020**, kèm `BUILD_GUIDE.md`, `README.md`) |
+| `tech/PROGRESS.md`, `TECH_PLAN.md` | Cổng 3100/5173, số test, API đăng ký | 001, 006  (**đã đồng bộ – CHG-023**, kèm `BUILD_GUIDE.md`, `README.md`) |
 
 ## 11. Các đợt thay đổi: nội dung, lý do, phạm vi
 
@@ -186,6 +199,7 @@ Lý do ghi theo lời yêu cầu của PO trong chat; khi PO không nêu lý do 
 | 4. Vận hành dữ liệu | 02–03/12 | 011, 012, 013 | Tồn kho / trọng số; nhân bản Zai Zai; reset kết quả 01/12; xóa user Test, Hien; backup | Chuẩn bị chạy thật 12 người; dọn dữ liệu thử; có bản sao lưu; đổi bài nền theo ý PO | Code (chỉ dữ liệu / file) |
 | 5. Kiểm soát truy cập | 03/12 | 015, 016 | Đóng tạo tài khoản mới tạm thời; tắt / bật tài khoản (xóa mềm) | PO muốn chỉ cho người đang có tài khoản dùng tiếp; cần cách vô hiệu hóa tài khoản an toàn thay vì xóa cứng | Dữ liệu lịch sử, thuật toán bốc quà |
 | 6. Quy tắc và tài liệu | 03/12 | 017, 018, 019 | Cổng cố định; Change Management; System Change Spec; đồng bộ tài liệu thiết kế | PO yêu cầu quản lý thay đổi chặt chẽ, design luôn khớp bản mới nhất | Code, DB, API |
+| 7. Phase 2 – Quảng trường | 09/12 | 021 | Quảng trường 2.5D, bài chia sẻ ẩn danh hoá vật trang trí, +1 lượt mở quà / ngày khi chia sẻ | PO muốn thêm hoạt động viết lời chúc / điều ước / tâm sự và thưởng lượt quay | Chưa đụng code; không đổi luật random, kho quà, tài khoản |
 
 ## 12. Danh mục màn hình đã đổi design và file design mới
 
@@ -205,20 +219,26 @@ Quy ước: **Spec** = mục trong `design/SCREEN_SPECIFICATION.md` (v1.1) · **
 | **SCR-009** Thêm / sửa quà | Loại mới, ảnh, Đáp án, tải file nhạc, ngày xem trước | 004, 008, 009, 010 | Spec SCR-009 · `UI-SCR-009-present/riddle/song-1440.png` | `screens/UI-SCR-009-1440.html` |
 | **SCR-012** Người dùng + **DLG-009** | Thêm nút Tắt / Bật lại, badge "Đã tắt"; dialog mới | 016 | Spec SCR-012 · `UI-SCR-012-1440.png` · `UI-DLG-009-deactivate/reactivate-1440.png` | `screens/UI-SCR-012-1440.html` |
 | **GL-04** Nhạc nền | Tự phát + thử lại | 002 | Spec GL-04 (không có ảnh mới: giao diện nút không đổi) | — (`UI-MUSIC-states` vẫn đúng về giao diện) |
+| **SCR-015** Quảng trường (mới) | Màn mới 2.5D | 021 | Spec SCR-015 · `PLAZA_DESIGN_SPEC.md` · `screens-p2/P2-s01…s05` · prototype | — |
+| **SCR-016** Chia sẻ (mới) | Form dạng lá thư | 021 | Spec SCR-016 · `screens-p2/P2-s06/s07/s08/s09/s14` | Bản v1 trên canvas (P2-Flow-Share) |
+| **DLG-010** Đọc điều ước (mới) | Thẻ treo (gift tag) | 021 | Spec DLG-010 · `screens-p2/P2-s10/s11/s12` | — |
+| **SCR-017** Bộ sưu tập điều ước (mới) | Panel / sheet | 021 | Spec SCR-017 · `screens-p2/P2-s13` | — |
+| **SCR-004** Lịch | Thêm tab Quảng trường, banner chia sẻ, lượt thưởng | 021 | Spec SCR-004 (bổ sung Phase 2) | — |
 | Màn **không đổi design** | SCR-006, SCR-010, SCR-011, SCR-013, SCR-014, DLG-001/002/003/004/005/006/008, OVL-001, DS-Foundations | — | giữ nguyên | — |
 
 Tài liệu thiết kế đã đồng bộ: `SCREEN_SPECIFICATION.md`, `USER_FLOW.md` (UF-01, 02, 03, 05, 06, 09 + bảng quan hệ), `SITEMAP.md` (cây màn, route), `COMPONENT_SPECIFICATION.md` (AccountMenu, Countdown, GiftCard, GiftTypeBadge, GiftPreview, TagChipGroup, Stepper, UserStatusBadge, AudioUploadField, SolutionField), `ui-reference/README.md`. `RESPONSIVE_SPECIFICATION.md` (chỉ đánh dấu hai hàng SCR-002/003 là Superseded) và `DESIGN_VALIDATION_REPORT.md` (thêm ghi chú đầu trang). Giữ nguyên có chủ đích: `DESIGN_SYSTEM.md`, `DESIGN_DIRECTION.md`, `DESIGN_DISCOVERY.md` (lịch sử), `DESIGN_OVERVIEW.md`.
 
 ## 13. Vấn đề còn tồn tại về thiết kế
 
-1. Ảnh `screens-r1.1/` là **ảnh chụp bản chạy**, chưa vẽ lại trên canvas Design; wireframe `WF-*` cũ của SCR-002, 003, 007 vẫn còn trong thư mục (đã gắn Superseded trong README).
-2. Chưa có ảnh riêng cho: thẻ quà người chơi thật (Quà tặng, câu đố sau khi trả lời, bài hát có trình phát) – hiện dùng khung xem trước ở SCR-009; màn 390 của SCR-008/009/012 (admin mobile); trạng thái lỗi của form đăng nhập.
+1. ~~Ảnh `screens-r1.1/` là ảnh chụp bản chạy, chưa vẽ lại trên canvas Design~~ → **đã vẽ lại ở CHG-020** (canvas trang "R1.1 · CHG-020", `screens-r1.1/*.html`); wireframe `WF-*` cũ của SCR-002, 003, 007 vẫn còn trong thư mục (đã gắn Superseded trong README).
+2. ~~Chưa có thiết kế riêng~~ → **đã bổ sung ở CHG-020** cho: thẻ quà người chơi thật (Quà tặng, câu đố sau khi trả lời, bài hát có trình phát) – hiện dùng khung xem trước ở SCR-009; màn 390 của SCR-008/009/012 (admin mobile); trạng thái lỗi của form đăng nhập.
 3. `DESIGN_DISCOVERY.md` còn nội dung SCR-002/003 cũ (tài liệu lịch sử, không dùng làm căn cứ).
-4. ~~`DECISION_LOG.md` D-020, D-028/029, D-050, D-051 và `R1_REQUIREMENTS.md` vẫn mâu thuẫn với thiết kế mới~~ – đã đồng bộ ở CHG-020 (07/12/2026), chờ user xác nhận.
+4. ~~`DECISION_LOG.md` D-020, D-028/029, D-050, D-051 và `R1_REQUIREMENTS.md` vẫn mâu thuẫn với thiết kế mới~~ – đã đồng bộ ở CHG-023 (07/12/2026), chờ user xác nhận.
 5. Tắt tài khoản chưa có test giao diện tự động.
-6. Hiển thị câu pháo tay: thẻ dùng 3 emoji 👏; quy ước Design System là icon SVG, chưa thống nhất.
-7. **Repo lệch với hệ thống mô tả ở đây (C-27, phát hiện 07/12):** mục 6 ghi `PORT=3101`, web 5180, `DATABASE_URL` Postgres local, `SIGNUP_OPEN=false` và mục 7 ghi `data/backup-20261203/`; nhưng trong repo `.env` = `PORT=3100` (không có `DATABASE_URL` / `SIGNUP_OPEN`), `vite.config.ts` và `.claude/launch.json` = cổng 5173, backup và `data/music/` không được commit. Đây là cấu hình riêng của máy PO. **PO chọn giữ nguyên (09/12/2026, D-080)** – repo chỉ là bản mã nguồn, không đồng bộ cấu hình này vào repo.
-8. Giao diện "Cài đặt tài khoản" bản mới, popup trước đăng nhập, nút Tắt / Bật chưa được kiểm tra lại trực quan sau 03/12 (`tests/` chỉ phủ API).
+6. Hiển thị câu pháo tay: thẻ dùng 3 emoji 👏; quy ước Design System là icon SVG – thiết kế R1.1 (CHG-020) dùng icon; code chưa sửa (cần CR riêng nếu muốn đồng bộ).
+7. CHG-020 ghi thêm 7 điểm lệch spec ↔ bản chạy trong `design/ui-reference/README.md` – chờ user chốt.
+8. **Repo lệch với hệ thống mô tả ở đây (C-27, phát hiện 07/12):** mục 6 ghi `PORT=3101`, web 5180, `DATABASE_URL` Postgres local, `SIGNUP_OPEN=false` và mục 7 ghi `data/backup-20261203/`; nhưng trong repo `.env` = `PORT=3100` (không có `DATABASE_URL` / `SIGNUP_OPEN`), `vite.config.ts` và `.claude/launch.json` = cổng 5173, backup và `data/music/` không được commit. Đây là cấu hình riêng của máy PO. **PO chọn giữ nguyên (09/12/2026, D-080)** – repo chỉ là bản mã nguồn, không đồng bộ cấu hình này vào repo.
+9. Giao diện "Cài đặt tài khoản" bản mới, popup trước đăng nhập, nút Tắt / Bật chưa được kiểm tra lại trực quan sau 03/12 (`tests/` chỉ phủ API).
 
 ## 14. Xác nhận
 
@@ -228,5 +248,5 @@ Tài liệu thiết kế đã đồng bộ: `SCREEN_SPECIFICATION.md`, `USER_FLO
 | Xác nhận hồi tố CHG-001 → 017 (`Implemented`) | _chưa có_ |
 | Duyệt phạm vi cập nhật tài liệu gốc (mục 10) | _chưa có_ |
 | Xác nhận hoàn tất CHG-019 (đồng bộ thiết kế) → `Implemented` | _chưa có_ |
-| Xác nhận hoàn tất CHG-020 (đồng bộ tài liệu gốc 07/12/2026) → `Implemented` | _chưa có_ |
+| Xác nhận hoàn tất CHG-023 (đồng bộ tài liệu gốc 07/12/2026) → `Implemented` | _chưa có_ |
 | Quyết định về lệch cấu hình repo / máy PO (C-27) | **Giữ nguyên** – PO chọn 09/12/2026 (D-080) |

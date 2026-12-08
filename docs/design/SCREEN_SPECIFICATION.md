@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Phiên bản | 1.2 – 07/12/2026 (CHG-020: thêm ghi chú bản dựng) · 1.1 – 03/12/2026 (CHG-019: đồng bộ thiết kế mới nhất) · gốc 1.0 – 30/11/2026 · hướng A3 Đêm Advent |
+| Phiên bản | 1.4 – 09/12/2026 (gộp CHG-023: ghi chú bản dựng 07/12) · 1.3 – 09/12/2026 (CHG-022: nhiều lượt / ngày) · 1.2 – 09/12/2026 (CHG-021: Quảng trường Phase 2) · 1.1 – 03/12/2026 (CHG-019: đồng bộ thiết kế mới nhất) · gốc 1.0 – 30/11/2026 · hướng A3 Đêm Advent |
 | Dùng cho | Claude Code triển khai; đối chiếu `R1_REQUIREMENTS.md` |
 | Artboard | Canvas trang 2.3 (WF-…) và 2.4 (UI-…) |
 | Quy ước | Token màu / font / spacing: `DESIGN_SYSTEM.md` · Component: `COMPONENT_SPECIFICATION.md` · Breakpoint: `RESPONSIVE_SPECIFICATION.md` |
@@ -180,6 +180,81 @@ Màn này **đã bị bỏ**: hồ sơ không còn bắt buộc (kể cả Super
 | Hành vi bổ sung (CHG-002) | Tự phát khi mở web; nếu bị chặn, thử lại ở mỗi chạm / click / phím / touch đến khi phát được rồi mới gỡ; nút bật/tắt khi đang "bật" mà chưa phát → phát ngay (không tắt) |
 | Kỹ thuật | File nhạc (MP3 / OGG, 128 kbps) do BTC thả vào thư mục `data/music/` (phục vụ tại `/music/…`, không cần build lại, không nằm trong repo), không stream từ Internet (LAN). Chưa có file → nút tự ẩn. Nhạc phải có giấy phép phù hợp (CC0 / royalty-free) – BTC cung cấp |
 
+## Phase 2 – Quảng trường Giáng sinh (CHG-021, duyệt 09/12/2026)
+
+Nguồn chuẩn: prototype `prototype/christmas-plaza.html` (16 trạng thái, desktop + mobile) và `PLAZA_DESIGN_SPEC.md` (cảnh, camera, timing, token). Ảnh: `ui-reference/screens-p2/`.
+
+## SCR-004 · Bổ sung Phase 2
+
+| Mục | Spec |
+|---|---|
+| Điều hướng | Desktop: tab ở header **"Lịch Advent" · "Quảng trường"** (pill, tab đang chọn nền vàng). Mobile: thanh tab dưới **"Lịch Advent" · "Quảng trường" · "Điều ước"** |
+| Banner | Khi hôm nay chưa nhận lượt thưởng (01 → 24/12): "Viết một lời chúc ở Quảng trường để nhận +1 lượt mở quà hôm nay" + nút "Đến Quảng trường" |
+| Lượt thưởng | Đã nhận, chưa dùng: CTA "Mở thêm 1 quà · lượt thưởng" → OVL-001 → SCR-005 (thẻ ghi "Lượt thưởng"). Đã dùng: ô hôm nay hiện 2 quà khi xem lại |
+| Requirement | FR-036, FR-039, BR-036, BR-037 |
+
+## Nhiều lượt mở quà / ngày (CHG-022)
+
+Áp dụng khi tổng lượt hôm nay > 1 (`DAILY_DRAW_LIMIT` > 1 hoặc có lượt thưởng). Khi chỉ có 1 lượt, mọi màn giữ như R1.
+
+| Màn / phần | Spec |
+|---|---|
+| SCR-004 ô "Hôm nay" | Dưới nhãn "Hôm nay": huy hiệu vàng **"Còn N lượt"** khi còn lượt. Mở hết: trạng thái "đã mở" + huy hiệu nhỏ **"×N"** (số quà của ngày) góc trên phải. Ô các ngày trước có nhiều quà cũng hiện "×N" |
+| SCR-004 CTA | Chưa mở lượt nào: "Mở quà hôm nay" · đã mở, còn lượt cơ bản: **"Mở tiếp · còn N lượt"** · chỉ còn lượt thưởng: "Mở thêm 1 quà · lượt thưởng" · hết lượt: "Xem lại quà hôm nay" |
+| SCR-005 Thẻ quà | Nhãn nhỏ trên thẻ: "Lượt i / N" (lượt thưởng: "Lượt thưởng"). Chân thẻ: nút chính **"Mở tiếp · còn N lượt"** khi còn lượt (đi thẳng OVL-001), nút phụ "Về Lịch" |
+| SCR-006 Xem lại quà | Ngày có nhiều quà: thanh chuyển "‹ Quà i / n ›" (vuốt ngang trên mobile), mỗi quà một thẻ như SCR-005 |
+| Hết lượt | Gọi mở khi đã hết: toast "Hôm nay bạn đã mở hết lượt. Hẹn gặp lại ngày mai!" (mã `DAILY_LIMIT_REACHED`), làm mới trạng thái ô |
+| SCR-011 Ai trúng quà gì | Thêm cột "Lượt" (1, 2, …, "Thưởng"); mỗi lượt một dòng |
+| Requirement | FR-039, FR-040, BR-010, BR-036, BR-041 → BR-043, AC-029 → AC-031 |
+
+## SCR-015 · Quảng trường Giáng sinh (mới)
+
+| Mục | Spec |
+|---|---|
+| Mục đích | Không gian chung: đi dạo, ngắm cây thông, đọc và gửi điều ước |
+| Requirement | FR-034 → FR-038, BR-033 → BR-040 · D-081 → D-087 |
+| Artboard | `screens-p2/P2-s01/s02/s03/s05/s15/s16-1440` · `P2-s04/s15-390` · canvas "Phase 2 · Quảng trường (CHG-021)" |
+| Layout | Cảnh 2.5D toàn màn (bầu trời, nhà phủ tuyết 2 cạnh sau, quảng trường đá lát, Cây thông chung ở giữa, Hòm thư bên phải-trước, ghế, quầy trang trí, cột đèn, cây thông nhỏ, người tuyết, tuyết rơi). Header: logo · tab · chip thưởng · nút nhạc (GL-04) · avatar. Desktop: panel **Địa điểm** góc trái dưới ("Quảng trường Giáng sinh · n điều ước đang lấp lánh", Cây thông chung, Hòm thư Giáng sinh, Bộ sưu tập điều ước, gợi ý W A S D). Mobile: hàng chip đi nhanh (Cây thông · Hòm thư) + nút bật D-pad + thanh tab |
+| Đi lại | Click / chạm mặt đất → nhân vật tìm đường (đường chấm vàng + vòng đích); W A S D / mũi tên; D-pad mobile. Nhãn "Bạn" trên đầu. Ô con trỏ vàng = đi được, đỏ = vật cản (desktop) |
+| Địa điểm | **Cây thông chung**: đến gần → Prompt "n điều ước đang lấp lánh…" · "Viết điều ước" / **"Ngắm cây"** (phím E). **Hòm thư Giáng sinh**: đến gần → Prompt (nội dung theo trạng thái thưởng) · "Để sau" / **"Viết lời chúc"**; click hòm thư = đi tới rồi mở SCR-016. Ghế, quầy quà, quầy ca cao: chỉ trang trí (D-087) |
+| Ngắm cây | Camera phóng vào cây, thanh trên "Cây thông chung · n điều ước · nhấn vào một vật trang trí để đọc" + "Rời cây". Hover vật trang trí: phóng 1.5×, quầng vàng, nhãn "Đọc điều ước". Chọn → DLG-010 |
+| Trạng thái | Lần đầu: thẻ chào "Chào mừng tới Quảng trường Giáng sinh" + hướng dẫn + "Bắt đầu dạo" · Cây trống: thẻ "Cây thông đang chờ điều ước đầu tiên" + "Viết điều ước đầu tiên" · Đang tải: "Đang thắp đèn quảng trường…" + thanh % · Lỗi: "Quảng trường chưa sáng đèn" + "Thử lại" / "Về Lịch Advent" + mã lỗi `PLAZA_LOAD_FAILED` |
+| Chip thưởng | Chưa nhận: viền vàng + chấm đỏ "Chia sẻ để nhận +1 lượt" → mở SCR-016 · Đã nhận: "Đã nhận +1 lượt hôm nay" → toast. Mobile: icon quà + "+1" / "Đã nhận" |
+| Từ 25/12 | Chỉ xem (BR-039): ẩn Prompt Hòm thư và chip thưởng; thẻ "Quảng trường mở để ngắm – cảm ơn mọi điều ước mùa này" (P) |
+
+## SCR-016 · Chia sẻ Giáng sinh của bạn (mới)
+
+| Mục | Spec |
+|---|---|
+| Requirement | FR-035, FR-036, BR-033, BR-034, BR-036, BR-040 |
+| Artboard | `P2-s06/s07/s08/s09/s14-1440` · `P2-s06-390` |
+| Layout | Desktop: modal 580 trên nền mờ; Mobile: toàn màn. Lá thư giấy kem, viền sọc thư hàng không (đỏ · trắng · xanh noel), tem cây thông + dấu bưu điện "09·12". Tiêu đề script **"Chia sẻ Giáng sinh của bạn"**; câu dẫn "Một lời chúc, một điều ước, một tâm sự nhỏ — hay bất cứ điều gì bạn muốn gửi. Nó sẽ hoá thành vật trang trí trên Cây thông chung." |
+| Nội dung | Textarea dòng kẻ, placeholder "Viết một lời chúc, một điều ước, một tâm sự nhỏ… hay bất cứ điều gì bạn muốn chia sẻ." · bộ đếm "n/300" (đỏ khi > 300) · khối **"Luôn ẩn danh" – "Không ai thấy tên bạn — kể cả Admin."** + "Tìm hiểu thêm" (mở 3 ý) · dòng thưởng · "Để sau" / **"Treo lên cây"** (nút đỏ) |
+| Dòng thưởng | Chưa nhận: "Lời chúc đầu tiên hôm nay: +1 lượt mở quà" (đỏ) · Đã nhận: "Hôm nay bạn đã nhận +1 lượt — vẫn gửi tiếp được, không cộng thêm lượt." (xám) |
+| Kiểm tra | Trống: "Hãy viết vài chữ trước khi treo lên cây nhé." · < 5: "Viết thêm một chút nhé — tối thiểu 5 ký tự." · > 300: "Dài quá rồi — tối đa 300 ký tự (đang có n). Rút gọn một chút nhé." Viền đỏ, focus lại ô chữ |
+| Gửi | Nút → spinner "Đang treo…". Lỗi mạng: "Chưa gửi được — lời chúc của bạn vẫn còn nguyên ở đây. Thử lại nhé." (giữ nội dung). Nháp giữ cục bộ khi đóng |
+| Thành công | Hoạt ảnh (≈ 3 s, timing ở PLAZA_DESIGN_SPEC §9) → thẻ thành công: "Điều ước đã lên cây!" + "Lời chúc của bạn vừa hoá thành {một quả châu / một ngôi sao / một chiếc tất Giáng sinh / một chiếc chuông / một lá thư nhỏ}…". Có thưởng: vé vàng "+1 lượt mở quà hôm nay · Dùng ở Lịch Advent trước 23:59 hôm nay" + "Mở quà ở Lịch Advent" / "Ở lại ngắm cây". Đã nhận: "Hôm nay bạn đã nhận lượt thưởng chia sẻ rồi…" + "Viết thêm lời chúc" / "Ở lại ngắm cây" |
+
+## DLG-010 · Đọc điều ước (mới)
+
+| Mục | Spec |
+|---|---|
+| Requirement | FR-037, BR-034 |
+| Artboard | `P2-s10/s11/s12-1440` · `P2-s12-390` |
+| Layout | Desktop: thẻ treo (gift tag) giấy kem 340, lỗ xỏ + dây vàng nối về vật trang trí, tự đặt bên phải / trái. Mobile: bottom sheet |
+| Nội dung | Icon vật trang trí trong tròn navy · **"Ẩn danh"** (icon mặt nạ) · "{Dạng} · dd/12 · hh:mm" · nội dung 17px · "‹" "i / n" "›" (mới nhất trước) · nút đóng |
+| Hành vi | Desktop: click vật trang trí = chọn + mở thẻ; vật khác mờ 42%. Mobile: chạm 1 = chọn + thẻ xem trước 2 dòng ("Đọc điều ước"); chạm 2 = mở. Đóng: ×, Esc, chạm ra ngoài |
+
+## SCR-017 · Bộ sưu tập điều ước (mới)
+
+| Mục | Spec |
+|---|---|
+| Requirement | FR-038, BR-038 |
+| Artboard | `P2-s13-1440` · `P2-s13-390` |
+| Layout | Desktop: panel phải 430 dưới header. Mobile: sheet gần toàn màn. Tiêu đề script "Bộ sưu tập điều ước" · "n điều ước · tất cả đều ẩn danh" · ô "Tìm điều ước…" · "Mới nhất" / "Ngẫu nhiên" · chip lọc: Tất cả, Quả châu, Ngôi sao, Tất Giáng sinh, Chuông, Lá thư · thẻ giấy (icon, nội dung, "Ẩn danh · dd/12 · hh:mm", **"Xem trên cây"**) |
+| Trạng thái | Rỗng: "Chưa có điều ước nào" + "Viết điều ước đầu tiên" · Không khớp: "Không tìm thấy điều ước phù hợp" · Tìm không dấu vẫn khớp |
+| Vào từ | Desktop: panel Địa điểm → "Bộ sưu tập điều ước" · Mobile: tab "Điều ước" |
+
 ## Dialog & overlay
 
 | ID | Dạng (mobile → desktop) | Nội dung chính | Artboard |
@@ -192,7 +267,7 @@ Màn này **đã bị bỏ**: hồ sơ không còn bắt buộc (kể cả Super
 | DLG-004 / 005 / 009 | Dialog | Xem SCR-012 (DLG-009 Tắt / bật tài khoản – mới) | `screens/UI-SCR-012-DLG004` · `screens-r1.1/UI-DLG-009-*` |
 | DLG-006 / 007 / 008 | Dialog | Xác nhận đổi ngày · rời trang chưa lưu (còn dùng ở SCR-007, SCR-009) · xóa quà | WF-SCR-013 / 002 / 008 |
 
-## Ghi chú bản dựng (CHG-020, 07/12/2026)
+## Ghi chú bản dựng (CHG-023, 07/12/2026)
 
 Những chỗ bản chạy khác hoặc bổ sung so với spec 1.0 và chưa nằm trong CHG-019 (đã sửa vào các mục trên). Mã D-0xx: [`DECISION_LOG.md`](../DECISION_LOG.md).
 
