@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Phiên bản | 1.0 – 30/11/2026 |
+| Phiên bản | 1.1 – 07/12/2026 (v1.0: 30/11/2026) · thêm mục 5 "Ghi chú bản dựng" |
 | Artboard có sẵn | 390 (mọi màn người tham gia) · 1440 (Lịch, Thẻ quà, Đăng nhập, Đăng ký, mọi màn Quản trị) · 390 (Kho quà) |
 | Kích thước còn lại | 360 · 768 · 1280 được mô tả bằng quy tắc dưới đây (không vẽ thêm artboard để tiết kiệm thời gian) |
 
@@ -51,3 +51,9 @@ Cảnh minh họa (núi, đồi tuyết, dây đèn) là SVG co giãn theo chi�
 - Ô hôm nay phải nằm trong màn hình đầu tiên ở mọi kích thước (fold 640 với 360 × 640 → lưới có thể dùng ô 56 khi chiều cao < 700).
 - Ảnh meme: `max-width: 100%`, tối đa cao 360 (mobile) / 420 (desktop).
 - Dùng container query cho CalendarGrid và GiftCard để dùng lại trong modal / trang.
+
+## 5. Ghi chú bản dựng (07/12/2026)
+
+- **Quản trị:** dưới 1280 px dùng thanh trên + drawer (không làm rail icon 72 ở 768 – 1279, đây là phương án "drawer" của bảng mục 3); từ 1280 px sidebar cố định 260.
+- **Điểm đổi 768:** menu tài khoản và popup POP-001 đổi từ bottom sheet sang dropdown / modal tại 768 px (Đăng ký 3 bước không còn – CHG-006).
+- Kiểm tra trực quan mới thực hiện ở **390 và 1440**. Các kích thước 360 · 768 · 1280 dựng theo quy tắc trong tài liệu này nhưng chưa được xem trên trình duyệt (V-03).

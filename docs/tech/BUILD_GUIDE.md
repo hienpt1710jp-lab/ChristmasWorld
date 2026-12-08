@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Phiên bản | 1.0 – 01/12/2026 |
+| Phiên bản | 1.2 – 07/12/2026 (CHG-020; v1.1: 07/12/2026; v1.0: 01/12/2026) |
 | Áp dụng | Windows 10/11 (chính) · Linux / macOS (tương tự) |
 | Kiến trúc | Xem [`TECH_PLAN.md`](TECH_PLAN.md) |
 
@@ -36,6 +36,7 @@ git clone https://github.com/hienpt1710jp-lab/ChristmasWorld.git christmas-world
 > - `data/` chứa dữ liệu demo (PGlite + ảnh đại diện). Muốn bắt đầu sạch cho sự kiện thật: xóa thư mục `data/` trước lần chạy đầu.
 > - Mỗi lần chạy server, file trong `data/pglite/` thay đổi → `git status` sẽ báo sửa. Chỉ commit `data/` khi đã **dừng server** (tránh chép dữ liệu đang ghi dở).
 > - Repo phải giữ **private**: `.env` và `data/` có mật khẩu và tài khoản.
+> - **Máy của PO khác repo (C-27):** theo `CLAUDE.md` / CHG-001 / CHG-017, máy PO chạy **API 3101 + web 5180** (không được đổi), PostgreSQL local `christmas_world` và `SIGNUP_OPEN=false`. Các giá trị đó **chưa có trong repo** (repo: cổng 3100 / 5173, PGlite, `SIGNUP_OPEN` mặc định `true`), nên clone mới sẽ chạy PGlite với dữ liệu demo cũ, không có dữ liệu thật của PO. `data/backup-20261203/` (pg_dump + ảnh + nhạc) và `data/music/` cũng không nằm trong repo – lấy từ máy PO.
 
 ## 3. Cài thư viện
 
@@ -66,6 +67,7 @@ Mở `.env` (lấy từ Git thì sửa file có sẵn) và sửa:
 | `HOST` | `0.0.0.0` | Cho phép máy khác trong LAN truy cập |
 | `PORT` | `3000` | Cổng web |
 | `DATABASE_URL` | xem mục 5 | Bỏ trống = dùng PGlite |
+| `SIGNUP_OPEN` | `true` (mặc định) hoặc `false` | `false` = tạm đóng việc tạo tài khoản mới (người đã có tài khoản vẫn đăng nhập). Đổi xong **khởi động lại API** (CHG-015) |
 | `DATA_DIR` | `./data` | Nơi lưu ảnh, sao lưu, nhạc, log (và PGlite) |
 | `EVENT_YEAR` | `2026` | Năm của mùa Giáng sinh |
 | `SUPER_ADMIN_USERNAME` | VD `santa` | Tài khoản Super Admin tạo sẵn ở lần chạy đầu |
@@ -77,9 +79,13 @@ Mở `.env` (lấy từ Git thì sửa file có sẵn) và sửa:
 
 ## 5. Cơ sở dữ liệu
 
+> **Hiện trạng (D-075):** `.env` trong repo để trống `DATABASE_URL` nên bản clone chạy trên **PGlite**, kể cả khi máy đã cài PostgreSQL. **Máy của PO** dùng PostgreSQL local (`christmas_world`, user `christmas` – CHG-001), `DATABASE_URL` chỉ nằm trong `.env` trên máy đó. Muốn dùng PostgreSQL server phải điền `DATABASE_URL`; dữ liệu trong `data/pglite` **không tự chuyển sang** (chưa có lệnh chép dữ liệu – C-25), nên chuyển lúc chưa có người dùng thật là dễ nhất.
+
 ### 5a. PGlite (nhanh nhất – dùng thử, diễn tập)
 
-Để trống `DATABASE_URL`. Dữ liệu nằm ở `data/pglite/`. Chỉ **một** tiến trình được mở thư mục này cùng lúc (không chạy `npm start` và `npm run dev` song song trên cùng `data/`).
+Để trống `DATABASE_URL`. Dữ liệu nằm ở `data/pglite/`. Chỉ **một** tiến trình được mở thư mục này cùng lúc (không chạy `npm start` và `npm run dev` song song trên cùng `data/`). Không có công cụ xem trực tiếp DB này – dùng trang Quản trị của app (mục 9) hoặc `npm run backup` để xuất JSON.
+
+Thư mục `data/pglite` lấy từ `git clone` thiếu một số thư mục rỗng; server tự tạo lại khi khởi động, không cần làm gì thêm.
 
 ### 5b. PostgreSQL 17 (khuyến nghị cho sự kiện 24/7)
 
@@ -97,6 +103,8 @@ DATABASE_URL=postgres://christmas:doi-mat-khau-nay@127.0.0.1:5432/christmas_worl
 ```
 
 Bảng được tạo tự động (migration) khi khởi động lần đầu. Có thể chạy trước bằng `npm run db:migrate`.
+
+Xem dữ liệu bằng **pgAdmin 4** (cài kèm PostgreSQL, ở `C:\Program Files\PostgreSQL\17\pgAdmin 4`) – kết nối tới `christmas_world` bằng user `christmas`.
 
 ## 6. Build & chạy
 
@@ -164,11 +172,14 @@ Sau đó: `sudo systemctl enable --now christmas-world`.
 
 ## 9. Việc cần làm ngay sau khi cài
 
-1. Đăng nhập bằng Super Admin → **Hoàn thiện hồ sơ** (tên, ảnh, sở thích – BR-008).
+Trang quản trị nằm trong app: `http://<IP>:3000/admin` (dev: `http://localhost:5173/admin`). Vào bằng menu tài khoản → **Quản trị**. Admin thường thấy *Kho quà* và *Câu trả lời* (ẩn danh); Super Admin thấy thêm *Ai trúng quà gì*, *Người dùng*, *Cài đặt*.
+
+1. Đăng nhập bằng Super Admin (không còn bước hoàn thiện hồ sơ; ảnh, sở thích là tùy chọn trong **Cài đặt tài khoản**).
 2. Quản trị → **Cài đặt** → đặt **ngày bắt đầu lịch** (01 → 24/12).
 3. Quản trị → **Kho quà** → thêm quà online (trọng số, số lượng, danh sách mã voucher…).
-4. Quản trị → **Người dùng** → cấp quyền Admin cho người hỗ trợ (nếu cần).
-5. Gửi link `http://<IP>:3000` cho mọi người tự đăng ký.
+4. Quản trị → **Người dùng** → cấp quyền Admin cho người hỗ trợ (nếu cần); **Tắt / Bật lại** tài khoản khi cần (xóa mềm, giữ lịch sử – CHG-016).
+5. Gửi link `http://<IP>:3000` cho mọi người: lần đầu nhập tên + mật khẩu là tự tạo tài khoản (khi `SIGNUP_OPEN=true`). Đủ người rồi thì đặt `SIGNUP_OPEN=false` và khởi động lại API.
+6. Kho "Chúc may mắn" (142 câu): `npm run seed-luck` (chạy lại không trùng – CHG-003).
 
 **Nhạc nền (GL-04):** chép file `.mp3` / `.ogg` có giấy phép vào `data/music/` – không cần build lại. Không có file nào thì nút nhạc tự ẩn.
 
@@ -179,7 +190,7 @@ Sau đó: `sudo systemctl enable --now christmas-world`.
 | Tự động | Mỗi ngày 03:00 (giờ VN) → `data/backups/backup-YYYYMMDD-HHmmss.json.gz` (giữ `BACKUP_KEEP` bản) |
 | Thủ công | `npm run backup` |
 | PostgreSQL (khuyến nghị thêm) | `pg_dump -U christmas -Fc christmas_world -f christmas-YYYYMMDD.dump` – đặt lịch hằng ngày bằng Task Scheduler |
-| Ảnh đại diện / ảnh quà | Sao chép thư mục `data/uploads/` |
+| Ảnh đại diện / ảnh quà / file nhạc của quà "Bài hát" | Sao chép thư mục `data/uploads/` (có `songs/`) và `data/music/` (nhạc nền) |
 | PGlite | Dừng server rồi sao chép cả thư mục `data/` |
 
 Khôi phục PostgreSQL: `pg_restore -U christmas -d christmas_world --clean christmas-YYYYMMDD.dump`. Bản JSON dùng để tra cứu / khôi phục thủ công (chưa có lệnh nhập tự động).
@@ -207,18 +218,21 @@ Khôi phục PostgreSQL: `pg_restore -U christmas -d christmas_world --clean chr
 |---|---|
 | Chạy dev (API + Vite, tự reload) | `npm run dev` → mở `http://localhost:5173` |
 | Dữ liệu demo (quà mẫu, 2 người tham gia) | `npm run seed-demo` (mật khẩu demo: `DEMO_PASSWORD` trong `.env`) |
-| Giả lập ngày tháng 12 | `.env`: `NODE_ENV=development` + `FAKE_NOW=2026-12-08T09:00:00+07:00` |
+| Giả lập ngày tháng 12 (mặc định **tắt** – app chạy theo giờ thật) | Thêm vào `.env`: `NODE_ENV=development` + `FAKE_NOW=2026-12-08T09:00:00+07:00`; dùng xong xóa dòng này và dọn các lượt mở quà tạo lúc giả lập |
 | Test (Vitest, DB in-memory) | `npm test` |
 | Kiểm tra kiểu | `npm run typecheck` |
-| Sinh migration sau khi sửa `server/db/schema.ts` | `npm run db:generate` |
+| Sinh migration sau khi sửa `server/db/schema.ts` | `npm run db:generate` (hiện có 3: `0000_init`, `0001` thêm `gifts.solution`, `0002` thêm `users.deactivated_at`) |
+| Nạp 142 câu "Chúc may mắn" | `npm run seed-luck` (đọc `seed/luck-gifts.json`) |
 
-Khi dev, API chạy ở `PORT` trong `.env` (VD `3100`) và Vite ở `5173` (proxy `/api`, `/uploads`, `/music` sang API).
+Khi dev, API chạy ở `PORT` trong `.env` (repo: `3100`) và Vite ở `5173` (proxy `/api`, `/uploads`, `/music` sang API).
 
 ## 13. Xử lý sự cố
 
 | Hiện tượng | Cách xử lý |
 |---|---|
-| `EADDRINUSE` – cổng đã bị dùng | Đổi `PORT` trong `.env` hoặc tắt chương trình đang dùng cổng đó |
+| `EADDRINUSE` – cổng đã bị dùng | Tắt chương trình đang dùng cổng đó. **Trên máy của PO (API 3101, web 5180) không được đổi cổng** (`CLAUDE.md`); máy khác có thể đổi `PORT` trong `.env` |
+| Nhập tên mới báo `SIGNUP_CLOSED` ("Hiện chưa mở tạo tài khoản mới") | `SIGNUP_OPEN=false` – đặt `true` trong `.env` rồi khởi động lại API (hoặc tên bị gõ sai: người đã có tài khoản kiểm tra lại tên) |
+| Báo "Tài khoản này đã bị tắt" | Super Admin bật lại ở Quản trị → Người dùng |
 | Máy khác không vào được | Kiểm tra cùng mạng, firewall (mục 7), `HOST=0.0.0.0`, đúng IP |
 | `npm ci` lỗi khi cài `sharp` | Cập nhật Node lên bản LTS mới; xóa `node_modules` rồi `npm ci` lại |
 | Báo lỗi PGlite / dữ liệu bị khóa | Có 2 tiến trình cùng mở `data/pglite` – dừng bớt một |

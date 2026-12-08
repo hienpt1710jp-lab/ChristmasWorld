@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| Phiên bản | 1.1 (03/12/2026 – thêm đợt thay đổi + danh mục màn hình đổi design; CHG-019) |
-| Ngày | 03/12/2026 |
+| Phiên bản | 1.2 (07/12/2026 – CHG-020: tài liệu gốc đã đồng bộ, thêm vấn đề C-27; 1.1: 03/12/2026, CHG-019) |
+| Ngày | 03/12/2026 (cập nhật 07/12/2026) |
 | Phạm vi | Toàn bộ thay đổi kể từ sau khi khởi tạo dự án (R1, 01/12/2026): **CHG-001 → CHG-019** (không có CHG-014) |
 | Nguồn | `CHANGELOG.md` (nhật ký), `CHANGE_REQUESTS.md` (quy trình), `DECISION_LOG.md` (quyết định) |
 | Trạng thái | **Bản nháp chờ user xác nhận.** Các thay đổi đã được triển khai theo yêu cầu trực tiếp (hồi tố), chưa chuyển `Implemented`. |
@@ -168,11 +168,11 @@ Hoàn tác: CHG-015 → đặt `SIGNUP_OPEN=true`; CHG-016 → bật lại tài 
 
 | Tài liệu | Phần | Cần đổi theo |
 |---|---|---|
-| `DECISION_LOG.md` | D-020, D-028/D-029, D-050, D-051 (+ quyết định mới: đăng nhập = đăng ký, tắt tài khoản, đóng đăng ký tạm) | 004, 006, 015, 016 |
-| `R1_REQUIREMENTS.md` | FR đăng ký / hồ sơ / quản lý người dùng; danh sách loại quà | 004, 006, 016 |
+| `DECISION_LOG.md` | D-020, D-028/D-029, D-050, D-051 (+ quyết định mới: đăng nhập = đăng ký, tắt tài khoản, đóng đăng ký tạm) | 004, 006, 015, 016  (**đã đồng bộ – CHG-020**: ghi chú + D-076 → D-079) |
+| `R1_REQUIREMENTS.md` | FR đăng ký / hồ sơ / quản lý người dùng; danh sách loại quà | 004, 006, 016  (**đã đồng bộ – CHG-020**, v1.2) |
 | `design/SCREEN_SPECIFICATION.md` | SCR-002, SCR-003 (bỏ), SCR-001, SCR-007, SCR-009, SCR-012, POP-001, DLG-007 | 004–006, 008, 009, 016  (**đã đồng bộ – CHG-019**) |
 | `design/USER_FLOW.md`, `SITEMAP.md` | Luồng đăng ký/onboarding | 006  (**đã đồng bộ – CHG-019**) |
-| `tech/PROGRESS.md`, `TECH_PLAN.md` | Cổng 3100/5173, số test, API đăng ký | 001, 006 |
+| `tech/PROGRESS.md`, `TECH_PLAN.md` | Cổng 3100/5173, số test, API đăng ký | 001, 006  (**đã đồng bộ – CHG-020**, kèm `BUILD_GUIDE.md`, `README.md`) |
 
 ## 11. Các đợt thay đổi: nội dung, lý do, phạm vi
 
@@ -214,9 +214,11 @@ Tài liệu thiết kế đã đồng bộ: `SCREEN_SPECIFICATION.md`, `USER_FLO
 1. Ảnh `screens-r1.1/` là **ảnh chụp bản chạy**, chưa vẽ lại trên canvas Design; wireframe `WF-*` cũ của SCR-002, 003, 007 vẫn còn trong thư mục (đã gắn Superseded trong README).
 2. Chưa có ảnh riêng cho: thẻ quà người chơi thật (Quà tặng, câu đố sau khi trả lời, bài hát có trình phát) – hiện dùng khung xem trước ở SCR-009; màn 390 của SCR-008/009/012 (admin mobile); trạng thái lỗi của form đăng nhập.
 3. `DESIGN_DISCOVERY.md` còn nội dung SCR-002/003 cũ (tài liệu lịch sử, không dùng làm căn cứ).
-4. `DECISION_LOG.md` D-020, D-028/029, D-050, D-051 và `R1_REQUIREMENTS.md` vẫn mâu thuẫn với thiết kế mới (ngoài phạm vi CHG-019 – chờ user duyệt).
+4. ~~`DECISION_LOG.md` D-020, D-028/029, D-050, D-051 và `R1_REQUIREMENTS.md` vẫn mâu thuẫn với thiết kế mới~~ – đã đồng bộ ở CHG-020 (07/12/2026), chờ user xác nhận.
 5. Tắt tài khoản chưa có test giao diện tự động.
 6. Hiển thị câu pháo tay: thẻ dùng 3 emoji 👏; quy ước Design System là icon SVG, chưa thống nhất.
+7. **Repo lệch với hệ thống mô tả ở đây (C-27, phát hiện 07/12):** mục 6 ghi `PORT=3101`, web 5180, `DATABASE_URL` Postgres local, `SIGNUP_OPEN=false` và mục 7 ghi `data/backup-20261203/`; nhưng trong repo `.env` = `PORT=3100` (không có `DATABASE_URL` / `SIGNUP_OPEN`), `vite.config.ts` và `.claude/launch.json` = cổng 5173, backup và `data/music/` không được commit. Đây là cấu hình riêng của máy PO. **PO chọn giữ nguyên (09/12/2026, D-080)** – repo chỉ là bản mã nguồn, không đồng bộ cấu hình này vào repo.
+8. Giao diện "Cài đặt tài khoản" bản mới, popup trước đăng nhập, nút Tắt / Bật chưa được kiểm tra lại trực quan sau 03/12 (`tests/` chỉ phủ API).
 
 ## 14. Xác nhận
 
@@ -226,3 +228,5 @@ Tài liệu thiết kế đã đồng bộ: `SCREEN_SPECIFICATION.md`, `USER_FLO
 | Xác nhận hồi tố CHG-001 → 017 (`Implemented`) | _chưa có_ |
 | Duyệt phạm vi cập nhật tài liệu gốc (mục 10) | _chưa có_ |
 | Xác nhận hoàn tất CHG-019 (đồng bộ thiết kế) → `Implemented` | _chưa có_ |
+| Xác nhận hoàn tất CHG-020 (đồng bộ tài liệu gốc 07/12/2026) → `Implemented` | _chưa có_ |
+| Quyết định về lệch cấu hình repo / máy PO (C-27) | **Giữ nguyên** – PO chọn 09/12/2026 (D-080) |

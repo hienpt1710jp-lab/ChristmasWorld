@@ -2,12 +2,12 @@
 
 | | |
 |---|---|
-| Phiên bản | **1.0 – Finalized** |
-| Ngày | 30/11/2026 |
+| Phiên bản | **1.2 – Finalized**, cập nhật theo bản dựng, các quyết định thiết kế và CHG-001 → CHG-019 (CHG-020) |
+| Ngày | 07/12/2026 (v1.0: 30/11/2026) |
 | Phạm vi | Tài khoản · Màn hình Lịch · Admin quản lý quà online |
 | Go-live | Sớm nhất có thể, **trễ nhất 06/12/2026** (D-026) |
-| Trạng thái | Finalized – sẵn sàng cho UI/UX Design và Technical Design |
-| Decision Log | [`DECISION_LOG.md`](DECISION_LOG.md) (D-001 → D-056) |
+| Trạng thái | Finalized · đã code xong 01/12/2026 – xem Phụ lục C |
+| Decision Log | [`DECISION_LOG.md`](DECISION_LOG.md) (D-001 → D-079) · Change Request: [`CHANGE_REQUESTS.md`](CHANGE_REQUESTS.md) · Đặc tả sau thay đổi: [`SYSTEM_CHANGE_SPEC.md`](SYSTEM_CHANGE_SPEC.md) |
 
 **Cách đọc:** cột *Nguồn* là mã quyết định trong Decision Log (D-054 = mục BA đề xuất đã được bạn duyệt). *Ưu tiên*: **M** = Must (bắt buộc có ngày go-live) · **S** = Should (được ra muộn vài ngày sau go-live nếu thiếu thời gian) · ❌ = Won't Have.
 
@@ -19,6 +19,21 @@
 - Máy chủ lỗi cả ngày: chấp nhận mất quà ngày đó, không mở lại (D-053).
 - Toàn bộ 38 mục BA đề xuất được duyệt (D-054); danh sách 17 tag được chốt (D-055 – Phụ lục A).
 - Thêm Priority Matrix Must / Should (D-056 – mục 13) và User Journey (mục 7).
+
+**Thay đổi so với v1.0 (07/12/2026)** – ghi nhận các quyết định thiết kế 30/11 (tồn đọng V-02) và những điều chỉnh khi dựng bản chạy
+
+- FR-012 Xem lại quà nâng từ Should lên **Must** (D-066).
+- FR-022: quà chưa ai trúng được xóa (có xác nhận); FR-028 / BR-028: quy tắc đổi ngày bắt đầu (D-062, D-065, D-072).
+- Thêm FR-029 "Đã trao" · FR-030 đếm ngược 11:11 · FR-031 popup thể lệ · FR-032 nhạc nền (mục 4.4; D-061, D-064, D-067, D-068).
+- Thêm BR-009 (định dạng trường – tên đăng nhập **2 – 30 ký tự**, D-070) và BR-029 (ảnh quà, D-071); UC-005 E1 liệt kê trường bắt buộc theo loại quà (D-069).
+- Thêm AC-017 → AC-019, trạng thái "Đã trao" ở mục 8, Phụ lục C (trạng thái triển khai).
+
+**Thay đổi so với v1.1 (CHG-020, 07/12/2026)** – đồng bộ với CHG-001 → CHG-019 trên nhánh `develop` (đang chờ user xác nhận hồi tố; xem `CHANGE_REQUESTS.md`)
+
+- **Tài khoản:** đăng nhập = đăng ký, tên đăng nhập = tên hiển thị, hồ sơ tùy chọn, bỏ Đăng ký 3 bước và Onboarding (FR-001, FR-002, FR-003, FR-009, BR-003, BR-005, BR-008 bỏ, BR-009, UC-001, UC-002, UC-009; D-076). Tạm đóng tạo tài khoản mới – FR-033, D-077. Tắt / bật tài khoản (xóa mềm) thay cho "Won't Have: khóa / xóa tài khoản" – FR-007, BR-030, UC-010, D-078.
+- **Quà online:** 12 loại (thêm "Quà tặng"), câu đố có đáp án, bài hát phát mp3 trên web (FR-013, FR-015, FR-020, BR-029, BR-031, BR-032, UC-005, UC-007; D-079).
+- **Popup / nhạc:** POP-001 hiện trước đăng nhập; nhạc tự phát (FR-031, FR-032).
+- Thêm AC-020 → AC-023, trạng thái "Tài khoản" ở mục 8, EC-13; Phụ lục C cập nhật (38 test).
 
 ---
 
@@ -35,10 +50,11 @@
 
 **In scope (R1)**
 
-- Đăng ký (tên hiển thị, ảnh, sở thích – bắt buộc), đăng nhập, đăng xuất, sửa hồ sơ, đổi mật khẩu
+- Đăng nhập = đăng ký (tên đăng nhập là tên hiển thị; ảnh, sở thích tùy chọn), đăng xuất, sửa hồ sơ, đổi mật khẩu
 - Màn hình Lịch 01 → 25/12: mở quà, trả lời câu đố / thử thách / câu hỏi thật lòng, xem lại quà đã mở
 - Quản lý quà online: loại, nội dung, số lượng, tỷ lệ trúng, cách trao, danh sách mã; xem câu trả lời
-- Super Admin: đặt lại mật khẩu, cấp / thu quyền Admin, đặt ngày bắt đầu lịch, xem ai trúng quà gì
+- Super Admin: đặt lại mật khẩu, cấp / thu quyền Admin, tắt / bật tài khoản, đặt ngày bắt đầu lịch, xem ai trúng quà gì và đánh dấu "Đã trao"
+- Popup thể lệ đổi quà, nhạc nền, đồng hồ đếm ngược tới 11:11 ngày 25/12 (mục 4.4)
 
 **Release sau** (BA tiếp tục phân tích song song)
 
@@ -48,7 +64,7 @@ Gửi thư / chat ẩn danh · Bầu trời sao · Cây giáng sinh (góp quà v
 
 | Mục | Nguồn |
 |---|---|
-| ❌ Khóa / xóa tài khoản | D-051 |
+| ❌ Xóa cứng tài khoản (chỉ có tắt / bật – xóa mềm, FR-007) | D-051, D-078 |
 | ❌ Mở bù ngày đã lỡ (kể cả các ngày trước go-live) | D-033, D-052 |
 | ❌ Mở lại ngày máy chủ bị lỗi | D-053 |
 | ❌ Đánh dấu / xử lý riêng ngày nghỉ | D-045 |
@@ -66,7 +82,7 @@ Gửi thư / chat ẩn danh · Bầu trời sao · Cây giáng sinh (góp quà v
 
 | Actor | Mô tả | Nguồn |
 |---|---|---|
-| **Participant** (Người tham gia) | Đồng nghiệp, tự đăng ký tài khoản trong LAN | D-010, D-027, D-029 |
+| **Participant** (Người tham gia) | Đồng nghiệp, tự tạo tài khoản trong LAN khi đăng nhập lần đầu (nếu BTC đang mở – D-077) | D-010, D-027, D-029, D-076 |
 | **Admin** | Người tham gia được cấp thêm quyền admin. Nhập / quản lý quà online cho Lịch; chỉ thấy thông tin ẩn danh | D-022, D-041 |
 | **Super Admin** | Bạn. Toàn quyền; vẫn tham gia nhận quà và chấp nhận biết kết quả của chính mình | D-022, D-023, D-040 |
 | **System** | Mở ô ngày theo giờ, random quà | — |
@@ -80,15 +96,15 @@ Gửi thư / chat ẩn danh · Bầu trời sao · Cây giáng sinh (góp quà v
 
 | ID | Requirement | Actor | Ưu tiên | Nguồn |
 |---|---|---|---|---|
-| FR-001 | Đăng ký tài khoản: tên đăng nhập, mật khẩu, nhập lại mật khẩu, tên hiển thị, ảnh đại diện, sở thích – tất cả bắt buộc | Participant | M | D-027, D-028, D-029, D-050 |
-| FR-002 | Sở thích = chọn 1–5 tag từ danh sách chung (Phụ lục A) + ô "mô tả thêm về sở thích" không bắt buộc | Participant | M | D-043, D-050, D-055, D-054 |
-| FR-003 | Đăng nhập / đăng xuất | Participant | M | D-028 |
+| FR-001 | **Đăng nhập = đăng ký:** một màn "Vào chơi" (tên + mật khẩu). Tên đã có → kiểm tra mật khẩu. Tên chưa có và BTC đang mở tạo tài khoản (FR-033) → tự tạo tài khoản rồi đăng nhập. Tên đăng nhập **chính là** tên hiển thị, không đổi được. Ảnh đại diện và sở thích **không bắt buộc**; không còn Đăng ký 3 bước và Onboarding (v1.0: bắt buộc nhập tên hiển thị, ảnh, sở thích) | Participant | M | D-027, D-028, D-029, D-076 |
+| FR-002 | Sở thích (tùy chọn) = chọn tối đa 5 tag từ danh sách chung (Phụ lục A) + ô "mô tả thêm về sở thích" | Participant | M | D-043, D-050, D-055, D-054, D-076 |
+| FR-003 | Đăng nhập / đăng xuất. Tài khoản đã bị tắt (FR-007) không đăng nhập được | Participant | M | D-028, D-078 |
 | FR-004 | Ghi nhớ đăng nhập trên thiết bị, không phải đăng nhập lại mỗi ngày | Participant | M | D-054 |
 | FR-005 | Tự đổi mật khẩu khi đã đăng nhập | Participant | S | D-054 |
 | FR-006 | Đặt lại mật khẩu cho người quên mật khẩu – chỉ Super Admin | Super Admin | M | D-030, D-054 |
-| FR-007 | ~~Khóa / xóa tài khoản~~ | — | ❌ | D-051 |
-| FR-008 | Cấp / thu quyền Admin cho một tài khoản | Super Admin | S | D-054 |
-| FR-009 | Sửa hồ sơ (tên hiển thị, ảnh, sở thích) sau khi đăng ký | Participant | S | D-054 |
+| FR-007 | **Tắt / bật tài khoản (xóa mềm)** – không xóa cứng: giữ nguyên lịch sử mở quà, mã đã gán, câu trả lời; tài khoản bị tắt không đăng nhập được, mọi phiên bị xóa, tên đăng nhập vẫn bị giữ; bật lại dùng được ngay; ghi audit. Không tắt được Super Admin hoặc chính mình. (v1.0: ❌ Won't Have – D-051) | Super Admin | S | D-078 (thay D-051) |
+| FR-008 | Cấp / thu quyền Admin cho một tài khoản (không áp dụng cho tài khoản đã tắt) | Super Admin | S | D-054, D-078 |
+| FR-009 | Sửa hồ sơ (ảnh, sở thích) trong "Cài đặt tài khoản"; tên hiển thị = tên đăng nhập nên không sửa được | Participant | S | D-054, D-076 |
 
 ### 4.2 Màn hình Lịch
 
@@ -96,10 +112,10 @@ Gửi thư / chat ẩn danh · Bầu trời sao · Cây giáng sinh (góp quà v
 |---|---|---|---|---|
 | FR-010 | Lịch hiển thị đủ các ô từ 01/12 đến 25/12. Trạng thái ô: Không có quà (trước go-live) / Chưa đến / Mở được / Đã mở / Đã lỡ / Ngày Giáng sinh (25/12) | Participant | M | D-032, D-033, D-046, D-052 |
 | FR-011 | Mở quà ngày hôm nay (từ ngày go-live đến 24/12): hệ thống random 1 quà online và lưu cố định | Participant | M | D-032, D-046 |
-| FR-012 | Xem lại quà đã mở ở các ngày trước | Participant | S | D-054 |
-| FR-013 | Hiển thị quà theo loại: văn bản, link, ảnh, bài hát (link), voucher / thẻ điện thoại, thẻ "làm theo ý mình", "chúc may mắn lần sau" | Participant | M | D-020, D-031 |
+| FR-012 | Xem lại quà đã mở ở các ngày trước (không hiệu ứng; mã voucher hiện lại đầy đủ; sửa được câu trả lời đến hết 25/12) | Participant | **M** | D-054, D-066 |
+| FR-013 | Hiển thị quà theo loại (12 loại): văn bản, link, ảnh, **quà tặng (ảnh + nội dung)**, bài hát (**phát mp3 ngay trên web** hoặc mở link ngoài), voucher / thẻ điện thoại, thẻ "làm theo ý mình", "chúc may mắn lần sau" | Participant | M | D-020, D-031, D-079 |
 | FR-014 | Ô đã qua mà chưa mở → "Đã lỡ", không mở được; áp dụng mọi ngày kể cả cuối tuần | System | M | D-033, D-045 |
-| FR-015 | Quà loại câu đố / thử thách / câu hỏi thật lòng có ô để người trúng nhập câu trả lời | Participant | M | D-049 |
+| FR-015 | Quà loại câu đố / thử thách / câu hỏi thật lòng có ô để người trúng nhập câu trả lời. **Câu đố có đáp án** (admin nhập, tùy chọn): người chơi chỉ thấy đáp án sau khi đã trả lời hoặc khi hết hạn trả lời | Participant | M | D-049, D-079 |
 | FR-016 | Ô 25/12 hiển thị đặc biệt (biểu tượng Giáng sinh + "Ghép quà lúc 11:11"), không mở quà; R3 sẽ gắn kết quả ghép quà vào ô này | Participant | M | D-046, D-054 |
 | FR-017 | Người trúng quà "hiện mã" xem được mã voucher / thẻ của mình | Participant | M | D-048, D-054 |
 
@@ -107,15 +123,25 @@ Gửi thư / chat ẩn danh · Bầu trời sao · Cây giáng sinh (góp quà v
 
 | ID | Requirement | Actor | Ưu tiên | Nguồn |
 |---|---|---|---|---|
-| FR-020 | Thêm / sửa quà online: loại, tiêu đề, nội dung, link hoặc ảnh, số lượng (giới hạn hoặc không giới hạn) | Admin, Super Admin | M | D-021, D-041 |
+| FR-020 | Thêm / sửa quà online: loại, tiêu đề, nội dung, link hoặc ảnh (meme, quà tặng), đáp án (câu đố), file nhạc tải lên (bài hát), số lượng (giới hạn hoặc không giới hạn) | Admin, Super Admin | M | D-021, D-041, D-079 |
 | FR-021 | Đặt tỷ lệ trúng (trọng số) cho từng quà | Admin, Super Admin | M | D-047, D-054 |
-| FR-022 | Ẩn / hiện quà; quà đã có người trúng thì chỉ ẩn, không xóa | Admin, Super Admin | M | D-054 |
+| FR-022 | Ẩn / hiện quà; quà đã có người trúng thì chỉ ẩn, không xóa; quà chưa ai trúng được xóa (có hộp xác nhận, không hoàn tác được) | Admin, Super Admin | M | D-054, D-062 |
 | FR-023 | Xem số đã phát / còn lại của từng quà | Admin, Super Admin | S | D-054 |
 | FR-024 | Xem ai trúng quà gì; lọc được các quà "trao tận tay" cần trao | Super Admin | M | D-022, D-054 |
 | FR-025 | ~~Đánh dấu ngày nghỉ~~ | — | ❌ | D-045 |
 | FR-026 | Với voucher / thẻ điện thoại: chọn cách trao "Hiện mã trên web" (nhập danh sách mã) hoặc "Trao tận tay" | Admin, Super Admin | M | D-048, D-054 |
 | FR-027 | Xem câu trả lời của người trúng câu đố / thử thách / câu hỏi thật lòng | Admin, Super Admin | S | D-049, D-054 |
-| FR-028 | Thiết lập ngày bắt đầu lịch (= ngày go-live) | Super Admin | M | D-052, D-054 |
+| FR-028 | Thiết lập ngày bắt đầu lịch (= ngày go-live), chọn trong 01 → 24/12; quy tắc đổi ngày ở BR-028 | Super Admin | M | D-052, D-054, D-065 |
+
+### 4.4 Bổ sung từ thiết kế và yêu cầu sau bàn giao (D-061, D-064, D-067, D-068, D-077)
+
+| ID | Requirement | Actor | Ưu tiên | Nguồn |
+|---|---|---|---|---|
+| FR-029 | Đánh dấu "Đã trao" cho quà "trao tận tay" ở trang "Ai trúng quà gì"; lọc "Chưa trao"; có "Hoàn tác" ngay sau khi đánh dấu | Super Admin | S | D-061 |
+| FR-030 | Màn hình Lịch có đồng hồ đếm ngược tới 11:11 ngày 25/12 theo giờ máy chủ UTC+7 (chỉ hiển thị; về 0 hiện "Đến giờ ghép quà!" cho tới khi R3 có kết quả) | Participant | S | D-064 |
+| FR-031 | Popup "Thông báo mùa đổi quà" hiện **ngay khi mở web, trước cả đăng nhập**, 1 lần / trình duyệt theo phiên bản nội dung (người đã đăng nhập còn được lưu ở server); xem lại từ menu tài khoản | Participant | S | D-067 (cách hiện: CHG-005) |
+| FR-032 | Nhạc nền mặc định bật, tự phát khi mở web (bị trình duyệt chặn thì phát ở tương tác đầu tiên), nút bật / tắt ở mọi màn, nhớ lựa chọn trên thiết bị. File nhạc do BTC thả vào `data/music/`; chưa có file thì ẩn nút | Participant | S | D-068 |
+| FR-033 | Tạm đóng / mở việc tạo tài khoản mới bằng biến môi trường `SIGNUP_OPEN` (`true` mặc định; `false` = tên chưa có bị từ chối `403 SIGNUP_CLOSED`, người đã có tài khoản vẫn đăng nhập). Đổi `.env` rồi khởi động lại API; `GET /api/auth/me` trả `signupOpen` để giao diện đổi nút và ghi chú | System | S | D-077 |
 
 ## 5. Business Rules
 
@@ -125,12 +151,13 @@ Gửi thư / chat ẩn danh · Bầu trời sao · Cây giáng sinh (góp quà v
 |---|---|---|
 | BR-001 | Tên đăng nhập là duy nhất, không phân biệt hoa / thường | D-054 |
 | BR-002 | Mật khẩu tối thiểu 6 ký tự; lưu dạng hash – không ai xem được, kể cả admin | D-054 |
-| BR-003 | Ai trong mạng LAN cũng tự đăng ký được; không có duyệt, khóa hay xóa tài khoản | D-029, D-051 |
-| BR-004 | Quên mật khẩu: Super Admin đặt mật khẩu tạm và báo trực tiếp cho người dùng | D-030, D-054 |
-| BR-005 | Đăng ký bắt buộc: tên hiển thị, ảnh, sở thích. Sở thích: chọn từ 1 đến 5 tag | D-050, D-054 |
+| BR-003 | Khi BTC đang mở tạo tài khoản (`SIGNUP_OPEN=true`, mặc định), ai trong mạng LAN nhập một tên chưa có cũng tự tạo được tài khoản `participant`; không có bước duyệt. Khi `SIGNUP_OPEN=false`, tên chưa có bị từ chối (`403 SIGNUP_CLOSED`) còn người đã có tài khoản vẫn đăng nhập bình thường. Không xóa cứng tài khoản; Super Admin tắt / bật (BR-030) | D-029, D-077, D-078 (thay D-051) |
+| BR-004 | Quên mật khẩu: Super Admin đặt mật khẩu tạm và báo trực tiếp cho người dùng; người dùng tự đặt lại mật khẩu trong "Cài đặt tài khoản" | D-030, D-054, D-076 |
+| BR-005 | Hồ sơ **tùy chọn**: ảnh đại diện và sở thích (chọn tối đa 5 tag) không bắt buộc. Không còn tên hiển thị riêng – tên đăng nhập là tên hiển thị và không đổi được (v1.0: bắt buộc tên hiển thị, ảnh, sở thích 1 – 5 tag) | D-076 (thay D-050), D-054 |
 | BR-006 | Ảnh đại diện: JPG hoặc PNG, tối đa 5 MB; hệ thống tự cắt vuông và thu nhỏ | D-054 |
 | BR-007 | Danh sách tag cố định (17 tag – Phụ lục A), luôn có tag "Khác"; dùng chung cho sở thích (R1), điều ước và mô tả quà (R2). Không có màn hình quản lý tag | D-043, D-054, D-055 |
-| BR-008 | Super Admin lần đầu đăng nhập phải hoàn thiện hồ sơ (tên, ảnh, sở thích) như mọi người | D-054 |
+| BR-008 | ~~Super Admin lần đầu đăng nhập phải hoàn thiện hồ sơ~~ – **bỏ**: hồ sơ tùy chọn với mọi tài khoản, không còn màn hoàn thiện hồ sơ (CHG-006) | D-054, D-076 |
+| BR-009 | Định dạng trường: tên đăng nhập (= tên hiển thị) **2 – 30 ký tự**, bắt đầu bằng chữ hoặc số, cho phép chữ (có dấu), số, khoảng trắng, `.` `_` `-`; khoảng trắng thừa được gộp; mật khẩu 6 – 128 ký tự; mô tả sở thích ≤ 200; câu trả lời ≤ 500; đáp án câu đố ≤ 500 | D-069, D-070, D-076 |
 
 ### 5.2 Màn hình Lịch & quà online
 
@@ -154,29 +181,34 @@ Gửi thư / chat ẩn danh · Bầu trời sao · Cây giáng sinh (góp quà v
 | BR-025 | Ô 25/12 không có quà random; quà random chỉ từ ngày go-live đến 24/12 | D-046 |
 | BR-026 | Quà "hiện mã": admin nhập danh sách mã; số lượng = số mã chưa cấp; mỗi người trúng nhận 1 mã riêng, không trùng | D-048, D-054 |
 | BR-027 | Quà "trao tận tay": người trúng thấy thông báo "Liên hệ ban tổ chức để nhận quà" | D-048, D-054 |
-| BR-028 | Ngày bắt đầu lịch = ngày go-live, do Super Admin thiết lập. Các ô trước ngày này hiển thị xám giống ngày đã trôi qua, không click được, không có quà | D-052, D-054 |
+| BR-028 | Ngày bắt đầu lịch = ngày go-live, do Super Admin thiết lập. Các ô trước ngày này hiển thị xám giống ngày đã trôi qua, không click được, không có quà. Chọn trong 01 → 24/12, không chọn ngày đã qua; chỉ đổi được khi ngày đang đặt chưa tới, sau đó khóa. Chưa đặt: mọi ô "Chưa đến" kèm dòng "Lịch sắp bắt đầu" và chưa ai mở được quà | D-052, D-054, D-065, D-072 |
+| BR-029 | Ảnh quà (meme, quà tặng): JPG / PNG / WebP / GIF, tối đa 5 MB; tự thu nhỏ cạnh dài ≤ 1600 px; giữ ảnh động | D-071, D-079 |
+| BR-030 | Tắt tài khoản: chỉ Super Admin; không tắt được Super Admin hoặc chính mình; đăng nhập trả `403 ACCOUNT_DEACTIVATED`; mọi phiên của người đó bị xóa cùng lúc; lượt mở quà, mã đã gán, câu trả lời giữ nguyên; tên đăng nhập vẫn bị giữ; bật lại = dùng được ngay; mỗi lần tắt / bật ghi audit | D-078 |
+| BR-031 | Đáp án câu đố: admin nhập (tùy chọn). Người chơi chỉ thấy đáp án sau khi đã trả lời hoặc khi hết hạn trả lời (trước đó API trả `solution: null`); đáp án lưu trong bản chụp nội dung lúc trúng (BR-019). Sau khi thấy đáp án hiện câu chúc mừng "Dù đúng hay sai, chúc mừng bạn đã nhận được một tràng pháo tay" | D-079 |
+| BR-032 | Bài hát: admin dán URL hoặc tải file MP3 / OGG / M4A / WAV ≤ 20 MB (kiểm tra theo nội dung file, lưu `data/uploads/songs`). URL là file nhạc hoặc nằm trong `/uploads/songs/` → phát bằng trình phát trên web (nhạc nền tự tạm dừng); URL khác → nút "Nghe bài hát" mở tab mới | D-079 |
 
 ## 6. Use Cases
 
-### UC-001 Đăng ký tài khoản · M
-- **Actor:** Participant · **Precondition:** truy cập web trong LAN, chưa đăng nhập · **Trigger:** bấm "Tạo tài khoản"
+### UC-001 Tạo tài khoản (qua màn đăng nhập) · M
+- **Actor:** Participant · **Precondition:** truy cập web trong LAN, chưa đăng nhập, `SIGNUP_OPEN=true` · **Trigger:** nhập tên chưa có + mật khẩu ở màn "Vào chơi", bấm "Đăng nhập / Tạo tài khoản"
 - **Main flow:**
-  1. Nhập tên đăng nhập, mật khẩu, nhập lại mật khẩu, tên hiển thị.
-  2. Chọn ảnh đại diện (chụp hoặc chọn từ máy).
-  3. Chọn 1–5 tag sở thích; có thể viết thêm mô tả.
-  4. Hệ thống kiểm tra theo BR-001, BR-002, BR-005, BR-006.
-  5. Tạo tài khoản, tự đăng nhập, chuyển đến Màn hình Lịch.
+  1. Nhập tên (= tên đăng nhập = tên hiển thị) và mật khẩu.
+  2. Hệ thống kiểm tra theo BR-001, BR-002, BR-009.
+  3. Tên chưa tồn tại → tạo tài khoản `participant`, tự đăng nhập (response `created: true`), chuyển đến Màn hình Lịch.
+  4. Ảnh đại diện và sở thích có thể bổ sung sau trong "Cài đặt tài khoản" (UC-009; BR-005, BR-006).
 - **Exception:**
-  - E1: tên đăng nhập đã tồn tại → báo lỗi, giữ các ô đã nhập (trừ mật khẩu).
-  - E2: mật khẩu quá ngắn hoặc nhập lại không khớp → báo lỗi tại ô.
-  - E3: ảnh sai định dạng hoặc quá lớn → báo lỗi, giữ các thông tin khác.
-  - E4: thiếu ảnh, chưa chọn tag hoặc chọn quá 5 tag → không cho tạo, chỉ rõ phần cần sửa.
+  - E1: tên không đúng định dạng hoặc mật khẩu quá ngắn → báo lỗi tại ô.
+  - E2: `SIGNUP_OPEN=false` và tên chưa có → `403 SIGNUP_CLOSED`, không tạo tài khoản (lần thử vẫn tính vào giới hạn đăng nhập sai).
+  - E3: tên đã có → chuyển sang UC-002 (nhập sai mật khẩu bị báo "Tên này đã có người dùng hoặc sai mật khẩu…" nên có thể là gõ trùng tên người khác).
+- **Ghi chú:** v1.0 là Đăng ký 3 bước (tài khoản → ảnh → sở thích) và Onboarding; đã bỏ ở CHG-006.
 
 ### UC-002 Đăng nhập · M
-- **Actor:** Participant · **Trigger:** mở web khi chưa đăng nhập
-- **Main flow:** nhập tên đăng nhập và mật khẩu → vào Màn hình Lịch. Riêng Super Admin lần đầu: hoàn thiện hồ sơ trước (BR-008).
+- **Actor:** Participant · **Trigger:** mở web khi chưa đăng nhập (popup thể lệ POP-001 hiện trước, FR-031)
+- **Main flow:** nhập tên và mật khẩu → vào Màn hình Lịch.
 - **Alternative:** A1: quên mật khẩu → hiện hướng dẫn "Liên hệ ban tổ chức để đặt lại mật khẩu".
-- **Exception:** E1: sai thông tin → báo chung "Sai tên đăng nhập hoặc mật khẩu" (không nói rõ sai phần nào).
+- **Exception:**
+  - E1: sai thông tin → báo chung "Tên này đã có người dùng hoặc sai mật khẩu…" (không nói rõ sai phần nào); sai quá nhiều lần → khóa thử lại 10 phút theo cặp IP + tên.
+  - E2: tài khoản đã bị tắt → `403 ACCOUNT_DEACTIVATED` "Tài khoản này đã bị tắt. Vui lòng liên hệ ban tổ chức." (BR-030).
 
 ### UC-003 Đặt lại mật khẩu · M
 - **Actor:** Super Admin · **Trigger:** người dùng báo quên mật khẩu
@@ -194,7 +226,7 @@ Gửi thư / chat ẩn danh · Bầu trời sao · Cây giáng sinh (góp quà v
      - câu đố / thử thách / câu hỏi thật lòng → hiện ô trả lời (UC-007).
 - **Alternative:**
   - A1: hôm nay đã mở → hiện lại đúng quà đã trúng.
-  - A2: bấm ô đã mở của ngày trước → xem lại quà (FR-012 – S).
+  - A2: bấm ô đã mở của ngày trước → xem lại quà (FR-012 – M, D-066).
 - **Exception:**
   - E1: ô tương lai → khóa, hiện "Mở vào ngày dd/mm".
   - E2: ô đã lỡ → hiện "Đã lỡ".
@@ -202,13 +234,15 @@ Gửi thư / chat ẩn danh · Bầu trời sao · Cây giáng sinh (góp quà v
   - E4: hai thiết bị bấm cùng lúc → BR-018.
   - E5: ô 25/12 → hiển thị đặc biệt, không mở quà (FR-016).
   - E6: ô trước ngày go-live → không click được (BR-028).
-- **Ghi chú:** khi FR-012 (xem lại) chưa có, màn hình quà "hiện mã" nên nhắc người trúng lưu lại mã ngay.
+- **Ghi chú:** FR-012 đã là Must (D-066) nên người trúng quà "hiện mã" xem lại được mã bất cứ lúc nào; ghi chú "nhắc lưu mã" của v1.0 không còn cần thiết.
 
 ### UC-005 Quản lý quà online · M
 - **Actor:** Admin, Super Admin · **Trigger:** vào trang quản trị quà
-- **Main flow:** thêm hoặc sửa quà: loại, tiêu đề, nội dung, link / ảnh, số lượng, trọng số; với voucher / thẻ: chọn cách trao và (nếu "hiện mã") nhập danh sách mã → lưu → quà có trong random từ lần mở kế tiếp.
+- **Main flow:** thêm hoặc sửa quà: loại, tiêu đề, nội dung, link / ảnh, (câu đố) đáp án, (bài hát) URL hoặc file nhạc, số lượng, trọng số; với voucher / thẻ: chọn cách trao và (nếu "hiện mã") nhập danh sách mã → lưu → quà có trong random từ lần mở kế tiếp. Ô xem trước hiển thị đúng ngày hôm nay giờ VN (CHG-010).
 - **Exception:**
-  - E1: thiếu thông tin bắt buộc theo loại quà (VD: quà link mà không có link) → báo lỗi.
+  - E1: thiếu thông tin bắt buộc theo loại quà → báo lỗi. Tiêu đề bắt buộc với mọi loại · Chuyện hài / Câu đố / Thử thách / Thật lòng / Làm theo ý mình / Chúc may mắn / Quà tặng: nội dung bắt buộc (Quà tặng: ảnh tùy chọn) · Ảnh meme: ảnh bắt buộc · Link / Bài hát: URL bắt buộc (bài hát: hoặc file nhạc tải lên) · Voucher / Thẻ điện thoại: cách trao bắt buộc, nếu "hiện mã" thì ≥ 1 mã (D-069).
+  - E4: danh sách mã có dòng trống hoặc mã trùng → bỏ dòng trống, bỏ mã trùng và báo "n mã hợp lệ · n mã trùng" (D-069).
+  - E5: xóa quà → chỉ khi chưa ai trúng, có hộp xác nhận; quà đã có người trúng chỉ ẩn được (D-062).
   - E2: giảm số lượng xuống thấp hơn số đã phát → không cho lưu.
   - E3: quà "hiện mã" → số lượng luôn bằng số mã chưa cấp; muốn tăng số lượng thì phải nhập thêm mã.
 
@@ -217,7 +251,7 @@ Gửi thư / chat ẩn danh · Bầu trời sao · Cây giáng sinh (góp quà v
 
 ### UC-007 Trả lời câu đố / thử thách / câu hỏi thật lòng · M
 - **Actor:** Participant · **Precondition:** đã trúng quà thuộc một trong ba loại này · **Trigger:** mở quà hoặc xem lại quà
-- **Main flow:** nhập câu trả lời → lưu.
+- **Main flow:** nhập câu trả lời → lưu. Với câu đố có đáp án: sau khi trả lời (hoặc khi hết hạn) hiện đáp án + câu chúc mừng (BR-031).
 - **Alternative:** A1: không trả lời (không bắt buộc). A2: sửa câu trả lời trước hết 25/12.
 - **Exception:** E1: sau 25/12 → chỉ xem, không sửa.
 
@@ -225,14 +259,19 @@ Gửi thư / chat ẩn danh · Bầu trời sao · Cây giáng sinh (góp quà v
 - **Actor:** Admin, Super Admin · **Main flow:** xem danh sách câu trả lời theo quà. Super Admin thấy tên người trả lời; admin thường không thấy (BR-024).
 
 ### UC-009 Sửa hồ sơ · S
-- **Actor:** Participant · **Main flow:** sửa tên hiển thị, ảnh, tag sở thích, mô tả thêm → lưu (vẫn áp dụng BR-005, BR-006).
+- **Actor:** Participant · **Main flow:** mở "Cài đặt tài khoản" → sửa ảnh, tag sở thích (tối đa 5), mô tả thêm, hoặc đặt lại mật khẩu → lưu (BR-005, BR-006). Tên hiển thị = tên đăng nhập, không sửa được.
+
+### UC-010 Tắt / bật tài khoản · S
+- **Actor:** Super Admin · **Trigger:** vào "Người dùng" ở khu Quản trị
+- **Main flow:** chọn tài khoản → "Tắt tài khoản" (có hộp xác nhận) hoặc "Bật lại" → hệ thống áp dụng BR-030, ghi audit `user.deactivate` / `user.activate`. Tài khoản bị tắt hiển thị nhãn "Đã tắt", tên gạch ngang, ẩn nút cấp quyền Admin.
+- **Exception:** E1: chọn Super Admin hoặc chính mình → `400`; Admin thường gọi API → `403`.
 
 ## 7. User Journey
 
 **Người tham gia**
 
 1. Nhận địa chỉ web trong LAN từ ban tổ chức, mở trên điện thoại hoặc máy tính.
-2. Tạo tài khoản: tên đăng nhập, mật khẩu, tên hiển thị, ảnh, 1–5 tag sở thích (UC-001).
+2. Đọc popup thể lệ (FR-031), rồi nhập tên + mật khẩu ở màn "Vào chơi": lần đầu tự tạo tài khoản (UC-001), các lần sau là đăng nhập (UC-002). Ảnh và sở thích bổ sung sau nếu muốn (UC-009).
 3. Vào Màn hình Lịch: thấy đủ ô 01 → 25/12; các ô trước ngày go-live và các ô đã qua màu xám (FR-010).
 4. Mỗi ngày, kể cả cuối tuần, mở ô hôm nay để nhận 1 quà (UC-004): đọc nội dung, xem mã, hoặc trả lời câu hỏi (UC-007).
 5. Quên mật khẩu → liên hệ ban tổ chức (UC-003).
@@ -240,7 +279,7 @@ Gửi thư / chat ẩn danh · Bầu trời sao · Cây giáng sinh (góp quà v
 
 **Super Admin**
 
-1. Đăng nhập lần đầu bằng tài khoản tạo sẵn và hoàn thiện hồ sơ (BR-008).
+1. Đăng nhập lần đầu bằng tài khoản tạo sẵn (không còn bước hoàn thiện hồ sơ – BR-008 đã bỏ).
 2. Đặt ngày bắt đầu lịch = ngày go-live (FR-028).
 3. Nhập kho quà online: loại, nội dung, số lượng, trọng số, cách trao, danh sách mã (UC-005).
 4. Cấp quyền Admin cho người hỗ trợ (UC-006).
@@ -258,18 +297,21 @@ Gửi thư / chat ẩn danh · Bầu trời sao · Cây giáng sinh (góp quà v
 | Ô ngày (theo từng người) | Các ngày trước go-live: `Không có quà` (cố định, màu xám, không click được) · Từ ngày go-live: `Chưa đến` → `Mở được` (00:00 của ngày đó) → `Đã mở` (người dùng mở); `Mở được` → `Đã lỡ` (qua 23:59:59 mà chưa mở, màu xám) · Ô 25/12: `Ngày Giáng sinh` (không mở quà) |
 | Quà online | `Đang hiện` ↔ `Đã ẩn` (admin) · `Đang hiện` → `Hết` (số lượng về 0) · `Hết` → `Đang hiện` (admin tăng số lượng hoặc nhập thêm mã) |
 | Mã quà ("hiện mã") | `Chưa cấp` → `Đã cấp` (gắn với người trúng, không đổi lại được) |
+| Quà "trao tận tay" (Super Admin) | `Chưa trao` ↔ `Đã trao` (có "Hoàn tác" ngay sau khi đánh dấu) – D-061 |
+| Tài khoản | `Đang hoạt động` ↔ `Đã tắt` (Super Admin – BR-030, D-078); tắt không xóa dữ liệu |
+| Lịch (toàn hệ thống) | `Chưa đặt ngày bắt đầu` → `Đã đặt, chưa tới ngày` (đổi được) → `Đã bắt đầu` (khóa) → `Sau 25/12` (chỉ xem) – D-065 |
 | Câu trả lời | `Chưa trả lời` → `Đã trả lời` (sửa được đến hết 25/12) → `Đã khóa` (sau 25/12) |
 
 ## 9. Data Requirements (business level)
 
 | Dữ liệu | Thông tin cần lưu |
 |---|---|
-| Tài khoản | Tên đăng nhập, mật khẩu (hash), tên hiển thị, ảnh, tag sở thích (1–5), mô tả thêm (tùy chọn), vai trò (Participant / Admin / Super Admin), ngày tạo |
+| Tài khoản | Tên đăng nhập (= tên hiển thị), mật khẩu (hash), ảnh (tùy chọn), tag sở thích (tối đa 5, tùy chọn), mô tả thêm (tùy chọn), vai trò (Participant / Admin / Super Admin), ngày tạo, thời điểm tắt tài khoản (rỗng = đang hoạt động) |
 | Danh sách tag | 17 tag cố định (Phụ lục A), dùng chung cho R1 – R3 |
-| Quà online | Loại, tiêu đề, nội dung / link / ảnh, cách trao (với voucher / thẻ), số lượng (giới hạn / không), số đã phát, trọng số, trạng thái, người tạo |
+| Quà online | Loại (12 loại), tiêu đề, nội dung / link / ảnh / file nhạc, đáp án (câu đố), cách trao (với voucher / thẻ), số lượng (giới hạn / không), số đã phát, trọng số, trạng thái, người tạo |
 | Mã quà | Mã, thuộc quà nào, trạng thái, người được cấp, thời điểm cấp |
-| Kết quả mở quà | Tài khoản, ngày, quà trúng (bản lưu nội dung lúc trúng – BR-019), mã được cấp (nếu có), câu trả lời (nếu có), thời điểm mở, thời điểm trả lời. **Mỗi (tài khoản, ngày) chỉ có 1 kết quả** |
-| Cấu hình | Ngày bắt đầu lịch |
+| Kết quả mở quà | Tài khoản, ngày, quà trúng (bản lưu nội dung lúc trúng – BR-019), mã được cấp (nếu có), câu trả lời (nếu có), thời điểm mở, thời điểm trả lời, thời điểm và người đánh dấu "Đã trao" (FR-029). **Mỗi (tài khoản, ngày) chỉ có 1 kết quả** |
+| Cấu hình | Ngày bắt đầu lịch (trong DB) · `SIGNUP_OPEN` đóng / mở tạo tài khoản (biến môi trường `.env`, cần khởi động lại API) |
 | Nhật ký quản trị (DATA-01 · S) | Ai thêm / sửa / ẩn quà, ai đặt lại mật khẩu, ai cấp quyền, lúc nào (D-054) |
 
 ## 10. Non-functional Requirements
@@ -278,7 +320,7 @@ Gửi thư / chat ẩn danh · Bầu trời sao · Cây giáng sinh (góp quà v
 |---|---|---|
 | NFR-001 | Truy cập bằng trình duyệt trên máy tính và điện thoại trong cùng LAN; giao diện responsive | D-002, D-054 |
 | NFR-002 | Phục vụ ổn định dưới 20 người dùng đồng thời | D-009 |
-| NFR-003 | Múi giờ hệ thống: Asia/Ho_Chi_Minh | D-054 |
+| NFR-003 | Múi giờ hệ thống: Asia/Ho_Chi_Minh. Ngày tính bằng UTC+7 cố định theo **giờ thật của máy chủ** (D-073), không phụ thuộc múi giờ cài trên máy chủ; máy chủ phải bật đồng bộ giờ | D-054, D-073 |
 | NFR-004 | Mật khẩu lưu dạng hash; không lưu hoặc hiển thị mật khẩu gốc | D-054 (cùng BR-002) |
 | NFR-005 | Tự sao lưu dữ liệu mỗi ngày trong thời gian sự kiện | D-054 |
 | NFR-006 | Giao diện tiếng Việt | D-054 |
@@ -293,20 +335,21 @@ Gửi thư / chat ẩn danh · Bầu trời sao · Cây giáng sinh (góp quà v
 | EC-03 | Bấm mở lúc 23:59:59 nhưng hệ thống lưu sau 00:00 | Tính theo thời điểm bấm | D-054 |
 | EC-04 | Kho quà hết hoàn toàn | BR-016 | D-054 |
 | EC-05 | Admin sửa / ẩn quà mà đã có người trúng | BR-019; ẩn thay vì xóa (FR-022) | D-054 |
-| EC-06 | Một người tạo nhiều tài khoản | Chấp nhận rủi ro | D-051 |
+| EC-06 | Một người tạo nhiều tài khoản | Chấp nhận rủi ro (D-051); Super Admin tắt tài khoản thừa (BR-030) | D-051, D-078 |
+| EC-13 | Gõ nhầm tên khi đăng nhập lúc `SIGNUP_OPEN=true` | Hệ thống tạo tài khoản mới; BTC đóng tạo tài khoản khi đã đủ người (BR-003) và tắt tài khoản thừa | D-076, D-077 |
 | EC-07 | Người dùng quên mật khẩu | UC-003 | D-030 |
 | EC-08 | Mở cùng lúc trên 2 thiết bị | BR-018 | D-054 |
 | EC-09 | Máy chủ lỗi / tắt cả một ngày | Mọi người mất quà ngày đó; không mở lại | D-053 |
 | EC-10 | Quà "hiện mã" hết mã | Hết số lượng → tự rút khỏi random (BR-014, BR-026) | D-034, D-054 |
-| EC-11 | Ảnh quá lớn hoặc sai định dạng khi đăng ký | Báo lỗi, giữ các thông tin khác (BR-006) | D-054 |
+| EC-11 | Ảnh quá lớn hoặc sai định dạng khi đổi ảnh đại diện / tải ảnh quà | Báo lỗi, giữ các thông tin khác (BR-006) | D-054 |
 | EC-12 | Không có tag phù hợp | Chọn "Khác" và viết mô tả thêm (BR-007) | D-054 |
 
 ## 12. Acceptance Criteria
 
 | ID | Given | When | Then |
 |---|---|---|---|
-| AC-001 | Tên đăng nhập "an" đã tồn tại | Đăng ký với "An" | Báo lỗi trùng tên, không tạo tài khoản |
-| AC-002 | Đang ở form đăng ký | Bỏ trống ảnh, không chọn tag nào hoặc chọn 6 tag | Không tạo được tài khoản; chỉ rõ phần cần sửa |
+| AC-001 | Tên "an" đã tồn tại | Nhập "An" với mật khẩu sai | Báo "Tên này đã có người dùng hoặc sai mật khẩu…", không tạo tài khoản mới; nhập đúng mật khẩu thì đăng nhập vào tài khoản "an" (`created=false`) |
+| AC-002 | `SIGNUP_OPEN=true`; tên "Minh Anh" chưa có | Nhập "Minh Anh" + mật khẩu hợp lệ, không có ảnh và sở thích | Tạo tài khoản + đăng nhập (`created=true`); ảnh, sở thích không bắt buộc. Chọn 6 tag ở Cài đặt tài khoản → bị từ chối, chỉ rõ phần cần sửa |
 | AC-003 | Đã đăng nhập, hôm nay chưa mở | Bấm ô hôm nay | Nhận đúng 1 quà; ô chuyển "Đã mở" |
 | AC-004 | Hôm nay đã mở | Refresh hoặc đăng nhập trên máy khác | Thấy lại đúng quà đã trúng, không random lại |
 | AC-005 | Ô hôm qua (kể cả thứ Bảy / Chủ nhật) chưa mở | Bấm ô đó | Hiện "Đã lỡ", không random |
@@ -321,6 +364,16 @@ Gửi thư / chat ẩn danh · Bầu trời sao · Cây giáng sinh (góp quà v
 | AC-014 | Đăng nhập bằng tài khoản admin thường | Vào trang quản trị | Quản lý được quà online; không thấy ai trúng quà gì; mã voucher bị che |
 | AC-015 | Super Admin đặt mật khẩu tạm cho B | B đăng nhập bằng mật khẩu tạm | Đăng nhập thành công (và đổi được mật khẩu khi FR-005 đã có) |
 | AC-016 | Admin sửa nội dung quà X mà A đã trúng | A xem lại quà | A thấy nội dung lúc trúng |
+| AC-017 | Quà "trao tận tay" mà A đã trúng | Super Admin đánh dấu "Đã trao", sau đó bấm "Hoàn tác" | Dòng chuyển "Đã trao" và rời bộ lọc "Chưa trao"; Hoàn tác đưa về "Chưa trao"; admin thường không thấy trang này |
+| AC-018 | Quà X đã có người trúng, quà Y chưa ai trúng | Admin xóa X, rồi xóa Y | X bị từ chối (chỉ ẩn được); Y xóa được sau khi xác nhận |
+| AC-019 | Lịch đã bắt đầu từ 03/12 (hôm nay ≥ 03/12) | Super Admin đổi ngày bắt đầu | Bị từ chối: "Lịch đã bắt đầu từ 03/12 – không thể đổi." |
+
+| AC-020 | `SIGNUP_OPEN=false`, tên "Moi" chưa có | Nhập "Moi" + mật khẩu | `403 SIGNUP_CLOSED`, không tạo tài khoản; người đã có tài khoản vẫn đăng nhập được; `GET /api/auth/me` luôn trả `signupOpen` |
+| AC-021 | Super Admin tắt tài khoản B | B dùng cookie cũ, rồi đăng nhập lại | Cookie cũ `401`; đăng nhập `403 ACCOUNT_DEACTIVATED`; B vẫn nằm trong danh sách admin với `deactivatedAt`; lịch sử của B còn nguyên. Bật lại → B đăng nhập được. Tắt Super Admin / chính mình → `400`; Admin thường gọi → `403` |
+| AC-022 | Câu đố X có đáp án; A trúng X, chưa trả lời | A xem thẻ quà, rồi gửi câu trả lời | Trước khi trả lời API trả `solution: null`; sau khi trả lời (hoặc hết hạn) hiện đáp án + câu chúc mừng |
+| AC-023 | Admin tải file mp3 hợp lệ ≤ 20 MB cho quà "Bài hát" | Admin lưu quà; người chơi mở quà | Người chơi nghe bằng trình phát trên web; file sai định dạng (theo nội dung file) bị từ chối |
+
+AC-017 → AC-019 có test liên quan trong `tests/admin.test.ts` ("FR-024 / DQ-01", "DQ-02", "FR-028 / DQ-05"); AC-001, AC-002, AC-020, AC-021 trong `tests/auth.test.ts` ("Tạm đóng tạo tài khoản mới", "Tắt tài khoản (xóa mềm)"); AC-022 trong `tests/calendar.test.ts` ("Câu đố: đáp án chỉ hiện…"); AC-023 trong `tests/admin.test.ts` ("Bài hát: tải file mp3 lên…"). Chưa có test tự động cho giao diện nút "Hoàn tác" và nút Tắt / Bật tài khoản.
 
 ## 13. Priority Matrix (D-056)
 
@@ -328,21 +381,22 @@ Must = bắt buộc có ngày go-live · Should = được ra muộn vài ngày 
 
 | Mức | ID | Chức năng | Ghi chú |
 |---|---|---|---|
-| **Must** | FR-001, FR-002, FR-003, FR-004 | Đăng ký, sở thích, đăng nhập / đăng xuất, ghi nhớ đăng nhập | FR-004 thuộc nhóm "đăng nhập" |
+| **Must** | FR-001, FR-002, FR-003, FR-004 | Đăng nhập / tạo tài khoản, sở thích, đăng xuất, ghi nhớ đăng nhập | FR-004 thuộc nhóm "đăng nhập" |
 | **Must** | FR-006 | Super Admin đặt lại mật khẩu | |
 | **Must** | FR-010, FR-011, FR-013, FR-014, FR-016 | Màn hình Lịch và mở quà | FR-013, FR-014, FR-016 thuộc nhóm "Lịch và mở quà" |
-| **Must** | FR-015 | Ô trả lời | |
+| **Must** | FR-012, FR-015 | Xem lại quà, ô trả lời | FR-012 nâng lên Must (D-066): sửa câu trả lời và xem lại mã voucher cần mở lại quà ngày trước |
 | **Must** | FR-017, FR-024, FR-026 | Hiện mã / trao tận tay | FR-024 cần để biết ai nhận quà tận tay |
 | **Must** | FR-020, FR-021, FR-022 | Quản lý quà online | |
 | **Must** | FR-028 | Đặt ngày bắt đầu lịch | |
 | Should | FR-005 | Tự đổi mật khẩu | Trước khi có: dùng tạm mật khẩu do Super Admin cấp |
 | Should | FR-008 | Cấp / thu quyền Admin | Trước khi có: chỉ Super Admin nhập quà |
 | Should | FR-009 | Sửa hồ sơ | Nên có trước khi mở góp quà ở R2 (sở thích dùng để ghép quà) |
-| Should | FR-012 | Xem lại quà đã mở | Trước khi có: người trúng quà "hiện mã" cần lưu lại mã ngay lúc mở |
 | Should | FR-023 | Thống kê đã phát / còn lại | |
 | Should | FR-027 | Xem câu trả lời | Câu trả lời vẫn được lưu từ ngày go-live |
-| Should | DATA-01 | Nhật ký quản trị | Thao tác trước khi có nhật ký sẽ không được ghi lại |
-| ❌ | FR-007, FR-025 | Khóa / xóa tài khoản, đánh dấu ngày nghỉ | D-051, D-045 |
+| Should | FR-007, FR-033 | Tắt / bật tài khoản, đóng / mở tạo tài khoản | Thêm sau bàn giao theo yêu cầu PO (CHG-015, CHG-016) |
+| Should | FR-029 → FR-032 | "Đã trao", đếm ngược 11:11, popup thể lệ, nhạc nền | Bổ sung từ thiết kế (mục 4.4) |
+| Should | DATA-01 | Nhật ký quản trị | Thao tác trước khi có nhật ký sẽ không được ghi lại. Chỉ lưu, không có màn xem ở R1 (D-063) |
+| ❌ | FR-025 | Đánh dấu ngày nghỉ | D-045 |
 
 NFR-001 – NFR-007 áp dụng từ ngày go-live.
 
@@ -382,4 +436,16 @@ NFR-001 – NFR-007 áp dụng từ ngày go-live.
 
 ## Phụ lục B – Decision Log
 
-Toàn bộ quyết định, Change Request, rủi ro đã chấp nhận và vấn đề còn mở: [`DECISION_LOG.md`](DECISION_LOG.md) (cùng nội dung với sheet "Decision Log" trong `ChristmasWorld_BA_Tracker_v5.xlsx`).
+Toàn bộ quyết định, Change Request, rủi ro đã chấp nhận và vấn đề còn mở: [`DECISION_LOG.md`](DECISION_LOG.md). Bản Excel `ChristmasWorld_BA_Tracker_v6.xlsx` chỉ có đến D-056; từ D-057 chỉ có bản Markdown.
+
+## Phụ lục C – Trạng thái triển khai (07/12/2026)
+
+Nguồn: [`tech/PROGRESS.md`](tech/PROGRESS.md). Kiểm tra tự động: typecheck sạch + 38 test Vitest (kiểm tra lại 07/12/2026 trên nhánh `develop`: AC-001 → AC-016, AC-020 → AC-023, DQ-01 / 02 / 05, mở quà đồng thời, phân quyền, tắt / bật tài khoản, mở lại DB từ bản git clone). Kiểm tra trực quan trên trình duyệt: [`design/DESIGN_VALIDATION_REPORT.md`](design/DESIGN_VALIDATION_REPORT.md) mục 6.
+
+| Nhóm | Requirement | Trạng thái |
+|---|---|---|
+| Tài khoản & hồ sơ | FR-001 → FR-009, FR-033 | Đã code + test (đăng nhập = đăng ký, đóng tạo tài khoản, tắt / bật). Chưa có test giao diện cho nút Tắt / Bật và chưa xem trực quan SCR-007 (Cài đặt tài khoản) bản mới. SCR-002, SCR-003 đã bỏ |
+| Lịch & mở quà | FR-010 → FR-017, FR-030 | Đã code + test. Đã xem: Lịch 390 / 1440, mở quà, deep link. Chưa xem: hiệu ứng mở hộp (trình duyệt kiểm tra bật "giảm chuyển động") |
+| Quản trị | FR-020 → FR-024, FR-026 → FR-029 | Đã code + test. Đã xem: Kho quà, thêm quà voucher, Ai trúng gì, Người dùng, Cài đặt. Chưa xem: Câu trả lời, upload ảnh meme, khu Quản trị trên mobile, 768 px |
+| Khác | FR-031, FR-032, DATA-01, NFR-005 | POP-001 đã xem (bản trước đăng nhập: ảnh `screens-r1.1/`). Nhạc: file đặt ở `data/music` (không nằm trong repo; clone mới chưa có file nên nút tự ẩn). Nhật ký chỉ lưu. Sao lưu JSON 03:00 (chưa có lệnh khôi phục – C-25) |
+| Vận hành | NFR-001 → NFR-007 | **Mặc định trong repo:** PGlite `data/pglite`, API 3100, web 5173. **Máy chạy thật của PO** (theo `CHANGELOG.md` CHG-001): PostgreSQL local `christmas_world`, API 3101, web 5180, `SIGNUP_OPEN=false` – cấu hình này chưa nằm trong repo (C-27). Chưa có thông tin máy chủ sự kiện (C-26) |

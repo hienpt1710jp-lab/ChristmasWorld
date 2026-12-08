@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Phiên bản | 1.1 – 03/12/2026 (CHG-019) · gốc 1.0 – 30/11/2026 (tách từ `DESIGN_DISCOVERY.md` v0.3) |
+| Phiên bản | 1.2 – 07/12/2026 (CHG-020: route đã dựng đúng như mục 5.2) · 1.1 – 03/12/2026 (CHG-019) · gốc 1.0 – 30/11/2026 (tách từ `DESIGN_DISCOVERY.md` v0.3) |
 | Canvas | Trang **2.1 Discovery** |
 
 ## 5. Sitemap
@@ -13,6 +13,7 @@ Christmas World (web LAN)
 │   └── SCR-001 Đăng nhập / Tạo tài khoản ─── DLG-001 Quên mật khẩu
 │       (SCR-002 Đăng ký và SCR-003 Hoàn thiện hồ sơ: ĐÃ BỎ – CHG-006)
 │   POP-001 Thể lệ đổi quà: hiện đè lên mọi trang ở lần đầu mở web (kể cả khi chưa đăng nhập)
+│   GL-04 Nhạc nền + nút bật / tắt: mọi màn; ẩn khi chưa có file trong data/music
 ├── Người tham gia – mọi tài khoản
 │   ├── SCR-004 Lịch  [Home]
 │   │   ├── SCR-005 Mở quà / Thẻ quà  (OVL-001 hiệu ứng mở hộp)
@@ -43,7 +44,7 @@ Bản trực quan: trang **2.1 Discovery** trên canvas Design.
 | Người tham gia | Thanh trên cùng: logo + avatar; avatar mở bottom sheet (Cài đặt tài khoản · Quản trị · Thể lệ đổi quà · Đăng xuất). R1 chỉ có 1 khu vực nên **không dùng bottom tab bar**; khi R2 thêm Cây giáng sinh / Thư sẽ chuyển thành tab bar 3 mục | Như điện thoại, menu dạng dropdown | Header ngang, menu avatar dạng dropdown; chừa chỗ cho mục điều hướng R2 |
 | Quản trị | Thanh trên + nút mở drawer điều hướng; bảng chuyển thành danh sách thẻ | Drawer hoặc tab ngang | Sidebar trái cố định + nội dung; "← Về Lịch" ở đầu sidebar |
 
-### 5.2 Gợi ý route cho Developer (P)
+### 5.2 Route (đã dựng đúng như bảng này)
 
 | Route | Màn |
 |---|---|
@@ -59,3 +60,4 @@ Bản trực quan: trang **2.1 Discovery** trên canvas Design.
 - DLG-008 Xác nhận xóa quà dưới SCR-008 (DQ-02).
 - SCR-011 có cột / bộ lọc "Đã trao" (DQ-01).
 - Menu avatar (UI-Menu) là bottom sheet trên mobile, dropdown trên desktop.
+- Khu Quản trị dưới 1280 px dùng thanh trên + drawer (không dùng "tab ngang" ở bảng 5.1) – CHG-020.

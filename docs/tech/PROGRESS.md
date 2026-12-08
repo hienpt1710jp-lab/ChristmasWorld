@@ -1,39 +1,55 @@
 # Christmas World – Tiến độ phát triển (cho phiên làm việc kế tiếp)
 
 > File này để một phiên Claude Code mới (không có lịch sử chat) đọc và làm tiếp. **Cập nhật sau mỗi mốc.**
-> Đọc kèm: `TECH_PLAN.md` (kiến trúc, quyết định stack), `BUILD_GUIDE.md`, `../R1_REQUIREMENTS.md`, `../design/SCREEN_SPECIFICATION.md`, `../design/COMPONENT_SPECIFICATION.md`, `../design/DESIGN_SYSTEM.md`, ảnh tham chiếu `../design/ui-reference/screens/*.html`.
+> **Đọc trước:** `../../CLAUDE.md` (quy trình Change Management + **cổng cố định**), `../CHANGE_REQUESTS.md`, `../CHANGELOG.md`.
+> Đọc kèm: `TECH_PLAN.md` (kiến trúc, quyết định stack), `BUILD_GUIDE.md`, `../R1_REQUIREMENTS.md`, `../SYSTEM_CHANGE_SPEC.md` (hệ thống sau CHG-001 → CHG-019), `../design/SCREEN_SPECIFICATION.md`, `../design/COMPONENT_SPECIFICATION.md`, `../design/DESIGN_SYSTEM.md`, ảnh tham chiếu hiện hành `../design/ui-reference/screens-r1.1/*.png` (ảnh cũ `screens/*.html` chỉ dùng cho màn không đổi).
 
-Cập nhật lần cuối: 01/12/2026 sáng
+Cập nhật lần cuối: 07/12/2026 (CHG-020)
 
-## Trạng thái: R1 đã code xong toàn bộ màn Must + Should – chờ diễn tập trên máy chủ thật
+## Trạng thái: R1 đã code xong toàn bộ màn Must + Should (01/12) và đã chỉnh theo CHG-001 → CHG-019 (01 – 03/12) – chờ diễn tập / triển khai trên máy chủ sự kiện
+
+- Nhánh làm việc: **`develop`** (commit `5ec90ad` + tài liệu CHG-020 chưa commit). `main` dừng ở `f943728`.
+- Kiểm tra 07/12/2026 trên `develop`: `npm run typecheck` sạch, `npm test` **38/38** qua (4 file: `auth`, `calendar`, `admin`, `db`).
+- Mốc go-live 06/12 đã qua; chưa có thông tin máy chủ sự kiện (Decision Log C-26). Tạo tài khoản mới đang **đóng** trên máy của PO (`SIGNUP_OPEN=false`, D-077).
+- **Cảnh báo lệch (C-27):** tài liệu / `CLAUDE.md` nói API **3101**, web **5180**, PostgreSQL local; nhưng `.env`, `vite.config.ts`, `.claude/launch.json` trong repo vẫn là 3100 / 5173 / PGlite. **PO chọn giữ nguyên (09/12/2026, D-080)**: không sửa cấu hình trong repo, repo chỉ là bản mã nguồn; **không đổi cổng** (`CLAUDE.md`).
 
 ## Quy ước
-- Stack: Node ≥ 24 + TypeScript · Fastify 5 · Drizzle ORM · PostgreSQL (DATABASE_URL) hoặc PGlite (mặc định, `data/pglite`) · React 19 + Vite 8 + React Router 7 + TanStack Query 5 + Tailwind 4.
-- Một package ở thư mục gốc: `server/` · `shared/` · `web/` (Vite root) · `drizzle/` · `tests/` · `scripts/`.
-- Git: nhánh `main`, remote `origin` = https://github.com/hienpt1710jp-lab/ChristmasWorld.git (**phải private**). Theo yêu cầu user, repo commit cả `.env` (cấu hình dev) và `data/` (PGlite demo + ảnh) – chỉ commit `data/` khi đã dừng server. `node_modules/`, `dist/` vẫn ignore. Chỉ commit / push khi user yêu cầu. `.gitattributes` ép LF, `data/**` là nhị phân.
+- **Mọi thay đổi BR / UI / Tech / DB / API đi qua `CHANGE_REQUESTS.md` (CHG-XXX), chờ user xác nhận rồi mới sửa tài liệu gốc / code** (D-057, `CLAUDE.md`). Số CHG kế tiếp: CHG-021. Không tự đánh dấu `Approved` / `Implemented`.
+- Cổng cố định: API **3101** (`PORT` trong `.env`), web **5180** (`npx vite --port 5180 --host`); cổng bị chiếm thì tắt tiến trình chiếm, không đổi cổng (D-059). Khi restart kiểm tra `http://localhost:3101/api/auth/me` và `http://localhost:5180/`.
+- Stack: Node ≥ 24 + TypeScript · Fastify 5 · Drizzle ORM · PostgreSQL (DATABASE_URL) hoặc PGlite (mặc định trong repo, `data/pglite`) · React 19 + Vite 8 + React Router 7 + TanStack Query 5 + Tailwind 4.
+- Một package ở thư mục gốc: `server/` · `shared/` · `web/` (Vite root) · `drizzle/` (3 migration) · `seed/` · `tests/` · `scripts/`.
+- Git: remote `origin` = https://github.com/hienpt1710jp-lab/ChristmasWorld.git (**phải private**), nhánh `main` và `develop`. Theo yêu cầu user, repo commit cả `.env` (cấu hình dev) và `data/` (PGlite demo + ảnh) – chỉ commit `data/` khi đã dừng server. `node_modules/`, `dist/` vẫn ignore. Chỉ commit / push khi user yêu cầu. `.gitattributes` ép LF, `data/**` là nhị phân.
 - Chữ hiển thị tiếng Việt theo microcopy `SCREEN_SPECIFICATION.md`.
-- Sửa schema → `npm run db:generate` (không sửa migration đã phát hành).
+- Sửa schema → `npm run db:generate` (không sửa migration đã phát hành): `0001` thêm `gifts.solution`, `0002` thêm `users.deactivated_at`.
 - `.env` được ưu tiên hơn biến môi trường cùng tên (`dotenv override`) – vì công cụ preview đặt `PORT=5173`.
-- Dev trên máy này: `.env` có `PORT=3100`, **không** đặt `FAKE_NOW` (01/12 user yêu cầu chạy theo giờ thật của máy chủ; tính năng FAKE_NOW vẫn còn trong code cho dev/test, bị bỏ qua khi production), mật khẩu test `SUPER_ADMIN_PASSWORD` / `DEMO_PASSWORD`. Đã chạy `npm run seed-demo` (Super Admin `santa` = "Quốc Bảo", demo `minhanh`, `thuha`, 11 quà). 01/12: đã xóa 9 lượt mở demo của `minhanh`/`thuha` (tạo theo giờ giả lập 08/12), trả mã + `issued_count` về kho, ghi audit `demo.opens_cleared`. Còn 1 lượt của tài khoản `Hien` ngày 08/12 (user tự mở, có câu trả lời) – chờ user quyết. (`seed-demo` chỉ tạo lượt mở cho ngày 03/04/06/07 **trước hôm nay** theo đồng hồ hệ thống – lượt sai trước đó là do seed chạy lúc FAKE_NOW = 08/12.)
-- Preview: cấu hình `christmas-world` nằm ở `D:\VibeCode\.claude\launch.json` (gốc phiên), chạy `npm --prefix … run dev`, cổng 5173.
+- `.env` trong repo (dev): `PORT=3100`, **không** đặt `FAKE_NOW` (01/12 user yêu cầu chạy theo giờ thật của máy chủ; tính năng FAKE_NOW vẫn còn trong code cho dev/test, bị bỏ qua khi production), không có `DATABASE_URL` và `SIGNUP_OPEN` (mặc định `true`), mật khẩu test `SUPER_ADMIN_PASSWORD` / `DEMO_PASSWORD`. DB PGlite trong repo đã chạy `npm run seed-demo` (Super Admin `santa`, demo `minhanh`, `thuha`, 11 quà); đã xóa 9 lượt mở demo tạo lúc giả lập giờ, còn 1 lượt của `Hien` ngày 08/12 (C-24). `seed-demo` chỉ tạo lượt mở cho các ngày **trước hôm nay** theo đồng hồ hệ thống.
+- **Môi trường thật của PO (theo `CHANGELOG.md`, không nằm trong repo):** PostgreSQL local `christmas_world` / user `christmas` (CHG-001); LAN `http://192.168.1.9:5180`; 142 câu "Chúc may mắn" (CHG-003, `npm run seed-luck`); tài khoản `Test`, `Hien` đã xóa cứng và kết quả bốc 01/12 đã reset (CHG-012); backup `data/backup-20261203/` (CHG-013); `data/music/` có file nhạc (CHG-002).
+- Preview: cấu hình `christmas-world` ở `.claude/launch.json` trong repo hiện trỏ cổng 5173 (lệch với cổng cố định – C-27); chạy `npm run dev`.
 
 ## Đã xong
 - [x] Tài liệu: `TECH_PLAN.md`, `BUILD_GUIDE.md`, `README.md`, `scripts/start-server.ps1` (tự khởi động lại).
-- [x] Backend: auth/session/guard, đăng ký multipart + sharp, hồ sơ, đổi mật khẩu, lịch + lõi mở quà (`server/modules/gift-engine.ts`), admin quà/câu trả lời/ai trúng/người dùng/cài đặt, nhạc, sao lưu 03:00, nhật ký, CLI (`migrate`, `backup`, `reset-admin`, `seed-demo`).
-- [x] Test Vitest 33 ca (AC-001 → AC-016, BR-018 đồng thời, EC-03, phân quyền, DQ-01/02/05).
-- [x] Frontend đầy đủ: Login (SCR-001 + DLG-001), Register 3 bước mobile / 1 trang ≥ 768 (SCR-002 + DLG-007), Onboarding (SCR-003), Lịch (SCR-004 + overlay SCR-005/006 + OVL-001 + DLG-003 + đếm ngược + tự làm mới 00:00), Hồ sơ (SCR-007), Lỗi (SCR-014), POP-001, nhạc nền GL-04, Admin shell + Kho quà (SCR-008 + DLG-008) + Form quà có xem trước (SCR-009) + Câu trả lời (SCR-010) + Ai trúng gì có "Đã trao"/Hoàn tác (SCR-011) + Người dùng (SCR-012 + DLG-004/005) + Cài đặt (SCR-013 + DLG-006).
-- [x] Đã kiểm tra trên trình duyệt: login 390/1440, POP-001, lịch 390/1440, mở quà, kho quà, thêm quà voucher có mã, ai trúng gì, người dùng, cài đặt, validation đăng ký.
+- [x] Backend: auth/session/guard, **đăng nhập = đăng ký** (`POST /api/auth/login` → `{user, created}`), hồ sơ tùy chọn + ảnh sharp, đổi mật khẩu, **tắt / bật tài khoản** (`POST /api/admin/users/:id/active`), lịch + lõi mở quà (`server/modules/gift-engine.ts`), admin quà / câu trả lời / ai trúng / người dùng / cài đặt, **tải file nhạc** (`POST /api/admin/uploads/gift-audio`), nhạc nền, sao lưu 03:00, nhật ký, CLI (`migrate`, `backup`, `reset-admin`, `seed-luck`, `seed-demo`).
+- [x] Test Vitest **38 ca** (AC-001 → AC-016, AC-020 → AC-023, BR-018 đồng thời, EC-03, phân quyền, DQ-01/02/05, tạm đóng tạo tài khoản, tắt / bật tài khoản, câu đố có đáp án, upload mp3, mở lại DB PGlite lấy từ git clone).
+- [x] Sửa lỗi: `data/pglite` lấy từ `git clone` thiếu 14 thư mục rỗng nên không mở được → `openDatabase()` tự tạo lại (`server/db/client.ts`, test `tests/db.test.ts`).
+- [x] 01 – 03/12 (PO, nhánh `develop`): CHG-001 → CHG-019 – môi trường local, nhạc tự phát, kho "Chúc may mắn", loại "Quà tặng", popup trước đăng nhập, đăng nhập = đăng ký, câu đố có đáp án, bài hát phát mp3, tồn kho / trọng số, tắt tài khoản, quy tắc Change Management, đồng bộ design (xem `CHANGELOG.md`, `SYSTEM_CHANGE_SPEC.md`). Đang **chờ user xác nhận hồi tố**.
+- [x] 07/12 – CHG-020 (tài liệu): `R1_REQUIREMENTS.md` v1.2 (FR-001/002/003/007/009 viết lại, FR-029 → FR-033, BR-003/005/008/009, BR-030 → BR-032, UC-001/002/009/010, AC-020 → AC-023), `DECISION_LOG.md` D-060 → D-079 + C-24 → C-27, design (`SCREEN_SPECIFICATION` ghi chú bản dựng, `RESPONSIVE_SPECIFICATION`, `SITEMAP`, `DESIGN_OVERVIEW`, `DESIGN_VALIDATION_REPORT` mục 6), `TECH_PLAN` v1.2, `BUILD_GUIDE` v1.2, `README`. Tracker Excel v6 **không** cập nhật (dừng ở D-056).
+- [x] Frontend: Đăng nhập / Tạo tài khoản (SCR-001 + DLG-001; **SCR-002 Đăng ký và SCR-003 Hoàn thiện hồ sơ đã bỏ**), Lịch (SCR-004 + overlay SCR-005/006 + OVL-001 + DLG-003 + đếm ngược + tự làm mới 00:00), Cài đặt tài khoản (SCR-007), Lỗi (SCR-014), POP-001 (trước đăng nhập), nhạc nền GL-04, Admin shell + Kho quà (SCR-008 + DLG-008) + Form quà có xem trước (SCR-009; loại Quà tặng, đáp án, tải file nhạc) + Câu trả lời (SCR-010) + Ai trúng gì có "Đã trao"/Hoàn tác (SCR-011) + Người dùng (SCR-012 + DLG-004/005/009 tắt / bật) + Cài đặt (SCR-013 + DLG-006).
+- [x] Đã kiểm tra trên trình duyệt (01 – 03/12): login 390/1440, POP-001, lịch 390/1440, mở quà, kho quà, thêm quà voucher có mã, ai trúng gì, người dùng, cài đặt; ảnh `screens-r1.1/` chụp từ bản chạy 03/12.
 - [x] `npm run build` + `node dist/server/index.js` phục vụ SPA + API + font + ảnh ô lịch.
 
-## Khác biệt có chủ đích so với tài liệu
-- Tên đăng nhập 2–30 ký tự (design ghi 3–30) để AC-001 ("an") hợp lệ.
+## Khác biệt có chủ đích so với tài liệu gốc 1.0
+- Tên đăng nhập 2–30 ký tự = tên hiển thị (design 1.0 ghi 3–30; D-070, D-076).
 - `gift_codes.seq`: mã nhập trước cấp trước.
-- Chưa có file nhạc → nút nhạc tự ẩn (BTC thả file vào `data/music/`).
+- Nhạc nền: file ở `data/music/`, không nằm trong repo; chưa có file → nút nhạc tự ẩn.
+- Chi tiết các chỗ khác: cuối `design/SCREEN_SPECIFICATION.md` và `SYSTEM_CHANGE_SPEC.md`.
 
 ## Việc tiếp theo (đề xuất)
-1. [ ] Chưa kiểm tra trực quan: Register B2/B3 và desktop, Onboarding, Hồ sơ, Answers, form quà meme (upload ảnh), mobile admin (drawer + danh sách thẻ), 768px. Hiệu ứng OVL-001 chưa xem được vì trình duyệt preview bật reduced-motion.
-2. [ ] Playwright E2E cho luồng đăng ký → mở quà → admin (TECH_PLAN mục 7).
-3. [ ] Diễn tập cài trên máy chủ sự kiện theo `BUILD_GUIDE.md` với PostgreSQL 17 thật (cần mật khẩu postgres của user).
-4. [ ] Lệnh khôi phục từ bản sao lưu JSON (hiện chỉ có xuất).
-5. [ ] BA cập nhật DQ-01 → DQ-08 + ADR-001 (đổi stack) vào Decision Log (D-057…).
-6. [ ] R2 (Cây giáng sinh + Gửi thư) sau khi BA Vòng 5 xong – xem TECH_PLAN mục 6.
+1. [x] C-27 (repo lệch môi trường thật): PO chọn **giữ nguyên** 09/12/2026 (D-080) – không cần CR.
+2. [ ] **Chờ user xác nhận**: CHG-020 (→ `Implemented`), hồi tố CHG-001 → CHG-019, D-070 → D-072, D-076 → D-079.
+3. [ ] Chưa kiểm tra trực quan / chưa có test giao diện: nút Tắt / Bật tài khoản, Cài đặt tài khoản bản mới, popup trước đăng nhập, tự phát nhạc, Answers, form quà meme (upload ảnh), mobile admin (drawer + danh sách thẻ), 768px, OVL-001 (trình duyệt preview bật reduced-motion).
+4. [ ] Playwright E2E cho luồng đăng nhập (tạo tài khoản) → mở quà → admin (TECH_PLAN mục 7).
+5. [ ] Diễn tập cài trên máy chủ sự kiện theo `BUILD_GUIDE.md` với PostgreSQL 17 thật.
+6. [ ] Lệnh khôi phục từ bản sao lưu JSON / `pg_dump` (hiện JSON chỉ có xuất) và lệnh chuyển dữ liệu PGlite → PostgreSQL (C-25).
+7. [ ] Trọng số quà tĩnh, lệch dần so với tồn kho – cân nhắc tự động hóa (T-11, chưa làm).
+8. [ ] R2 (Cây giáng sinh + Gửi thư) sau khi BA Vòng 5 xong – xem TECH_PLAN mục 6.
+9. [ ] Máy chủ sự kiện đã chạy chưa (C-26) · lượt mở 08/12 của `Hien` trong DB PGlite của repo (C-24).

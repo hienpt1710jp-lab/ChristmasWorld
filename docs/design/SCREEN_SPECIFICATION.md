@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Phiên bản | 1.1 – 03/12/2026 (CHG-019: đồng bộ thiết kế mới nhất) · gốc 1.0 – 30/11/2026 · hướng A3 Đêm Advent |
+| Phiên bản | 1.2 – 07/12/2026 (CHG-020: thêm ghi chú bản dựng) · 1.1 – 03/12/2026 (CHG-019: đồng bộ thiết kế mới nhất) · gốc 1.0 – 30/11/2026 · hướng A3 Đêm Advent |
 | Dùng cho | Claude Code triển khai; đối chiếu `R1_REQUIREMENTS.md` |
 | Artboard | Canvas trang 2.3 (WF-…) và 2.4 (UI-…) |
 | Quy ước | Token màu / font / spacing: `DESIGN_SYSTEM.md` · Component: `COMPONENT_SPECIFICATION.md` · Breakpoint: `RESPONSIVE_SPECIFICATION.md` |
@@ -49,7 +49,7 @@ Màn này **đã bị bỏ**: hồ sơ không còn bắt buộc (kể cả Super
 | Trạng thái ô | Xem CalendarTile trong `COMPONENT_SPECIFICATION.md`. Tính theo giờ máy chủ UTC+7 |
 | Hành động | Ô hôm nay chưa mở / CTA "Mở quà hôm nay" → OVL-001 → SCR-005 · Ô hôm nay đã mở / CTA "Xem lại quà hôm nay" → SCR-005 không hiệu ứng · Ô đã mở ngày trước → SCR-006 · Ô chưa đến → toast "Mở vào ngày dd/mm – quay lại nhé!" · Ô đã lỡ → toast "Đã lỡ – ô dd/12 không mở bù được" · Ô trước go-live → không phản hồi (disabled) · Ô 25/12 → DLG-003 · Avatar → Menu (Cài đặt tài khoản · Quản trị* · Thể lệ đổi quà · Đăng xuất) |
 | Hiển thị | CTA ẩn khi hôm nay ngoài khoảng go-live → 24/12. Mục "Quản trị" chỉ Admin / SA, có badge "Kho hết" khi BR-016 xảy ra |
-| Tương tác | Ngày 25/12: dòng chào/ghi chú đổi thành **"Chuẩn bị quà và chuẩn bị nhận quà nhé 🎁"**. Qua 00:00 khi đang mở: tự cập nhật ô + toast "Đã sang ngày mới – mở quà hôm nay nhé!" · Ô hôm nay có today-pulse (tắt khi reduce-motion) |
+| Tương tác | Ngày 25/12: dòng chào/ghi chú đổi thành **"Chuẩn bị quà và chuẩn bị nhận quà nhé 🎁"**. Qua 00:00 khi đang mở: tự cập nhật ô + toast "Đã sang ngày mới – mở quà hôm nay nhé!" · Ô hôm nay có today-pulse (tắt khi reduce-motion) · Deep link `/?day=dd` mở lại quà đã mở của ngày đó (SCR-006) |
 | Trạng thái | Loading: skeleton lưới 5 × 5 · Lỗi: banner "Không tải được lịch." + "Thử lại" · Chưa đặt ngày bắt đầu: banner "Lịch sắp bắt đầu – ban tổ chức đang chuẩn bị quà." + mọi ô (≤ 24) "chưa đến" · Sau 25/12: banner "Mùa Giáng sinh 2026 đã kết thúc. Bạn vẫn xem lại được các món quà đã mở." |
 
 ## SCR-005 · Mở quà / Thẻ quà
@@ -102,7 +102,7 @@ Màn này **đã bị bỏ**: hồ sơ không còn bắt buộc (kể cả Super
 | Requirement | FR-020, FR-021, FR-026, UC-005, BR-017, BR-019, BR-022, BR-026 · Must |
 | Artboard (hiện hành) | `screens-r1.1/UI-SCR-009-present-1440` · `UI-SCR-009-riddle-1440` · `UI-SCR-009-song-1440`. **Superseded:** `screens/UI-SCR-009-1440` |
 | Layout | Breadcrumb "← Kho quà" · "Thêm quà" / "Sửa quà" + "Hủy" / "Lưu quà" · Form (trái) + "Xem trước – người trúng sẽ thấy" (phải, 360; ngày hiển thị = ngày hôm nay giờ VN – CHG-010) |
-| Trường | Loại quà (12 loại: 11 loại D-020 + **Quà tặng**; khóa khi đã có người trúng) · Trạng thái · Tiêu đề (hiển thị trên thẻ) · Nội dung / URL / Ảnh theo loại (DQ-08): **Quà tặng** = ảnh tùy chọn + nội dung; **Meme** và Quà tặng có nút tải ảnh; **Câu đố** có thêm ô **"Đáp án (chỉ hiện cho người chơi sau khi họ trả lời)"** (≤ 500 ký tự, tùy chọn); **Bài hát** có ô "URL bài hát (hoặc tải file nhạc bên dưới)" + nút **"Tải file nhạc lên" / "Đổi file nhạc"** + trình nghe thử + helper "MP3, OGG, M4A hoặc WAV, tối đa 20 MB. Người chơi nghe ngay trên web." · Cách trao (SegmentedControl, chỉ voucher / thẻ ĐT) · Danh sách mã (mỗi dòng 1 mã, tự đếm "n mã hợp lệ · n mã trùng") · Số lượng (Không giới hạn / Giới hạn; hiện mã: chỉ đọc = số mã chưa cấp) · Trọng số (số nguyên ≥ 1, hiện "≈ x% ước tính" cập nhật khi gõ) |
+| Trường | Loại quà (12 loại: 11 loại D-020 + **Quà tặng**; khóa khi đã có người trúng) · Trạng thái · Tiêu đề (hiển thị trên thẻ) · Nội dung / URL / Ảnh theo loại (D-069; ảnh JPG / PNG / WebP / GIF ≤ 5 MB, giữ ảnh động – D-071): **Quà tặng** = ảnh tùy chọn + nội dung; **Meme** và Quà tặng có nút tải ảnh; **Câu đố** có thêm ô **"Đáp án (chỉ hiện cho người chơi sau khi họ trả lời)"** (≤ 500 ký tự, tùy chọn); **Bài hát** có ô "URL bài hát (hoặc tải file nhạc bên dưới)" + nút **"Tải file nhạc lên" / "Đổi file nhạc"** + trình nghe thử + helper "MP3, OGG, M4A hoặc WAV, tối đa 20 MB. Người chơi nghe ngay trên web." · Cách trao (SegmentedControl, chỉ voucher / thẻ ĐT) · Danh sách mã (mỗi dòng 1 mã, tự đếm "n mã hợp lệ · n mã trùng") · Số lượng (Không giới hạn / Giới hạn; hiện mã: chỉ đọc = số mã chưa cấp) · Trọng số (số nguyên ≥ 1, hiện "≈ x% ước tính" cập nhật khi gõ) |
 | Hiển thị | Admin thường: mã đã lưu che "****29QX", chỉ thêm mã mới · SA: thấy đủ mã · Sửa quà đã có người trúng: banner BR-019 |
 | Trạng thái | E1 "Quà “Đường link” cần có URL." · E2 "Đã phát n – số lượng không được nhỏ hơn n." · E3 tăng số lượng quà hiện mã phải nhập thêm mã · "Đang lưu…" · toast "Đã lưu quà – có trong random từ lần mở kế tiếp" |
 
@@ -142,7 +142,7 @@ Màn này **đã bị bỏ**: hồ sơ không còn bắt buộc (kể cả Super
 |---|---|
 | Requirement | FR-028, BR-028, DQ-05 · Must · chỉ SA |
 | Artboard | UI-SCR-013-1440 · WF-SCR-013 |
-| Spec | Thẻ "Ngày bắt đầu lịch": mô tả BR-028 · chọn ngày 01 → 24/12 · "Lưu" → DLG-006 "Đặt ngày bắt đầu dd/12?" · banner quy tắc đổi ngày |
+| Spec | Thẻ "Ngày bắt đầu lịch": mô tả BR-028 · chọn ngày 01 → 24/12 (ngày đã qua bị vô hiệu, ghi "(đã qua)" – D-072) · "Lưu" → DLG-006 "Đặt ngày bắt đầu dd/12?" · banner quy tắc đổi ngày · khối **"Giờ máy chủ"**: ngày giờ Việt Nam hiện tại + nhắc bật đồng bộ giờ cho máy chủ (D-073, T-02) |
 | Trạng thái | Chưa đặt: banner cảnh báo · Đã khóa: "Lịch đã bắt đầu từ dd/12 – không thể đổi." |
 
 ## SCR-014 · Trang lỗi chung (Proposed)
@@ -173,12 +173,12 @@ Màn này **đã bị bỏ**: hồ sơ không còn bắt buộc (kể cả Super
 | Mục đích | Website luôn có nhạc Giáng sinh; người dùng tự bật / tắt |
 | Requirement | Yêu cầu trực tiếp của PO (30/11) – BA bổ sung FR |
 | Artboard | UI-MUSIC-states · UI-SCR-004-390-music · có mặt trên mọi header UI |
-| Vị trí nút | Người tham gia: header, ngay trái avatar (mobile 44, desktop 48) · Đăng nhập: góc phải hero (mobile) / góc phải panel Đêm (desktop) · Đăng ký, Hồ sơ, Hoàn thiện hồ sơ: phải tiêu đề · Quản trị: hàng "Nhạc nền" + switch cuối sidebar; mobile: icon trên thanh trên. Không đặt trong overlay thẻ quà |
+| Vị trí nút | Người tham gia: header, ngay trái avatar (mobile 44, desktop 48) · Đăng nhập: góc phải hero (mobile) / góc phải panel Đêm (desktop) · Cài đặt tài khoản: phải tiêu đề (SCR-002 / SCR-003 đã bỏ – CHG-006) · Quản trị: hàng "Nhạc nền" + switch cuối sidebar; mobile: icon trên thanh trên. Không đặt trong overlay thẻ quà |
 | Trạng thái | Đang phát: viền vàng (nền tối) / xanh (nền sáng) + cột sóng nhạc · Đã tắt: nốt nhạc gạch chéo · Focus: vòng ngoài 2 px. `aria-pressed`, `aria-label` "Tắt nhạc nền" / "Bật nhạc nền" |
 | Hành vi | Mặc định BẬT. Trình duyệt chặn tự phát → phát ở lần chạm / phím đầu tiên trên trang, toast lần đầu "Đang phát nhạc Giáng sinh · Tắt nhạc". Nhớ lựa chọn trên thiết bị (localStorage), đã tắt thì không tự bật. Nhạc liên tục khi chuyển màn (một trình phát trong app shell – SPA). Âm lượng 40%, fade in 1,5 s / out 0,5 s, playlist lặp. P: tạm dừng khi bấm "Nghe bài hát" ở thẻ quà |
 | Nội dung nhạc | Playlist = các file trong `data/music` theo tên; BTC thay file bất cứ lúc nào (không build lại). Việc đổi bài **không** ghi vào changelog / change request |
 | Hành vi bổ sung (CHG-002) | Tự phát khi mở web; nếu bị chặn, thử lại ở mỗi chạm / click / phím / touch đến khi phát được rồi mới gỡ; nút bật/tắt khi đang "bật" mà chưa phát → phát ngay (không tắt) |
-| Kỹ thuật | File nhạc (MP3 / OGG, 128 kbps) đóng gói cùng web, không stream từ Internet (LAN). Nhạc phải có giấy phép phù hợp (CC0 / royalty-free) – BTC cung cấp |
+| Kỹ thuật | File nhạc (MP3 / OGG, 128 kbps) do BTC thả vào thư mục `data/music/` (phục vụ tại `/music/…`, không cần build lại, không nằm trong repo), không stream từ Internet (LAN). Chưa có file → nút tự ẩn. Nhạc phải có giấy phép phù hợp (CC0 / royalty-free) – BTC cung cấp |
 
 ## Dialog & overlay
 
@@ -191,3 +191,17 @@ Màn này **đã bị bỏ**: hồ sơ không còn bắt buộc (kể cả Super
 | OVL-001 | Overlay | Hộp quà rung → nắp bật → thẻ trồi; "Chạm để bỏ qua" | WF-SCR-005 |
 | DLG-004 / 005 / 009 | Dialog | Xem SCR-012 (DLG-009 Tắt / bật tài khoản – mới) | `screens/UI-SCR-012-DLG004` · `screens-r1.1/UI-DLG-009-*` |
 | DLG-006 / 007 / 008 | Dialog | Xác nhận đổi ngày · rời trang chưa lưu (còn dùng ở SCR-007, SCR-009) · xóa quà | WF-SCR-013 / 002 / 008 |
+
+## Ghi chú bản dựng (CHG-020, 07/12/2026)
+
+Những chỗ bản chạy khác hoặc bổ sung so với spec 1.0 và chưa nằm trong CHG-019 (đã sửa vào các mục trên). Mã D-0xx: [`DECISION_LOG.md`](../DECISION_LOG.md).
+
+| Màn | Khác biệt | Nguồn |
+|---|---|---|
+| SCR-004 | Thêm deep link `/?day=dd` mở lại quà đã mở của ngày đó | Bổ sung khi dựng |
+| SCR-009 | Ảnh quà nhận thêm WebP và GIF động (≤ 5 MB) | D-071 |
+| SCR-013 | Không chọn được ngày đã qua; thêm khối "Giờ máy chủ" | D-072, D-073, T-02 |
+| GL-04 | Nút nhạc tự ẩn khi chưa có file nhạc; file đặt ở `data/music/` | D-068 |
+| Quản trị < 1280 | Thanh trên + drawer (chọn phương án "drawer" trong `RESPONSIVE_SPECIFICATION.md` mục 3, không dùng rail icon 72) | RESPONSIVE_SPECIFICATION |
+
+Các màn **chưa đối chiếu trực quan** với bản chạy: SCR-010, SCR-011, SCR-014, upload ảnh meme thật, màn 390 của SCR-008 / 009 / 012 (xem `DESIGN_VALIDATION_REPORT.md` mục 6 và `SYSTEM_CHANGE_SPEC.md` mục 13).

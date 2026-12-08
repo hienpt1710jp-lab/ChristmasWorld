@@ -104,17 +104,26 @@ Loại: **BR** Business Requirement/Rule · **UI** UI/UX · **TECH** Technical �
 - Đổi tên `SYSTEM_CHANGE_SPECIFICATION.md` → `SYSTEM_CHANGE_SPEC.md`; bổ sung nội dung, lý do, phạm vi từng đợt và danh mục màn hình đổi design.
 - Không đổi code, DB, API. Trạng thái CR: Approved, chờ xác nhận hoàn tất.
 
+## CHG-020 – Đồng bộ tài liệu gốc và phần design còn lại với bản dựng (tài liệu) · 07/12
+- Review nhánh `develop` (`5ec90ad`, 66 file) và cập nhật **phần bị ảnh hưởng** của tài liệu gốc:
+  - `DECISION_LOG.md`: thêm D-060 → D-079 (D-057 → D-059 đã dùng cho CHG-017 / CHG-019 nên các quyết định ghi nhận ngày 07/12 đánh số từ D-060); ghi chú lại D-020, D-028, D-029, D-050 và D-051 (hai quyết định cuối: Superseded một phần); thêm C-24 → C-27; bổ sung chú giải trạng thái.
+  - `R1_REQUIREMENTS.md` → v1.2: viết lại FR-001, 002, 003, 007, 009, 013, 015, 020, 031, 032; thêm FR-029 → FR-033; BR-003, 005, 008 (bỏ), 009, 029; thêm BR-030 → BR-032; UC-001, 002, 005, 007, 009, thêm UC-010; AC-001, 002, thêm AC-020 → AC-023; trạng thái "Tài khoản", EC-06, EC-13; Priority Matrix; Phụ lục C.
+  - `tech/TECH_PLAN.md` → v1.2, `tech/BUILD_GUIDE.md` → v1.2, `tech/PROGRESS.md`, `README.md`: API đăng nhập = đăng ký, `SIGNUP_OPEN`, tắt / bật tài khoản, tải nhạc, migration 0001 / 0002, `seed-luck`, 38 test, rủi ro T-10 → T-12, mô tả lệch giữa repo và máy của PO (C-27).
+  - `design/SCREEN_SPECIFICATION.md` → v1.2 (ghi chú bản dựng, deep link `/?day=dd`, ảnh GIF, ngày bắt đầu không chọn ngày đã qua + "Giờ máy chủ", nhạc ở `data/music`), `SITEMAP.md` → v1.2, `RESPONSIVE_SPECIFICATION.md`, `DESIGN_OVERVIEW.md` → v1.2, `DESIGN_VALIDATION_REPORT.md` (mục 6; đánh dấu phần SCR-002 / SCR-003 đã bỏ).
+- Kiểm tra: `npm run typecheck` sạch, `npm test` 38/38 qua (07/12, nhánh `develop`).
+- **Phát hiện C-27 – PO chọn "Giữ nguyên" (09/12/2026, D-080), không lập CHG-021:** `.env`, `vite.config.ts`, `.claude/launch.json` trong repo vẫn là cổng 3100 / 5173, PGlite, không có `SIGNUP_OPEN`; `data/backup-20261203/` và `data/music/` không nằm trong repo – lệch với `CLAUDE.md`, CHG-001, CHG-013, CHG-017.
+- Không đổi code, DB, API, cấu hình. Trạng thái CR: Approved (user yêu cầu trực tiếp 07/12), chờ xác nhận hoàn tất.
+
 ---
 
-## Tài liệu gốc chưa đồng bộ với các thay đổi trên
-Chưa sửa tài liệu gốc (chờ user xác nhận phạm vi theo quy trình). Các điểm mâu thuẫn đã biết:
+## Tài liệu gốc – trạng thái đồng bộ (cập nhật 07/12/2026, CHG-020)
 
-| Tài liệu | Nội dung cũ còn lại | Do thay đổi | Trạng thái |
+| Tài liệu | Nội dung | Do thay đổi | Trạng thái |
 |---|---|---|---|
-| `DECISION_LOG.md` D-020, D-028/D-029, D-050, D-051 | Đăng ký riêng, bắt buộc hồ sơ, không có khóa tài khoản, danh sách loại quà | CHG-004, 006, 015, 016 | Chưa sửa (chờ duyệt) |
-| `R1_REQUIREMENTS.md` | FR đăng ký / hồ sơ / người dùng; danh sách loại quà | CHG-004, 006, 016 | Chưa sửa (chờ duyệt) |
-| `tech/PROGRESS.md`, `TECH_PLAN.md` | Cổng 3100/5173, Register/Onboarding, 33 test | CHG-001, 006 | Chưa sửa (chờ duyệt) |
-| `design/DESIGN_DISCOVERY.md`, `DESIGN_OVERVIEW.md`, `DESIGN_VALIDATION_REPORT.md` | Mô tả cũ của SCR-002/003 (tài liệu lịch sử) | CHG-006 | Giữ nguyên có chủ đích (lịch sử) |
-| `design/*` còn lại (SCREEN_SPEC, USER_FLOW, SITEMAP, COMPONENT_SPEC, ui-reference) | — | CHG-002, 004–010, 015–016 | **Đã đồng bộ (CHG-019)** |
+| `DECISION_LOG.md` D-020, D-028/D-029, D-050, D-051 | Đăng ký riêng, bắt buộc hồ sơ, không có khóa tài khoản, danh sách loại quà | CHG-004, 006, 015, 016 | **Đã ghi chú (CHG-020)**; quyết định mới D-076 → D-079 |
+| `R1_REQUIREMENTS.md` | FR đăng ký / hồ sơ / người dùng; danh sách loại quà | CHG-004, 006, 016 | **Đã sửa (CHG-020, v1.2)** |
+| `tech/PROGRESS.md`, `TECH_PLAN.md`, `BUILD_GUIDE.md`, `README.md` | Cổng 3100/5173, Register/Onboarding, số test | CHG-001, 006 | **Đã sửa (CHG-020)**; cổng thật của PO ≠ cấu hình trong repo (C-27) – PO chọn giữ nguyên 09/12 (D-080) |
+| `design/DESIGN_DISCOVERY.md`, `R1_DESIGN_BRIEF.md` | Mô tả cũ của SCR-002/003, 11 loại quà (tài liệu lịch sử / đầu vào) | CHG-006, 004 | Giữ nguyên có chủ đích (lịch sử) |
+| `design/*` còn lại | — | CHG-002, 004–010, 015–016 | **Đã đồng bộ (CHG-019, CHG-020)** |
 
-Đề xuất bước tiếp theo: lập Change Request cho từng nhóm để user duyệt rồi mới cập nhật các tài liệu trên.
+Chờ user xác nhận: CHG-020 → `Implemented`; xác nhận hồi tố CHG-001 → CHG-019. (C-27 đã chốt giữ nguyên ngày 09/12/2026 – D-080.)

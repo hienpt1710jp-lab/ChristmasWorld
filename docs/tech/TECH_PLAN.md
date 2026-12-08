@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| Phiên bản | 1.0 – 30/11/2026 |
+| Phiên bản | 1.2 – 07/12/2026 (CHG-020; v1.1: cập nhật theo bản dựng R1; v1.0: 30/11/2026) · đã đồng bộ với CHG-001 → CHG-019 (`../CHANGELOG.md`) |
 | Phạm vi | R1 (Tài khoản + Lịch + Admin quà online) → R2 (Cây giáng sinh + Gửi thư) → R3 (Ghép quà 11:11 ngày 25/12) → Phase 2 (Quả cầu ký ức) → Phase 3 (Time Capsule) |
-| Đầu vào | `R1_REQUIREMENTS.md` v1.0 · `DECISION_LOG.md` (D-001 → D-056) · bộ `design/` (A3 Đêm Advent, DQ-01 → DQ-08) |
+| Đầu vào | `R1_REQUIREMENTS.md` v1.2 · `DECISION_LOG.md` (D-001 → D-079) · bộ `design/` (A3 Đêm Advent, DQ-01 → DQ-08) |
 | Hướng dẫn build | [`BUILD_GUIDE.md`](BUILD_GUIDE.md) |
 
 Ký hiệu trạng thái: **Chốt** = đã áp dụng trong code · **Đề xuất** = hướng đi cho release sau, cần PO xác nhận khi tới lúc.
@@ -25,7 +25,7 @@ Ký hiệu trạng thái: **Chốt** = đã áp dụng trong code · **Đề xu�
 
 ## 2. Quyết định stack (ADR-001)
 
-Đề xuất trước đây (ChatGPT): Laravel + Inertia + React + PostgreSQL + Reverb + Docker. Trạng thái trong memory/Decision Log: **Proposed, chưa chốt**.
+Đề xuất trước đây (ChatGPT): Laravel + Inertia + React + PostgreSQL + Reverb + Docker – chỉ là đề xuất, chưa bao giờ được chốt. Quyết định dưới đây ghi là **D-060** trong Decision Log, trạng thái *Confirmed (ngầm định)*: đã triển khai và đẩy lên GitHub từ 01/12, chưa có xác nhận bằng văn bản.
 
 **Quyết định: TypeScript toàn phần trên Node.js.**
 
@@ -34,8 +34,8 @@ Ký hiệu trạng thái: **Chốt** = đã áp dụng trong code · **Đề xu�
 | Runtime | Node.js ≥ 24 LTS | Đã có trên máy; một runtime cho cả frontend build lẫn server |
 | Backend | **Fastify 5** + Zod 4 | Nhanh, nhẹ, plugin chuẩn cho cookie / multipart / static; dễ thêm WebSocket/SSE cho R2–R3 |
 | ORM / migration | **Drizzle ORM** + drizzle-kit | SQL rõ ràng, transaction + `FOR UPDATE` cho mở quà, một schema chạy được trên cả 2 driver dưới |
-| CSDL production | **PostgreSQL 17** (`DATABASE_URL`) | Bền vững cho 24/7, `pg_dump` sao lưu, khớp đề xuất ban đầu |
-| CSDL dev / test / chạy nhanh | **PGlite** (PostgreSQL biên dịch WASM, chạy trong tiến trình Node) | Cùng phương ngữ PostgreSQL → cùng migration; build ở máy khác không cần cài PostgreSQL; test chạy trên DB in-memory |
+| CSDL khuyến nghị cho sự kiện 24/7 | **PostgreSQL 17** (`DATABASE_URL`) | Bền vững, `pg_dump` sao lưu, xem DB bằng pgAdmin khi app đang chạy. Máy chạy thật của PO đã dùng PostgreSQL local, DB `christmas_world`, user `christmas` (CHG-001, D-075). Repo không chứa `DATABASE_URL` – mỗi máy tự đặt trong `.env` |
+| CSDL mặc định trong repo | **PGlite** (PostgreSQL biên dịch WASM, chạy trong tiến trình Node, lưu ở `data/pglite`) | Cùng phương ngữ PostgreSQL → cùng migration; build ở máy khác không cần cài PostgreSQL; test chạy trên DB in-memory. `DATABASE_URL` để trống thì app tự chọn PGlite. DB trong repo (`data/pglite`) và DB PostgreSQL của PO là hai DB riêng, không đồng bộ (C-27); chuyển dữ liệu từ PGlite sang PostgreSQL cần lệnh chưa có (C-25) |
 | Frontend | **React 19 + Vite + React Router 7 + TanStack Query 5** | SPA → nhạc nền phát liên tục khi chuyển màn (GL-04); overlay thẻ quà có deep link `/?day=08` |
 | Style | **Tailwind CSS 4** + CSS variables của Design System | Token `DESIGN_SYSTEM.md` map thẳng sang `@theme` |
 | Font | `@fontsource/*` (Dancing Script, Caveat Brush, Be Vietnam Pro) | Tự host `.woff2` (DB-03) |
@@ -76,15 +76,16 @@ christmas-world/
 ├─ server/                 Backend (Fastify)
 │  ├─ index.ts             Điểm chạy: migrate → seed Super Admin → listen → jobs
 │  ├─ app.ts               buildApp() – dùng chung cho server và test
-│  ├─ cli.ts               migrate · backup · reset-admin
+│  ├─ cli.ts               migrate · backup · reset-admin · seed-demo
 │  ├─ config.ts            Đọc .env (Zod)
-│  ├─ db/                  schema.ts · client.ts (pg | PGlite) · migrate.ts
-│  ├─ lib/                 clock · password · session · images · audit · backup · http-errors
-│  └─ modules/             auth · profile · calendar · admin-gifts · admin-answers ·
-│                          admin-winners · admin-users · admin-settings · music
+│  ├─ db/                  schema.ts · client.ts (pg | PGlite; tự tạo lại thư mục rỗng của data/pglite)
+│  ├─ lib/                 clock · password · auth (phiên, guard vai trò) · images · multipart ·
+│  │                       audit · backup · settings · seed · demo · http · paths
+│  └─ modules/             auth · profile · validation · calendar · gift-engine · admin-gifts ·
+│                          admin-other (câu trả lời · ai trúng gì · người dùng · cài đặt) · music
 ├─ shared/                 Code dùng chung client + server
 │  ├─ tags.ts              17 tag (Phụ lục A)
-│  ├─ gift-types.ts        11 loại quà (D-020) + quy tắc trường bắt buộc
+│  ├─ gift-types.ts        12 loại quà (D-020, D-079) + quy tắc trường bắt buộc
 │  ├─ calendar.ts          Ngày VN, trạng thái ô, đếm ngược
 │  └─ api-types.ts         Kiểu dữ liệu trả về của API
 ├─ web/                    Frontend (Vite root)
@@ -94,9 +95,9 @@ christmas-world/
 ├─ drizzle/                File migration SQL (drizzle-kit generate)
 ├─ tests/                  Vitest
 ├─ scripts/                build-server.mjs …
-├─ data/                   (không commit) pglite/ · uploads/ · backups/ · music/
+├─ data/                   pglite/ · uploads/ · backups/ · music/ · logs/ (đang commit theo D-074)
 ├─ docs/                   BA + design + tech
-└─ .env                    (không commit) cấu hình máy chủ
+└─ .env                    cấu hình máy chủ (đang commit theo D-074 – repo phải để private)
 ```
 
 ## 4. Mô hình dữ liệu
@@ -105,13 +106,13 @@ christmas-world/
 
 | Bảng | Cột chính | Ràng buộc / ghi chú |
 |---|---|---|
-| `users` | id (uuid) · username · username_lower · password_hash · display_name · avatar_path · interest_tags (text[]) · interest_note · role (`participant` / `admin` / `super_admin`) · notice_seen_version · created_at | `username_lower` UNIQUE (BR-001). ROLE-01: vai trò là thuộc tính của tài khoản tham gia |
+| `users` | id (uuid) · username · username_lower · password_hash · display_name (= username từ CHG-006) · avatar_path · interest_tags (text[]) · interest_note · role (`participant` / `admin` / `super_admin`) · notice_seen_version · created_at · deactivated_at (null = đang hoạt động – CHG-016) | `username_lower` UNIQUE (BR-001). ROLE-01: vai trò là thuộc tính của tài khoản tham gia |
 | `sessions` | id (sha256 token) · user_id · expires_at · last_seen_at · user_agent | Cookie httpOnly 120 ngày (FR-004); đổi / đặt lại mật khẩu → xóa phiên khác |
-| `settings` | key · value (jsonb) | `calendar_start_date` (FR-028, DQ-05) |
-| `gifts` | id · type (11 loại) · title · content · url · image_path · delivery (`code` / `hand` / null) · quantity_limit (null = không giới hạn) · issued_count · weight (≥ 1) · status (`visible` / `hidden`) · created_by | Hết = `quantity_limit IS NOT NULL AND issued_count >= quantity_limit` (BR-014). Quà "hiện mã": số lượng = số mã chưa cấp (BR-026) |
-| `gift_codes` | id · gift_id · code · assigned_to · assigned_at | UNIQUE (gift_id, code); cấp bằng `FOR UPDATE SKIP LOCKED` |
+| `settings` | key · value (jsonb) · updated_at · updated_by | `calendar_start_day` = số nguyên 1 – 24 (FR-028, D-065); chưa có dòng này = chưa đặt ngày bắt đầu |
+| `gifts` | id · type (12 loại) · title · content · solution (đáp án câu đố, null được – CHG-008) · url · image_path · delivery (`code` / `hand` / null) · quantity_limit (null = không giới hạn) · issued_count · weight (≥ 1) · status (`visible` / `hidden`) · created_by | Hết = `quantity_limit IS NOT NULL AND issued_count >= quantity_limit` (BR-014). Quà "hiện mã": số lượng = số mã chưa cấp (BR-026) |
+| `gift_codes` | id · seq · gift_id · code · assigned_to · assigned_at | UNIQUE (gift_id, code); `seq` = thứ tự nhập (mã nhập trước cấp trước); cấp bằng `FOR UPDATE SKIP LOCKED` |
 | `daily_opens` | id · user_id · day (`YYYY-MM-DD`) · gift_id · snapshot (jsonb) · code · answer · answered_at · answer_edited · opened_at · delivered_at · delivered_by | **UNIQUE (user_id, day)** (BR-010, BR-018). `snapshot` = nội dung quà lúc trúng (BR-019). `delivered_*` cho DQ-01 |
-| `audit_logs` | id · actor_id · action · target_type · target_id · detail (jsonb) · created_at | DATA-01: thêm/sửa/ẩn/xóa quà, đặt lại mật khẩu, cấp quyền, đổi ngày bắt đầu |
+| `audit_logs` | id · actor_id · action · target_type · target_id · detail (jsonb) · created_at | DATA-01. Các `action`: `gift.create` · `gift.update` · `gift.hide` · `gift.show` · `gift.delete` · `user.reset_password` · `user.grant_admin` · `user.revoke_admin` · `user.deactivate` · `user.activate` · `settings.start_day` · `winner.delivered` · `winner.undelivered` · `demo.opens_cleared` (dọn dữ liệu 01/12) |
 
 ### 4.2 Mở rộng dự kiến (Đề xuất)
 
@@ -129,7 +130,7 @@ christmas-world/
 
 - Một module `server/lib/clock.ts` là nguồn giờ duy nhất. Việt Nam không có giờ mùa hè → ngày VN = `UTC + 7h`, không phụ thuộc múi giờ của máy chủ.
 - **Ngày được tính tại thời điểm request đến**, trước mọi truy vấn DB (EC-03: bấm 23:59:59 mà lưu sau 00:00 vẫn tính ngày cũ). Client gửi kèm `day` đã bấm; server chấp nhận ngày hôm trước nếu request đến trong 10 giây đầu ngày mới.
-- `FAKE_NOW` (chỉ khi `NODE_ENV≠production`): giả lập "bây giờ" để test lịch trước tháng 12; giờ vẫn chạy tiếp từ mốc đó.
+- `FAKE_NOW` (chỉ khi `NODE_ENV≠production`): giả lập "bây giờ" để test lịch trước tháng 12; giờ vẫn chạy tiếp từ mốc đó. **Từ 01/12 `.env` dev không đặt `FAKE_NOW` nữa** (D-073) – app chạy theo giờ thật của máy chủ; chỉ thêm lại khi cần thử lịch, và nhớ dọn lượt mở tạo lúc giả lập.
 - Frontend không tự tính trạng thái ô; nhận `serverNow` từ API, tính độ lệch đồng hồ để chạy đếm ngược 11:11 (DQ-04) và tự làm mới lúc 00:00.
 
 ### 5.2 Mở quà (UC-004, BR-010 → BR-019, BR-026)
@@ -152,13 +153,17 @@ Ràng buộc `UNIQUE (user_id, day)` là lưới an toàn cuối cùng.
 - Phiên: token 32 byte ngẫu nhiên trong cookie `cw_session` (httpOnly, SameSite=Lax); DB chỉ lưu SHA-256 của token.
 - Chống CSRF: SameSite=Lax + kiểm tra header `Origin` khớp `Host` cho mọi request thay đổi dữ liệu.
 - Chống dò mật khẩu: giới hạn 10 lần sai / 10 phút theo IP + tên đăng nhập (trong bộ nhớ).
-- Guard theo vai trò: `requireUser` · `requireAdmin` · `requireSuperAdmin`; Super Admin chưa có hồ sơ bị chặn ở mọi API nghiệp vụ cho tới khi hoàn thiện (BR-008).
+- **Đăng nhập = đăng ký (CHG-006, CHG-015):** `POST /api/auth/login` nhận `{username, password}` và trả `{user, created}`. Tên đã có → kiểm tra mật khẩu (sai → `401 INVALID_CREDENTIALS`). Tên chưa có và `SIGNUP_OPEN=true` → tạo `participant` với `display_name = username`; `SIGNUP_OPEN=false` → `403 SIGNUP_CLOSED`. Hai người tạo cùng tên cùng lúc → UNIQUE `username_lower` trả `409 USERNAME_TAKEN`. `GET /api/auth/me` trả thêm `signupOpen`. Không còn API đăng ký / onboarding.
+- **Tắt tài khoản (CHG-016):** `POST /api/admin/users/:id/active` `{active}` (Super Admin). Tắt = đặt `users.deactivated_at` và xóa mọi phiên của người đó **trong cùng transaction**; đăng nhập trả `403 ACCOUNT_DEACTIVATED`; cookie cũ vô hiệu vì kiểm tra `deactivated_at` ở bước tải phiên. Không xóa dữ liệu; ghi audit `user.deactivate` / `user.activate`.
+- Guard theo vai trò: `requireUser` · `requireAdmin` · `requireSuperAdmin`. Không còn rào "Super Admin phải hoàn thiện hồ sơ" (BR-008 đã bỏ).
 - Che dữ liệu theo vai trò **ở server** (không dựa vào UI): mã voucher `****1234` với Admin (BR-022); câu trả lời không kèm tên với Admin (BR-024); `/api/admin/winners`, `/users`, `/settings` chỉ Super Admin (BR-020).
 
 ### 5.4 Ảnh
 
 - Nhận JPG/PNG ≤ 5 MB (kiểm tra cả MIME lẫn chữ ký file bằng sharp), xoay theo EXIF, cắt vuông giữa, 512 × 512, xuất WebP, bỏ metadata (BR-006). Ảnh quà meme: thu nhỏ cạnh dài ≤ 1600.
 - Lưu `data/uploads/{avatars,gifts}/<uuid>.webp`, phục vụ tại `/uploads/...` với cache dài hạn (tên file không đổi nội dung).
+- **Nhạc của quà "Bài hát" (CHG-009):** `POST /api/admin/uploads/gift-audio` nhận MP3 / OGG / M4A / WAV ≤ 20 MB, kiểm tra theo **nội dung file** (không theo đuôi), lưu `data/uploads/songs/` (URL `/uploads/songs/…`). Giới hạn multipart chung nâng lên 25 MB (`server/app.ts`); riêng ảnh vẫn ≤ 5 MB. Web phát bằng `<audio>` khi URL có đuôi nhạc hoặc nằm trong `/uploads/songs/`, đồng thời tạm dừng nhạc nền (BR-032).
+- **Câu đố (CHG-008):** cột `gifts.solution`; đáp án được lưu trong `snapshot` của lượt mở (BR-019) và API chỉ trả `solution` khi người chơi đã trả lời hoặc hết hạn trả lời (nếu không trả `null`).
 
 ### 5.5 Nhạc nền (GL-04)
 
@@ -169,20 +174,29 @@ Ràng buộc `UNIQUE (user_id, day)` là lưới an toàn cuối cùng.
 
 - Job trong app lúc 03:00 (giờ VN) và khi gọi `npm run backup`: xuất toàn bộ bảng ra `data/backups/backup-YYYYMMDD-HHmm.json.gz`, giữ 30 bản. Chạy được với cả PostgreSQL lẫn PGlite.
 - Với PostgreSQL nên thêm `pg_dump` theo lịch Windows Task Scheduler (hướng dẫn trong `BUILD_GUIDE.md`). Thư mục `data/uploads` sao lưu bằng sao chép file.
-- `audit_logs` ghi mọi thao tác quản trị; chưa có màn xem ở R1 (DQ-03).
+- `audit_logs` ghi mọi thao tác quản trị; chưa có màn xem ở R1 (D-063).
+- **Chưa có lệnh nhập lại** bản sao lưu JSON (chỉ xuất) – khôi phục thật dùng `pg_restore` (PostgreSQL) hoặc chép lại thư mục `data/` (PGlite). Xem C-25.
+
+### 5.7 Dữ liệu nằm trong git (D-074, D-075)
+
+- Repo GitHub **private** `hienpt1710jp-lab/ChristmasWorld` chứa cả `.env` và `data/` (DB PGlite + ảnh) để mang nguyên trạng sang máy khác; `node_modules/` và `dist/` không commit (`npm ci` + `npm run build` sinh lại). `.gitattributes` đánh dấu `data/**` là nhị phân.
+- Git không lưu thư mục rỗng nên bản clone thiếu 14 thư mục PostgreSQL cần có (`pg_notify`, `pg_tblspc`, `pg_wal/summaries`…) và PGlite báo "failed to initialize properly". `openDatabase()` (`server/db/client.ts`) tạo lại các thư mục này trước khi mở DB nếu đã có `PG_VERSION`; có test `tests/db.test.ts`.
+- Chỉ commit `data/` khi **đã dừng server**; chỉ một tiến trình được mở `data/pglite` tại một thời điểm.
+- `.env` trong repo là cấu hình dev (`NODE_ENV=development`, cổng 3100, không có `DATABASE_URL` / `SIGNUP_OPEN`). Trên máy chủ sự kiện phải sửa theo `BUILD_GUIDE.md` mục 4.
+- **Lệch giữa repo và máy của PO (C-27):** theo `CLAUDE.md` / CHG-001 / CHG-017 máy của PO chạy API **3101**, web **5180** (tuyệt đối không đổi), PostgreSQL local và `SIGNUP_OPEN=false`; các giá trị này chưa nằm trong `.env`, `vite.config.ts`, `.claude/launch.json` của repo (vẫn 3100 / 5173). `data/backup-20261203/` (CHG-013) và `data/music/` cũng không nằm trong repo. Đổi cấu hình repo cần Change Request riêng.
 
 ## 6. Lộ trình kỹ thuật theo release
 
-### R1 – trễ nhất 06/12/2026 (đang làm)
+### R1 – trễ nhất 06/12/2026 (code xong 01/12; chờ triển khai máy chủ sự kiện – C-26)
 
 | Nhóm | Hạng mục | Ưu tiên |
 |---|---|---|
 | Nền tảng | Khung dự án, DB + migration, clock, session, upload ảnh, font tự host, Design System → Tailwind | M |
-| Tài khoản | Đăng ký 3 bước, đăng nhập, ghi nhớ, đăng xuất, hoàn thiện hồ sơ SA, đặt lại mật khẩu (SA) | M |
-| Lịch | Lưới 25 ô 6 trạng thái, mở quà nguyên tử, 11 loại thẻ quà, hiện mã, ô trả lời, ô 25/12 + đếm ngược, xem lại quà (DQ-06 → M) | M |
+| Tài khoản | Đăng nhập = đăng ký (tự tạo tài khoản, đóng / mở bằng `SIGNUP_OPEN`), ghi nhớ, đăng xuất, đặt lại mật khẩu (SA), tắt / bật tài khoản (SA) | M |
+| Lịch | Lưới 25 ô 6 trạng thái, mở quà nguyên tử, 12 loại thẻ quà, hiện mã, ô trả lời, ô 25/12 + đếm ngược, xem lại quà (DQ-06 → M) | M |
 | Quản trị | Kho quà (thêm/sửa/ẩn/xóa khi chưa ai trúng, trọng số + % ước tính, danh sách mã), ai trúng gì (SA), cài đặt ngày bắt đầu | M |
-| Should | Hồ sơ + đổi mật khẩu, cấp/thu Admin, câu trả lời, thống kê đã phát/còn lại, nhật ký, "Đã trao" (DQ-01) | S |
-| Khác | POP-001 thể lệ, nhạc nền, sao lưu hằng ngày, trang lỗi | S |
+| Should | Cài đặt tài khoản (ảnh, sở thích tùy chọn) + đổi mật khẩu, cấp/thu Admin, câu trả lời, thống kê đã phát/còn lại, nhật ký, "Đã trao" (DQ-01) | S |
+| Khác | POP-001 thể lệ (trước đăng nhập), nhạc nền tự phát, loại quà "Quà tặng" + câu đố có đáp án + phát mp3, sao lưu hằng ngày, trang lỗi | S |
 | Vận hành | Cài lên máy chủ LAN, IP tĩnh, mở firewall, chạy như dịch vụ, diễn tập sao lưu/khôi phục | M |
 
 ### R2 – Cây giáng sinh + Gửi thư (Đề xuất – chờ BA Vòng 5)
@@ -210,12 +224,14 @@ Ràng buộc `UNIQUE (user_id, day)` là lưới an toàn cuối cùng.
 | Lớp | Công cụ | Phạm vi |
 |---|---|---|
 | Unit | Vitest | Ngày VN, trạng thái ô, random trọng số, che mã, kiểm tra loại quà |
-| API / tích hợp | Vitest + `app.inject` + PGlite in-memory | Toàn bộ AC-001 → AC-016, đồng thời (mở song song 2 request), phân quyền Admin / SA |
+| API / tích hợp | Vitest + `app.inject` + PGlite in-memory | Toàn bộ AC-001 → AC-023, đồng thời (mở song song 2 request), phân quyền Admin / SA |
 | Kiểm tra giao diện | Trình duyệt (390 / 768 / 1440) | Đối chiếu `design/ui-reference`, reduced-motion, bàn phím |
 | E2E (R2+) | Playwright | Luồng đăng ký → mở quà → admin |
 | Typecheck | `tsc --noEmit` | Toàn repo (server + web + shared) |
 
 Quy ước: mỗi BR / AC quan trọng có ít nhất 1 test tên chứa mã (VD `AC-012`).
+
+Hiện có **38 test** ở 4 file (`auth`, `calendar`, `admin`, `db`), chạy bằng `npm test`; typecheck bằng `npm run typecheck` (kiểm tra lại 07/12/2026 trên nhánh `develop`: sạch, 38/38 qua, ~1 phút).
 
 ## 8. Vận hành trong sự kiện
 
@@ -236,14 +252,23 @@ Quy ước: mỗi BR / AC quan trọng có ít nhất 1 test tên chứa mã (VD
 | T-02 | Đồng hồ máy chủ sai giờ → mở sai ngày | Cao | Bật đồng bộ giờ Windows; trang Cài đặt hiển thị giờ máy chủ |
 | T-03 | Phát trùng / vượt mã voucher | Cao | Transaction + khóa hàng + UNIQUE; test đồng thời |
 | T-04 | Trình duyệt chặn tự phát nhạc | Thấp | Phát ở thao tác đầu tiên (GL-04) |
-| T-05 | PGlite dùng cho production chưa được kiểm chứng 24/7 | Trung bình | Production dùng PostgreSQL 17; PGlite chỉ cho dev/test/demo |
+| T-05 | Repo mặc định chạy trên PGlite (D-075), chưa được kiểm chứng 24/7; máy của PO dùng PostgreSQL local | Trung bình | Dùng PostgreSQL 17 cho máy chủ sự kiện (cần lệnh chuyển dữ liệu – C-25), hoặc giữ PGlite nhưng chép `data/` hằng ngày và chỉ chạy 1 tiến trình |
 | T-06 | IP máy chủ đổi (DHCP) → link cũ hỏng | Trung bình | Đặt IP tĩnh / DHCP reservation trên router |
-| T-07 | Tài liệu BA chưa cập nhật DQ-01 → DQ-08 (V-02) | Trung bình | Code theo design spec; ghi rõ trong Decision Log khi BA cập nhật |
+| T-07 | ~~Tài liệu BA chưa cập nhật DQ-01 → DQ-08 (V-02)~~ | Đã đóng 07/12 | `R1_REQUIREMENTS.md` v1.2 + `DECISION_LOG.md` D-060 → D-079 |
+| T-08 | Repo GitHub chứa `.env` và `data/` (mật khẩu, tài khoản, hash mật khẩu, ảnh đại diện) | Cao | Giữ repo private, không thêm người lạ; đổi mật khẩu Super Admin trước khi chạy thật; cân nhắc bỏ `.env` / `data/` khỏi git khi vào sự kiện |
+| T-09 | `data/pglite` bị hỏng khi commit lúc server đang chạy hoặc 2 tiến trình cùng mở | Trung bình | Dừng server trước khi commit; thư mục rỗng được tạo lại tự động (`tests/db.test.ts`) |
+| T-10 | Repo lệch với máy thật của PO: cổng 3100 / 5173, PGlite, `SIGNUP_OPEN` mặc định `true` so với 3101 / 5180, PostgreSQL, `false` (C-27) | Trung bình | PO chọn giữ nguyên 09/12/2026 (D-080): chấp nhận lệch, chỉ ghi trong tài liệu; không đổi cổng (`CLAUDE.md`); không commit `DATABASE_URL` thật |
+| T-11 | Trọng số quà là giá trị tĩnh do admin đặt, không tự cập nhật theo tồn kho → lệch dần so với số còn lại (CHG-011, `SYSTEM_CHANGE_SPEC.md` mục 3.8) | Trung bình | Admin chỉnh lại khi cần; cân nhắc tự động hóa (chưa làm) |
+| T-12 | `SIGNUP_OPEN=true`: gõ nhầm tên khi đăng nhập sẽ tạo tài khoản mới; người khác có thể giữ trước tên của bạn | Thấp | Đóng tạo tài khoản khi đã đủ người (D-077); Super Admin tắt tài khoản thừa hoặc đặt lại mật khẩu (D-078) |
 
 ## 10. Việc cần PO / BTC quyết hoặc cung cấp
 
 1. **File nhạc** có giấy phép (CC0 / royalty-free) cho GL-04 → thả vào `data/music/`.
 2. **Máy chủ sự kiện**: máy nào, IP nào, ai giữ chìa khóa phòng.
 3. **Ngày go-live** thực tế → Super Admin đặt trong Cài đặt (01 → 24/12).
-4. Xác nhận ADR-001 (đổi stack sang Node/TypeScript) – ghi vào Decision Log thành D-057.
-5. BA cập nhật DQ-01 → DQ-08 vào `R1_REQUIREMENTS.md` (V-02).
+4. Xác nhận ADR-001 (đổi stack sang Node/TypeScript): đã ghi là D-060 *Confirmed (ngầm định)* – xác nhận hoặc sửa lại.
+5. ~~BA cập nhật DQ-01 → DQ-08~~ – xong 07/12 (`R1_REQUIREMENTS.md` v1.2, D-061 → D-079).
+6. **Máy chủ sự kiện đã chạy chưa?** Mốc go-live 06/12 đã qua; trên máy dev không có thay đổi dữ liệu sau 01/12 (C-26).
+7. Lượt mở quà 08/12 của "Hien" chỉ còn trong DB PGlite của repo (DB PostgreSQL của PO đã xóa tài khoản này – CHG-012): xóa hay giữ nếu còn dùng DB repo (C-24).
+8. Có chuyển sang PostgreSQL server không (cần viết lệnh chuyển dữ liệu – C-25).
+9. Xác nhận D-070 / D-071 / D-072 (khác nhẹ so với đề xuất thiết kế) và xác nhận hồi tố CHG-001 → CHG-020 (D-076 → D-079).
