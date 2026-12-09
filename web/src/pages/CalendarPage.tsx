@@ -1,7 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router";
-import type { CalendarDto, CalendarTileDto, MeDto, MeResponse, OpenDto, OpenResponse } from "../../../shared/api-types";
+import type { CalendarDto, CalendarTileDto, DayOpensResponse, MeResponse, OpenDto, OpenResponse } from "../../../shared/api-types";
 import { ddmm, vnLongDate, vnParts, VN_OFFSET_MS } from "../../../shared/calendar";
 import { CalendarTile, Countdown } from "../components/calendar";
 import { GiftCard, GiftOverlay } from "../components/gift";
@@ -9,17 +9,32 @@ import { Icon } from "../components/icons";
 import { NightScene } from "../components/scene";
 import { AppHeader, NoticePopup } from "../components/shell";
 import { Banner, Button, cx, Dialog, IconButton, Skeleton, Spinner, useModalBehavior } from "../components/ui";
-import { api, errorMessage } from "../lib/api";
+import { api, ApiError, errorMessage } from "../lib/api";
 import { qk, useCalendar, useMe, useReducedMotion, useTick } from "../lib/queries";
 import { useToast } from "../lib/toast";
 
+/**
+ * Lớp phủ SCR-005 (vừa mở) / SCR-006 (xem lại).
+ * Mỗi ngày có thể có nhiều quà (CHG-022): `opens` theo thứ tự lượt, `index` là quà đang hiện.
+ */
 type Overlay = {
   day: number;
+  mode: "open" | "view";
   animating: boolean;
-  data: OpenDto | null;
+  opens: OpenDto[];
+  index: number;
   error: string | null;
   loading: boolean;
 };
+
+/** CTA "Mở quà" theo lượt còn lại hôm nay (SCR-004 – CHG-022) */
+function todayCta(d: CalendarDto): { label: string; canOpen: boolean } {
+  const base = d.drawLimitToday - d.bonusDrawsToday;
+  if (d.drawsUsedToday === 0) return { label: "Mở quà hôm nay", canOpen: true };
+  if (d.drawsLeftToday > 0 && d.drawsUsedToday < base) return { label: `Mở tiếp · còn ${d.drawsLeftToday} lượt`, canOpen: true };
+  if (d.drawsLeftToday > 0) return { label: "Mở thêm 1 quà · lượt thưởng", canOpen: true };
+  return { label: "Xem lại quà hôm nay", canOpen: false };
+}
 
 export function CalendarPage() {
   const me = useMe().data!.user!;
@@ -67,7 +82,7 @@ export function CalendarPage() {
 
   const dayParam = Number(params.get("day") ?? 0);
 
-  // Deep link /?day=08 → xem lại quà đã mở
+  // Deep link /?day=08 → xem lại quà đã mở (mọi lượt của ngày đó)
   useEffect(() => {
     if (!data || !dayParam) return;
     if (overlay?.day === dayParam) return;
@@ -76,30 +91,84 @@ export function CalendarPage() {
       setParams({}, { replace: true });
       return;
     }
-    setOverlay({ day: dayParam, animating: false, data: null, error: null, loading: true });
-    api<{ open: OpenDto }>(`/api/calendar/days/${dayParam}`)
-      .then((r) => setOverlay((o) => (o && o.day === dayParam ? { ...o, data: r.open, loading: false } : o)))
+    setOverlay({ day: dayParam, mode: "view", animating: false, opens: [], index: 0, error: null, loading: true });
+    api<DayOpensResponse>(`/api/calendar/days/${dayParam}`)
+      .then((r) => setOverlay((o) => (o && o.day === dayParam ? { ...o, opens: r.opens, index: 0, loading: false } : o)))
       .catch((e) => setOverlay((o) => (o && o.day === dayParam ? { ...o, error: errorMessage(e), loading: false } : o)));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data, dayParam]);
 
-  const openToday = async (day: number) => {
-    setOverlay({ day, animating: !reduced, data: null, error: null, loading: true });
-    try {
-      const r = await api<OpenResponse>("/api/calendar/open", { json: { day } });
-      setOverlay((o) => (o ? { ...o, data: r.open, loading: false, animating: r.alreadyOpened ? false : o.animating } : o));
-      setParams({ day: String(day).padStart(2, "0") }, { replace: true });
-      qc.setQueryData<CalendarDto>(qk.calendar, (old) =>
-        old
+  /** Ghi kết quả mở quà vào bộ nhớ đệm của lịch để ô và CTA cập nhật ngay */
+  const applyOpened = (r: OpenResponse) => {
+    qc.setQueryData<CalendarDto>(qk.calendar, (old) => {
+      if (!old) return old;
+      const isToday = r.open.date === old.today;
+      return {
+        ...old,
+        ...(isToday
           ? {
-              ...old,
               todayOpened: true,
-              tiles: old.tiles.map((t) => (t.day === day ? { ...t, state: "today_opened", giftType: r.open.gift.type } : t)),
+              drawLimitToday: r.drawLimitToday,
+              drawsUsedToday: r.drawsUsedToday,
+              drawsLeftToday: r.drawsLeftToday,
             }
-          : old,
-      );
-      if (me.role !== "participant") qc.invalidateQueries({ queryKey: qk.calendar });
+          : {}),
+        tiles: old.tiles.map((t) =>
+          t.day === r.open.day
+            ? {
+                ...t,
+                state: isToday ? "today_opened" : "opened",
+                giftType: t.giftType ?? r.open.gift.type,
+                ...(r.drawsUsedToday >= 2 ? { draws: r.drawsUsedToday } : {}),
+              }
+            : t,
+        ),
+      };
+    });
+    qc.invalidateQueries({ queryKey: qk.calendar }); // đồng bộ số lượt / kho với máy chủ
+  };
+
+  /** Mở 1 lượt (lượt kế tiếp của hôm nay). `more` = bấm "Mở tiếp" ngay trên thẻ quà */
+  const openDraw = async (day: number, more = false) => {
+    const isToday = data?.today === data?.tiles[day - 1]?.date;
+    // Xin đúng lượt kế tiếp → bấm đúp / 2 tab không tiêu thêm lượt (idempotent theo lượt)
+    const drawNo = isToday && data ? data.drawsUsedToday + 1 : undefined;
+    setOverlay((o) =>
+      more && o
+        ? { ...o, mode: "open", animating: !reduced, loading: true, error: null }
+        : { day, mode: "open", animating: !reduced, opens: [], index: 0, error: null, loading: true },
+    );
+    try {
+      const r = await api<OpenResponse>("/api/calendar/open", { json: drawNo ? { day, drawNo } : { day } });
+      setOverlay((o) => {
+        if (!o) return o;
+        const opens = [...o.opens.filter((x) => x.drawNo !== r.open.drawNo), r.open].sort((a, b) => a.drawNo - b.drawNo);
+        // Cập nhật tổng lượt trên các thẻ đã có (VD vừa nhận thêm lượt thưởng)
+        const synced = opens.map((x) => ({ ...x, drawsTotal: Math.max(x.drawsTotal, r.drawLimitToday, opens.length) }));
+        return {
+          ...o,
+          mode: "open",
+          opens: synced,
+          index: synced.findIndex((x) => x.drawNo === r.open.drawNo),
+          loading: false,
+          animating: r.alreadyOpened ? false : o.animating,
+        };
+      });
+      setParams({ day: String(day).padStart(2, "0") }, { replace: true });
+      applyOpened(r);
     } catch (e) {
+      if (e instanceof ApiError && e.code === "DAILY_LIMIT_REACHED") {
+        // Hết lượt (VD mở ở tab khác): báo nhẹ và làm mới trạng thái ô
+        toast(e.message, { icon: "info" });
+        qc.invalidateQueries({ queryKey: qk.calendar });
+        setOverlay((o) => (o && o.opens.length > 0 ? { ...o, loading: false, animating: false, error: null } : null));
+        return;
+      }
+      if (more) {
+        toast(errorMessage(e), { icon: "info" });
+        setOverlay((o) => (o ? { ...o, loading: false, animating: false, error: null } : o));
+        return;
+      }
       setOverlay((o) => (o ? { ...o, loading: false, animating: false, error: errorMessage(e) } : o));
     }
   };
@@ -107,7 +176,7 @@ export function CalendarPage() {
   const onTile = (t: CalendarTileDto) => {
     switch (t.state) {
       case "today":
-        return openToday(t.day);
+        return openDraw(t.day);
       case "today_opened":
       case "opened":
         return setParams({ day: String(t.day).padStart(2, "0") });
@@ -142,6 +211,20 @@ export function CalendarPage() {
   const msLeft = data ? Date.parse(data.matchAt) - now.getTime() : 0;
   const todayTile = data?.tiles.find((t) => t.date === data.today);
   const canOpenToday = data?.phase === "running" && todayTile && todayTile.day <= 24;
+  const cta = data ? todayCta(data) : null;
+  const multi = !!data && data.drawLimitToday > 1;
+
+  const onCta = () => {
+    if (!todayTile || !cta) return;
+    if (cta.canOpen) openDraw(todayTile.day);
+    else setParams({ day: String(todayTile.day).padStart(2, "0") });
+  };
+
+  // Nút "Mở tiếp" trên thẻ quà: chỉ khi đang ở quà vừa mở mới nhất của hôm nay và còn lượt
+  const nextInfo =
+    overlay && overlay.mode === "open" && data && cta?.canOpen && todayTile?.day === overlay.day && overlay.index === overlay.opens.length - 1
+      ? { label: cta.label }
+      : null;
 
   return (
     <div className="on-dark relative isolate min-h-dvh pb-24">
@@ -155,7 +238,9 @@ export function CalendarPage() {
             <div>
               <p className="text-[17px] text-muted-dark">Chào {me.displayName},</p>
               <h1 className="mt-1 text-[28px] leading-tight font-bold text-white lg:text-[44px]">{vnLongDate(now)}</h1>
-              <p className="mt-2 hidden text-[15px] leading-6 text-muted-dark lg:block">Mỗi ngày một món quà bất ngờ. Bỏ lỡ là mất – nhớ mở trước 23:59.</p>
+              <p className="mt-2 hidden text-[15px] leading-6 text-muted-dark lg:block">
+                {multi ? "Hôm nay bạn có nhiều lượt mở quà. Bỏ lỡ là mất – nhớ mở trước 23:59." : "Mỗi ngày một món quà bất ngờ. Bỏ lỡ là mất – nhớ mở trước 23:59."}
+              </p>
             </div>
           </div>
           {data && (
@@ -167,17 +252,10 @@ export function CalendarPage() {
               <Countdown msLeft={msLeft} size="lg" />
             </div>
           )}
-          {data && canOpenToday && (
+          {data && canOpenToday && cta && (
             <div className="mt-2 hidden lg:block">
-              <Button
-                ref={ctaRef}
-                surface="dark"
-                icon="gift"
-                variant={data.todayOpened ? "secondary" : "primary"}
-                fullWidth
-                onClick={() => (data.todayOpened ? setParams({ day: String(todayTile!.day).padStart(2, "0") }) : openToday(todayTile!.day))}
-              >
-                {data.todayOpened ? "Xem lại quà hôm nay" : "Mở quà hôm nay"}
+              <Button ref={ctaRef} surface="dark" icon="gift" variant={cta.canOpen ? "primary" : "secondary"} fullWidth onClick={onCta}>
+                {cta.label}
               </Button>
             </div>
           )}
@@ -200,21 +278,22 @@ export function CalendarPage() {
           <div className="grid w-full grid-cols-5 gap-[6px] md:mx-auto md:w-[568px] md:gap-3 xl:w-[616px] xl:gap-[14px]">
             {data
               ? data.tiles.map((t, i) => (
-                  <CalendarTile key={t.day} ref={(el) => void (tileRefs.current[i] = el)} tile={t} onClick={() => onTile(t)} reducedMotion={reduced} />
+                  <CalendarTile
+                    key={t.day}
+                    ref={(el) => void (tileRefs.current[i] = el)}
+                    tile={t}
+                    onClick={() => onTile(t)}
+                    reducedMotion={reduced}
+                    drawsLeft={multi && t.date === data.today ? data.drawsLeftToday : 0}
+                  />
                 ))
               : Array.from({ length: 25 }, (_, i) => <Skeleton key={i} className="aspect-[64/68] bg-white/10" />)}
           </div>
 
-          {data && canOpenToday && (
+          {data && canOpenToday && cta && (
             <div className="md:mx-auto md:w-[320px] lg:hidden">
-              <Button
-                surface="dark"
-                icon="gift"
-                variant={data.todayOpened ? "secondary" : "primary"}
-                fullWidth
-                onClick={() => (data.todayOpened ? setParams({ day: String(todayTile!.day).padStart(2, "0") }) : openToday(todayTile!.day))}
-              >
-                {data.todayOpened ? "Xem lại quà hôm nay" : "Mở quà hôm nay"}
+              <Button surface="dark" icon="gift" variant={cta.canOpen ? "primary" : "secondary"} fullWidth onClick={onCta}>
+                {cta.label}
               </Button>
             </div>
           )}
@@ -224,7 +303,17 @@ export function CalendarPage() {
         </section>
       </main>
 
-      <GiftModal overlay={overlay} onClose={closeOverlay} onRetry={() => overlay && openToday(overlay.day)} onUpdate={(o) => setOverlay((x) => (x ? { ...x, data: o } : x))} onAnimDone={() => setOverlay((x) => (x ? { ...x, animating: false } : x))} reduced={reduced} />
+      <GiftModal
+        overlay={overlay}
+        onClose={closeOverlay}
+        onRetry={() => overlay && openDraw(overlay.day)}
+        onUpdate={(o) => setOverlay((x) => (x ? { ...x, opens: x.opens.map((y) => (y.drawNo === o.drawNo ? o : y)) } : x))}
+        onIndex={(i) => setOverlay((x) => (x ? { ...x, index: i } : x))}
+        onNext={nextInfo ? () => overlay && openDraw(overlay.day, true) : undefined}
+        nextLabel={nextInfo?.label}
+        onAnimDone={() => setOverlay((x) => (x ? { ...x, animating: false } : x))}
+        reduced={reduced}
+      />
 
       <Dialog
         open={christmasOpen}
@@ -289,6 +378,9 @@ function GiftModal({
   onClose,
   onRetry,
   onUpdate,
+  onIndex,
+  onNext,
+  nextLabel,
   onAnimDone,
   reduced,
 }: {
@@ -296,13 +388,22 @@ function GiftModal({
   onClose: () => void;
   onRetry: () => void;
   onUpdate: (o: OpenDto) => void;
+  onIndex: (i: number) => void;
+  onNext?: () => void;
+  nextLabel?: string;
   onAnimDone: () => void;
   reduced: boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
+  const touch = useRef<{ x: number; y: number } | null>(null);
   useModalBehavior(!!overlay, ref, onClose);
   if (!overlay) return null;
   const showAnim = overlay.animating;
+  const current = overlay.opens[overlay.index] ?? null;
+  const n = overlay.opens.length;
+  // SCR-006: ngày có nhiều quà → thanh "‹ Quà i / n ›", vuốt ngang trên mobile
+  const pager = overlay.mode === "view" && n > 1 && !overlay.loading && !overlay.error;
+  const go = (d: number) => onIndex(Math.min(n - 1, Math.max(0, overlay.index + d)));
   return (
     <div className="fixed inset-0 z-[70] flex items-stretch justify-center md:items-center md:p-6">
       <div className="anim-fade absolute inset-0 bg-night-900 md:bg-[rgba(14,39,71,.78)]" onClick={onClose} aria-hidden />
@@ -312,6 +413,19 @@ function GiftModal({
         aria-modal="true"
         aria-label={`Quà ngày ${String(overlay.day).padStart(2, "0")}/12`}
         className="on-dark relative isolate flex w-full flex-col overflow-y-auto px-4 pt-16 pb-8 md:max-h-[90dvh] md:w-[520px] md:rounded-card md:px-0 md:pt-0 md:pb-0"
+        onTouchStart={(e) => {
+          const t = e.touches[0];
+          touch.current = { x: t.clientX, y: t.clientY };
+        }}
+        onTouchEnd={(e) => {
+          const s = touch.current;
+          touch.current = null;
+          if (!s || !pager) return;
+          const t = e.changedTouches[0];
+          const dx = t.clientX - s.x;
+          const dy = t.clientY - s.y;
+          if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) go(dx < 0 ? 1 : -1);
+        }}
       >
         <div className="md:hidden">
           <NightScene ground={false} className="fixed" />
@@ -333,10 +447,21 @@ function GiftModal({
               Về lịch
             </Button>
           </div>
-        ) : overlay.data ? (
-          <div className="anim-rise">
-            {!overlay.animating && overlay.data && <OpenedMeta open={overlay.data} />}
-            <GiftCard open={overlay.data} onClose={onClose} onUpdate={onUpdate} />
+        ) : current ? (
+          <div className="anim-rise" key={current.drawNo}>
+            {pager && (
+              <div className="mb-3 flex justify-center md:mt-3">
+                <div className="flex items-center gap-1 rounded-full bg-night-900 px-1 text-white ring-1 ring-white/25">
+                  <IconButton icon="back" label="Quà trước" surface="dark" disabled={overlay.index === 0} onClick={() => go(-1)} />
+                  <span className="min-w-24 text-center text-[15px] font-bold tabular-nums" aria-live="polite">
+                    Quà {overlay.index + 1} / {n}
+                  </span>
+                  <IconButton icon="chevron-right" label="Quà sau" surface="dark" disabled={overlay.index === n - 1} onClick={() => go(1)} />
+                </div>
+              </div>
+            )}
+            {!overlay.animating && <OpenedMeta open={current} />}
+            <GiftCard open={current} onClose={onClose} onUpdate={onUpdate} onNext={onNext} nextLabel={nextLabel} />
           </div>
         ) : null}
       </div>
@@ -353,4 +478,3 @@ function OpenedMeta({ open }: { open: OpenDto }) {
     </p>
   );
 }
-

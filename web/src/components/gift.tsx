@@ -72,6 +72,12 @@ export function isPlayableAudio(url: string): boolean {
   return url.startsWith("/uploads/songs/") || /\.(mp3|ogg|m4a|wav|aac)(\?.*)?$/i.test(url);
 }
 
+/** Nhãn lượt trên thẻ quà (CHG-022): "Lượt i / N" hoặc "Lượt thưởng"; null khi ngày đó chỉ có 1 quà (như R1) */
+export function drawLabel(open: Pick<OpenDto, "drawNo" | "isBonus" | "drawsTotal">): string | null {
+  if (open.drawsTotal <= 1) return null;
+  return open.isBonus ? "Lượt thưởng" : `Lượt ${open.drawNo} / ${open.drawsTotal}`;
+}
+
 /** AnswerField – chưa trả lời / đã lưu / đã khóa (BR-023) */
 export function AnswerField({ open, onSaved }: { open: OpenDto; onSaved: (o: OpenDto) => void }) {
   const toast = useToast();
@@ -100,7 +106,7 @@ export function AnswerField({ open, onSaved }: { open: OpenDto; onSaved: (o: Ope
     setSaving(true);
     setError(null);
     try {
-      const res = await api<{ open: OpenDto }>(`/api/calendar/days/${open.day}/answer`, { method: "PUT", json: { answer: value } });
+      const res = await api<{ open: OpenDto }>(`/api/calendar/days/${open.day}/answer`, { method: "PUT", json: { answer: value, drawNo: open.drawNo } });
       onSaved(res.open);
       toast("Đã lưu câu trả lời", { icon: "check" });
     } catch (e) {
@@ -112,11 +118,11 @@ export function AnswerField({ open, onSaved }: { open: OpenDto; onSaved: (o: Ope
 
   return (
     <div className="flex flex-col gap-2">
-      <label htmlFor={`answer-${open.day}`} className="text-sm font-semibold text-muted-600">
+      <label htmlFor={`answer-${open.day}-${open.drawNo}`} className="text-sm font-semibold text-muted-600">
         Câu trả lời của bạn <span className="font-normal">(không bắt buộc)</span>
       </label>
       <textarea
-        id={`answer-${open.day}`}
+        id={`answer-${open.day}-${open.drawNo}`}
         value={value}
         maxLength={500}
         onChange={(e) => setValue(e.target.value)}
@@ -146,18 +152,26 @@ export function GiftCard({
   onClose,
   onUpdate,
   preview,
+  onNext,
+  nextLabel,
+  nextLoading,
 }: {
   open: OpenDto;
   onClose?: () => void;
   onUpdate?: (o: OpenDto) => void;
   /** Xem trước trong form admin: không có hành động thật */
   preview?: boolean;
+  /** Còn lượt → nút chính "Mở tiếp · còn N lượt" ở chân thẻ, đi thẳng OVL-001 (CHG-022) */
+  onNext?: () => void;
+  nextLabel?: string;
+  nextLoading?: boolean;
 }) {
   const g = open.gift;
   const music = useMusic();
   const isWish = g.type === "wish";
   const meta = GIFT_TYPE_META[g.type];
   const answerable = meta.answerable;
+  const label = drawLabel(open);
 
   return (
     <article
@@ -167,9 +181,16 @@ export function GiftCard({
       )}
       aria-labelledby={`gift-title-${open.day}`}
     >
-      <header className="flex items-center justify-between gap-2">
+      <header className={cx("flex items-start justify-between gap-2", onClose && "md:pr-9")}>
         <GiftTypeBadge type={g.type} />
-        <span className="text-sm font-medium text-muted-600">Quà ngày {ddmm(open.date)}</span>
+        <span className="flex flex-col items-end gap-1 text-sm font-medium text-muted-600">
+          Quà ngày {ddmm(open.date)}
+          {label && (
+            <Badge icon={open.isBonus ? "sparkle" : undefined} className={open.isBonus ? "bg-[#FFF1D2] text-[#7A5410]" : "bg-chip text-noel-700"}>
+              {label}
+            </Badge>
+          )}
+        </span>
       </header>
       <h2 id={`gift-title-${open.day}`} className="font-display text-[32px] leading-[1.1] font-bold break-words text-red-500 md:text-[36px]">
         {g.title || meta.label}
@@ -284,6 +305,11 @@ export function GiftCard({
         </div>
       )}
 
+      {onNext && (
+        <Button icon="gift" fullWidth onClick={onNext} loading={nextLoading}>
+          {nextLabel ?? "Mở tiếp"}
+        </Button>
+      )}
       {onClose && (
         <Button variant="ghost" size="md" onClick={onClose} className="self-center">
           Về lịch

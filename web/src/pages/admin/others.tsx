@@ -116,6 +116,8 @@ export function WinnersPage() {
   if (undelivered) params.set("undelivered", "1");
   const key = ["admin", "winners", params.toString()];
   const q = useQuery({ queryKey: key, queryFn: () => api<{ winners: WinnerDto[] }>(`/api/admin/winners?${params}`) });
+  // Cột "Lượt" (CHG-022) chỉ hiện khi có người mở nhiều hơn 1 lượt / ngày – còn lại giữ như R1
+  const multiDraw = !!q.data?.winners.some((w) => w.drawNo > 1 || w.isBonus);
 
   const mark = async (w: WinnerDto, delivered: boolean, undo = true) => {
     try {
@@ -171,6 +173,7 @@ export function WinnersPage() {
             <thead className="border-b border-[#E3EAF3]">
               <tr>
                 <Th>Ngày</Th>
+                {multiDraw && <Th>Lượt</Th>}
                 <Th>Người trúng</Th>
                 <Th>Quà</Th>
                 <Th>Cách trao</Th>
@@ -185,6 +188,7 @@ export function WinnersPage() {
                     <strong>{ddmm(w.day)}</strong>
                     <span className="block text-xs text-muted-600">{hhmm(new Date(w.openedAt))}</span>
                   </Td>
+                  {multiDraw && <Td className="whitespace-nowrap">{w.isBonus ? "Thưởng" : w.drawNo}</Td>}
                   <Td>
                     <span className="flex items-center gap-2">
                       <Avatar src={w.user.avatarUrl} name={w.user.displayName} size={32} />

@@ -55,6 +55,8 @@ export interface CalendarDto extends DrawStateDto {
   tiles: CalendarTileDto[];
   /** Đã mở ít nhất 1 quà hôm nay */
   todayOpened: boolean;
+  /** Số lượt thưởng chia sẻ đã nhận hôm nay (0 hoặc 1) – lượt cơ bản = drawLimitToday − bonusDrawsToday */
+  bonusDrawsToday: number;
   /** Hôm nay còn nhận được lượt thưởng khi chia sẻ ở Quảng trường (đang bật, chưa nhận, trong 01 → 24/12) */
   bonusAvailable: boolean;
   /** Chỉ trả cho Admin / Super Admin: kho không còn quà hợp lệ (BR-016) */

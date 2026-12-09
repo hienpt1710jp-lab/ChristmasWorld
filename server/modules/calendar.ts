@@ -73,6 +73,7 @@ export async function calendarRoutes(app: FastifyInstance) {
       matchAt: matchingTime(year).toISOString(),
       tiles,
       todayOpened: budget.used >= 1,
+      bonusDrawsToday: budget.bonus,
       drawLimitToday: budget.total,
       drawsUsedToday: budget.used,
       drawsLeftToday: phase === "running" ? budget.left : 0,

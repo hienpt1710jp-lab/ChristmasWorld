@@ -17,13 +17,19 @@ const STATE_LABEL: Record<CalendarTileDto["state"], string> = {
 };
 
 /** CalendarTile – COMPONENT_SPECIFICATION mục 2 */
-export const CalendarTile = forwardRef<HTMLButtonElement, { tile: CalendarTileDto; onClick: () => void; reducedMotion?: boolean }>(function CalendarTile(
-  { tile, onClick, reducedMotion },
-  ref,
-) {
-  const { day, state, giftType } = tile;
+export const CalendarTile = forwardRef<
+  HTMLButtonElement,
+  {
+    tile: CalendarTileDto;
+    onClick: () => void;
+    reducedMotion?: boolean;
+    /** Chỉ ô hôm nay, khi tổng lượt > 1: số lượt còn lại → huy hiệu "Còn N lượt" (CHG-022) */
+    drawsLeft?: number;
+  }
+>(function CalendarTile({ tile, onClick, reducedMotion, drawsLeft = 0 }, ref) {
+  const { day, state, giftType, draws } = tile;
   const dd = String(day).padStart(2, "0");
-  const label = `${dd}/12, ${STATE_LABEL[state]}${giftType ? `, ${GIFT_TYPE_META[giftType].label}` : ""}`;
+  const label = `${dd}/12, ${STATE_LABEL[state]}${giftType ? `, ${GIFT_TYPE_META[giftType].label}` : ""}${draws ? `, ${draws} quà` : ""}${drawsLeft > 0 ? `, còn ${drawsLeft} lượt` : ""}`;
   const base = "relative block aspect-[64/68] w-full rounded-tile outline-offset-2 transition-transform duration-200 select-none";
   const num = "absolute top-[5%] left-[9%] font-day leading-none text-[26px] min-[390px]:text-[30px] md:text-[40px] xl:text-[46px]";
 
@@ -71,11 +77,13 @@ export const CalendarTile = forwardRef<HTMLButtonElement, { tile: CalendarTileDt
       >
         <span className={cx(num, "text-red-500")}>{day}</span>
         {giftType && <Icon name={GIFT_ICON[giftType]} className="absolute right-[9%] bottom-[9%] size-[28%] text-noel-700" strokeWidth={1.8} />}
+        {draws != null && draws >= 2 && <DrawsBadge n={draws} />}
         {isToday && (
           <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 rounded-full border-2 border-white bg-noel-700 px-1.5 py-px text-[10px] font-bold whitespace-nowrap text-white md:text-xs">
             Hôm nay
           </span>
         )}
+        {isToday && drawsLeft > 0 && <LeftBadge n={drawsLeft} />}
       </button>
     );
   }
@@ -111,9 +119,34 @@ export const CalendarTile = forwardRef<HTMLButtonElement, { tile: CalendarTileDt
           Hôm nay
         </span>
       )}
+      {isToday && drawsLeft > 0 && <LeftBadge n={drawsLeft} />}
     </button>
   );
 });
+
+/** "×N" – ngày có nhiều quà (CHG-022) */
+function DrawsBadge({ n }: { n: number }) {
+  return (
+    <span
+      aria-hidden
+      className="absolute top-[6%] right-[6%] rounded-full bg-noel-700 px-1.5 py-px text-[10px] leading-4 font-bold text-white md:text-xs"
+    >
+      ×{n}
+    </span>
+  );
+}
+
+/** "Còn N lượt" – huy hiệu vàng dưới nhãn "Hôm nay" (CHG-022) */
+function LeftBadge({ n }: { n: number }) {
+  return (
+    <span
+      aria-hidden
+      className="absolute top-[calc(100%+12px)] left-1/2 z-20 -translate-x-1/2 rounded-full bg-star-400 px-2 py-px text-[10px] leading-4 font-bold whitespace-nowrap text-[#1B1405] shadow-[0_2px_0_rgba(0,0,0,.25)] md:text-xs"
+    >
+      Còn {n} lượt
+    </span>
+  );
+}
 
 /** 4 "quả châu" Ngày / Giờ / Phút / Giây – DQ-04 */
 export function Countdown({ msLeft, size = "md" }: { msLeft: number; size?: "md" | "lg" }) {
