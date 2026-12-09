@@ -5,7 +5,7 @@ Nhật ký mọi thay đổi **kể từ sau khi khởi tạo dự án** (bản 
 - Mỗi thay đổi có Change ID duy nhất `CHG-XXX`.
 - **Ghi nhận hồi tố:** CHG-001 → CHG-017 được triển khai trực tiếp theo yêu cầu của user trong chat (01–03/12/2026) trước khi quy trình Change Management có hiệu lực, nên chưa có Change Request riêng. Trạng thái trong `CHANGE_REQUESTS.md` là *Chờ xác nhận hồi tố* cho đến khi user xác nhận.
 - Ngày ghi theo ngày làm việc trong phiên (01–03/12/2026); không ghi giờ.
-- Kiểm thử sau thay đổi gần nhất (09/12/2026, branch `wish_plaza` – CHG-021 / CHG-022): typecheck sạch, **80/80** test Vitest qua, `npm run build` qua. (Nhánh `develop`: 38/38 – chưa có code CHG-021 / CHG-022.)
+- Kiểm thử sau thay đổi gần nhất (09/12/2026, branch `wish_plaza` – CHG-021 / CHG-022 / CHG-024): typecheck sạch, **85/85** test Vitest qua, `npm run build` qua. (Nhánh `develop`: 38/38 – chưa có code CHG-021 / CHG-022 / CHG-024.)
 
 Loại: **BR** Business Requirement/Rule · **UI** UI/UX · **TECH** Technical · **DB** Database · **API** · **DATA** dữ liệu vận hành · **OPS** vận hành.
 
@@ -142,6 +142,17 @@ Loại: **BR** Business Requirement/Rule · **UI** UI/UX · **TECH** Technical �
 - **Gộp 09/12/2026:** gộp thay đổi tài liệu / design của CHG-020 → CHG-022 (bản Design) vào cùng nhánh; đổi nhãn CHG-020 của mục này thành **CHG-023** (commit `abc72db` vẫn ghi nhãn cũ) và đánh số lại số hiệu Phase 2: FR-029 → FR-035 ⇒ FR-034 → FR-040 · BR-029 → BR-039 ⇒ BR-033 → BR-043 · AC-017 → AC-024 ⇒ AC-024 → AC-031 · UC-010 ⇒ UC-011 · D-060 → D-067 ⇒ D-081 → D-088 · C-24 → C-26 ⇒ C-28 → C-30.
 - Không đổi code, DB, API, cấu hình. Trạng thái CR: Approved (user yêu cầu trực tiếp 07/12), chờ xác nhận hoàn tất.
 
+## CHG-024 – Quảng trường: người chúc chọn "Ẩn danh" hoặc nhập tên hiển thị (BR/UI/DB/API) · 09/12
+- **Before (CHG-021):** bài luôn ẩn danh (D-083); form có khối cố định "Luôn ẩn danh"; mọi nơi hiện bài đều ghi "Ẩn danh"; `PostDto = {id, content, shape, color, createdAt}`.
+- **After (đã duyệt 09/12 – "Duyệt A, làm đi", phương án A + mặc định Q-24.1 → Q-24.7):** mỗi bài người chúc chọn **"Ẩn danh"** (mặc định mỗi lần mở form, không nhớ lần trước) hoặc **"Hiện tên"** + tên tự nhập (text tự do, không xác thực, 1–30 ký tự, một dòng; trống = ẩn danh). Tên hiện ở thẻ đọc, thẻ xem nhanh, Bộ sưu tập, thẻ thành công; Bộ sưu tập tìm cả theo tên. Bài cũ giữ "Ẩn danh"; không sửa / xóa tên (D-085); không kiểm duyệt (D-084). **Tài khoản người viết vẫn không bao giờ lộ** (D-090). Quyết định: **D-093** (D-083 Superseded một phần); rủi ro C-28 mở rộng (mạo danh / tên phản cảm).
+- **Đã triển khai (09/12, branch `wish_plaza`, chờ user xác nhận – chưa `Implemented`, chưa gộp `develop`, chưa push):**
+  - **DB:** migration `0004_chg024_post_signature` – `posts.signature text` (nullable; bài cũ = null).
+  - **API / shared:** `POST /api/plaza/posts` nhận `{content, signature?}` (lỗi tên ở `fields.signature`); `PostDto.signature`; `checkSignature` / `signatureLabel` / `SIGNATURE_MAX = 30` ở `shared/plaza.ts` (web và server dùng chung); `server/lib/backup.ts` xuất `signature` (nội dung công khai), vẫn không xuất `author_user_id` / `bonus_day`.
+  - **Web:** SCR-016 khối "Người chúc" (radio Ẩn danh / Hiện tên, ô nhập, bộ đếm `n/30`, xem trước "Sẽ hiện: «Tên»", lỗi hiện ngay khi nhập sai); icon "người" thay mặt nạ khi có tên; Bộ sưu tập tìm theo nội dung và tên (không dấu); đổi chữ "luôn ẩn danh" → "mặc định ẩn danh", bỏ "tất cả đều ẩn danh" ở tiêu đề Bộ sưu tập.
+  - **Kiểm thử:** `tests/plaza.test.ts` 25 ca (+5: có tên / trống / 31 ký tự / xuống dòng / bài cũ / sao lưu / lượt thưởng không đổi / `checkSignature`); cả dự án typecheck sạch, **85/85** test qua, `npm run build` qua. Đã duyệt tay trên trình duyệt desktop + mobile 375 (mặc định Ẩn danh → chọn Hiện tên, xem trước, tên quá dài, gửi, thẻ thành công, thẻ đọc, Bộ sưu tập, tìm theo tên, bài cũ vẫn "Ẩn danh", mở lại form mặc định Ẩn danh; form 375 px). **Chưa kiểm tay:** thẻ xem nhanh trên mobile (chạm 1 lần vào vật trang trí) – chỉ đổi một dòng chữ, đã qua typecheck.
+  - **Tài liệu đã sửa:** `R1_REQUIREMENTS.md` (FR-035, FR-037, FR-038, BR-033, BR-034, UC-011, AC-026, thêm AC-032 / AC-033, mục 9), `DECISION_LOG.md` (D-083, D-093, C-28, C-31, D-022), `SYSTEM_CHANGE_SPEC.md` (3.9, mục 4 / 5, bảng đợt 7), `design/SCREEN_SPECIFICATION.md` (SCR-015, SCR-016, DLG-010, SCR-017), `design/PLAZA_DESIGN_SPEC.md`, `design/COMPONENT_SPECIFICATION.md`, `tech/TECH_PLAN.md`, `tech/PROGRESS.md`.
+  - **Lệch có chủ đích:** prototype `design/prototype/christmas-plaza.html` và ảnh `design/ui-reference/screens-p2/` vẫn ghi "Ẩn danh" cố định – chỉ ghi chú lệch trong spec, **chưa vẽ lại** (chờ PO yêu cầu Design).
+
 ---
 
 ## Tài liệu gốc – trạng thái đồng bộ (cập nhật 07/12/2026, CHG-023)
@@ -156,5 +167,6 @@ Loại: **BR** Business Requirement/Rule · **UI** UI/UX · **TECH** Technical �
 | `R1_REQUIREMENTS.md`, `DECISION_LOG.md`, `SYSTEM_CHANGE_SPEC.md`, `design/*` | Phase 2 Quảng trường | CHG-021 | **Đã cập nhật 09/12** |
 | `tech/TECH_PLAN.md`, `tech/PROGRESS.md` | Quảng trường + nhiều lượt mở quà / ngày | CHG-021, CHG-022 | **Đã cập nhật 09/12** (branch `wish_plaza`, cùng code) |
 | `DECISION_LOG.md` D-089 → D-092, C-31 | Quyết định phát sinh khi triển khai (draw_no + is_bonus, mức ẩn danh vs DB, dung sai 10 giây, 154 ô) | CHG-021, CHG-022 | **Đã ghi 09/12** – chờ PO xác nhận |
+| `R1_REQUIREMENTS.md`, `DECISION_LOG.md` (D-093, D-083), `SYSTEM_CHANGE_SPEC.md`, `design/SCREEN_SPECIFICATION.md`, `PLAZA_DESIGN_SPEC.md`, `COMPONENT_SPECIFICATION.md`, `tech/TECH_PLAN.md`, `tech/PROGRESS.md` | Tên người chúc ("Ẩn danh" hoặc tự nhập) | CHG-024 | **Đã cập nhật 09/12** (branch `wish_plaza`); prototype + `screens-p2/` chưa vẽ lại |
 
-Chờ user xác nhận: CHG-023 → `Implemented`; xác nhận hồi tố CHG-001 → CHG-019. (C-27 đã chốt giữ nguyên ngày 09/12/2026 – D-080.)
+Chờ user xác nhận: CHG-021 / CHG-022 / CHG-024 → `Implemented`; CHG-023 → `Implemented`; xác nhận hồi tố CHG-001 → CHG-019. (C-27 đã chốt giữ nguyên ngày 09/12/2026 – D-080.)

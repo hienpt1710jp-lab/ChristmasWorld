@@ -1,6 +1,7 @@
 # Christmas Plaza – Design & Interaction Spec (Phase 2 · CHG-021)
 
-> Trạng thái: **Approved 09/12/2026** (CHG-021). Nghiệp vụ: `R1_REQUIREMENTS.md` BR-033 → BR-040, FR-034 → FR-039 · quyết định D-081 → D-087. Code chưa triển khai.
+> Trạng thái: **Approved 09/12/2026** (CHG-021). Nghiệp vụ: `R1_REQUIREMENTS.md` BR-033 → BR-040, FR-034 → FR-039 · quyết định D-081 → D-087. Đã triển khai trên branch `wish_plaza` (chờ user xác nhận).
+> **CHG-024 (09/12/2026, D-093):** người chúc chọn **"Ẩn danh" (mặc định) hoặc nhập tên hiển thị** cho từng bài – các chỗ ghi "luôn ẩn danh / Ẩn danh cố định" bên dưới (P-02, mục 3, mục 8–10, trạng thái 7) đã được sửa theo; **prototype `christmas-plaza.html` và ảnh `ui-reference/screens-p2/` vẫn là bản cũ (chưa vẽ lại)**.
 > Prototype tương tác: `docs/design/prototype/christmas-plaza.html` (mở trực tiếp bằng trình duyệt, không cần server) · bản online: Artifact "Christmas Plaza – Prototype".
 > Prototype có bảng **Trạng thái thiết kế** (chỉ có trong prototype) để mở 16 trạng thái, đổi khung Desktop / Mobile, mức đầy của cây, trạng thái thưởng và mô phỏng lỗi gửi. Có thể mở thẳng bằng hash `#s1` … `#s16`.
 
@@ -17,7 +18,7 @@
 | # | Nội dung | Quyết định |
 |---|---|---|
 | P-01 | Lượt thưởng khi chia sẻ | Tối đa **+1 lượt mở quà / ngày** – chỉ bài hợp lệ đầu tiên trong ngày được tính |
-| P-02 | Danh tính người viết | **Luôn ẩn danh** – không ai thấy, kể cả Super Admin. Tài khoản chỉ dùng để xác thực khi trao lượt thưởng |
+| P-02 | Danh tính người viết | **Tài khoản không bao giờ lộ** – không ai thấy, kể cả Super Admin; chỉ dùng để xác thực khi trao lượt thưởng. Bài **mặc định ẩn danh**; người viết có thể tự chọn hiện một tên tự nhập (CHG-024, D-093). Ban đầu (CHG-021) là "luôn ẩn danh" |
 | P-03 | Kiểm duyệt | **Không kiểm duyệt** (không duyệt trước, không ẩn bài, không báo cáo) – chấp nhận rủi ro C-21 |
 | P-04 | Hướng hình ảnh | **2.5D isometric** (làng Giáng sinh ba phần tư), đi lại bằng click / chạm, WASD tùy chọn – theo brief Phase 2 |
 
@@ -28,7 +29,7 @@
 | D-P1 | Nội dung 5–300 ký tự, chỉ văn bản | 300 vừa thẻ đọc; 5 chặn bài rỗng mà vẫn cho "Bình an nhé" |
 | D-P2 | Lượt thưởng dùng trong ngày, hết hạn 23:59:59 (giờ VN), không cộng dồn | Giữ luật "theo ngày" của BR-010 |
 | D-P3 | Không chọn loại bài; hình vật trang trí do hệ thống **chọn ngẫu nhiên** trong 5 dạng (quả châu, ngôi sao, tất Giáng sinh, chuông, lá thư) | Brief yêu cầu user không phải chọn; loại bỏ 4 chip loại bài ở bản đề xuất cũ |
-| D-P4 | Không sửa, không xóa sau khi gửi | Ẩn danh tuyệt đối → không có trang "bài của tôi"; cần PO xác nhận (Q-05) |
+| D-P4 | Không sửa, không xóa sau khi gửi | Tài khoản không gắn với bài (trừ bài nhận thưởng, không hiển thị) → không có trang "bài của tôi"; tên đã nhập cũng không sửa được (CHG-024); cần PO xác nhận (Q-05) |
 | D-P5 | Viết được 01 → 24/12; từ 25/12 Quảng trường chỉ xem | Lượt thưởng gắn với Lịch Advent (Q-07) |
 | D-P6 | Cây hiển thị bài mới nhất tới **154 slot** (≈112 trên cây lớn + 42 trên 6 cây thông nhỏ); bài cũ hơn vẫn đọc trong Bộ sưu tập | Giữ cây đẹp, không rối |
 
@@ -36,8 +37,8 @@
 
 | Brief | Xử lý trong thiết kế |
 |---|---|
-| Chọn hiện tên hoặc ẩn danh; popup hiện "sender display name" | Bỏ lựa chọn tên. Form có khối **"Luôn ẩn danh"** + "Tìm hiểu thêm"; popup luôn ghi **Ẩn danh** (theo P-02) |
-| Trạng thái private / rejected / reported, nút báo cáo | Không thiết kế (theo P-03). Mọi bài hợp lệ đều công khai ẩn danh |
+| Chọn hiện tên hoặc ẩn danh; popup hiện "sender display name" | ~~Bỏ lựa chọn tên; form khối "Luôn ẩn danh"~~ (CHG-021). **Khôi phục ở CHG-024:** form có khối **"Người chúc"** (Ẩn danh mặc định / Hiện tên + ô nhập, xem trước "Sẽ hiện: «Tên»") + "Tìm hiểu thêm"; popup ghi tên người chúc hoặc **Ẩn danh**. Tên do người viết tự nhập – **không lấy từ tài khoản** |
+| Trạng thái private / rejected / reported, nút báo cáo | Không thiết kế (theo P-03). Mọi bài hợp lệ đều công khai (ẩn danh hoặc kèm tên tự chọn) |
 | Stack Laravel + Inertia | Repo thực tế: React + Vite (web) · Node/TypeScript API · Drizzle + PostgreSQL. Thiết kế chỉ dùng SVG, CSS transform và Canvas 2D – không phụ thuộc framework |
 | Microcopy tiếng Anh ("SHARE YOUR CHRISTMAS"…) | Giữ UI tiếng Việt theo NFR-006: "Chia sẻ Giáng sinh của bạn", "Bộ sưu tập điều ước"… |
 | 2 ảnh tham chiếu (lịch + làng Giáng sinh) | Không nhận được ảnh làng; dùng nhận diện A3 "Đêm Advent" hiện có + mô tả trong brief |
@@ -107,18 +108,18 @@ Click vào địa điểm (nhãn hoặc vật) = đi tới điểm đứng rồi
 - Slot sinh theo hình tầng lá, xáo trộn cố định để cây đầy đều ở mọi mức. Bài mới nhận slot kế tiếp.
 - Mức cây: **Trống** (vẫn có dây đèn, ruy băng đỏ, ngôi sao, vòng đèn dưới đất) · **Ít** (8) · **Vừa** (36) · **Đầy** (≥150, tràn sang cây nhỏ).
 - **Hover** (desktop): phóng 1.5×, quầng vàng, nhãn "Đọc điều ước". **Chọn**: phóng 1.65×, vòng sáng lan, các vật khác mờ 42%. Mobile: chạm 1 = chọn + thẻ xem trước 2 dòng; chạm 2 / "Đọc điều ước" = mở thẻ.
-- **Thẻ đọc (Gift tag)**: giấy kem, lỗ xỏ + dây vàng nối về vật trang trí, icon vật trang trí, "Ẩn danh", loại vật · ngày giờ, nội dung 17px, nút ‹ › duyệt (mới nhất trước), đóng bằng ×, Esc hoặc chạm ra ngoài.
+- **Thẻ đọc (Gift tag)**: giấy kem, lỗ xỏ + dây vàng nối về vật trang trí, icon vật trang trí, tên người chúc (icon người) hoặc "Ẩn danh" (icon mặt nạ), loại vật · ngày giờ, nội dung 17px, nút ‹ › duyệt (mới nhất trước), đóng bằng ×, Esc hoặc chạm ra ngoài.
 
 ## 9. Chia sẻ & lượt thưởng
 
-**Form (Letter)**: tiêu đề "Chia sẻ Giáng sinh của bạn", câu dẫn, textarea dòng kẻ, bộ đếm `n/300`, khối **Luôn ẩn danh** (mở rộng 3 ý), dòng thưởng, nút "Để sau" / **Treo lên cây** (red). Nháp được giữ cục bộ khi đóng.
+**Form (Letter)**: tiêu đề "Chia sẻ Giáng sinh của bạn", câu dẫn, textarea dòng kẻ, bộ đếm `n/300`, khối **Người chúc** (CHG-024: radio "Ẩn danh" mặc định / "Hiện tên" + ô nhập ≤ 30 ký tự, đếm `n/30`, xem trước "Sẽ hiện: «Tên»"; nút "Tìm hiểu thêm về người chúc" mở rộng 3 ý), dòng thưởng, nút "Để sau" / **Treo lên cây** (red). Nháp được giữ cục bộ khi đóng.
 
 | Trạng thái | Hiển thị |
 |---|---|
 | A – chưa nhận hôm nay | Chip header viền vàng + chấm đỏ "Chia sẻ để nhận +1 lượt"; dòng thưởng "Lời chúc đầu tiên hôm nay: +1 lượt mở quà" |
 | B – vừa nhận | Thẻ thành công: "Điều ước đã lên cây!" + vé vàng **+1 lượt mở quà hôm nay** · "Mở quà ở Lịch Advent" / "Ở lại ngắm cây" |
 | C – đã nhận trước đó | Chip "Đã nhận +1 lượt hôm nay"; form ghi "vẫn gửi tiếp được, không cộng thêm lượt"; thẻ thành công không có vé |
-| D – không hợp lệ | Viền đỏ + lỗi thân thiện: trống / < 5 ký tự / > 300 ký tự (có số ký tự hiện tại) |
+| D – không hợp lệ | Viền đỏ + lỗi thân thiện: trống / < 5 ký tự / > 300 ký tự (có số ký tự hiện tại). Tên: > 30 ký tự hoặc có xuống dòng → lỗi dưới ô tên (hiện ngay khi nhập) |
 | Lỗi gửi | Nút trở lại, thông báo "Chưa gửi được — lời chúc của bạn vẫn còn nguyên ở đây", nội dung giữ nguyên |
 
 **Hoạt ảnh gửi** (tổng ≈ 3s; tắt khi `prefers-reduced-motion`):
@@ -134,7 +135,7 @@ Click vào địa điểm (nhãn hoặc vật) = đi tới điểm đứng rồi
 
 ## 10. Bộ sưu tập điều ước
 
-Tiêu đề script, "36 điều ước · tất cả đều ẩn danh", ô tìm (không dấu vẫn khớp), Mới nhất / Ngẫu nhiên, chip lọc theo dạng vật trang trí, thẻ giấy (icon, nội dung, "Ẩn danh · ngày giờ", **Xem trên cây** → đóng panel, camera tới vật trang trí, mở thẻ đọc). Trạng thái rỗng và không có kết quả có lời nhắn riêng.
+Tiêu đề script, "36 điều ước" (CHG-024 bỏ "tất cả đều ẩn danh"), ô tìm "Tìm điều ước hoặc tên…" (không dấu vẫn khớp; tìm cả nội dung và tên người chúc), Mới nhất / Ngẫu nhiên, chip lọc theo dạng vật trang trí, thẻ giấy (icon, nội dung, "{tên hoặc Ẩn danh} · ngày giờ", **Xem trên cây** → đóng panel, camera tới vật trang trí, mở thẻ đọc). Trạng thái rỗng và không có kết quả có lời nhắn riêng.
 
 ## 11. 16 trạng thái trong prototype
 
@@ -146,7 +147,7 @@ Tiêu đề script, "36 điều ước · tất cả đều ẩn danh", ô tìm 
 | 4 | Dạo bước mobile (D-pad, chip đi nhanh) | 12 | Popup đọc lời chúc |
 | 5 | Đến gần cây thông (Prompt) | 13 | Bộ sưu tập điều ước |
 | 6 | Form chia sẻ | 14 | Đã nhận thưởng hôm nay (C) |
-| 7 | Ẩn danh – giải thích quyền riêng tư | 15 | Quảng trường chưa có điều ước |
+| 7 | Ẩn danh – giải thích quyền riêng tư (bản cũ "luôn ẩn danh"; bản chạy: khối Người chúc, CHG-024) | 15 | Quảng trường chưa có điều ước |
 | 8 | Gửi thành công (+1 lượt) | 16 | Đang tải → lỗi tải ("Thử lại", "Về Lịch Advent", mã lỗi) |
 
 ## 12. Component mới

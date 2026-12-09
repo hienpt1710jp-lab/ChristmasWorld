@@ -25,6 +25,8 @@ Nguồn chuẩn là **prototype tương tác** `../prototype/christmas-plaza.htm
 | `P2-s15-1440.jpg` · `P2-s15-390.jpg` | 15 · Chưa có điều ước | SCR-015 |
 | `P2-s16-1440.jpg` | 16 · Lỗi tải | SCR-015 |
 
+> **Lệch sau CHG-024 (09/12/2026, D-093):** ảnh `P2-s06/s07/s08/s10/s11/s12/s13` và prototype vẫn ghi **"Ẩn danh" cố định** (khối "Luôn ẩn danh", "tất cả đều ẩn danh"). Bản chạy cho người chúc chọn "Ẩn danh" (mặc định) hoặc "Hiện tên" + tên tự nhập – xem `../SCREEN_SPECIFICATION.md` SCR-016 / DLG-010 / SCR-017. **Chưa vẽ lại** ảnh / prototype; muốn vẽ lại cần PO yêu cầu Design.
+
 Bản v1 (phương án A / B / C và luồng chia sẻ cũ trên canvas) đã bị thay – không dùng làm căn cứ.
 
 ## ⚠️ Cập nhật thiết kế 03/12/2026 (CHG-019) – đọc trước

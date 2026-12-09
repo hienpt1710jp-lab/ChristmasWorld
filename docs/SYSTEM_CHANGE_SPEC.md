@@ -106,14 +106,15 @@ Tài liệu này mô tả **hệ thống sau thay đổi** (To-Be hiện hành) 
 
 ---
 
-### 3.9 Quảng trường Giáng sinh & lượt thưởng chia sẻ (CHG-021 – đã duyệt 09/12, chưa code)
+### 3.9 Quảng trường Giáng sinh & lượt thưởng chia sẻ (CHG-021 + CHG-024 – đã duyệt 09/12, đã triển khai trên branch `wish_plaza`, chờ user xác nhận)
 - **Nghiệp vụ:** BR-033 → BR-040, FR-034 → FR-039 (`R1_REQUIREMENTS.md`); quyết định D-081 → D-087. BR-010 bổ sung: + tối đa 1 lượt thưởng / ngày.
 - **Màn hình:** SCR-015 Quảng trường · SCR-016 Chia sẻ · DLG-010 Đọc điều ước · SCR-017 Bộ sưu tập · bổ sung SCR-004 (banner + lượt thưởng). Chi tiết: `design/PLAZA_DESIGN_SPEC.md`, prototype `design/prototype/christmas-plaza.html`.
-- **Dữ liệu (đề xuất cho dev):** bảng `posts` (nội dung, hình / màu vật trang trí, thời điểm, tài khoản người viết – không bao giờ trả ra API / quản trị); kết quả mở quà thêm cờ lượt thưởng, ràng buộc tối đa 1 lượt thưởng / (tài khoản, ngày).
-- **API (đề xuất):** `GET /plaza/posts` (không có người viết), `POST /plaza/posts` → `{post, bonusGranted, bonusClaimedToday}`, `GET /me/bonus-today`; Lịch trả thêm trạng thái lượt thưởng.
-- **Rủi ro chấp nhận:** C-28 (ẩn danh tuyệt đối + không kiểm duyệt), C-29 (kho quà tiêu hao nhanh hơn).
+- **Dữ liệu:** bảng `posts` (nội dung, hình / màu vật trang trí, thời điểm, **`signature` – tên người chúc tự nhập, null = ẩn danh (CHG-024)**; `author_user_id` + `bonus_day` chỉ ở bài nhận lượt thưởng, không bao giờ trả ra API / quản trị / sao lưu – D-090); kết quả mở quà thêm `draw_no` + `is_bonus`, ràng buộc tối đa 1 lượt thưởng / (tài khoản, ngày). Migration `0003`, `0004` (mục 4).
+- **API:** `GET /api/plaza/posts` (không có tài khoản người viết; có `signature`), `POST /api/plaza/posts` nhận `{content, signature?}` → `{post, bonusGranted, bonusClaimedToday}`, `GET /api/plaza/state`; Lịch trả thêm trạng thái lượt thưởng.
+- **CHG-024 (tên người chúc):** người chúc chọn "Ẩn danh" (mặc định) hoặc nhập tên hiển thị ≤ 30 ký tự cho từng bài; sửa một phần D-083 (D-093); tài khoản vẫn không bao giờ lộ. Màn hình: SCR-016 (khối "Người chúc"), DLG-010, thẻ xem nhanh, SCR-017 (tìm theo tên), thẻ thành công.
+- **Rủi ro chấp nhận:** C-28 (không kiểm duyệt + tên tự nhập không xác thực → mạo danh / tên phản cảm không gỡ được), C-29 (kho quà tiêu hao nhanh hơn), C-31 (mức bảo vệ tài khoản trong DB).
 
-### 3.10 Số lượt mở quà mỗi ngày cấu hình được (CHG-022 – đã duyệt 09/12, chưa code)
+### 3.10 Số lượt mở quà mỗi ngày cấu hình được (CHG-022 – đã duyệt 09/12, đã triển khai trên branch `wish_plaza`, chờ user xác nhận)
 - **Nghiệp vụ:** BR-010 (sửa), BR-041 → BR-043, FR-040, AC-029 → AC-031; quyết định D-088.
 - **Cấu hình mới** (`server/config.ts`, `.env.example`): `DAILY_DRAW_LIMIT` (1–10, mặc định 1) · `SHARE_BONUS_DRAWS_PER_DAY` (0–1, mặc định 1, 0 = tắt lượt thưởng – dùng thay `SHARE_BONUS_ENABLED`).
 - **Dữ liệu (đề xuất):** `daily_opens` thêm `draw_no` (1..N, liên tục trong ngày) và `is_bonus`; unique `(user_id, day, draw_no)`; dữ liệu cũ `draw_no = 1`, `is_bonus = false`. Mở quà trong transaction: đếm lượt đã mở, còn lượt thì chèn `draw_no` kế tiếp.
@@ -125,8 +126,10 @@ Tài liệu này mô tả **hệ thống sau thay đổi** (To-Be hiện hành) 
 |---|---|---|---|---|
 | `0001_huge_brother_voodoo` | `gifts` | Thêm `solution text` (null) | 008 | Có – cột nullable |
 | `0002_silent_randall` | `users` | Thêm `deactivated_at timestamptz` (null) | 016 | Có – null = đang hoạt động |
+| `0003_chg021_022_multi_draw_plaza` | `posts` (mới), `daily_opens` | Tạo `posts`; `daily_opens` thêm `draw_no` (mặc định 1), `is_bonus` (mặc định false), đổi unique `(user_id, day)` → `(user_id, day, draw_no)` | 021, 022 | Có – dữ liệu cũ nhận `draw_no = 1`, `is_bonus = false` |
+| `0004_chg024_post_signature` | `posts` | Thêm `signature text` (null = ẩn danh) | 024 | Có – cột nullable, bài cũ giữ ẩn danh |
 
-Không xóa/đổi kiểu cột nào. Đã chạy trên DB `christmas_world`. Backup trước migration 0002: `data/backup-20261203/db-before-deactivate.sql`.
+Không xóa/đổi kiểu cột nào. Migration 0001, 0002 đã chạy trên DB `christmas_world`. Backup trước migration 0002: `data/backup-20261203/db-before-deactivate.sql`. **Migration 0003, 0004 (Phase 2) mới được chạy trên DB thử (PGlite) khi triển khai trên `wish_plaza`; chưa ghi nhận đã chạy trên Postgres thật của PO** – khi gộp / triển khai cần backup trước.
 
 ## 5. Thay đổi API
 
@@ -140,6 +143,8 @@ Không xóa/đổi kiểu cột nào. Đã chạy trên DB `christmas_world`. Ba
 | `POST /api/admin/uploads/gift-audio` | **Mới** – tải file nhạc ≤ 20 MB | 009 |
 | API quà (admin / snapshot) | Thêm `solution`; loại `present`; URL cho phép `/uploads/songs/…` | 004, 008, 009 |
 | Upload multipart | Giới hạn 25 MB (ảnh vẫn 5 MB) | 009 |
+| `GET /api/plaza/posts`, `GET /api/plaza/state` | **Mới** – danh sách bài (phân trang con trỏ, mới nhất trước; `PostDto = {id, content, shape, color, signature, createdAt}`, không có tài khoản người viết) và trạng thái Quảng trường / lượt thưởng | 021, 024 |
+| `POST /api/plaza/posts` | **Mới** `{content, signature?}` → `{post, bonusGranted, bonusClaimedToday}`; lỗi `400 VALIDATION` (`fields.content` / `fields.signature`), `403 PLAZA_CLOSED`, `403 PLAZA_READONLY` | 021, 024 |
 
 ## 6. Cấu hình
 
@@ -199,7 +204,7 @@ Lý do ghi theo lời yêu cầu của PO trong chat; khi PO không nêu lý do 
 | 4. Vận hành dữ liệu | 02–03/12 | 011, 012, 013 | Tồn kho / trọng số; nhân bản Zai Zai; reset kết quả 01/12; xóa user Test, Hien; backup | Chuẩn bị chạy thật 12 người; dọn dữ liệu thử; có bản sao lưu; đổi bài nền theo ý PO | Code (chỉ dữ liệu / file) |
 | 5. Kiểm soát truy cập | 03/12 | 015, 016 | Đóng tạo tài khoản mới tạm thời; tắt / bật tài khoản (xóa mềm) | PO muốn chỉ cho người đang có tài khoản dùng tiếp; cần cách vô hiệu hóa tài khoản an toàn thay vì xóa cứng | Dữ liệu lịch sử, thuật toán bốc quà |
 | 6. Quy tắc và tài liệu | 03/12 | 017, 018, 019 | Cổng cố định; Change Management; System Change Spec; đồng bộ tài liệu thiết kế | PO yêu cầu quản lý thay đổi chặt chẽ, design luôn khớp bản mới nhất | Code, DB, API |
-| 7. Phase 2 – Quảng trường | 09/12 | 021 | Quảng trường 2.5D, bài chia sẻ ẩn danh hoá vật trang trí, +1 lượt mở quà / ngày khi chia sẻ | PO muốn thêm hoạt động viết lời chúc / điều ước / tâm sự và thưởng lượt quay | Chưa đụng code; không đổi luật random, kho quà, tài khoản |
+| 7. Phase 2 – Quảng trường | 09/12 | 021, 022, 024 | Quảng trường 2.5D, bài chia sẻ hoá vật trang trí (mặc định ẩn danh, người chúc có thể tự chọn hiện tên – CHG-024), +1 lượt mở quà / ngày khi chia sẻ, số lượt mỗi ngày cấu hình được | PO muốn thêm hoạt động viết lời chúc / điều ước / tâm sự và thưởng lượt quay; sau đó muốn người chúc được chọn hiện tên | Đã code trên `wish_plaza` (chờ xác nhận); không đổi luật random, kho quà, tài khoản |
 
 ## 12. Danh mục màn hình đã đổi design và file design mới
 

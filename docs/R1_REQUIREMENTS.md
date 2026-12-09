@@ -35,10 +35,14 @@
 - **Popup / nhạc:** POP-001 hiện trước đăng nhập; nhạc tự phát (FR-031, FR-032).
 - Thêm AC-020 → AC-023, trạng thái "Tài khoản" ở mục 8, EC-13; Phụ lục C cập nhật (38 test).
 
-**Thay đổi so với v1.2 (CHG-021 / CHG-022, 09/12/2026)** – Phase 2, đã duyệt, **chưa có code**
+**Thay đổi so với v1.2 (CHG-021 / CHG-022, 09/12/2026)** – Phase 2, đã duyệt, đã triển khai trên branch `wish_plaza` (chờ user xác nhận)
 
 - Quảng trường Giáng sinh + lượt thưởng chia sẻ (mục 4.4, 5.3, UC-011); số lượt mở quà mỗi ngày cấu hình bằng `DAILY_DRAW_LIMIT` (mục 5.4); BR-010, BR-018 sửa.
 - Số hiệu mới sau khi gộp với CHG-023: FR-034 → FR-040 · BR-033 → BR-043 · UC-011 · AC-024 → AC-031 · D-081 → D-088 · C-28 → C-30 (trước đó bản Design dùng FR-029…, BR-029…, AC-017…, UC-010, D-060…, C-24… – trùng với phần đã push).
+
+**Thay đổi so với CHG-021 (CHG-024, 09/12/2026)** – đã duyệt, đã triển khai trên branch `wish_plaza` (chờ user xác nhận)
+
+- Người chúc chọn **"Ẩn danh" (mặc định) hoặc nhập tên hiển thị** cho từng lời chúc (D-093, sửa một phần D-083). Sửa FR-035, FR-037, FR-038, BR-033, **BR-034 (viết lại)**, UC-011, AC-026; thêm AC-032, AC-033; mục 9 (dữ liệu `posts.signature`). Tài khoản người viết vẫn không bao giờ lộ.
 
 ---
 
@@ -153,10 +157,10 @@ Gửi thư / chat ẩn danh · Bầu trời sao · Cây giáng sinh (góp quà v
 | ID | Requirement | Actor | Ưu tiên | Nguồn |
 |---|---|---|---|---|
 | FR-034 | Màn Quảng trường 2.5D: đi lại bằng click / chạm (tìm đường), phím W A S D / mũi tên trên máy tính, phím di chuyển tùy chọn trên điện thoại; địa điểm Cây thông chung và Hòm thư Giáng sinh; panel Địa điểm để đi nhanh | Participant | M | D-081 |
-| FR-035 | Gửi bài chia sẻ (lời chúc, điều ước, tâm sự, nội dung bất kỳ) ở Hòm thư; bài hoá thành vật trang trí trên cây với hoạt ảnh bay lên cây | Participant | M | D-081, D-085 |
+| FR-035 | Gửi bài chia sẻ (lời chúc, điều ước, tâm sự, nội dung bất kỳ) ở Hòm thư; bài hoá thành vật trang trí trên cây với hoạt ảnh bay lên cây; người chúc chọn "Ẩn danh" (mặc định) hoặc nhập tên hiển thị cho bài đó | Participant | M | D-081, D-085, D-093 |
 | FR-036 | Gửi bài hợp lệ đầu tiên trong ngày được +1 lượt mở quà; trạng thái thưởng hiện ở chip header, trong form và thẻ thành công | Participant / System | M | D-082 |
-| FR-037 | Chạm vật trang trí để đọc bài (nhãn "Ẩn danh", ngày giờ, xem bài trước / sau) | Participant | M | D-083 |
-| FR-038 | Bộ sưu tập điều ước: danh sách mới nhất / ngẫu nhiên, tìm (không dấu vẫn khớp), lọc theo dạng vật trang trí, "Xem trên cây" | Participant | S | D-085 |
+| FR-037 | Chạm vật trang trí để đọc bài (tên người chúc hoặc nhãn "Ẩn danh", ngày giờ, xem bài trước / sau) | Participant | M | D-083, D-093 |
+| FR-038 | Bộ sưu tập điều ước: danh sách mới nhất / ngẫu nhiên, tìm theo nội dung **và tên người chúc** (không dấu vẫn khớp), lọc theo dạng vật trang trí, "Xem trên cây" | Participant | S | D-085, D-093 |
 | FR-039 | Lịch cho mở thêm 1 quà bằng lượt thưởng trong ngày và hiển thị lượt thưởng còn lại | Participant | M | D-082 |
 | FR-040 | Lịch và thẻ quà hiển thị số lượt còn lại trong ngày, cho "Mở tiếp" khi còn lượt; ngày có nhiều quà xem lại được từng quà. Khi `DAILY_DRAW_LIMIT = 1` và chưa có lượt thưởng, giao diện giữ như R1 | Participant | M | D-088 |
 
@@ -208,8 +212,8 @@ Gửi thư / chat ẩn danh · Bầu trời sao · Cây giáng sinh (góp quà v
 
 | ID | Rule | Nguồn |
 |---|---|---|
-| BR-033 | Bài chia sẻ chỉ là văn bản, 5–300 ký tự (không tính khoảng trắng đầu / cuối); không sửa, không xóa sau khi gửi | D-085 |
-| BR-034 | Bài luôn ẩn danh: không ai thấy người viết, kể cả Super Admin; tài khoản người viết chỉ dùng để xác thực lượt thưởng, không hiển thị và không trả ra API / trang quản trị | D-083 |
+| BR-033 | Bài chia sẻ chỉ là văn bản, 5–300 ký tự (không tính khoảng trắng đầu / cuối); không sửa, không xóa sau khi gửi. Tên hiển thị (nếu có): bỏ khoảng trắng đầu / cuối và gộp khoảng trắng liền nhau, 1–30 ký tự Unicode, một dòng, không ký tự điều khiển; để trống = ẩn danh | D-085, D-093 |
+| BR-034 | **Tài khoản người viết không bao giờ lộ:** không ai thấy tài khoản của người viết, kể cả Super Admin; tài khoản chỉ dùng để xác thực lượt thưởng, không hiển thị và không trả ra API / trang quản trị / nhật ký / file sao lưu. Bài **mặc định ẩn danh**; chỉ khi người viết tự chọn "Hiện tên" thì tên họ **tự nhập** (text tự do, không xác thực, không gắn với tài khoản) mới hiện cho bài đó. Mỗi lần mở form mặc định "Ẩn danh" (không nhớ lựa chọn lần trước); bài cũ giữ "Ẩn danh"; không sửa / xóa tên sau khi gửi | D-083 (sửa một phần), D-093 |
 | BR-035 | Không kiểm duyệt bài: không duyệt trước, không ẩn, không báo cáo | D-084 |
 | BR-036 | Bài hợp lệ đầu tiên trong ngày (giờ VN) → +1 lượt mở quà; tối đa 1 lượt thưởng / ngày; bài sau vẫn lên cây nhưng không cộng lượt; lượt thưởng hết hạn 23:59:59 cùng ngày, không cộng dồn | D-082 |
 | BR-037 | Lượt thưởng mở ở Lịch, dùng chung kho và quy tắc BR-013 → BR-017 (BR-015: vẫn tối đa 1 thẻ "làm theo ý mình" / người) | D-082 |
@@ -306,10 +310,10 @@ Gửi thư / chat ẩn danh · Bầu trời sao · Cây giáng sinh (góp quà v
 
 ### UC-011 Chia sẻ ở Quảng trường và nhận lượt thưởng · M (Phase 2 – CHG-021)
 1. Người tham gia mở tab "Quảng trường" → đi tới Hòm thư (hoặc chọn Hòm thư trong panel Địa điểm / chip thưởng / Prompt của cây).
-2. Viết nội dung 5–300 ký tự → "Treo lên cây".
-3. Hệ thống lưu bài ẩn danh, chọn ngẫu nhiên hình vật trang trí, treo lên cây (hoạt ảnh).
+2. Viết nội dung 5–300 ký tự; chọn người chúc: "Ẩn danh" (mặc định) hoặc "Hiện tên" + nhập tên (≤ 30 ký tự, có dòng xem trước "Sẽ hiện: «Tên»") → "Treo lên cây".
+3. Hệ thống lưu bài (kèm tên nếu có, không kèm tài khoản), chọn ngẫu nhiên hình vật trang trí, treo lên cây (hoạt ảnh).
 4. Nếu là bài hợp lệ đầu tiên hôm nay → +1 lượt mở quà, thẻ thành công có nút "Mở quà ở Lịch Advent"; nếu đã nhận → báo "đã nhận lượt thưởng hôm nay".
-- Ngoại lệ: nội dung trống / quá ngắn / quá dài → báo lỗi, không lưu; lỗi mạng → giữ nguyên nội dung, cho thử lại.
+- Ngoại lệ: nội dung trống / quá ngắn / quá dài → báo lỗi, không lưu; tên quá 30 ký tự hoặc có xuống dòng → báo lỗi dưới ô tên, không lưu; lỗi mạng → giữ nguyên nội dung, cho thử lại.
 
 ## 7. User Journey
 
@@ -356,7 +360,7 @@ Gửi thư / chat ẩn danh · Bầu trời sao · Cây giáng sinh (góp quà v
 | Quà online | Loại (12 loại), tiêu đề, nội dung / link / ảnh / file nhạc, đáp án (câu đố), cách trao (với voucher / thẻ), số lượng (giới hạn / không), số đã phát, trọng số, trạng thái, người tạo |
 | Mã quà | Mã, thuộc quà nào, trạng thái, người được cấp, thời điểm cấp |
 | Kết quả mở quà | Tài khoản, ngày, quà trúng (bản lưu nội dung lúc trúng – BR-019), mã được cấp (nếu có), câu trả lời (nếu có), thời điểm mở, thời điểm trả lời, thời điểm và người đánh dấu "Đã trao" (FR-029). **Mỗi (tài khoản, ngày) có 1 kết quả; nhiều kết quả / ngày chỉ khi `DAILY_DRAW_LIMIT` > 1 hoặc có lượt thưởng (BR-010, BR-041 → BR-043; CHG-021 / CHG-022)** |
-| Bài chia sẻ (Phase 2) | Nội dung (5–300 ký tự), hình + màu vật trang trí, thời điểm gửi; tài khoản người viết chỉ dùng xác thực lượt thưởng – không hiển thị, không trả ra API / quản trị (BR-034) |
+| Bài chia sẻ (Phase 2) | Nội dung (5–300 ký tự), hình + màu vật trang trí, thời điểm gửi, **tên hiển thị `signature` (≤ 30 ký tự; null = ẩn danh)**; tài khoản người viết chỉ lưu ở bài nhận lượt thưởng để xác thực lượt thưởng – không hiển thị, không trả ra API / quản trị / sao lưu (BR-034) |
 | Lượt thưởng (Phase 2) | Tài khoản, ngày, đã nhận / đã dùng; kết quả mở quà gắn cờ "lượt thưởng" |
 | Cấu hình | Ngày bắt đầu lịch (trong DB) · `SIGNUP_OPEN` đóng / mở tạo tài khoản (biến môi trường `.env`, cần khởi động lại API) |
 | Nhật ký quản trị (DATA-01 · S) | Ai thêm / sửa / ẩn quà, ai đặt lại mật khẩu, ai cấp quyền, lúc nào (D-054) |
@@ -420,14 +424,16 @@ Gửi thư / chat ẩn danh · Bầu trời sao · Cây giáng sinh (góp quà v
 | AC-023 | Admin tải file mp3 hợp lệ ≤ 20 MB cho quà "Bài hát" | Admin lưu quà; người chơi mở quà | Người chơi nghe bằng trình phát trên web; file sai định dạng (theo nội dung file) bị từ chối |
 | AC-024 | A chưa gửi bài hôm nay | A gửi bài hợp lệ ở Quảng trường | Bài lên cây; A được +1 lượt; Lịch cho mở thêm 1 quà hôm nay |
 | AC-025 | A đã nhận lượt thưởng hôm nay | A gửi bài thứ hai | Bài lên cây; không cộng lượt; thông báo "đã nhận lượt thưởng hôm nay" |
-| AC-026 | Có bài của A trên cây | Bất kỳ ai, kể cả Super Admin, xem cây / Bộ sưu tập / trang quản trị / API | Không thấy người viết, chỉ thấy "Ẩn danh" |
+| AC-026 | Có bài của A trên cây | Bất kỳ ai, kể cả Super Admin, xem cây / Bộ sưu tập / trang quản trị / API / file sao lưu | Không thấy tài khoản của A (kể cả `author_user_id`); chỉ thấy "Ẩn danh" hoặc tên A tự nhập cho bài đó (AC-032) |
 | AC-027 | A nhập 3 ký tự hoặc 320 ký tự | Bấm "Treo lên cây" | Báo lỗi thân thiện; không lưu; không cộng lượt |
 | AC-028 | A chưa nhận thưởng, mở 2 tab | Gửi bài ở cả 2 tab cùng lúc | Cả 2 bài có thể lên cây nhưng A chỉ được +1 lượt |
 | AC-029 | `DAILY_DRAW_LIMIT=3`, A chưa mở hôm nay | A mở 3 lần | Có 3 kết quả cố định; lần thứ 4 báo "Hôm nay bạn đã mở hết lượt"; ô hôm nay hiện ×3 |
 | AC-030 | `DAILY_DRAW_LIMIT=2`, A đã nhận lượt thưởng | A mở hết lượt | Có tối đa 3 kết quả (2 cơ bản + 1 thưởng, thưởng ghi "Lượt thưởng") |
 | AC-031 | Không khai báo `DAILY_DRAW_LIMIT` | Chạy như R1 | Mỗi ngày 1 lượt; giao diện không đổi |
+| AC-032 | A mở form gửi bài | A không chọn gì → gửi; hoặc chọn "Hiện tên", nhập "Team Dev" (có thể kèm khoảng trắng thừa) → gửi; hoặc chọn "Hiện tên" nhưng để trống → gửi | Lần 1 và 3: bài hiện "Ẩn danh"; lần 2: bài hiện "Team Dev" ở thẻ đọc, thẻ xem nhanh, Bộ sưu tập, thẻ thành công; tìm "dev" trong Bộ sưu tập ra bài đó; mở form lần sau luôn mặc định "Ẩn danh"; bài cũ trước CHG-024 vẫn "Ẩn danh"; lượt thưởng không đổi |
+| AC-033 | A nhập tên 31 ký tự, hoặc tên có xuống dòng | Bấm "Treo lên cây" | Báo lỗi dưới ô tên (lỗi hiện ngay khi nhập sai); không lưu bài; không cộng lượt |
 
-AC-017 → AC-019 có test liên quan trong `tests/admin.test.ts` ("FR-024 / DQ-01", "DQ-02", "FR-028 / DQ-05"); AC-001, AC-002, AC-020, AC-021 trong `tests/auth.test.ts` ("Tạm đóng tạo tài khoản mới", "Tắt tài khoản (xóa mềm)"); AC-022 trong `tests/calendar.test.ts` ("Câu đố: đáp án chỉ hiện…"); AC-023 trong `tests/admin.test.ts` ("Bài hát: tải file mp3 lên…"). Chưa có test tự động cho giao diện nút "Hoàn tác" và nút Tắt / Bật tài khoản. AC-024 → AC-031 (CHG-021 / CHG-022) chưa có code và chưa có test.
+AC-017 → AC-019 có test liên quan trong `tests/admin.test.ts` ("FR-024 / DQ-01", "DQ-02", "FR-028 / DQ-05"); AC-001, AC-002, AC-020, AC-021 trong `tests/auth.test.ts` ("Tạm đóng tạo tài khoản mới", "Tắt tài khoản (xóa mềm)"); AC-022 trong `tests/calendar.test.ts` ("Câu đố: đáp án chỉ hiện…"); AC-023 trong `tests/admin.test.ts` ("Bài hát: tải file mp3 lên…"). Chưa có test tự động cho giao diện nút "Hoàn tác" và nút Tắt / Bật tài khoản. AC-024 → AC-028, AC-030, AC-032, AC-033 (CHG-021 / CHG-024) có test trong `tests/plaza.test.ts`; AC-029 → AC-031 (CHG-022) trong `tests/multi-draw.test.ts`. Giao diện Quảng trường (form chọn người chúc, hiển thị tên, tìm theo tên) được duyệt tay trên trình duyệt (desktop + mobile 375 px), chưa có test tự động.
 
 ## 13. Priority Matrix (D-056)
 

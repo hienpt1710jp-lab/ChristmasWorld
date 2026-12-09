@@ -216,7 +216,7 @@ Nguồn chuẩn: prototype `prototype/christmas-plaza.html` (16 trạng thái, d
 | Artboard | `screens-p2/P2-s01/s02/s03/s05/s15/s16-1440` · `P2-s04/s15-390` · canvas "Phase 2 · Quảng trường (CHG-021)" |
 | Layout | Cảnh 2.5D toàn màn (bầu trời, nhà phủ tuyết 2 cạnh sau, quảng trường đá lát, Cây thông chung ở giữa, Hòm thư bên phải-trước, ghế, quầy trang trí, cột đèn, cây thông nhỏ, người tuyết, tuyết rơi). Header: logo · tab · chip thưởng · nút nhạc (GL-04) · avatar. Desktop: panel **Địa điểm** góc trái dưới ("Quảng trường Giáng sinh · n điều ước đang lấp lánh", Cây thông chung, Hòm thư Giáng sinh, Bộ sưu tập điều ước, gợi ý W A S D). Mobile: hàng chip đi nhanh (Cây thông · Hòm thư) + nút bật D-pad + thanh tab |
 | Đi lại | Click / chạm mặt đất → nhân vật tìm đường (đường chấm vàng + vòng đích); W A S D / mũi tên; D-pad mobile. Nhãn "Bạn" trên đầu. Ô con trỏ vàng = đi được, đỏ = vật cản (desktop) |
-| Địa điểm | **Cây thông chung**: đến gần → Prompt "n điều ước đang lấp lánh…" · "Viết điều ước" / **"Ngắm cây"** (phím E). **Hòm thư Giáng sinh**: đến gần → Prompt (nội dung theo trạng thái thưởng) · "Để sau" / **"Viết lời chúc"**; click hòm thư = đi tới rồi mở SCR-016. Ghế, quầy quà, quầy ca cao: chỉ trang trí (D-087) |
+| Địa điểm | **Cây thông chung**: đến gần → Prompt "n điều ước đang lấp lánh…" · "Viết điều ước" / **"Ngắm cây"** (phím E). **Hòm thư Giáng sinh**: đến gần → Prompt (nội dung theo trạng thái thưởng; chữ "mặc định ẩn danh, hoặc ghi tên bạn muốn" – CHG-024; dòng Hòm thư ở panel Địa điểm: "Viết lời chúc · mặc định ẩn danh") · "Để sau" / **"Viết lời chúc"**; click hòm thư = đi tới rồi mở SCR-016. Ghế, quầy quà, quầy ca cao: chỉ trang trí (D-087) |
 | Ngắm cây | Camera phóng vào cây, thanh trên "Cây thông chung · n điều ước · nhấn vào một vật trang trí để đọc" + "Rời cây". Hover vật trang trí: phóng 1.5×, quầng vàng, nhãn "Đọc điều ước". Chọn → DLG-010 |
 | Trạng thái | Lần đầu: thẻ chào "Chào mừng tới Quảng trường Giáng sinh" + hướng dẫn + "Bắt đầu dạo" · Cây trống: thẻ "Cây thông đang chờ điều ước đầu tiên" + "Viết điều ước đầu tiên" · Đang tải: "Đang thắp đèn quảng trường…" + thanh % · Lỗi: "Quảng trường chưa sáng đèn" + "Thử lại" / "Về Lịch Advent" + mã lỗi `PLAZA_LOAD_FAILED` |
 | Chip thưởng | Chưa nhận: viền vàng + chấm đỏ "Chia sẻ để nhận +1 lượt" → mở SCR-016 · Đã nhận: "Đã nhận +1 lượt hôm nay" → toast. Mobile: icon quà + "+1" / "Đã nhận" |
@@ -226,33 +226,33 @@ Nguồn chuẩn: prototype `prototype/christmas-plaza.html` (16 trạng thái, d
 
 | Mục | Spec |
 |---|---|
-| Requirement | FR-035, FR-036, BR-033, BR-034, BR-036, BR-040 |
-| Artboard | `P2-s06/s07/s08/s09/s14-1440` · `P2-s06-390` |
+| Requirement | FR-035, FR-036, BR-033, BR-034, BR-036, BR-040 · D-093 (CHG-024) |
+| Artboard | `P2-s06/s07/s08/s09/s14-1440` · `P2-s06-390` – **lệch (CHG-024):** artboard còn vẽ khối "Luôn ẩn danh" cố định; bản chạy là khối "Người chúc" bên dưới, chưa vẽ lại |
 | Layout | Desktop: modal 580 trên nền mờ; Mobile: toàn màn. Lá thư giấy kem, viền sọc thư hàng không (đỏ · trắng · xanh noel), tem cây thông + dấu bưu điện "09·12". Tiêu đề script **"Chia sẻ Giáng sinh của bạn"**; câu dẫn "Một lời chúc, một điều ước, một tâm sự nhỏ — hay bất cứ điều gì bạn muốn gửi. Nó sẽ hoá thành vật trang trí trên Cây thông chung." |
-| Nội dung | Textarea dòng kẻ, placeholder "Viết một lời chúc, một điều ước, một tâm sự nhỏ… hay bất cứ điều gì bạn muốn chia sẻ." · bộ đếm "n/300" (đỏ khi > 300) · khối **"Luôn ẩn danh" – "Không ai thấy tên bạn — kể cả Admin."** + "Tìm hiểu thêm" (mở 3 ý) · dòng thưởng · "Để sau" / **"Treo lên cây"** (nút đỏ) |
+| Nội dung | Textarea dòng kẻ, placeholder "Viết một lời chúc, một điều ước, một tâm sự nhỏ… hay bất cứ điều gì bạn muốn chia sẻ." · bộ đếm "n/300" (đỏ khi > 300) · khối **"Người chúc"** (CHG-024, D-093): hai lựa chọn radio – **"Ẩn danh"** (icon mặt nạ, "Không ai thấy tên bạn — kể cả Admin.", **mặc định mỗi lần mở form**, không nhớ lần trước) và **"Hiện tên"** (icon người, "Ghi tên bạn muốn mọi người thấy."). Chọn "Hiện tên" → ô nhập một dòng, placeholder "Tên bạn muốn hiện (vd: Santa, Team Dev…)", bộ đếm "n/30" (đếm theo giá trị sẽ lưu), dòng xem trước **"Sẽ hiện: «Tên»"** (để trống: "Chưa nhập tên — lời chúc sẽ hiện là «Ẩn danh»."), chú thích "Tên do bạn tự nhập, không gắn với tài khoản. Không sửa / xóa được sau khi gửi." Hai lựa chọn xếp ngang (desktop) / dọc (mobile 375 px). Nút "Tìm hiểu thêm về người chúc" (mở 3 ý) · dòng thưởng · "Để sau" / **"Treo lên cây"** (nút đỏ) |
 | Dòng thưởng | Chưa nhận: "Lời chúc đầu tiên hôm nay: +1 lượt mở quà" (đỏ) · Đã nhận: "Hôm nay bạn đã nhận +1 lượt — vẫn gửi tiếp được, không cộng thêm lượt." (xám) |
-| Kiểm tra | Trống: "Hãy viết vài chữ trước khi treo lên cây nhé." · < 5: "Viết thêm một chút nhé — tối thiểu 5 ký tự." · > 300: "Dài quá rồi — tối đa 300 ký tự (đang có n). Rút gọn một chút nhé." Viền đỏ, focus lại ô chữ |
+| Kiểm tra | Trống: "Hãy viết vài chữ trước khi treo lên cây nhé." · < 5: "Viết thêm một chút nhé — tối thiểu 5 ký tự." · > 300: "Dài quá rồi — tối đa 300 ký tự (đang có n). Rút gọn một chút nhé." Viền đỏ, focus lại ô chữ · Tên (chỉ khi "Hiện tên"): > 30: "Tên dài quá rồi — tối đa 30 ký tự (đang có n)." · có xuống dòng / ký tự điều khiển: "Tên chỉ viết trên một dòng thôi nhé." – lỗi hiện **ngay khi nhập**, dòng xem trước ẩn đi, bấm gửi thì focus về ô tên, không lưu |
 | Gửi | Nút → spinner "Đang treo…". Lỗi mạng: "Chưa gửi được — lời chúc của bạn vẫn còn nguyên ở đây. Thử lại nhé." (giữ nội dung). Nháp giữ cục bộ khi đóng |
-| Thành công | Hoạt ảnh (≈ 3 s, timing ở PLAZA_DESIGN_SPEC §9) → thẻ thành công: "Điều ước đã lên cây!" + "Lời chúc của bạn vừa hoá thành {một quả châu / một ngôi sao / một chiếc tất Giáng sinh / một chiếc chuông / một lá thư nhỏ}…". Có thưởng: vé vàng "+1 lượt mở quà hôm nay · Dùng ở Lịch Advent trước 23:59 hôm nay" + "Mở quà ở Lịch Advent" / "Ở lại ngắm cây". Đã nhận: "Hôm nay bạn đã nhận lượt thưởng chia sẻ rồi…" + "Viết thêm lời chúc" / "Ở lại ngắm cây" |
+| Thành công | Hoạt ảnh (≈ 3 s, timing ở PLAZA_DESIGN_SPEC §9) → thẻ thành công: "Điều ước đã lên cây!" + "Lời chúc của bạn vừa hoá thành {một quả châu / một ngôi sao / một chiếc tất Giáng sinh / một chiếc chuông / một lá thư nhỏ} trên Cây thông chung — mọi người sẽ thấy nó, {ẩn danh. / với tên **{Tên}**.}" Có thưởng: vé vàng "+1 lượt mở quà hôm nay · Dùng ở Lịch Advent trước 23:59 hôm nay" + "Mở quà ở Lịch Advent" / "Ở lại ngắm cây". Đã nhận: "Hôm nay bạn đã nhận lượt thưởng chia sẻ rồi…" + "Viết thêm lời chúc" / "Ở lại ngắm cây" |
 
 ## DLG-010 · Đọc điều ước (mới)
 
 | Mục | Spec |
 |---|---|
-| Requirement | FR-037, BR-034 |
-| Artboard | `P2-s10/s11/s12-1440` · `P2-s12-390` |
+| Requirement | FR-037, BR-034 · D-093 (CHG-024) |
+| Artboard | `P2-s10/s11/s12-1440` · `P2-s12-390` – **lệch (CHG-024):** artboard còn ghi "Ẩn danh" cố định, chưa vẽ lại |
 | Layout | Desktop: thẻ treo (gift tag) giấy kem 340, lỗ xỏ + dây vàng nối về vật trang trí, tự đặt bên phải / trái. Mobile: bottom sheet |
-| Nội dung | Icon vật trang trí trong tròn navy · **"Ẩn danh"** (icon mặt nạ) · "{Dạng} · dd/12 · hh:mm" · nội dung 17px · "‹" "i / n" "›" (mới nhất trước) · nút đóng |
-| Hành vi | Desktop: click vật trang trí = chọn + mở thẻ; vật khác mờ 42%. Mobile: chạm 1 = chọn + thẻ xem trước 2 dòng ("Đọc điều ước"); chạm 2 = mở. Đóng: ×, Esc, chạm ra ngoài |
+| Nội dung | Icon vật trang trí trong tròn navy · **tên người chúc** (icon người) hoặc **"Ẩn danh"** (icon mặt nạ) khi bài không ghi tên / bài cũ · "{Dạng} · dd/12 · hh:mm" · nội dung 17px · "‹" "i / n" "›" (mới nhất trước) · nút đóng |
+| Hành vi | Desktop: click vật trang trí = chọn + mở thẻ; vật khác mờ 42%. Mobile: chạm 1 = chọn + thẻ xem trước 2 dòng ("Đọc điều ước"; dòng nhỏ "{tên hoặc Ẩn danh} · dd/mm · hh:mm"); chạm 2 = mở. Đóng: ×, Esc, chạm ra ngoài |
 
 ## SCR-017 · Bộ sưu tập điều ước (mới)
 
 | Mục | Spec |
 |---|---|
-| Requirement | FR-038, BR-038 |
-| Artboard | `P2-s13-1440` · `P2-s13-390` |
-| Layout | Desktop: panel phải 430 dưới header. Mobile: sheet gần toàn màn. Tiêu đề script "Bộ sưu tập điều ước" · "n điều ước · tất cả đều ẩn danh" · ô "Tìm điều ước…" · "Mới nhất" / "Ngẫu nhiên" · chip lọc: Tất cả, Quả châu, Ngôi sao, Tất Giáng sinh, Chuông, Lá thư · thẻ giấy (icon, nội dung, "Ẩn danh · dd/12 · hh:mm", **"Xem trên cây"**) |
-| Trạng thái | Rỗng: "Chưa có điều ước nào" + "Viết điều ước đầu tiên" · Không khớp: "Không tìm thấy điều ước phù hợp" · Tìm không dấu vẫn khớp |
+| Requirement | FR-038, BR-038 · D-093 (CHG-024) |
+| Artboard | `P2-s13-1440` · `P2-s13-390` – **lệch (CHG-024):** artboard còn ghi "tất cả đều ẩn danh" và "Ẩn danh" ở mọi thẻ, chưa vẽ lại |
+| Layout | Desktop: panel phải 430 dưới header. Mobile: sheet gần toàn màn. Tiêu đề script "Bộ sưu tập điều ước" · "n điều ước" · ô "Tìm điều ước hoặc tên…" (tìm cả nội dung và tên người chúc) · "Mới nhất" / "Ngẫu nhiên" · chip lọc: Tất cả, Quả châu, Ngôi sao, Tất Giáng sinh, Chuông, Lá thư · thẻ giấy (icon, nội dung, "{tên người chúc hoặc Ẩn danh} · dd/12 · hh:mm", **"Xem trên cây"**) |
+| Trạng thái | Rỗng: "Chưa có điều ước nào" + "Viết điều ước đầu tiên" · Không khớp: "Không tìm thấy điều ước phù hợp" · Tìm không dấu vẫn khớp, khớp cả theo tên người chúc (bài ẩn danh chỉ khớp theo nội dung) |
 | Vào từ | Desktop: panel Địa điểm → "Bộ sưu tập điều ước" · Mobile: tab "Điều ước" |
 
 ## Dialog & overlay
