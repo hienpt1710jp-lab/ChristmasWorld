@@ -3,7 +3,7 @@ import path from "node:path";
 import { gzipSync } from "node:zlib";
 import type { FastifyBaseLogger } from "fastify";
 import type { DB } from "../db/client";
-import { auditLogs, dailyOpens, giftCodes, gifts, settings, users } from "../db/schema";
+import { auditLogs, dailyOpens, giftCodes, gifts, posts, settings, users } from "../db/schema";
 import { vnParts } from "../../shared/calendar";
 import { now } from "./clock";
 
@@ -18,6 +18,17 @@ export async function runBackup(db: DB, dataDir: string, keep: number): Promise<
       gifts: await db.select().from(gifts),
       gift_codes: await db.select().from(giftCodes),
       daily_opens: await db.select().from(dailyOpens),
+      // Bài Quảng trường luôn ẩn danh (BR-034): chọn từng cột, KHÔNG xuất author_user_id / bonus_day
+      posts: await db
+        .select({
+          id: posts.id,
+          content: posts.content,
+          ornamentShape: posts.ornamentShape,
+          ornamentColor: posts.ornamentColor,
+          createdAt: posts.createdAt,
+        })
+        .from(posts)
+        .orderBy(posts.createdAt, posts.id),
       audit_logs: await db.select().from(auditLogs),
     },
   };

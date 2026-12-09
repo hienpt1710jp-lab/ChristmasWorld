@@ -81,7 +81,11 @@ export const giftCodes = pgTable(
   (t) => [uniqueIndex("gift_codes_gift_code_uq").on(t.giftId, t.code), index("gift_codes_gift_idx").on(t.giftId)],
 );
 
-/** Kết quả mở quà – mỗi (tài khoản, ngày) chỉ 1 dòng (BR-010, BR-018) */
+/**
+ * Kết quả mở quà – mỗi lượt một dòng (BR-010, BR-018, BR-041).
+ * (tài khoản, ngày, draw_no) duy nhất; draw_no chạy liên tục 1..N trong ngày (CHG-022).
+ * Dữ liệu cũ: draw_no = 1, is_bonus = false.
+ */
 export const dailyOpens = pgTable(
   "daily_opens",
   {
@@ -90,6 +94,10 @@ export const dailyOpens = pgTable(
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
     day: text("day").notNull(), // YYYY-MM-DD giờ VN
+    /** Lượt thứ mấy trong ngày: 1..N liên tục. Lượt cơ bản dùng trước, lượt thưởng sau */
+    drawNo: integer("draw_no").notNull().default(1),
+    /** Lượt thưởng chia sẻ (CHG-021) */
+    isBonus: boolean("is_bonus").notNull().default(false),
     giftId: uuid("gift_id").references(() => gifts.id, { onDelete: "set null" }),
     snapshot: jsonb("snapshot").$type<GiftSnapshot>().notNull(), // BR-019
     codeId: uuid("code_id"),
@@ -101,7 +109,33 @@ export const dailyOpens = pgTable(
     deliveredAt: ts("delivered_at"), // DQ-01
     deliveredBy: uuid("delivered_by"),
   },
-  (t) => [uniqueIndex("daily_opens_user_day_uq").on(t.userId, t.day), index("daily_opens_gift_idx").on(t.giftId)],
+  (t) => [uniqueIndex("daily_opens_user_day_draw_uq").on(t.userId, t.day, t.drawNo), index("daily_opens_gift_idx").on(t.giftId)],
+);
+
+/**
+ * Bài chia sẻ ở Quảng trường (CHG-021, BR-033 → BR-040).
+ * Luôn ẩn danh: `authorUserId` và `bonusDay` CHỈ dùng để xác thực / chống trùng lượt thưởng;
+ * không bao giờ đưa vào DTO, log, trang quản trị hay file backup (BR-034).
+ */
+export const posts = pgTable(
+  "posts",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    content: text("content").notNull(), // 5–300 ký tự sau trim
+    /** bauble | star | sock | bell | letter – hệ thống chọn ngẫu nhiên (BR-038) */
+    ornamentShape: text("ornament_shape", { enum: ["bauble", "star", "sock", "bell", "letter"] }).notNull(),
+    /** Chỉ số màu 0–3 (hệ thống chọn ngẫu nhiên) */
+    ornamentColor: integer("ornament_color").notNull().default(0),
+    createdAt: ts("created_at").notNull().defaultNow(),
+    authorUserId: uuid("author_user_id").references(() => users.id, { onDelete: "set null" }),
+    /** Ngày VN (YYYY-MM-DD) mà bài này đã cộng lượt thưởng cho tác giả; NULL = bài không cộng lượt */
+    bonusDay: text("bonus_day"),
+  },
+  (t) => [
+    index("posts_created_idx").on(t.createdAt, t.id),
+    // 1 lượt thưởng / (tài khoản, ngày) – idempotent kể cả 2 tab gửi cùng lúc (BR-036, BR-040)
+    uniqueIndex("posts_bonus_user_day_uq").on(t.authorUserId, t.bonusDay).where(sql`${t.bonusDay} is not null`),
+  ],
 );
 
 /** Nhật ký quản trị (DATA-01) */
@@ -118,3 +152,4 @@ export const auditLogs = pgTable("audit_logs", {
 export type UserRow = typeof users.$inferSelect;
 export type GiftRow = typeof gifts.$inferSelect;
 export type DailyOpenRow = typeof dailyOpens.$inferSelect;
+export type PostRow = typeof posts.$inferSelect;

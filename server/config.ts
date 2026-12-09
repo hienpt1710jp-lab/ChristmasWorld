@@ -15,6 +15,10 @@ const schema = z.object({
   SESSION_DAYS: z.coerce.number().int().positive().default(120),
   BACKUP_KEEP: z.coerce.number().int().positive().default(30),
   SIGNUP_OPEN: z.enum(["true","false"]).default("true"),
+  /** CHG-022 – số lượt mở quà cơ bản mỗi ngày (1–10). Mặc định 1 = hành vi R1 */
+  DAILY_DRAW_LIMIT: z.coerce.number().int().min(1).max(10).default(1),
+  /** CHG-021 – số lượt thưởng khi chia sẻ ở Quảng trường, tối đa mỗi tài khoản mỗi ngày (0–1). 0 = tắt */
+  SHARE_BONUS_DRAWS_PER_DAY: z.coerce.number().int().min(0).max(1).default(1),
   FAKE_NOW: z.string().optional(),
 });
 
@@ -30,6 +34,10 @@ export type Config = {
   sessionDays: number;
   backupKeep: number;
   signupOpen: boolean;
+  /** Số lượt mở quà cơ bản / ngày (CHG-022), 1–10 */
+  dailyDrawLimit: number;
+  /** Lượt thưởng chia sẻ / ngày (CHG-021), 0 = tắt, tối đa 1 */
+  shareBonusDrawsPerDay: number;
   fakeNow: string | null;
 };
 
@@ -53,6 +61,8 @@ export function parseConfig(env: Record<string, string | undefined>): Config {
     sessionDays: e.SESSION_DAYS,
     backupKeep: e.BACKUP_KEEP,
     signupOpen: e.SIGNUP_OPEN === "true",
+    dailyDrawLimit: e.DAILY_DRAW_LIMIT,
+    shareBonusDrawsPerDay: e.SHARE_BONUS_DRAWS_PER_DAY,
     fakeNow: e.NODE_ENV === "production" ? null : e.FAKE_NOW?.trim() || null,
   };
 }
