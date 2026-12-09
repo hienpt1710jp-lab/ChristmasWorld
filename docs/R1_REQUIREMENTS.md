@@ -159,6 +159,7 @@ Gửi thư / chat ẩn danh · Bầu trời sao · Cây giáng sinh (góp quà v
 | FR-038 | Bộ sưu tập điều ước: danh sách mới nhất / ngẫu nhiên, tìm (không dấu vẫn khớp), lọc theo dạng vật trang trí, "Xem trên cây" | Participant | S | D-085 |
 | FR-039 | Lịch cho mở thêm 1 quà bằng lượt thưởng trong ngày và hiển thị lượt thưởng còn lại | Participant | M | D-082 |
 | FR-040 | Lịch và thẻ quà hiển thị số lượt còn lại trong ngày, cho "Mở tiếp" khi còn lượt; ngày có nhiều quà xem lại được từng quà. Khi `DAILY_DRAW_LIMIT = 1` và chưa có lượt thưởng, giao diện giữ như R1 | Participant | M | D-088 |
+| FR-041 | Dải thông báo trúng quà ở chân màn Lịch (GL-05): xe tuần lộc kéo dải băng chạy ngang, câu theo tình huống của người xem, nút tạm dừng | Participant | S | D-094, D-095 |
 
 ## 5. Business Rules
 
@@ -190,7 +191,7 @@ Gửi thư / chat ẩn danh · Bầu trời sao · Cây giáng sinh (góp quà v
 | BR-017 | Mỗi quà có trọng số (số nguyên ≥ 1, mặc định 1). Xác suất trúng = trọng số của quà / tổng trọng số các quà còn hợp lệ với người đó lúc mở. Trang admin hiện % ước tính | D-047, D-054 |
 | BR-018 | Bấm mở cùng lúc từ 2 tab / 2 thiết bị vẫn chỉ tạo đúng 1 kết quả – áp dụng cho từng lượt, kể cả lượt thưởng (CHG-021) | D-054 |
 | BR-019 | Người trúng giữ nội dung quà tại thời điểm trúng; admin sửa quà sau đó không làm đổi quà đã trúng | D-054 |
-| BR-020 | Admin thường chỉ quản lý quà online; không xem được ai trúng gì, không xem quà vật lý và điều ước | D-022, D-041 |
+| BR-020 | Admin thường chỉ quản lý quà online; không xem được ai trúng gì, không xem quà vật lý và điều ước · **Ngoại lệ CHG-025:** dải thông báo trên Lịch công khai tên + tên quà của một người trúng ngẫu nhiên (BR-044 → BR-047) | D-022, D-041, D-095 |
 | BR-021 | Admin vẫn mở quà như người tham gia, dù biết nội dung kho quà | D-023 |
 | BR-022 | Mã voucher / thẻ chỉ người trúng và Super Admin xem đầy đủ; sau khi lưu, admin thường chỉ thấy mã đã che (VD: ****1234) | D-048, D-054 |
 | BR-023 | Ô trả lời không bắt buộc; trả lời và sửa được đến hết 25/12; người tham gia khác không xem được câu trả lời | D-049, D-054 |
@@ -224,6 +225,15 @@ Gửi thư / chat ẩn danh · Bầu trời sao · Cây giáng sinh (góp quà v
 | BR-041 | Số lượt cơ bản / tài khoản / ngày = `DAILY_DRAW_LIMIT` trong `.env` (số nguyên 1–10, mặc định 1); lượt thưởng chia sẻ = `SHARE_BONUS_DRAWS_PER_DAY` (0–1, mặc định 1; 0 = tắt) cộng thêm. Tổng lượt hôm nay = lượt cơ bản + lượt thưởng đã nhận. Lượt cơ bản dùng trước, lượt thưởng sau | D-088 |
 | BR-042 | Lượt không dùng hết trong ngày không cộng dồn sang ngày sau; mở bù ngày hôm trước (nếu có) chỉ được 1 lượt | D-088 |
 | BR-043 | Đổi giá trị cấu hình cần khởi động lại server; chỉ áp dụng từ lúc đổi, không bù cho các ngày trước; kết quả đã mở luôn được giữ | D-088 |
+
+### 5.5 Dải thông báo trúng quà (CHG-025)
+
+| ID | Rule | Nguồn |
+|---|---|---|
+| BR-044 | Người xem chưa bốc hôm nay, hoặc chỉ trúng "Chúc may mắn" / quà dự phòng → "A đã trúng XYZ. Còn bạn thì sao, lại chờ may mắn đến à?" (icon mặt cười đểu). Đã trúng quà thật → "Chúc mừng bạn đã bốc trúng XYZ nhé. Ngày mai lại bốc quà tiếp nè!" (nhiều quà: quà mới nhất; còn lượt: "Hôm nay còn N lượt – bốc tiếp nè!") | D-094 |
+| BR-045 | A chọn ngẫu nhiên trong người trúng quà thật hôm nay; hôm nay chưa có ai → trong người trúng ở ngày gần nhất trước đó ("Hôm qua A…" / "Ngày dd/12, A…"); chưa có ai → "Quà hôm nay vẫn đang chờ người may mắn đầu tiên. Bạn thử vận may chưa?". Không chọn chính người xem, không chọn tài khoản đã tắt; đổi người sau mỗi lượt chạy | D-094 |
+| BR-046 | Dải chỉ hiện tên hiển thị + tên quà; không bao giờ hiện mã voucher / thẻ, đáp án, ảnh hay nội dung quà; không có tùy chọn tự tắt tên | D-095 |
+| BR-047 | Dải ẩn trước ngày bắt đầu lịch, từ 25/12, khi `WINNER_TICKER_ENABLED=false` và khi không tải được dữ liệu (không báo lỗi) | D-094 |
 
 ## 6. Use Cases
 
@@ -426,6 +436,10 @@ Gửi thư / chat ẩn danh · Bầu trời sao · Cây giáng sinh (góp quà v
 | AC-029 | `DAILY_DRAW_LIMIT=3`, A chưa mở hôm nay | A mở 3 lần | Có 3 kết quả cố định; lần thứ 4 báo "Hôm nay bạn đã mở hết lượt"; ô hôm nay hiện ×3 |
 | AC-030 | `DAILY_DRAW_LIMIT=2`, A đã nhận lượt thưởng | A mở hết lượt | Có tối đa 3 kết quả (2 cơ bản + 1 thưởng, thưởng ghi "Lượt thưởng") |
 | AC-031 | Không khai báo `DAILY_DRAW_LIMIT` | Chạy như R1 | Mỗi ngày 1 lượt; giao diện không đổi |
+| AC-034 | A chưa bốc hôm nay; B đã trúng "Voucher 50k" | A mở Lịch | Dải chạy "B đã trúng Voucher 50k. Còn bạn thì sao…" + icon mặt cười |
+| AC-035 | A vừa trúng "Thẻ làm theo ý mình" | A về Lịch | Dải vàng "Chúc mừng bạn đã bốc trúng Thẻ làm theo ý mình nhé. Ngày mai lại bốc quà tiếp nè!" |
+| AC-036 | Hôm nay chưa ai trúng quà thật; hôm qua C trúng quà | A mở Lịch | Dải nêu "Hôm qua C đã trúng …"; không bao giờ nêu chính A, tài khoản đã tắt hay quà "Chúc may mắn" |
+| AC-037 | Ngày 25/12 hoặc `WINNER_TICKER_ENABLED=false` | Mở Lịch | Không có dải |
 
 AC-017 → AC-019 có test liên quan trong `tests/admin.test.ts` ("FR-024 / DQ-01", "DQ-02", "FR-028 / DQ-05"); AC-001, AC-002, AC-020, AC-021 trong `tests/auth.test.ts` ("Tạm đóng tạo tài khoản mới", "Tắt tài khoản (xóa mềm)"); AC-022 trong `tests/calendar.test.ts` ("Câu đố: đáp án chỉ hiện…"); AC-023 trong `tests/admin.test.ts` ("Bài hát: tải file mp3 lên…"). Chưa có test tự động cho giao diện nút "Hoàn tác" và nút Tắt / Bật tài khoản. AC-024 → AC-031 (CHG-021 / CHG-022) chưa có code và chưa có test.
 

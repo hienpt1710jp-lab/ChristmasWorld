@@ -119,6 +119,12 @@ Tài liệu này mô tả **hệ thống sau thay đổi** (To-Be hiện hành) 
 - **Dữ liệu (đề xuất):** `daily_opens` thêm `draw_no` (1..N, liên tục trong ngày) và `is_bonus`; unique `(user_id, day, draw_no)`; dữ liệu cũ `draw_no = 1`, `is_bonus = false`. Mở quà trong transaction: đếm lượt đã mở, còn lượt thì chèn `draw_no` kế tiếp.
 - **API (đề xuất):** lịch trả `drawLimitToday`, `drawsUsedToday`, `drawsLeftToday`, `bonusAvailable` và danh sách kết quả mỗi ngày; mở quà trả `drawNo`, `isBonus`, `drawsLeftToday`; hết lượt → lỗi `DAILY_LIMIT_REACHED`.
 
+### 3.11 Dải thông báo trúng quà trên Lịch (CHG-025 – đã duyệt 09/12, chưa code)
+- **Nghiệp vụ:** BR-020 (ngoại lệ), FR-041, BR-044 → BR-047, AC-034 → AC-037; quyết định D-094, D-095; rủi ro C-32.
+- **Màn hình:** GL-05 trên SCR-004, cố định chân màn hình (desktop 42 px, mobile 40 px; có thanh tab dưới thì nằm ngay trên). Prototype `design/prototype/winner-ticker/`.
+- **API (đề xuất):** `GET /api/ticker` → `{ mode: "tease" | "won" | "empty", winner?: { name, giftTitle, day }, myGift?: { title }, drawsLeft }`; server chọn ngẫu nhiên, loại người xem / tài khoản đã tắt / "Chúc may mắn" / quà dự phòng; client gọi lại mỗi lượt chạy (hoặc nhận danh sách tối đa 10 người để xoay vòng); cache ngắn 30–60 giây. Không đổi DB.
+- **Cấu hình:** `WINNER_TICKER_ENABLED` (mặc định true).
+
 ## 4. Thay đổi cơ sở dữ liệu
 
 | Migration | Bảng | Thay đổi | CHG | Tương thích ngược |

@@ -84,3 +84,9 @@ Chi tiết hình học, camera, timing: `PLAZA_DESIGN_SPEC.md`. Nguồn chuẩn:
 | **WishCollection / WishCard** | Panel 430 (desktop) / sheet (mobile); thẻ giấy kem: icon tròn navy 40, nội dung 15.5, "Ẩn danh · ngày giờ", "Xem trên cây" đỏ |
 | **DPad** | 3 × 3 lưới nút 46 px; nút bật / tắt tròn 48 (icon joystick); giữ để đi |
 | **PlazaLoading / PlazaError** | Nền radial navy; ngôi sao quay chậm, "Christmas World" script 44, thanh % vàng; lỗi: đèn lồng tắt, tiêu đề script, 2 nút, mã lỗi 13 px |
+
+## 5. Dải thông báo trúng quà (CHG-025)
+
+| Component | Spec |
+|---|---|
+| **WinnerTicker (GL-05)** | Thanh cố định chân màn hình (42 / 40 px). Gồm: SleighGroup (SVG 174 × 44: 2 tuần lộc + xe + dây, chân tuần lộc lắc 0.42 s) · RibbonText (nền #FBF4E4 hoặc gradient vàng khi chúc mừng, cao 28, chữ 15 / 14 px 600, cắt đuôi én 11 px) · SmirkIcon (SVG 20 px, `aria-label` "mặt cười đểu") · PauseButton (34 px, vùng bấm 46). Chạy bằng Web Animations `translateX` (từ mép phải tới hết chiều rộng nhóm), đổi câu sau mỗi lượt. Trạng thái: running · paused (hover / focus / nút) · static (giảm chuyển động) · gold (chúc mừng) · hidden |

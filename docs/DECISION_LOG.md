@@ -1,6 +1,8 @@
 # Christmas World – Decision Log
 
-Cập nhật: 09/12/2026 (CHG-021 / CHG-022: thêm D-081 → D-088 và C-28 → C-30) · 07/12/2026 (CHG-023: thêm D-060 → D-080 và C-24 → C-27; D-020, D-028/029, D-050, D-051 đã ghi chú theo CHG-004/006/015/016 – xem cột Ghi chú) · Bản Excel `ChristmasWorld_BA_Tracker_v6.xlsx` (sheet "Decision Log") **dừng ở D-056** – từ D-057 trở đi chỉ có bản Markdown này (script sinh tracker đã mất; dựng lại khi cần).
+Cập nhật: 09/12/2026 (CHG-025: thêm D-094, D-095, C-32) · 09/12/2026 (CHG-021 / CHG-022: thêm D-081 → D-088 và C-28 → C-30) · 07/12/2026 (CHG-023: thêm D-060 → D-080 và C-24 → C-27; D-020, D-028/029, D-050, D-051 đã ghi chú theo CHG-004/006/015/016 – xem cột Ghi chú) · Bản Excel `ChristmasWorld_BA_Tracker_v6.xlsx` (sheet "Decision Log") **dừng ở D-056** – từ D-057 trở đi chỉ có bản Markdown này (script sinh tracker đã mất; dựng lại khi cần).
+
+Số hiệu dành riêng: **D-089 → D-093** và **C-31** thuộc nhánh `wish_plaza` (CHG-021 / 022 / 024 – chưa gộp vào `develop`); số kế tiếp ở bản này: **D-096**, **C-33**.
 
 Trạng thái: **Confirmed** = đã chốt · **Confirmed (ngầm định)** = chưa có xác nhận bằng văn bản nhưng đã được triển khai và dùng tiếp, sửa lại nếu không đúng ý · **Implemented – chờ xác nhận** = đã dựng theo yêu cầu trực tiếp hoặc quyết định khi dựng bản chạy, chờ user xác nhận hồi tố (CHG-001 → CHG-019 cũng ở trạng thái này) · **Superseded** = đã bị quyết định khác thay thế (một phần hoặc toàn bộ) · **Approved / Rejected** = Change Request (CR) được duyệt / bị từ chối.
 
@@ -94,6 +96,8 @@ Trạng thái: **Confirmed** = đã chốt · **Confirmed (ngầm định)** = c
 | D-086 | Gửi bài được từ 01 → 24/12 (giờ VN); từ 25/12 Quảng trường chỉ xem | Confirmed | Chat 09/12/2026 – Q-07 (CHG-021) | |
 | D-087 | Tạm thời: Ghế ký ức, Góc quà, quầy Ca cao nóng chỉ là trang trí (tắt chức năng, bỏ chữ / thư); cột chỉ đường ẩn; không có nút nổi "Viết lời chúc". Bộ sưu tập vào qua panel Địa điểm (desktop) / tab Điều ước (mobile) | Confirmed | Chat 09/12/2026 | Bật lại bằng cờ `OFF` / `HIDE` trong prototype |
 | D-088 | Số lượt mở quà cơ bản mỗi ngày cấu hình bằng `DAILY_DRAW_LIMIT` trong `.env` (1–10, mặc định 1); lượt thưởng chia sẻ là biến riêng `SHARE_BONUS_DRAWS_PER_DAY` (0–1, mặc định 1, 0 = tắt) cộng thêm. Mở bù ngày hôm trước: 1 lượt. Lượt không dùng không cộng dồn. Đổi giá trị cần khởi động lại server | Confirmed | Chat 09/12/2026 – duyệt CHG-022 | Bổ sung D-032 / BR-010 · kho quà tiêu hao theo số lượt (C-29) · **Rà soát khi gộp (CHG-023, 09/12):** code hiện **không có** mở bù ngày đã qua (D-053; `calendar.ts` báo `MISSED`) – chỉ có dung sai 10 giây quanh 00:00 (`MIDNIGHT_GRACE_MS`); câu "Mở bù ngày hôm trước: 1 lượt" cần PO xác nhận lại ý |
+| D-094 | **Dải thông báo trúng quà** (GL-05) cố định ở chân màn Lịch: xe tuần lộc kéo xe ông già Noel kéo dải băng chạy phải → trái, có nút tạm dừng, đứng yên khi giảm chuyển động. Câu theo tình huống người xem: chưa bốc / chỉ trúng "Chúc may mắn" → "A đã trúng XYZ. Còn bạn thì sao, lại chờ may mắn đến à?" + icon mặt cười đểu (SVG); đã trúng → "Chúc mừng bạn đã bốc trúng XYZ nhé. Ngày mai lại bốc quà tiếp nè!" (còn lượt → "Hôm nay còn N lượt – bốc tiếp nè!"). A ngẫu nhiên trong người trúng quà thật hôm nay; hôm nay chưa có ai → người trúng ở ngày gần nhất trước đó; ẩn trước ngày bắt đầu và từ 25/12; tắt bằng `WINNER_TICKER_ENABLED` | Confirmed | Chat 09/12/2026 – duyệt CHG-025 | Prototype `design/prototype/winner-ticker/` |
+| D-095 | Công khai trên dải: **tên hiển thị + tên quà** của người trúng (mọi loại trừ "Chúc may mắn" / quà dự phòng, kể cả câu đố, thử thách); không cho tự tắt tên; không bao giờ hiện mã, đáp án, ảnh, nội dung quà | Confirmed | Chat 09/12/2026 – Q-25.1 → Q-25.3 (CHG-025) | Ngoại lệ của D-022 / BR-020 · rủi ro C-32 |
 | CR-001 | ~~Đổi D-007: Gift Pool → Secret Santa~~ | Rejected | Vòng 1 – Q3.1 | Từ chối ở Q9.1 → giữ Gift Pool |
 | CR-002 | Đổi D-004: bỏ Guest, bắt buộc tạo tài khoản | Approved | Vòng 1 – Q4.1 | Duyệt ở Q7.1 → D-027 |
 
@@ -106,6 +110,7 @@ Trạng thái: **Confirmed** = đã chốt · **Confirmed (ngầm định)** = c
 | C-15 | Máy chủ lỗi cả ngày + không mở bù → mọi người mất ngày đó. | Bạn chấp nhận mất (D-053); giảm rủi ro bằng NFR-005, NFR-007. |
 | C-28 | Bài chia sẻ công khai, ẩn danh tuyệt đối (kể cả Super Admin) và không kiểm duyệt → không có cách xử lý hay truy người viết nội dung không phù hợp. | Bạn chấp nhận rủi ro (D-083, D-084). Giảm nhẹ: nhắc trong form "đừng viết chi tiết giúp người khác đoán ra bạn"; môi trường nội bộ ~20 người. |
 | C-29 | Lượt thưởng (CHG-021) và số lượt cơ bản > 1 (CHG-022) làm kho quà tiêu hao nhanh hơn theo số lượt. | Bạn chấp nhận (D-082, D-088); BTC theo dõi tồn kho, hết kho thì rơi vào quà dự phòng (BR-016). |
+| C-32 | Dải thông báo công khai tên người trúng và tên quà cho mọi người (trước đây chỉ Super Admin biết); có thể gây so sánh hoặc người trúng không muốn bị nêu tên. | Bạn chấp nhận (D-095); tắt nhanh bằng `WINNER_TICKER_ENABLED=false`. |
 
 ## Đang chờ trả lời
 

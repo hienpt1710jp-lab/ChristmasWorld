@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dải thông báo trúng quà</title>
+<meta name="claude:search" content="Design prototype of a scrolling winner announcement strip for an Advent calendar web app. Santa's sleigh pulled by reindeer tows a ribbon banner along the bottom of the calendar screen, saying who won which gift or congratulating the user. Switch between the message states and see desktop and mobile frames.">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful, warm, short Vietnamese copy
+   IDEA: Santa's sleigh tows an aerial banner across the night sky above the Advent calendar
+   PICTURE: the real calendar screens (desktop + phone) with the live strip running on them
+   COLOUR/TYPE: night navy, gold, Christmas red, cream ribbon; Dancing Script + Be Vietnam Pro
+   LAYOUT: title + state switcher, rule table, then the two device frames side by side */
+:root{color-scheme:dark;--bg:#081A33;--ink:#F2F6FA;--mut:#B9CDE6;--gold:#F2B84B;--line:rgba(207,226,239,.18)}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(90% 60% at 50% 0,#15325C,var(--bg) 70%);color:var(--ink);font:16px/1.55 'Be Vietnam Pro',system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,48px) max(4vw,16px);max-width:1640px;margin:0 auto}
+h1{font:700 clamp(34px,4vw,48px)/1.05 'Dancing Script',cursive;margin:0 0 8px;color:#FFE3A3;text-wrap:balance}
+.lead{margin:0 0 18px;color:var(--mut);max-width:70ch}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}
+.seg button{min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid #748CAE;background:rgba(255,255,255,.04);color:var(--mut);font:600 15px 'Be Vietnam Pro';cursor:pointer}
+.seg button.on{background:var(--gold);border-color:var(--gold);color:#1B1405}
+.seg button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:28px;align-items:start}
+.frame{border-radius:18px;overflow:hidden;background:#0E2747;box-shadow:0 20px 60px rgba(0,0,0,.5);border:1px solid var(--line)}
+.cap{font-size:14px;color:var(--mut);margin:0 0 8px}
+.dk{position:relative;width:100%;aspect-ratio:1440/960}
+.dk iframe{position:absolute;left:0;top:0;width:1440px;height:960px;border:0;transform-origin:0 0}
+.mb{width:390px;height:864px;border-radius:36px;border:10px solid #121b29;box-shadow:0 0 0 2px #2e3c52,0 20px 60px rgba(0,0,0,.5)}
+.mb iframe{width:100%;height:100%;border:0;display:block}
+table{width:100%;border-collapse:collapse;margin:8px 0 0;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+th{color:var(--mut);font-weight:600;font-size:14px}
+td b{color:#FFE3A3}
+.note{font-size:14px;color:var(--mut);margin:14px 0 0}
+@media(max-width:1100px){.grid{grid-template-columns:minmax(0,1fr)}.mb{margin:0 auto}}
+@media(max-width:600px){.mb{transform:scale(.86);transform-origin:top center;margin-bottom:-120px}table{font-size:13px}}
+</style>
+</head>
+<body>
+<div class="band">
+<h1>Dải thông báo trúng quà trên Lịch</h1>
+<p class="lead">Ông già Noel cưỡi xe tuần lộc kéo dải băng chạy ngang chân màn Lịch, sát mép dưới màn hình. Chọn tình huống để xem câu hiển thị; rê chuột hoặc bấm nút tạm dừng ở cuối dải để dừng lại đọc.</p>
+<div class="seg" id="seg" role="group" aria-label="Tình huống">
+<button data-s="tease" class="on">Chưa bốc hôm nay</button>
+<button data-s="luck">Trúng "Chúc may mắn"</button>
+<button data-s="won">Đã trúng quà</button>
+<button data-s="wonLeft">Đã trúng, còn lượt (CHG-022)</button>
+<button data-s="yesterday">Hôm nay chưa ai trúng</button>
+<button data-s="empty">Chưa có ai trúng cả</button>
+<button data-s="static">Giảm chuyển động</button>
+</div>
+<div class="grid">
+<div><p class="cap">Desktop 1440 – dải cố định ở chân màn hình</p><div class="frame dk" id="dk"><iframe src="cal-1440.html" title="Màn Lịch desktop có dải thông báo" id="f1"></iframe></div></div>
+<div><p class="cap">Mobile 390 – dải ở chân màn hình (khi có thanh tab Quảng trường: nằm ngay trên thanh tab)</p><div class="mb"><iframe src="cal-390.html" title="Màn Lịch mobile có dải thông báo" id="f2"></iframe></div></div>
+</div>
+<table>
+<thead><tr><th>Tình huống của người đang xem</th><th>Câu trên dải</th></tr></thead>
+<tbody>
+<tr><td>Hôm nay chưa bốc, hoặc bốc trúng "Chúc may mắn"</td><td><b>A</b> đã trúng <b>XYZ</b>. Còn bạn thì sao, lại chờ may mắn đến à? (mặt cười đểu) — A chọn ngẫu nhiên trong người trúng quà thật hôm nay, đổi người sau mỗi lượt chạy</td></tr>
+<tr><td>Hôm nay đã bốc trúng quà</td><td>Chúc mừng bạn đã bốc trúng <b>XYZ</b> (quà của bạn hôm nay) nhé. Ngày mai lại bốc quà tiếp nè! — dải băng vàng</td></tr>
+<tr><td>Đã trúng quà nhưng còn lượt (khi CHG-022 cho nhiều lượt)</td><td>Chúc mừng bạn đã bốc trúng <b>XYZ</b> nhé. Hôm nay còn 1 lượt – bốc tiếp nè!</td></tr>
+<tr><td>Hôm nay chưa ai trúng quà thật</td><td>Lấy ngẫu nhiên 1 người đã trúng ở ngày gần nhất trước đó: "Hôm qua <b>A</b> đã trúng <b>XYZ</b>. Còn bạn thì sao, lại chờ may mắn đến à?" (nếu không phải hôm qua thì ghi "Ngày dd/12, <b>A</b> đã trúng…"); mỗi lượt chạy đổi người</td></tr>
+<tr><td>Chưa có ai trúng quà thật ở bất kỳ ngày nào (sáng ngày đầu)</td><td>Quà hôm nay vẫn đang chờ người may mắn đầu tiên. Bạn thử vận may chưa?</td></tr>
+</tbody></table>
+<p class="note">Tên và quà trong khung là nội dung mẫu. Không bao giờ hiện mã voucher, đáp án hay nội dung quà – chỉ tên hiển thị và tên quà.</p>
+</div>
+<script>
+{
+const f1=document.getElementById('f1'),f2=document.getElementById('f2'),dk=document.getElementById('dk');
+const fit=()=>{f1.style.transform=`scale(${dk.clientWidth/1440})`};
+new ResizeObserver(fit).observe(dk);fit();
+let cur='tease';
+const send=()=>[f1,f2].forEach(f=>{try{f.contentWindow.postMessage({tk:cur},'*')}catch(_){}});
+document.getElementById('seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cur=b.dataset.s;document.querySelectorAll('#seg button').forEach(x=>x.classList.toggle('on',x===b));send()});
+[f1,f2].forEach(f=>f.addEventListener('load',()=>setTimeout(send,300)));
+}
+</script>
+</body>
+</html>

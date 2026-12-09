@@ -131,6 +131,11 @@ Loại: **BR** Business Requirement/Rule · **UI** UI/UX · **TECH** Technical �
 - **Gộp 09/12/2026:** gộp thay đổi tài liệu / design của CHG-020 → CHG-022 (bản Design) vào cùng nhánh; đổi nhãn CHG-020 của mục này thành **CHG-023** (commit `abc72db` vẫn ghi nhãn cũ) và đánh số lại số hiệu Phase 2: FR-029 → FR-035 ⇒ FR-034 → FR-040 · BR-029 → BR-039 ⇒ BR-033 → BR-043 · AC-017 → AC-024 ⇒ AC-024 → AC-031 · UC-010 ⇒ UC-011 · D-060 → D-067 ⇒ D-081 → D-088 · C-24 → C-26 ⇒ C-28 → C-30.
 - Không đổi code, DB, API, cấu hình. Trạng thái CR: Approved (user yêu cầu trực tiếp 07/12), chờ xác nhận hoàn tất.
 
+## CHG-025 – Dải thông báo trúng quà trên Lịch (BR/UI/API) · 09/12
+- **Before:** chỉ Super Admin biết ai trúng gì (D-022, BR-020).
+- **After (tài liệu + prototype, đã duyệt 09/12):** dải ở chân màn Lịch, xe tuần lộc kéo dải băng chạy ngang; công khai tên + tên quà của một người trúng ngẫu nhiên (hôm nay, nếu chưa có thì ngày gần nhất trước đó); người xem đã trúng thì chúc mừng quà của mình. Prototype `design/prototype/winner-ticker/`.
+- **Chưa làm:** code.
+
 ---
 
 ## Tài liệu gốc – trạng thái đồng bộ (cập nhật 07/12/2026, CHG-023)

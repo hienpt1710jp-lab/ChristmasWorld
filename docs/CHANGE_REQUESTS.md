@@ -33,6 +33,8 @@ Trạng thái: `Proposed` → `Approved` → `Implemented` · hoặc `Rejected` 
 
 | ID | Tiêu đề | Trạng thái | Ghi chú |
 |---|---|---|---|
+| CHG-025 | Dải thông báo người trúng quà trên màn Lịch (ông già Noel + tuần lộc kéo) | **Approved** (09/12/2026) | Tài liệu đã cập nhật; code chưa triển khai – branch riêng `winner_ticker`, release trước CHG-021 / 022. Prototype `design/prototype/winner-ticker/` |
+| CHG-024 | Quảng trường: người chúc chọn giữ "Ẩn danh" hoặc nhập tên hiển thị tự do cho từng lời chúc | **Implemented** (PO xác nhận 09/12/2026) | Số dành riêng cho nhánh `wish_plaza` – nội dung ở `CHANGE_REQUESTS.md` của nhánh đó, chưa gộp vào `develop` |
 | CHG-023 | Đồng bộ tài liệu gốc (Decision Log, Requirements, Tech, README) và phần design còn lại với bản dựng develop | **Approved** (đã triển khai, chờ xác nhận) | Xem chi tiết bên dưới. Đổi số từ CHG-020 (trùng với CHG-020 vẽ lại canvas) – commit `abc72db` vẫn ghi nhãn cũ |
 | CHG-022 | Số lượt mở quà tối đa mỗi ngày cấu hình được trong `.env` (`DAILY_DRAW_LIMIT`) | **Approved** (09/12/2026) | Tài liệu đã cập nhật; code chưa triển khai (làm cùng CHG-021 trên branch `wish_plaza`) |
 | CHG-021 | Phase 2 – Quảng trường cây thông + viết chia sẻ được +1 lượt mở quà / ngày | **Approved** (09/12/2026) | Tài liệu nghiệp vụ + thiết kế đã cập nhật 09/12; code chưa triển khai (giao Claude Code). Còn mở Q-08 |
@@ -167,6 +169,43 @@ Trạng thái: `Proposed` → `Approved` → `Implemented` · hoặc `Rejected` 
 - Hoàn tác: `git revert` commit tài liệu; bản gốc trước CHG-023 ở commit `5ec90ad`.
 - **Gộp với CHG-021 / CHG-022 (09/12/2026):** CR này lập 07/12 với nhãn CHG-020 (commit `abc72db` vẫn ghi nhãn đó) nhưng trùng số với "CHG-020 vẽ lại canvas" của bản Design → **đổi thành CHG-023** (PO duyệt đổi số CHG của bản này). Các số hiệu phần Phase 2 cũng được đánh số lại cho nối tiếp: FR-029 → FR-035 ⇒ FR-034 → FR-040 · BR-029 → BR-039 ⇒ BR-033 → BR-043 · AC-017 → AC-024 ⇒ AC-024 → AC-031 · UC-010 ⇒ UC-011 · D-060 → D-067 ⇒ D-081 → D-088 · C-24 → C-26 ⇒ C-28 → C-30.
 
+## CHG-025 – Dải thông báo người trúng quà trên màn Lịch
+- Trạng thái: **Approved** (09/12/2026) – tài liệu đã cập nhật, code chưa triển khai | Ngày đề xuất: 09/12/2026 | Người yêu cầu: user (PO) · phân tích & thiết kế: Claude (Design)
+- Loại: BR / UI / API
+- Lý do / yêu cầu (ý PO): dải chạy trên màn Lịch, có hình ông già Noel và tuần lộc kéo, thông báo ai đã trúng quà gì. Người xem chưa bốc hoặc bốc trúng "Chúc may mắn" → "A đã trúng XYZ. Còn bạn thì sao, lại chờ may mắn đến à? (mặt cười đểu)" với A là một người trúng bất kỳ; người xem đã trúng quà → "Chúc mừng bạn đã bốc trúng XYZ nhé. Ngày mai lại bốc quà tiếp nè!". Dải ở trên hoặc dưới màn Lịch.
+- Before: chỉ Super Admin xem được ai trúng gì (SCR-011, D-022, BR-020); người tham gia chỉ thấy quà của mình.
+- After (đề xuất – chờ chốt):
+  1. Thành phần mới **GL-05 Dải thông báo trúng quà** trên SCR-004, **cố định ở chân màn hình** (PO chọn 09/12): desktop cao 42, mobile cao 40; khi có thanh tab dưới của Quảng trường (CHG-021) thì dải nằm ngay trên thanh tab; nội dung trang có khoảng đệm dưới bằng chiều cao dải để không bị che. Xe tuần lộc (con đầu mũi đỏ) kéo xe ông già Noel, xe kéo một dải băng giấy chứa câu thông báo, chạy phải → trái (~72 px/giây desktop, ~55 px/giây mobile), đổi người sau mỗi lượt chạy. Rê chuột / focus / nút tạm dừng ở cuối dải (WCAG 2.2.2). Giảm chuyển động: dải đứng yên, câu xuống tối đa 3 dòng (dải cao lên phía trên).
+  2. Câu hiển thị theo tình huống của người xem:
+     - Chưa bốc hôm nay, hoặc chỉ trúng "Chúc may mắn" / quà dự phòng: "**A** đã trúng **XYZ**. Còn bạn thì sao, lại chờ may mắn đến à? (mặt cười đểu)".
+     - Đã trúng quà hôm nay: "Chúc mừng bạn đã bốc trúng **XYZ** nhé. Ngày mai lại bốc quà tiếp nè!" (dải băng vàng; nhiều quà thì lấy quà mới nhất).
+     - Đã trúng quà nhưng còn lượt (CHG-022 / lượt thưởng CHG-021): "Chúc mừng bạn đã bốc trúng **XYZ** nhé. Hôm nay còn N lượt – bốc tiếp nè!".
+     - Hôm nay chưa ai trúng quà thật (PO bổ sung 09/12): lấy **ngẫu nhiên 1 người đã trúng ở ngày gần nhất trước đó** – "Hôm qua **A** đã trúng **XYZ**. Còn bạn thì sao, lại chờ may mắn đến à?"; nếu ngày đó không phải hôm qua thì ghi "Ngày dd/12, **A** đã trúng…"; mỗi lượt chạy đổi người.
+     - Chưa có ai trúng quà thật ở bất kỳ ngày nào: "Quà hôm nay vẫn đang chờ người may mắn đầu tiên. Bạn thử vận may chưa?".
+  3. Chọn A: ngẫu nhiên trong người trúng quà thật hôm nay; hôm nay chưa có ai thì trong người trúng ở ngày gần nhất trước đó (loại "Chúc may mắn" và quà dự phòng khi hết kho, trừ chính người xem và tài khoản đã tắt).
+  4. Chỉ hiện tên hiển thị + tên quà; không bao giờ hiện mã voucher / thẻ, đáp án, ảnh hay nội dung quà.
+  5. Ẩn trước ngày bắt đầu lịch và từ 25/12; ẩn lặng lẽ khi API lỗi. Cấu hình `WINNER_TICKER_ENABLED` (mặc định true).
+  6. "Mặt cười đểu" vẽ bằng icon SVG (Design System không dùng emoji); đổi sang emoji nếu PO muốn.
+- Câu hỏi PO (mặc định đề xuất trong ngoặc):
+  - Q-25.1 Đồng ý công khai "ai trúng quà gì" (một người ngẫu nhiên, chỉ tên + tên quà) cho mọi người – thay đổi D-022 / BR-020 vốn chỉ Super Admin xem? (đồng ý)
+  - Q-25.2 Có cho người dùng tắt hiện tên mình trên dải không? (không – môi trường nội bộ)
+  - Q-25.3 Quà loại câu đố / thử thách / câu hỏi thật lòng có được nêu tên trên dải? (có, chỉ tên quà)
+  - Q-25.4 Vị trí → **đã chốt 09/12: chân màn hình**.
+  - Q-25.5 Mặt cười: icon SVG (đề xuất) hay emoji?
+- Ảnh hưởng – tài liệu: `R1_REQUIREMENTS.md` (BR-020 + FR / BR / AC mới), `DECISION_LOG.md` (D-022 + quyết định mới), `design/SCREEN_SPECIFICATION.md` (SCR-004, GL-05), `COMPONENT_SPECIFICATION.md` (WinnerTicker), `RESPONSIVE_SPECIFICATION.md`, `DESIGN_SYSTEM.md` (motion ticker), `USER_FLOW.md`.
+- Ảnh hưởng – kỹ thuật: API mới `GET /api/ticker` → `{ mode, winner?: { name, giftTitle, day }, myGift?: { title }, drawsLeft }` (server chọn ngẫu nhiên, loại người xem; cache ngắn 30–60 giây); không đổi DB (dùng `daily_opens`, `users`, snapshot quà); cờ `WINNER_TICKER_ENABLED`.
+- Impact Analysis & rủi ro: lộ thông tin trúng quà của người khác (riêng tư – người trúng có thể không muốn); có thể gây so sánh; câu đùa "chờ may mắn" có thể bị coi là chọc – giữ giọng vui, nhẹ; thêm chuyển động liên tục trên trang chính (đã có nút dừng và chế độ giảm chuyển động).
+- Phương án thay thế: (a) chỉ hiện "Hôm nay đã có N người trúng quà" không nêu tên; (b) dải chỉ nói về quà của chính người xem.
+- Thiết kế: prototype "Dải thông báo trúng quà" (desktop + mobile, 7 tình huống) · `design/prototype/winner-ticker/index.html` (mở bằng trình duyệt).
+- Xác nhận của user: **Approved 09/12/2026** (chọn trong chat): Q-25.1 **công khai tên + tên quà**; Q-25.2 **không** cho tự tắt tên; Q-25.3 mọi loại quà trừ "Chúc may mắn" / quà dự phòng (kể cả câu đố, thử thách); Q-25.4 **chân màn hình**; Q-25.5 **icon SVG**; bổ sung: hôm nay chưa ai trúng thì lấy ngẫu nhiên người trúng ở ngày gần nhất trước đó.
+- Đã cập nhật (09/12): `R1_REQUIREMENTS.md` (BR-020, FR-041, BR-044 → BR-047, AC-034 → AC-037), `DECISION_LOG.md` (D-094, D-095, C-32), `SYSTEM_CHANGE_SPEC.md` (§3.11), `CHANGELOG.md`, `design/SCREEN_SPECIFICATION.md` (GL-05), `design/COMPONENT_SPECIFICATION.md` (§5 WinnerTicker), prototype `design/prototype/winner-ticker/`.
+- **Kế hoạch release (PO 09/12/2026):** tách CHG-025 sang branch riêng **`winner_ticker`** (từ `develop`), release **trước** CHG-021 / CHG-022 (`wish_plaza`). Khi release riêng:
+  - Mỗi ngày vẫn 1 lượt như hiện tại → không có câu "Hôm nay còn N lượt"; API vẫn trả `drawsLeft` (0 / 1) để CHG-022 dùng tiếp.
+  - Mobile chưa có thanh tab dưới → dải nằm sát đáy màn hình; khi CHG-021 vào thì dải nằm ngay trên thanh tab.
+  - Chỉ dùng `WINNER_TICKER_ENABLED`; hai biến `DAILY_DRAW_LIMIT`, `SHARE_BONUS_DRAWS_PER_DAY` chưa có tác dụng.
+  - Khi làm `wish_plaza` sau khi `winner_ticker` đã gộp vào `develop`: cập nhật dải theo nhiều lượt (D-096, BR-044 câu "còn N lượt") và vị trí trên thanh tab.
+- Kế hoạch kiểm thử / hoàn tác: chọn A không trùng người xem, không lấy "Chúc may mắn", không lấy tài khoản đã tắt; đủ 5 tình huống; ẩn trước ngày bắt đầu và từ 25/12; tắt bằng `WINNER_TICKER_ENABLED=false`.
+
 **CHG-014** đã gỡ (đổi nhạc nền không ghi log) – số này **không dùng lại**.
 
-Số CHG kế tiếp: **CHG-024**.
+Số CHG kế tiếp: **CHG-026**.

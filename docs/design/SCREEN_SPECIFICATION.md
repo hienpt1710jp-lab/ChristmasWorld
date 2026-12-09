@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Phiên bản | 1.4 – 09/12/2026 (gộp CHG-023: ghi chú bản dựng 07/12) · 1.3 – 09/12/2026 (CHG-022: nhiều lượt / ngày) · 1.2 – 09/12/2026 (CHG-021: Quảng trường Phase 2) · 1.1 – 03/12/2026 (CHG-019: đồng bộ thiết kế mới nhất) · gốc 1.0 – 30/11/2026 · hướng A3 Đêm Advent |
+| Phiên bản | 1.5 – 09/12/2026 (CHG-025: GL-05 dải thông báo) · 1.4 – 09/12/2026 (gộp CHG-023: ghi chú bản dựng 07/12) · 1.3 – 09/12/2026 (CHG-022: nhiều lượt / ngày) · 1.2 – 09/12/2026 (CHG-021: Quảng trường Phase 2) · 1.1 – 03/12/2026 (CHG-019: đồng bộ thiết kế mới nhất) · gốc 1.0 – 30/11/2026 · hướng A3 Đêm Advent |
 | Dùng cho | Claude Code triển khai; đối chiếu `R1_REQUIREMENTS.md` |
 | Artboard | Canvas trang 2.3 (WF-…) và 2.4 (UI-…) |
 | Quy ước | Token màu / font / spacing: `DESIGN_SYSTEM.md` · Component: `COMPONENT_SPECIFICATION.md` · Breakpoint: `RESPONSIVE_SPECIFICATION.md` |
@@ -254,6 +254,24 @@ Nguồn chuẩn: prototype `prototype/christmas-plaza.html` (16 trạng thái, d
 | Layout | Desktop: panel phải 430 dưới header. Mobile: sheet gần toàn màn. Tiêu đề script "Bộ sưu tập điều ước" · "n điều ước · tất cả đều ẩn danh" · ô "Tìm điều ước…" · "Mới nhất" / "Ngẫu nhiên" · chip lọc: Tất cả, Quả châu, Ngôi sao, Tất Giáng sinh, Chuông, Lá thư · thẻ giấy (icon, nội dung, "Ẩn danh · dd/12 · hh:mm", **"Xem trên cây"**) |
 | Trạng thái | Rỗng: "Chưa có điều ước nào" + "Viết điều ước đầu tiên" · Không khớp: "Không tìm thấy điều ước phù hợp" · Tìm không dấu vẫn khớp |
 | Vào từ | Desktop: panel Địa điểm → "Bộ sưu tập điều ước" · Mobile: tab "Điều ước" |
+
+## GL-05 · Dải thông báo trúng quà (mới – CHG-025)
+
+| Mục | Spec |
+|---|---|
+| Mục đích | Tạo không khí và nhắc người chưa bốc quà; chúc mừng người đã trúng |
+| Requirement | FR-041, BR-044 → BR-047, AC-034 → AC-037 · D-094, D-095 |
+| Prototype | `prototype/winner-ticker/index.html` (desktop 1440 + mobile 390, 7 tình huống) |
+| Vị trí | SCR-004, **cố định chân màn hình**, full width. Desktop cao 42, mobile cao 40. Có thanh tab dưới (CHG-021) thì nằm ngay trên thanh tab. Trang có khoảng đệm dưới bằng chiều cao dải để không che nút "Mở quà hôm nay" |
+| Hình | Nền navy 88% (mờ 2 đầu), viền vàng 24% trên / dưới. Hai tuần lộc (con đầu mũi đỏ phát sáng, chân phi) kéo xe đỏ của ông già Noel (bao quà xanh), dây vàng nối tới **dải băng giấy** cắt đuôi én chứa câu; vài tia sao phía sau |
+| Chuyển động | Chạy phải → trái: desktop ~72 px/giây, mobile ~55 px/giây; hết một lượt thì đổi người (A) rồi chạy lại. Rê chuột / focus: dừng. Nút tròn 34 (vùng bấm 46) ở cuối dải: "Tạm dừng dải thông báo" / "Chạy tiếp dải thông báo" |
+| Câu – chưa bốc / "Chúc may mắn" | "**{A}** đã trúng **{quà}**. Còn bạn thì sao, lại chờ may mắn đến à?" + icon mặt cười đểu (SVG vàng 20 px). Dải băng giấy kem #FBF4E4, tên xanh noel 700, quà đỏ 700 |
+| Câu – đã trúng | "Chúc mừng bạn đã bốc trúng **{quà}** nhé. Ngày mai lại bốc quà tiếp nè!" – dải băng vàng. Còn lượt: "…nhé. Hôm nay còn N lượt – bốc tiếp nè!" |
+| Câu – hôm nay chưa ai trúng | "Hôm qua **{A}** đã trúng **{quà}**. Còn bạn thì sao, lại chờ may mắn đến à?" (không phải hôm qua: "Ngày dd/12, **{A}** đã trúng…") |
+| Câu – chưa có ai trúng | "Quà hôm nay vẫn đang chờ người may mắn đầu tiên. Bạn thử vận may chưa?" |
+| Giảm chuyển động | Không chạy; xe thu nhỏ bên trái, câu xuống tối đa 3 dòng (dải cao lên), không có nút dừng |
+| Trợ năng | `role=region` "Thông báo quà hôm nay"; phần chạy `aria-hidden`, câu hiện tại đọc qua đoạn ẩn; không dùng `aria-live` |
+| Ẩn | Trước ngày bắt đầu lịch, từ 25/12, `WINNER_TICKER_ENABLED=false`, lỗi tải dữ liệu (không báo lỗi) |
 
 ## Dialog & overlay
 
