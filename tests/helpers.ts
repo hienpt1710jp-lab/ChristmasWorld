@@ -19,9 +19,10 @@ export interface TestCtx {
   close(): Promise<void>;
 }
 
-export async function createTestApp(): Promise<TestCtx> {
+/** `env`: ghi đè cấu hình, VD { DAILY_DRAW_LIMIT: "3", SHARE_BONUS_DRAWS_PER_DAY: "0" } (CHG-021 / CHG-022) */
+export async function createTestApp(env: Record<string, string> = {}): Promise<TestCtx> {
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "cw-test-"));
-  const config = parseConfig({ NODE_ENV: "test", DATA_DIR: dataDir, EVENT_YEAR: "2026" });
+  const config = parseConfig({ NODE_ENV: "test", DATA_DIR: dataDir, EVENT_YEAR: "2026", ...env });
   const database = await openDatabase({ databaseUrl: null, dataDir: "memory://" });
   await database.migrate();
   const app = await buildApp({ database, config, serveWeb: false });
@@ -121,6 +122,7 @@ export async function createGift(ctx: TestCtx, cookie: string, body: Record<stri
   return res.json().id;
 }
 
-export async function openToday(ctx: TestCtx, cookie: string, day: number) {
-  return ctx.app.inject({ method: "POST", url: "/api/calendar/open", headers: { cookie }, payload: { day } });
+/** Mở quà. Có `drawNo` → xin đúng lượt đó (idempotent theo lượt); không có → lượt kế tiếp */
+export async function openToday(ctx: TestCtx, cookie: string, day: number, drawNo?: number) {
+  return ctx.app.inject({ method: "POST", url: "/api/calendar/open", headers: { cookie }, payload: drawNo == null ? { day } : { day, drawNo } });
 }

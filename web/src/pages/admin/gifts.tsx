@@ -398,6 +398,9 @@ export function GiftFormPage() {
   const previewOpen: OpenDto = {
     day: Number(todayKey.slice(8, 10)),
     date: todayKey,
+    drawNo: 1,
+    isBonus: false,
+    drawsTotal: 1,
     openedAt: new Date().toISOString(),
     gift: {
       type: f.type,

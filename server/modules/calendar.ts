@@ -1,7 +1,7 @@
-import { and, eq, sql } from "drizzle-orm";
+import { and, asc, eq, sql } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
-import type { CalendarDto, OpenResponse } from "../../shared/api-types";
+import type { CalendarDto, DayOpensResponse, OpenResponse } from "../../shared/api-types";
 import {
   answersLocked,
   calendarPhase,
@@ -18,16 +18,24 @@ import { isAdmin, requireUser } from "../lib/auth";
 import { now } from "../lib/clock";
 import { badRequest, notFound } from "../lib/http";
 import { getStartDay } from "../lib/settings";
-import { findOpen, isStockEmpty, openGift, toOpenDto } from "./gift-engine";
+import { drawBudget, drawConfigOf, findOpen, isStockEmpty, listOpens, openGift, toOpenDto } from "./gift-engine";
 
 /** EC-03: bấm lúc 23:59:59 mà request tới sau 00:00 vẫn tính ngày cũ */
 const MIDNIGHT_GRACE_MS = 10_000;
 
 const dayParam = z.object({ day: z.coerce.number().int().min(1).max(CHRISTMAS_DAY) });
+const drawNoSchema = z.coerce.number().int().min(1).max(20);
 
 export async function calendarRoutes(app: FastifyInstance) {
   const { db, config } = app;
   const year = config.eventYear;
+  const drawCfg = drawConfigOf(config);
+
+  /** Tổng số lượt của một ngày: hôm nay = cơ bản + thưởng đã nhận; ngày trước = số kết quả đã mở */
+  const totalFor = async (userId: string, dateKey: string, today: string) => {
+    const b = await drawBudget(db, userId, dateKey, drawCfg);
+    return dateKey === today ? b.total : b.used;
+  };
 
   // SCR-004
   app.get("/api/calendar", async (req): Promise<CalendarDto> => {
@@ -36,40 +44,69 @@ export async function calendarRoutes(app: FastifyInstance) {
     const today = vnDateKey(at);
     const startDay = await getStartDay(db);
     const opens = await db
-      .select({ day: dailyOpens.day, type: sql<string>`${dailyOpens.snapshot}->>'type'` })
+      .select({ day: dailyOpens.day, drawNo: dailyOpens.drawNo, type: sql<string>`${dailyOpens.snapshot}->>'type'` })
       .from(dailyOpens)
-      .where(eq(dailyOpens.userId, me.id));
-    const openedMap = new Map(opens.map((o) => [o.day, o.type as GiftType]));
+      .where(eq(dailyOpens.userId, me.id))
+      .orderBy(asc(dailyOpens.day), asc(dailyOpens.drawNo));
+    const openedMap = new Map<string, GiftType>(); // loại quà của lượt 1
+    const countMap = new Map<string, number>();
+    for (const o of opens) {
+      if (!openedMap.has(o.day)) openedMap.set(o.day, o.type as GiftType);
+      countMap.set(o.day, (countMap.get(o.day) ?? 0) + 1);
+    }
     const tiles = Array.from({ length: CHRISTMAS_DAY }, (_, i) => {
       const day = i + 1;
       const date = decemberKey(year, day);
       const giftType = openedMap.get(date);
       const state = tileState({ day, year, todayKey: today, startDay, opened: !!giftType });
-      return giftType ? { day, date, state, giftType } : { day, date, state };
+      const n = countMap.get(date) ?? 0;
+      return giftType ? { day, date, state, giftType, ...(n >= 2 ? { draws: n } : {}) } : { day, date, state };
     });
+    const phase = calendarPhase(today, year, startDay);
+    const budget = await drawBudget(db, me.id, today, drawCfg);
     return {
       serverNow: at.toISOString(),
       today,
       eventYear: year,
       startDay,
-      phase: calendarPhase(today, year, startDay),
+      phase,
       matchAt: matchingTime(year).toISOString(),
       tiles,
-      todayOpened: openedMap.has(today),
+      todayOpened: budget.used >= 1,
+      drawLimitToday: budget.total,
+      drawsUsedToday: budget.used,
+      drawsLeftToday: phase === "running" ? budget.left : 0,
+      // Còn nhận được lượt thưởng hôm nay: đang bật, chưa nhận, lịch đang chạy (01 → 24/12)
+      bonusAvailable: drawCfg.shareBonusPerDay > 0 && budget.bonus < drawCfg.shareBonusPerDay && phase === "running",
       ...(isAdmin(me) ? { stockEmpty: await isStockEmpty(db) } : {}),
     };
   });
 
-  // UC-004 Mở quà hôm nay
+  // UC-004 Mở quà hôm nay (mỗi lần gọi mở 1 lượt – CHG-022)
   app.post("/api/calendar/open", async (req): Promise<OpenResponse> => {
     const at = now(); // thời điểm bấm = thời điểm request tới, trước mọi truy vấn
     const me = requireUser(req);
-    const { day } = dayParam.parse(req.body ?? {});
+    const { day, drawNo } = z.object({ day: dayParam.shape.day, drawNo: drawNoSchema.optional() }).parse(req.body ?? {});
     const dateKey = decemberKey(year, day);
-
-    const existing = await findOpen(db, me.id, dateKey);
     const today = vnDateKey(at);
-    if (existing) return { open: toOpenDto(existing, year, today), alreadyOpened: true };
+    const graceKey = vnDateKey(new Date(at.getTime() - MIDNIGHT_GRACE_MS)); // EC-03
+    const respond = async (open: Parameters<typeof toOpenDto>[0], alreadyOpened: boolean): Promise<OpenResponse> => {
+      const b = await drawBudget(db, me.id, dateKey, drawCfg);
+      return {
+        open: toOpenDto(open, year, today, dateKey === today ? b.total : b.used),
+        alreadyOpened,
+        drawLimitToday: b.total,
+        drawsUsedToday: b.used,
+        drawsLeftToday: b.left,
+      };
+    };
+
+    // Đã có kết quả → trả lại đúng kết quả cũ, kể cả khi ô đã qua (R1)
+    const existing = await listOpens(db, me.id, dateKey);
+    if (existing.length > 0) {
+      const same = drawNo != null ? existing.find((o) => o.drawNo === drawNo) : dateKey !== today && dateKey !== graceKey ? existing[0] : undefined;
+      if (same) return respond(same, true);
+    }
 
     if (day === CHRISTMAS_DAY) {
       throw badRequest("Ngày Giáng sinh không mở quà – ghép quà lúc 11:11.", undefined, "CHRISTMAS");
@@ -78,37 +115,41 @@ export async function calendarRoutes(app: FastifyInstance) {
     if (startDay == null) throw badRequest("Lịch sắp bắt đầu – ban tổ chức đang chuẩn bị quà.", undefined, "NOT_STARTED");
     if (day < startDay) throw badRequest("Ô này không có quà.", undefined, "NO_GIFT");
 
-    const graceKey = vnDateKey(new Date(at.getTime() - MIDNIGHT_GRACE_MS));
     if (dateKey !== today && dateKey !== graceKey) {
       if (dateKey > today) throw badRequest(`Mở vào ngày ${ddmm(dateKey)} – quay lại nhé!`, undefined, "LOCKED");
       throw badRequest(`Đã lỡ – ô ${ddmm(dateKey)} không mở bù được`, undefined, "MISSED");
     }
 
-    const { open, alreadyOpened } = await openGift(db, me.id, dateKey, at);
+    // Mỗi lần gọi mở đúng 1 lượt; trong cửa sổ 10 s sau 00:00 (dateKey !== today) chỉ được 1 lượt (BR-042)
+    const { open, alreadyOpened } = await openGift(db, me.id, dateKey, at, undefined, { config: drawCfg, drawNo, grace: dateKey !== today });
     if (!alreadyOpened && open.giftId == null) {
-      req.log.warn({ userId: me.id, day: dateKey }, "Kho quà hết – trả 'Chúc may mắn lần sau' (BR-016)");
+      req.log.warn({ userId: me.id, day: dateKey, drawNo: open.drawNo }, "Kho quà hết – trả 'Chúc may mắn lần sau' (BR-016)");
     }
-    return { open: toOpenDto(open, year, today), alreadyOpened };
+    return respond(open, alreadyOpened);
   });
 
-  // SCR-006 Xem lại quà (FR-012)
-  app.get("/api/calendar/days/:day", async (req) => {
+  // SCR-006 Xem lại quà (FR-012) – ngày có nhiều quà trả đủ danh sách theo lượt
+  app.get("/api/calendar/days/:day", async (req): Promise<DayOpensResponse> => {
     const me = requireUser(req);
     const { day } = dayParam.parse(req.params);
-    const open = await findOpen(db, me.id, decemberKey(year, day));
-    if (!open) throw notFound("Bạn chưa mở quà ngày này.");
-    return { open: toOpenDto(open, year, vnDateKey(now())) };
+    const dateKey = decemberKey(year, day);
+    const rows = await listOpens(db, me.id, dateKey);
+    if (rows.length === 0) throw notFound("Bạn chưa mở quà ngày này.");
+    const today = vnDateKey(now());
+    const total = await totalFor(me.id, dateKey, today);
+    const opens = rows.map((o) => toOpenDto(o, year, today, total));
+    return { open: opens[0], opens };
   });
 
-  // UC-007 Trả lời câu đố / thử thách / câu hỏi thật lòng
+  // UC-007 Trả lời câu đố / thử thách / câu hỏi thật lòng (theo từng lượt – mặc định lượt 1)
   app.put("/api/calendar/days/:day/answer", async (req) => {
     const me = requireUser(req);
     const { day } = dayParam.parse(req.params);
-    const { answer } = z
-      .object({ answer: z.string().max(500, "Câu trả lời tối đa 500 ký tự.") })
+    const { answer, drawNo } = z
+      .object({ answer: z.string().max(500, "Câu trả lời tối đa 500 ký tự."), drawNo: drawNoSchema.default(1) })
       .parse(req.body ?? {});
     const dateKey = decemberKey(year, day);
-    const open = await findOpen(db, me.id, dateKey);
+    const open = await findOpen(db, me.id, dateKey, drawNo);
     if (!open) throw notFound("Bạn chưa mở quà ngày này.");
     if (!GIFT_TYPE_META[open.snapshot.type]?.answerable) throw badRequest("Quà này không có ô trả lời.");
     const today = vnDateKey(now());
@@ -125,6 +166,6 @@ export async function calendarRoutes(app: FastifyInstance) {
       })
       .where(and(eq(dailyOpens.id, open.id), eq(dailyOpens.userId, me.id)))
       .returning();
-    return { open: toOpenDto(updated, year, today) };
+    return { open: toOpenDto(updated, year, today, await totalFor(me.id, dateKey, today)) };
   });
 }

@@ -1,4 +1,4 @@
-import { and, desc, eq, ilike, isNotNull, isNull, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, ilike, isNotNull, isNull, or, sql } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import type { AnswerGroupDto, SettingsDto, UserAdminDto, WinnerDto } from "../../shared/api-types";
@@ -83,11 +83,13 @@ export async function adminOtherRoutes(app: FastifyInstance) {
           q.undelivered === "1" ? isNull(dailyOpens.deliveredAt) : undefined,
         ),
       )
-      .orderBy(desc(dailyOpens.day), desc(dailyOpens.openedAt));
+      .orderBy(desc(dailyOpens.day), desc(dailyOpens.openedAt), asc(dailyOpens.drawNo));
     return {
       winners: rows.map(({ open, user }) => ({
         id: open.id,
         day: open.day,
+        drawNo: open.drawNo,
+        isBonus: open.isBonus,
         openedAt: open.openedAt.toISOString(),
         user: { id: user.id, displayName: user.displayName, username: user.username, avatarUrl: uploadUrl(user.avatarPath) },
         gift: { type: open.snapshot.type, title: open.snapshot.title, fallback: !!open.snapshot.fallback },

@@ -31,10 +31,21 @@ export interface CalendarTileDto {
   day: number;
   date: string;
   state: TileState;
+  /** Loại quà của lượt 1 trong ngày */
   giftType?: GiftType;
+  /** Số quà đã mở trong ngày (chỉ khi ≥ 2 → hiện "×N", CHG-022) */
+  draws?: number;
 }
 
-export interface CalendarDto {
+/** Lượt mở quà của hôm nay (CHG-022, CHG-021) – dùng chung cho lịch và kết quả mở quà */
+export interface DrawStateDto {
+  /** Tổng lượt hôm nay = lượt cơ bản + lượt thưởng đã nhận */
+  drawLimitToday: number;
+  drawsUsedToday: number;
+  drawsLeftToday: number;
+}
+
+export interface CalendarDto extends DrawStateDto {
   serverNow: string;
   today: string;
   eventYear: number;
@@ -42,7 +53,10 @@ export interface CalendarDto {
   phase: CalendarPhase;
   matchAt: string;
   tiles: CalendarTileDto[];
+  /** Đã mở ít nhất 1 quà hôm nay */
   todayOpened: boolean;
+  /** Hôm nay còn nhận được lượt thưởng khi chia sẻ ở Quảng trường (đang bật, chưa nhận, trong 01 → 24/12) */
+  bonusAvailable: boolean;
   /** Chỉ trả cho Admin / Super Admin: kho không còn quà hợp lệ (BR-016) */
   stockEmpty?: boolean;
 }
@@ -63,6 +77,12 @@ export interface GiftSnapshot {
 export interface OpenDto {
   day: number;
   date: string;
+  /** Lượt thứ mấy trong ngày (1..N) */
+  drawNo: number;
+  /** Lượt thưởng chia sẻ (CHG-021) */
+  isBonus: boolean;
+  /** Tổng số lượt của ngày đó – cho nhãn "Lượt i / N" */
+  drawsTotal: number;
   openedAt: string;
   gift: GiftSnapshot;
   code: string | null;
@@ -72,9 +92,16 @@ export interface OpenDto {
   answerLocked: boolean;
 }
 
-export interface OpenResponse {
+export interface OpenResponse extends DrawStateDto {
   open: OpenDto;
   alreadyOpened: boolean;
+}
+
+/** SCR-006: mọi quà đã mở của một ngày, theo lượt */
+export interface DayOpensResponse {
+  /** Lượt 1 (giữ tương thích R1) */
+  open: OpenDto;
+  opens: OpenDto[];
 }
 
 export type GiftStatus = "visible" | "hidden";
@@ -156,6 +183,9 @@ export interface AnswerGroupDto {
 export interface WinnerDto {
   id: string;
   day: string;
+  /** Lượt 1..N trong ngày; isBonus = "Thưởng" (SCR-011, CHG-022) */
+  drawNo: number;
+  isBonus: boolean;
   openedAt: string;
   user: { id: string; displayName: string; username: string; avatarUrl: string | null };
   gift: { type: GiftType; title: string; fallback: boolean };
