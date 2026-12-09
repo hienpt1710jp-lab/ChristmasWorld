@@ -241,3 +241,185 @@
 .no-scrollbar {
   scrollbar-width: none;
 }
+
+/* ---- GL-05 Dải thông báo trúng quà (CHG-025) – port từ docs/design/prototype/winner-ticker ---- */
+.tk {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  height: 42px;
+  overflow: hidden;
+  background: linear-gradient(90deg, rgba(8, 26, 51, 0.55), rgba(8, 26, 51, 0.88) 4%, rgba(8, 26, 51, 0.88) 96%, rgba(8, 26, 51, 0.55));
+  box-shadow: 0 -6px 18px rgba(4, 12, 26, 0.25);
+  border-top: 1px solid rgba(242, 184, 75, 0.24);
+  border-bottom: 1px solid rgba(242, 184, 75, 0.24);
+}
+@media (max-width: 767px) {
+  .tk {
+    height: 40px;
+  }
+}
+.tk-track {
+  position: absolute;
+  inset: 0 52px 0 0;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+}
+.tk-run {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  will-change: transform;
+}
+.tk-sleigh {
+  flex: none;
+  height: 100%;
+  width: auto;
+  margin-right: -2px;
+}
+.tk-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 22px 0 14px;
+  background: #fbf4e4;
+  color: #14274a;
+  font-weight: 600;
+  font-size: 15px;
+  border-radius: 4px 0 0 4px;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 11px) 50%, 100% 100%, 0 100%);
+}
+@media (max-width: 767px) {
+  .tk-text {
+    font-size: 14px;
+  }
+}
+.tk-text .n {
+  color: #1e4a8c;
+  font-weight: 700;
+}
+.tk-text .g {
+  color: #a8242a;
+  font-weight: 700;
+}
+.tk.gold .tk-text {
+  background: linear-gradient(#ffedb8, #f2b84b);
+  color: #1b1405;
+}
+.tk-spark {
+  flex: none;
+  margin-left: 10px;
+}
+.tk-pause {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  width: 34px;
+  height: 34px;
+  margin-top: -17px;
+  border-radius: 50%;
+  border: 1px solid rgba(207, 226, 239, 0.35);
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  padding: 0;
+}
+.tk-pause::before {
+  content: "";
+  position: absolute;
+  inset: -6px;
+}
+.tk-pause:focus-visible {
+  outline: 3px solid #f2b84b;
+  outline-offset: 2px;
+}
+.tk-pause svg {
+  width: 16px;
+  height: 16px;
+}
+.tk-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.tk-lg {
+  animation: tkgal 0.42s ease-in-out infinite alternate;
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+}
+.tk-lg2 {
+  animation-delay: -0.21s;
+}
+@keyframes tkgal {
+  from {
+    transform: rotate(-9deg);
+  }
+  to {
+    transform: rotate(9deg);
+  }
+}
+/* Giảm chuyển động: dải đứng yên, xe thu nhỏ bên trái, câu xuống tối đa 3 dòng, không có nút dừng */
+.tk.static {
+  height: auto;
+  min-height: 42px;
+  padding: 5px 0;
+}
+.tk.static .tk-track {
+  position: relative;
+  inset: auto;
+  right: 0;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+.tk.static .tk-run {
+  position: relative;
+  transform: none !important;
+  width: 100%;
+  padding-left: 8px;
+}
+.tk.static .tk-lg {
+  animation: none;
+}
+.tk.static .tk-spark {
+  display: none;
+}
+.tk.static .tk-sleigh {
+  height: 28px;
+  align-self: center;
+}
+.tk.static .tk-text {
+  flex: 1;
+  min-width: 0;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  white-space: normal;
+  height: auto;
+  padding: 4px 20px 4px 10px;
+  font-size: 13.5px;
+  line-height: 17px;
+}
+.tk.static .tk-smirk {
+  width: 15px;
+  height: 15px;
+  vertical-align: -3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tk-lg {
+    animation: none;
+  }
+}

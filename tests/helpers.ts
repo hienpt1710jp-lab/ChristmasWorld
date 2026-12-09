@@ -19,9 +19,9 @@ export interface TestCtx {
   close(): Promise<void>;
 }
 
-export async function createTestApp(): Promise<TestCtx> {
+export async function createTestApp(env: Record<string, string> = {}): Promise<TestCtx> {
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "cw-test-"));
-  const config = parseConfig({ NODE_ENV: "test", DATA_DIR: dataDir, EVENT_YEAR: "2026" });
+  const config = parseConfig({ NODE_ENV: "test", DATA_DIR: dataDir, EVENT_YEAR: "2026", ...env });
   const database = await openDatabase({ databaseUrl: null, dataDir: "memory://" });
   await database.migrate();
   const app = await buildApp({ database, config, serveWeb: false });

@@ -190,3 +190,18 @@ export interface SettingsDto {
 export interface MusicDto {
   tracks: { name: string; url: string }[];
 }
+
+/** Dải thông báo trúng quà (CHG-025, GL-05). `hidden` = không hiện dải (tắt bằng cấu hình, trước ngày bắt đầu lịch, từ 25/12) */
+export type TickerMode = "tease" | "won" | "empty" | "hidden";
+
+export interface TickerDto {
+  mode: TickerMode;
+  /** Ngày hiện tại theo máy chủ (YYYY-MM-DD) – để chọn "Hôm qua …" / "Ngày dd/12, …" */
+  today: string;
+  /** mode = tease: một người trúng quà thật (không phải người xem) – chỉ tên hiển thị + tên quà (BR-046) */
+  winner?: { name: string; giftTitle: string; day: string };
+  /** mode = won: quà thật mới nhất người xem trúng hôm nay */
+  myGift?: { title: string };
+  /** Số lượt mở quà còn lại hôm nay của người xem (0 / 1 khi chưa có CHG-022). Tùy chọn */
+  drawsLeft?: number;
+}

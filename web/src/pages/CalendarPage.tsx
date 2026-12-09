@@ -8,6 +8,7 @@ import { GiftCard, GiftOverlay } from "../components/gift";
 import { Icon } from "../components/icons";
 import { NightScene } from "../components/scene";
 import { AppHeader, NoticePopup } from "../components/shell";
+import { WinnerTicker } from "../components/ticker";
 import { Banner, Button, cx, Dialog, IconButton, Skeleton, Spinner, useModalBehavior } from "../components/ui";
 import { api, errorMessage } from "../lib/api";
 import { qk, useCalendar, useMe, useReducedMotion, useTick } from "../lib/queries";
@@ -99,6 +100,7 @@ export function CalendarPage() {
           : old,
       );
       if (me.role !== "participant") qc.invalidateQueries({ queryKey: qk.calendar });
+      qc.invalidateQueries({ queryKey: qk.ticker }); // GL-05: đổi sang câu chúc mừng / trêu theo quà vừa mở
     } catch (e) {
       setOverlay((o) => (o ? { ...o, loading: false, animating: false, error: errorMessage(e) } : o));
     }
@@ -250,6 +252,7 @@ export function CalendarPage() {
       </Dialog>
 
       <NoticePopup open={notice} onClose={closeNotice} />
+      <WinnerTicker />
     </div>
   );
 }
