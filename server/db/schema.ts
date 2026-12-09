@@ -127,6 +127,8 @@ export const posts = pgTable(
     ornamentShape: text("ornament_shape", { enum: ["bauble", "star", "sock", "bell", "letter"] }).notNull(),
     /** Chỉ số màu 0–3 (hệ thống chọn ngẫu nhiên) */
     ornamentColor: integer("ornament_color").notNull().default(0),
+    /** CHG-024: tên người chúc do người viết TỰ NHẬP cho bài này (1–30 ký tự); NULL = "Ẩn danh". Là nội dung công khai, không liên quan tài khoản */
+    signature: text("signature"),
     createdAt: ts("created_at").notNull().defaultNow(),
     authorUserId: uuid("author_user_id").references(() => users.id, { onDelete: "set null" }),
     /** Ngày VN (YYYY-MM-DD) mà bài này đã cộng lượt thưởng cho tác giả; NULL = bài không cộng lượt */

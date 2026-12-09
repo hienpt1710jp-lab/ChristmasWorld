@@ -29,6 +29,13 @@
       "when": 1796776996793,
       "tag": "0003_chg021_022_multi_draw_plaza",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796781954992,
+      "tag": "0004_chg024_post_signature",
+      "breakpoints": true
     }
   ]
 }

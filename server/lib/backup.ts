@@ -25,6 +25,7 @@ export async function runBackup(db: DB, dataDir: string, keep: number): Promise<
           content: posts.content,
           ornamentShape: posts.ornamentShape,
           ornamentColor: posts.ornamentColor,
+          signature: posts.signature, // CHG-024: tên người chúc tự nhập – nội dung công khai
           createdAt: posts.createdAt,
         })
         .from(posts)

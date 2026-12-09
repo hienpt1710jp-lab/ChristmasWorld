@@ -197,14 +197,22 @@ export interface WinnerDto {
   deliveredAt: string | null;
 }
 
-/** Bài ở Quảng trường – tuyệt đối không có thông tin người viết (BR-034) */
+/** Bài ở Quảng trường – tuyệt đối không có tài khoản người viết (BR-034); chỉ có tên người viết TỰ CHỌN hiện (CHG-024) */
 export interface PostDto {
   id: string;
   content: string;
   shape: OrnamentShape;
   /** Chỉ số màu 0 … 3 */
   color: number;
+  /** Tên người chúc do người viết tự nhập; null = "Ẩn danh" (CHG-024) */
+  signature: string | null;
   createdAt: string;
+}
+
+/** Nội dung gửi bài (CHG-024: `signature` tùy chọn – bỏ trống / null = ẩn danh) */
+export interface CreatePostRequest {
+  content: string;
+  signature?: string | null;
 }
 
 export interface PostsResponse {

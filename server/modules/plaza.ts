@@ -2,13 +2,14 @@
 //
 // ẨN DANH (BR-034): `posts.author_user_id` / `bonus_day` chỉ có ở bài nhận lượt thưởng (tối đa 1 bài / người / ngày) và
 // chỉ dùng để cộng lượt thưởng đúng 1 lần / ngày. Không bao giờ đưa vào DTO, log hay audit; không có API / trang quản trị nào đọc bài.
+// CHG-024: người viết có thể TỰ NHẬP một tên hiển thị cho bài (`signature`, công khai, không gắn tài khoản); không nhập = "Ẩn danh".
 import { randomInt } from "node:crypto";
 import { count, desc, eq, sql } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import type { CreatePostResponse, PlazaStateDto, PostDto, PostsResponse } from "../../shared/api-types";
 import { plazaPhase, vnDateKey } from "../../shared/calendar";
-import { checkPostContent, ORNAMENT_COLORS, ORNAMENT_SHAPES } from "../../shared/plaza";
+import { checkPostContent, checkSignature, ORNAMENT_COLORS, ORNAMENT_SHAPES } from "../../shared/plaza";
 import { posts, users, type PostRow } from "../db/schema";
 import { requireUser } from "../lib/auth";
 import { now } from "../lib/clock";
@@ -19,9 +20,19 @@ const PAGE_DEFAULT = 100;
 const PAGE_MAX = 200;
 
 /** Chỉ chọn đúng các trường công khai – không bao giờ trả cả dòng `posts` */
-export function toPostDto(p: Pick<PostRow, "id" | "content" | "ornamentShape" | "ornamentColor" | "createdAt">): PostDto {
-  return { id: p.id, content: p.content, shape: p.ornamentShape, color: p.ornamentColor, createdAt: p.createdAt.toISOString() };
+export function toPostDto(p: Pick<PostRow, "id" | "content" | "ornamentShape" | "ornamentColor" | "signature" | "createdAt">): PostDto {
+  return { id: p.id, content: p.content, shape: p.ornamentShape, color: p.ornamentColor, signature: p.signature, createdAt: p.createdAt.toISOString() };
 }
+
+/** Các cột công khai của `posts` (không có author_user_id / bonus_day) */
+const publicPostColumns = {
+  id: posts.id,
+  content: posts.content,
+  ornamentShape: posts.ornamentShape,
+  ornamentColor: posts.ornamentColor,
+  signature: posts.signature,
+  createdAt: posts.createdAt,
+};
 
 const encodeCursor = (p: Pick<PostRow, "id" | "createdAt">) => Buffer.from(`${p.createdAt.toISOString()}|${p.id}`).toString("base64url");
 function decodeCursor(c: string): { at: Date; id: string } | null {
@@ -63,7 +74,7 @@ export async function plazaRoutes(app: FastifyInstance) {
     const cur = q.cursor ? decodeCursor(q.cursor) : null;
     if (q.cursor && !cur) throw badRequest("Con trỏ trang không hợp lệ.", undefined, "BAD_CURSOR");
     const rows = await db
-      .select({ id: posts.id, content: posts.content, ornamentShape: posts.ornamentShape, ornamentColor: posts.ornamentColor, createdAt: posts.createdAt })
+      .select(publicPostColumns)
       .from(posts)
       .where(cur ? sql`(${posts.createdAt}, ${posts.id}) < (${cur.at.toISOString()}::timestamptz, ${cur.id}::uuid)` : undefined)
       .orderBy(desc(posts.createdAt), desc(posts.id))
@@ -81,7 +92,7 @@ export async function plazaRoutes(app: FastifyInstance) {
   app.post("/api/plaza/posts", async (req): Promise<CreatePostResponse> => {
     const at = now();
     const me = requireUser(req);
-    const body = z.object({ content: z.string() }).parse(req.body ?? {});
+    const body = z.object({ content: z.string(), signature: z.string().max(200).nullish() }).parse(req.body ?? {});
 
     const today = vnDateKey(at);
     const phase = plazaPhase(today, year);
@@ -91,6 +102,9 @@ export async function plazaRoutes(app: FastifyInstance) {
     }
     const check = checkPostContent(body.content);
     if (!check.ok) throw badRequest(check.message, { content: check.message }, "VALIDATION");
+    // CHG-024: tên người chúc tự nhập; trống / không gửi = ẩn danh
+    const sig = checkSignature(body.signature);
+    if (!sig.ok) throw badRequest(sig.message, { signature: sig.message }, "VALIDATION");
 
     const result = await db.transaction(async (tx) => {
       // Khóa dòng người dùng: 2 tab / 2 request gửi cùng lúc xử lý lần lượt → chỉ 1 bài được cộng lượt (BR-040).
@@ -104,12 +118,13 @@ export async function plazaRoutes(app: FastifyInstance) {
           content: check.value,
           ornamentShape: ORNAMENT_SHAPES[randomInt(ORNAMENT_SHAPES.length)],
           ornamentColor: randomInt(ORNAMENT_COLORS),
+          signature: sig.value,
           createdAt: at,
           // Chỉ bài nhận lượt thưởng mới gắn tài khoản (để chặn trùng); các bài còn lại không gắn với ai (BR-034)
           authorUserId: grant ? me.id : null,
           bonusDay: grant ? today : null,
         })
-        .returning({ id: posts.id, content: posts.content, ornamentShape: posts.ornamentShape, ornamentColor: posts.ornamentColor, createdAt: posts.createdAt });
+        .returning(publicPostColumns);
       return { row, grant, claimed: claimedBefore > 0 || grant };
     });
 

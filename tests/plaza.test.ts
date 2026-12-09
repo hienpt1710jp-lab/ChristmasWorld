@@ -1,15 +1,19 @@
 // CHG-021 – Quảng trường Giáng sinh + lượt thưởng chia sẻ: BR-033 → BR-040, AC-024 → AC-028, AC-030
+// CHG-024 – người chúc chọn "Ẩn danh" (mặc định) hoặc nhập tên hiển thị cho từng lời chúc (BR-034, AC-026)
 import fs from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { afterEach, describe, expect, it } from "vitest";
 import { posts } from "../server/db/schema";
 import { setNow } from "../server/lib/clock";
 import { runBackup } from "../server/lib/backup";
-import { checkPostContent } from "../shared/plaza";
+import { checkPostContent, checkSignature, SIGNATURE_MAX, signatureLabel } from "../shared/plaza";
 import { createGift, createTestApp, createUser, openToday, setStart, setVnTime, type TestCtx } from "./helpers";
 
 let ctx: TestCtx;
-afterEach(async () => ctx?.close());
+afterEach(async () => {
+  await ctx?.close();
+  ctx = undefined as unknown as TestCtx; // test thuần (không khởi tạo app) không đóng lại app của test trước
+});
 
 async function boot(env: Record<string, string> = {}, at = "2026-12-08 09:00") {
   ctx = await createTestApp(env);
@@ -19,8 +23,10 @@ async function boot(env: Record<string, string> = {}, at = "2026-12-08 09:00") {
 }
 
 const WISH = "Chúc cả nhà một mùa Giáng sinh an lành!";
-const sendPost = (cookie: string, content = WISH) =>
-  ctx.app.inject({ method: "POST", url: "/api/plaza/posts", headers: { cookie }, payload: { content } });
+// `signature` bỏ trống (undefined) = không gửi trường này, như client cũ / chọn "Ẩn danh"
+const sendPost = (cookie: string, content = WISH, signature?: unknown) =>
+  ctx.app.inject({ method: "POST", url: "/api/plaza/posts", headers: { cookie }, payload: signature === undefined ? { content } : { content, signature } });
+const POST_KEYS = ["color", "content", "createdAt", "id", "shape", "signature"];
 const listPosts = (cookie: string, qs = "") => ctx.app.inject({ method: "GET", url: `/api/plaza/posts${qs}`, headers: { cookie } });
 const calendar = async (cookie: string) => (await ctx.app.inject({ method: "GET", url: "/api/calendar", headers: { cookie } })).json();
 const state = async (cookie: string) => (await ctx.app.inject({ method: "GET", url: "/api/plaza/state", headers: { cookie } })).json();
@@ -110,8 +116,8 @@ describe("AC-024 / AC-025 – lượt thưởng khi gửi bài", () => {
   });
 });
 
-describe("AC-026 – bài luôn ẩn danh (BR-034)", () => {
-  it("API chỉ trả id, content, shape, color, createdAt – không lộ người viết, kể cả với Super Admin", async () => {
+describe("AC-026 – tài khoản người viết không bao giờ lộ (BR-034)", () => {
+  it("API chỉ trả id, content, shape, color, signature, createdAt – không lộ tài khoản, kể cả với Super Admin; mặc định signature = null", async () => {
     await boot();
     const sa = await createUser(ctx, { role: "super_admin", username: "santa_test" });
     const a = await createUser(ctx, { username: "nguoi_viet_bai" });
@@ -119,11 +125,12 @@ describe("AC-026 – bài luôn ẩn danh (BR-034)", () => {
     for (const who of [a, sa]) {
       const body = (await listPosts(who.cookie)).json();
       expect(body.posts).toHaveLength(1);
-      expect(Object.keys(body.posts[0]).sort()).toEqual(["color", "content", "createdAt", "id", "shape"]);
+      expect(Object.keys(body.posts[0]).sort()).toEqual(POST_KEYS);
+      expect(body.posts[0].signature).toBeNull(); // không chọn tên = Ẩn danh
       const raw = JSON.stringify(body);
       for (const secret of [a.id, a.username, `Người ${a.username}`, "author", "userId", "bonus"]) expect(raw).not.toContain(secret);
     }
-    expect(Object.keys(posted.json().post).sort()).toEqual(["color", "content", "createdAt", "id", "shape"]);
+    expect(Object.keys(posted.json().post).sort()).toEqual(POST_KEYS);
     expect(JSON.stringify(posted.json())).not.toContain(a.id);
     expect(JSON.stringify(await state(a.cookie))).not.toContain(a.id);
   });
@@ -142,21 +149,113 @@ describe("AC-026 – bài luôn ẩn danh (BR-034)", () => {
     }
   });
 
-  it("file sao lưu có bài nhưng không có author_user_id / bonus_day / mã người viết", async () => {
+  it("file sao lưu có bài và tên người chúc tự chọn, nhưng không có author_user_id / bonus_day / mã người viết", async () => {
     await boot();
     const a = await createUser(ctx, { username: "nguoi_viet_bai" });
-    await sendPost(a.cookie);
+    await sendPost(a.cookie, WISH, "Santa");
+    await sendPost(a.cookie, "Một lời chúc không ghi tên");
     const file = await runBackup(ctx.database.db, ctx.config.dataDir, 5);
     const dump = JSON.parse(gunzipSync(fs.readFileSync(file)).toString("utf8"));
-    expect(dump.tables.posts).toHaveLength(1);
-    expect(Object.keys(dump.tables.posts[0]).sort()).toEqual(["content", "createdAt", "id", "ornamentColor", "ornamentShape"]);
-    expect(JSON.stringify(dump.tables.posts)).not.toContain(a.id);
+    expect(dump.tables.posts).toHaveLength(2);
+    for (const row of dump.tables.posts) expect(Object.keys(row).sort()).toEqual(["content", "createdAt", "id", "ornamentColor", "ornamentShape", "signature"]);
+    expect(dump.tables.posts.map((r: { signature: string | null }) => r.signature).sort()).toEqual(["Santa", null]);
+    const raw = JSON.stringify(dump.tables.posts);
+    expect(raw).not.toContain(a.id);
+    expect(raw).not.toContain("nguoi_viet_bai");
   });
 
   it("chưa đăng nhập không đọc / gửi được", async () => {
     await boot();
     expect((await ctx.app.inject({ method: "GET", url: "/api/plaza/posts" })).statusCode).toBe(401);
     expect((await ctx.app.inject({ method: "POST", url: "/api/plaza/posts", payload: { content: WISH } })).statusCode).toBe(401);
+  });
+});
+
+describe("CHG-024 – tên người chúc: 'Ẩn danh' hoặc tên tự nhập cho từng lời chúc (BR-034, AC-026)", () => {
+  it("có tên → mọi người thấy tên đó; không tên / null / trống / chỉ khoảng trắng → Ẩn danh; mỗi bài một lựa chọn riêng", async () => {
+    await boot();
+    const sa = await createUser(ctx, { role: "super_admin", username: "santa_test" });
+    const a = await createUser(ctx, { username: "nguoi_viet_bai" });
+    const named = await sendPost(a.cookie, "Lời chúc có tên người gửi", "  Santa   Claus  ");
+    expect(named.statusCode).toBe(200);
+    expect(named.json().post.signature).toBe("Santa Claus"); // bỏ khoảng trắng đầu / cuối, gộp khoảng trắng liền nhau
+    const blanks: unknown[] = [undefined, null, "", "   ", "\t "];
+    for (const [i, blank] of blanks.entries()) {
+      const r = await sendPost(a.cookie, `Lời chúc ẩn danh số ${i}`, blank);
+      expect(r.statusCode).toBe(200);
+      expect(r.json().post.signature).toBeNull(); // không nhớ lựa chọn của bài trước: bài sau không ghi tên thì vẫn Ẩn danh
+    }
+    for (const who of [a, sa]) {
+      const body = (await listPosts(who.cookie)).json();
+      expect(body.posts).toHaveLength(6);
+      const byContent = new Map<string, string | null>(body.posts.map((p: { content: string; signature: string | null }) => [p.content, p.signature]));
+      expect(byContent.get("Lời chúc có tên người gửi")).toBe("Santa Claus");
+      expect(body.posts.filter((p: { signature: string | null }) => p.signature === null)).toHaveLength(5);
+      const raw = JSON.stringify(body);
+      expect(raw).not.toContain(a.id);
+      expect(raw).not.toContain("nguoi_viet_bai"); // tên hiển thị tự nhập không gắn với tài khoản
+    }
+  });
+
+  it("tên tối đa 30 ký tự Unicode (emoji tính 1) và một dòng; sai thì lỗi ở trường signature, không lưu, không cộng lượt", async () => {
+    await boot();
+    const a = await createUser(ctx);
+    const bad: [unknown, string][] = [
+      ["x".repeat(SIGNATURE_MAX + 1), "Tên dài quá rồi — tối đa 30 ký tự (đang có 31)."],
+      ["🎄".repeat(SIGNATURE_MAX + 1), "Tên dài quá rồi — tối đa 30 ký tự (đang có 31)."],
+      ["Santa\nClaus", "Tên chỉ viết trên một dòng thôi nhé."],
+      ["Santa" + String.fromCharCode(0), "Tên chỉ viết trên một dòng thôi nhé."],
+      ["Santa" + String.fromCharCode(0x2028) + "Claus", "Tên chỉ viết trên một dòng thôi nhé."],
+    ];
+    for (const [signature, message] of bad) {
+      const r = await sendPost(a.cookie, WISH, signature);
+      expect(r.statusCode).toBe(400);
+      expect(r.json().error).toMatchObject({ code: "VALIDATION", message, fields: { signature: message } });
+    }
+    expect((await sendPost(a.cookie, WISH, 123)).statusCode).toBe(400); // không phải chuỗi
+    expect((await sendPost(a.cookie, WISH, "x".repeat(201))).statusCode).toBe(400); // quá dài so với giới hạn thô
+    expect((await listPosts(a.cookie)).json().total).toBe(0);
+    expect(await state(a.cookie)).toMatchObject({ bonusClaimedToday: false, bonusAvailable: true });
+
+    expect((await sendPost(a.cookie, WISH, "x".repeat(SIGNATURE_MAX))).json().post.signature).toBe("x".repeat(SIGNATURE_MAX));
+    expect((await sendPost(a.cookie, WISH, "🎄".repeat(SIGNATURE_MAX))).statusCode).toBe(200);
+    expect((await sendPost(a.cookie, WISH, "Team\tDev")).json().post.signature).toBe("Team Dev"); // tab = khoảng trắng
+    expect((await sendPost(a.cookie, WISH, "\nSanta\n")).json().post.signature).toBe("Santa"); // xuống dòng ở hai đầu bị bỏ như khoảng trắng
+    expect((await listPosts(a.cookie)).json().total).toBe(4);
+  });
+
+  it("gửi kèm tên vẫn +1 lượt như bình thường; lỗi nội dung vẫn báo ở trường content", async () => {
+    await boot();
+    const a = await createUser(ctx);
+    const short = await sendPost(a.cookie, "abc", "Santa");
+    expect(short.statusCode).toBe(400);
+    expect(short.json().error.fields.content).toBe("Viết thêm một chút nhé — tối thiểu 5 ký tự.");
+    expect((await sendPost(a.cookie, WISH, "Santa")).json()).toMatchObject({ bonusGranted: true, bonusClaimedToday: true });
+    expect((await sendPost(a.cookie, WISH, "Elf")).json().bonusGranted).toBe(false);
+    expect((await calendar(a.cookie)).drawLimitToday).toBe(2);
+  });
+
+  it("bài cũ (trước khi có tính năng, signature = null) vẫn hiện là Ẩn danh", async () => {
+    await boot();
+    const a = await createUser(ctx);
+    await ctx.database.db.insert(posts).values({ content: "Lời chúc cũ từ trước", ornamentShape: "bell" });
+    const body = (await listPosts(a.cookie)).json();
+    expect(body.posts).toHaveLength(1);
+    expect(body.posts[0].signature).toBeNull();
+  });
+
+  it("checkSignature / signatureLabel", () => {
+    for (const blank of [undefined, null, "", "   ", "\t"]) expect(checkSignature(blank)).toEqual({ ok: true, value: null });
+    expect(checkSignature("  Team   Dev  ")).toEqual({ ok: true, value: "Team Dev" });
+    expect(checkSignature("Nguyễn Văn Á")).toEqual({ ok: true, value: "Nguyễn Văn Á" });
+    expect(checkSignature("a".repeat(30)).ok).toBe(true);
+    expect(checkSignature("a".repeat(31))).toEqual({ ok: false, message: "Tên dài quá rồi — tối đa 30 ký tự (đang có 31)." });
+    expect(checkSignature("a\nb")).toEqual({ ok: false, message: "Tên chỉ viết trên một dòng thôi nhé." });
+    expect(checkSignature("a" + String.fromCharCode(0x2029) + "b").ok).toBe(false);
+    expect(signatureLabel(null)).toBe("Ẩn danh");
+    expect(signatureLabel(undefined)).toBe("Ẩn danh");
+    expect(signatureLabel("   ")).toBe("Ẩn danh");
+    expect(signatureLabel("Santa")).toBe("Santa");
   });
 });
 
