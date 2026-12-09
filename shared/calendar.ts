@@ -81,6 +81,15 @@ export function calendarPhase(todayKey: string, year: number, startDay: number |
   return "running";
 }
 
+export type PlazaPhase = "before" | "open" | "readonly";
+
+/** Quảng trường: gửi bài được từ 01 → 24/12 (giờ VN); từ 25/12 chỉ xem (BR-039) */
+export function plazaPhase(todayKey: string, year: number): PlazaPhase {
+  if (todayKey < decemberKey(year, 1)) return "before";
+  if (todayKey <= decemberKey(year, LAST_GIFT_DAY)) return "open";
+  return "readonly";
+}
+
 /** Trạng thái một ô (FR-010, BR-012, BR-028) */
 export function tileState(args: {
   day: number;

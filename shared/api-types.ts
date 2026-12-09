@@ -1,6 +1,7 @@
 // Kiểu dữ liệu trao đổi giữa API và giao diện.
-import type { CalendarPhase, TileState } from "./calendar";
+import type { CalendarPhase, PlazaPhase, TileState } from "./calendar";
 import type { Delivery, GiftType } from "./gift-types";
+import type { OrnamentShape } from "./plaza";
 
 export type Role = "participant" | "admin" | "super_admin";
 
@@ -194,6 +195,48 @@ export interface WinnerDto {
   delivery: Delivery | null;
   code: string | null;
   deliveredAt: string | null;
+}
+
+/** Bài ở Quảng trường – tuyệt đối không có thông tin người viết (BR-034) */
+export interface PostDto {
+  id: string;
+  content: string;
+  shape: OrnamentShape;
+  /** Chỉ số màu 0 … 3 */
+  color: number;
+  createdAt: string;
+}
+
+export interface PostsResponse {
+  /** Mới nhất trước */
+  posts: PostDto[];
+  /** Con trỏ trang kế (null = hết) */
+  nextCursor: string | null;
+  /** Tổng số bài */
+  total: number;
+}
+
+/** Trạng thái Quảng trường của người đang đăng nhập hôm nay */
+export interface PlazaStateDto {
+  serverNow: string;
+  today: string;
+  phase: PlazaPhase;
+  /** Gửi được bài (01 → 24/12) */
+  canPost: boolean;
+  /** SHARE_BONUS_DRAWS_PER_DAY > 0 */
+  bonusEnabled: boolean;
+  /** Hôm nay đã nhận lượt thưởng chia sẻ */
+  bonusClaimedToday: boolean;
+  /** Gửi bài bây giờ sẽ được +1 lượt */
+  bonusAvailable: boolean;
+}
+
+export interface CreatePostResponse {
+  post: PostDto;
+  /** Bài này vừa cộng +1 lượt mở quà */
+  bonusGranted: boolean;
+  /** Hôm nay đã nhận lượt thưởng (gồm cả bài này nếu vừa được cộng) */
+  bonusClaimedToday: boolean;
 }
 
 export interface UserAdminDto {
