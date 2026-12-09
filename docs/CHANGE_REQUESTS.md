@@ -225,4 +225,4 @@ Trạng thái: `Proposed` → `Approved` → `Implemented` · hoặc `Rejected` 
 
 **CHG-014** đã gỡ (đổi nhạc nền không ghi log) – số này **không dùng lại**.
 
-Số CHG kế tiếp: **CHG-025**.
+Số CHG kế tiếp: **CHG-027** (CHG-025 dải thông báo trúng quà và CHG-026 ẩn danh tuyệt đối đang ghi ở nhánh `develop` / `winner_ticker`, chưa gộp vào nhánh này).
