@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from "react";
 import type { PostDto } from "../../../shared/api-types";
 import { vnParts } from "../../../shared/calendar";
-import { checkPostContent, ORNAMENT_SHAPES, POST_MAX, postLength, SHAPE_LABEL, SHAPE_NOUN, type OrnamentShape } from "../../../shared/plaza";
+import { checkPostContent, checkSignature, ORNAMENT_SHAPES, POST_MAX, postLength, SHAPE_LABEL, SHAPE_NOUN, SIGNATURE_MAX, signatureLabel, type OrnamentShape } from "../../../shared/plaza";
 import { useModalBehavior } from "../components/ui";
 import { IC, ornSVG } from "./scene";
 
@@ -140,7 +140,7 @@ export function PlacesPanel({ count, near, canPost, onGo, onCollection }: { coun
         </span>
         <span>
           <b>Hòm thư Giáng sinh</b>
-          <span>{canPost ? "Viết lời chúc · luôn ẩn danh" : "Chỉ xem từ 25/12"}</span>
+          <span>{canPost ? "Viết lời chúc · mặc định ẩn danh" : "Chỉ xem từ 25/12"}</span>
         </span>
       </button>
       <button className="pl" onClick={onCollection}>
@@ -273,7 +273,7 @@ export function ShareLetter({
   today: string;
   isM: boolean;
   onClose: () => void;
-  onSend: (content: string) => Promise<SendResult>;
+  onSend: (content: string, signature: string | null) => Promise<SendResult>;
 }) {
   const ref = useRef<HTMLFormElement>(null);
   const [value, setValue] = useState(readDraft);
@@ -281,10 +281,25 @@ export function ShareLetter({
   const [sendErr, setSendErr] = useState("");
   const [busy, setBusy] = useState(false);
   const [more, setMore] = useState(false);
+  // CHG-024: mỗi lần mở form luôn bắt đầu ở "Ẩn danh" (không nhớ lựa chọn lần trước); bản nháp chỉ lưu nội dung
+  const [named, setNamed] = useState(false);
+  const [name, setName] = useState("");
+  const [nameErr, setNameErr] = useState("");
   const ta = useRef<HTMLTextAreaElement>(null);
+  const nameRef = useRef<HTMLInputElement>(null);
   useModalBehavior(true, ref, () => !busy && onClose());
   const n = postLength(value);
   const [, mm = "12", dd = "01"] = today.split("-");
+  const sig = named ? checkSignature(name) : ({ ok: true, value: null } as const);
+  const nameLen = postLength(name.trim().replace(/\s+/g, " ")); // đếm đúng theo giá trị sẽ lưu (đã gộp khoảng trắng)
+  const shown = sig.ok ? sig.value : null; // tên sẽ hiện; null = Ẩn danh
+  const liveErr = sig.ok ? nameErr : sig.message; // lỗi hiện ngay khi nhập sai; nameErr = lỗi do máy chủ trả về
+
+  const chooseNamed = (on: boolean) => {
+    setNamed(on);
+    setNameErr("");
+    if (on) setTimeout(() => nameRef.current?.focus(), 0);
+  };
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -295,12 +310,19 @@ export function ShareLetter({
       ta.current?.focus();
       return;
     }
+    if (!sig.ok) {
+      nameRef.current?.focus(); // lỗi đã hiện sẵn dưới ô nhập
+      return;
+    }
     setBusy(true);
     setSendErr("");
-    const r = await onSend(check.value);
+    const r = await onSend(check.value, sig.value);
     if (r.ok) return; // thư gấp lại rồi bay lên cây (PlazaPage đóng khi xong)
     setBusy(false);
-    if (r.field) {
+    if (r.field === "signature") {
+      setNameErr(r.message);
+      nameRef.current?.focus();
+    } else if (r.field) {
       setErr(r.message);
       ta.current?.focus();
     } else setSendErr(r.message);
@@ -353,7 +375,7 @@ export function ShareLetter({
               value={value}
               disabled={busy}
               aria-invalid={!!err}
-              aria-describedby="msgErr cnt anonT"
+              aria-describedby="msgErr cnt"
               placeholder="Viết một lời chúc, một điều ước, một tâm sự nhỏ… hay bất cứ điều gì bạn muốn chia sẻ."
               onChange={(e) => {
                 setValue(e.target.value);
@@ -370,26 +392,81 @@ export function ShareLetter({
               {n}/{POST_MAX}
             </span>
           </div>
-          <div className="anon">
-            <span className="ai">
-              <PIcon name="mask" />
-            </span>
-            <span id="anonT">
-              <b>Luôn ẩn danh</b>
-              <span>Không ai thấy tên bạn — kể cả Admin.</span>
-            </span>
+          <fieldset className="who" disabled={busy}>
+            <legend>Người chúc</legend>
+            <div className="opts">
+              <label className={`opt${named ? "" : " on"}`}>
+                <input type="radio" name="who" value="anon" checked={!named} onChange={() => chooseNamed(false)} />
+                <span className="ai">
+                  <PIcon name="mask" />
+                </span>
+                <span className="t">
+                  <b>Ẩn danh</b>
+                  <small>Không ai thấy tên bạn — kể cả Admin.</small>
+                </span>
+              </label>
+              <label className={`opt${named ? " on" : ""}`}>
+                <input type="radio" name="who" value="named" checked={named} onChange={() => chooseNamed(true)} />
+                <span className="ai">
+                  <PIcon name="user" />
+                </span>
+                <span className="t">
+                  <b>Hiện tên</b>
+                  <small>Ghi tên bạn muốn mọi người thấy.</small>
+                </span>
+              </label>
+            </div>
+            {named && (
+              <div className="nm">
+                <label htmlFor="signature" className="sr">
+                  Tên bạn muốn hiện
+                </label>
+                <input
+                  id="signature"
+                  ref={nameRef}
+                  type="text"
+                  autoComplete="off"
+                  maxLength={SIGNATURE_MAX * 2}
+                  value={name}
+                  className={liveErr ? "bad" : undefined}
+                  aria-invalid={!!liveErr}
+                  aria-describedby="sigErr sigPv sigHp"
+                  placeholder="Tên bạn muốn hiện (vd: Santa, Team Dev…)"
+                  onChange={(e) => {
+                    setName(e.target.value);
+                    if (nameErr) setNameErr("");
+                  }}
+                />
+                <div className="nr">
+                  <p className={`pv${shown ? "" : " noname"}`} id="sigPv" aria-live="polite">
+                    {!sig.ok ? "" : shown ? `Sẽ hiện: «${shown}»` : "Chưa nhập tên — lời chúc sẽ hiện là «Ẩn danh»."}
+                  </p>
+                  <span className={`cnt${nameLen > SIGNATURE_MAX ? " over" : ""}`}>
+                    {nameLen}/{SIGNATURE_MAX}
+                  </span>
+                </div>
+                <p className="err" id="sigErr" role="alert">
+                  {liveErr}
+                </p>
+                <p className="hp" id="sigHp">
+                  Tên do bạn tự nhập, không gắn với tài khoản. Không sửa / xóa được sau khi gửi.
+                </p>
+              </div>
+            )}
+          </fieldset>
+          <div className="mr">
             <button type="button" className="lnk" aria-expanded={more} aria-controls="anonD" onClick={() => setMore((m) => !m)}>
-              {more ? "Thu gọn" : "Tìm hiểu thêm"}
+              {more ? "Thu gọn" : "Tìm hiểu thêm về người chúc"}
             </button>
           </div>
           {more && (
             <div className="anm" id="anonD">
               <ul>
                 <li>
-                  Lời chúc hiện trên cây và trong Bộ sưu tập với nhãn <b>Ẩn danh</b>.
+                  Mặc định lời chúc hiện trên cây và trong Bộ sưu tập với nhãn <b>Ẩn danh</b>. Chỉ khi bạn chọn <b>Hiện tên</b> thì tên bạn nhập mới hiện — cho riêng lời chúc đó.
                 </li>
                 <li>Tài khoản chỉ dùng để kiểm tra lượt thưởng +1 mỗi ngày — không hiển thị ở bất kỳ đâu, kể cả trang quản trị.</li>
-                <li>Nếu muốn giữ kín, đừng viết chi tiết giúp người khác đoán ra bạn.</li>
+                <li>Nếu muốn giữ kín, đừng ghi tên thật hay viết chi tiết giúp người khác đoán ra bạn.</li>
               </ul>
             </div>
           )}
@@ -449,7 +526,7 @@ export function SuccessCard({
       </div>
       <h3>Điều ước đã lên cây!</h3>
       <p>
-        Lời chúc của bạn vừa hoá thành <b>{SHAPE_NOUN[post.shape]}</b> trên Cây thông chung — mọi người sẽ thấy nó, ẩn danh.
+        Lời chúc của bạn vừa hoá thành <b>{SHAPE_NOUN[post.shape]}</b> trên Cây thông chung — mọi người sẽ thấy nó, {post.signature ? <>với tên <b>{post.signature}</b>.</> : "ẩn danh."}
       </p>
       {bonusOn && got && (
         <div className="ticket">
@@ -506,8 +583,8 @@ export const WishTag = ({
       </span>
       <span>
         <b id="tagH">
-          <PIcon name="mask" />
-          Ẩn danh
+          <PIcon name={post.signature ? "user" : "mask"} />
+          {signatureLabel(post.signature)}
         </b>
         <span>
           {SHAPE_LABEL[post.shape]} · {fmtWhen(post.createdAt)}
@@ -587,7 +664,8 @@ export function Collection({
     if (shape !== "all") a = a.filter((p) => p.shape === shape);
     if (q.trim()) {
       const k = norm(q.trim());
-      a = a.filter((p) => norm(p.content).includes(k));
+      // Tìm cả nội dung và tên người chúc (CHG-024); bài ẩn danh không có tên để khớp
+      a = a.filter((p) => norm(p.content).includes(k) || (p.signature != null && norm(p.signature).includes(k)));
     }
     return sort === "rand" ? shuffled(a) : a;
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -599,7 +677,7 @@ export function Collection({
         <div>
           <h2 id="collH">Bộ sưu tập điều ước</h2>
           <p>
-            <b>{total}</b> điều ước · tất cả đều ẩn danh
+            <b>{total}</b> điều ước
           </p>
         </div>
         <button className="x" onClick={onClose} aria-label="Đóng bộ sưu tập">
@@ -609,8 +687,8 @@ export function Collection({
       <div className="cl-t">
         <label className="srch">
           <PIcon name="search" />
-          <span className="sr">Tìm điều ước</span>
-          <input type="search" placeholder="Tìm điều ước…" autoComplete="off" value={q} onChange={(e) => setQ(e.target.value)} />
+          <span className="sr">Tìm điều ước hoặc tên người chúc</span>
+          <input type="search" placeholder="Tìm điều ước hoặc tên…"autoComplete="off" value={q} onChange={(e) => setQ(e.target.value)} />
         </label>
         <div className="seg">
           <button className={sort === "new" ? "on" : ""} onClick={() => setSort("new")}>
@@ -668,7 +746,9 @@ export function Collection({
               </span>
               <p>{p.content}</p>
               <footer>
-                <span>Ẩn danh · {fmtWhen(p.createdAt)}</span>
+                <span>
+                  {signatureLabel(p.signature)} · {fmtWhen(p.createdAt)}
+                </span>
                 {onTree(p) && <button onClick={() => onSee(p)}>Xem trên cây</button>}
               </footer>
             </li>

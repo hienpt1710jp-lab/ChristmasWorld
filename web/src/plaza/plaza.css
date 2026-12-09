@@ -130,9 +130,26 @@
 .plaza .rw{display:flex;gap:12px;min-height:24px;margin-top:6px;font-size:13.5px}
 .plaza .err{color:var(--err);font-weight:600;margin:0}
 .plaza .cnt{color:var(--muted);margin-left:auto;font-variant-numeric:tabular-nums;white-space:nowrap}.plaza .cnt.over{color:var(--err);font-weight:700}
-.plaza .anon{display:flex;gap:12px;align-items:center;margin-top:10px;padding:10px 12px 10px 14px;border-radius:12px;background:#EFE3C8}
 .plaza .ai{width:38px;height:38px;border-radius:50%;background:var(--ink);color:var(--paper);display:grid;place-items:center;flex:none}
-.plaza .anon b{display:block;font-size:15px}.plaza .anon span{display:block;font-size:13.5px;color:var(--muted)}
+/* CHG-024: chọn người chúc — Ẩn danh (mặc định) | Hiện tên + ô nhập */
+.plaza .who{margin:10px 0 0;padding:0;border:0;min-width:0}
+.plaza .who legend{padding:0;margin-bottom:6px;font-size:13.5px;font-weight:700;color:var(--muted)}
+.plaza .who .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px}
+.plaza .who .opt{position:relative;display:flex;gap:10px;align-items:center;min-height:58px;padding:10px 12px;border-radius:12px;border:2px solid transparent;background:#EFE3C8;cursor:pointer}
+.plaza .who .opt.on{border-color:var(--noel);background:#F5EBD3}
+.plaza .who .opt:focus-within{box-shadow:0 0 0 3px rgba(30,74,140,.22)}
+.plaza .who .opt input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.plaza .who .t{min-width:0}
+.plaza .who .t b{display:block;font-size:15px}.plaza .who .t small{display:block;font-size:13.5px;line-height:1.35;color:var(--muted)}
+.plaza .who .nm{margin-top:8px}
+.plaza .who .nm input{display:block;width:100%;min-height:46px;padding:0 14px;border:1.5px solid #CDBE9C;border-radius:12px;background:#FFFBF1;color:var(--ink);font-size:16px;outline:none}
+.plaza .who .nm input::placeholder{color:#8A7F6A}
+.plaza .who .nm input:focus{border-color:var(--noel);box-shadow:0 0 0 3px rgba(30,74,140,.22)}
+.plaza .who .nm input.bad{border-color:var(--err);box-shadow:0 0 0 3px rgba(163,38,42,.15)}
+.plaza .who .nr{display:flex;gap:12px;margin-top:6px;font-size:13.5px}
+.plaza .who .pv{margin:0;color:var(--ink);font-weight:600;overflow-wrap:anywhere}.plaza .who .pv.noname{font-weight:500;color:var(--muted)}
+.plaza .who .hp{margin:4px 0 0;font-size:13px;color:var(--muted)}
+.plaza .mr{display:flex;margin-top:2px}
 .plaza .lnk{margin-left:auto;color:var(--noel);font-weight:600;font-size:14px;text-decoration:underline;min-height:44px;padding:0 6px;white-space:nowrap}
 .plaza .anm ul{margin:8px 0 0;padding:12px 14px 12px 34px;background:#F5EBD3;border-radius:12px;font-size:14px;line-height:1.5}
 .plaza .anm li+li{margin-top:4px}
@@ -274,9 +291,6 @@
 
 /* Không cho focus() cuộn khung quảng trường; thư cao hơn màn hình thì cuộn trong lớp phủ (căn giữa bằng margin:auto) */
 .plaza{overflow:clip}
-
-/* `.anon span` (đặc hiệu cao hơn) làm icon mặt nạ tối trên nền tối → trả lại màu giấy */
-.plaza .anon .ai{display:grid;color:var(--paper)}
 
 /* Thẻ thành công nằm dưới thanh "Cây thông chung" để hai thẻ không chồng lên nhau ở màn ~1280px */
 .plaza .succ{top:140px}

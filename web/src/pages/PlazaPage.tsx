@@ -1,10 +1,11 @@
 // SCR-015 Quảng trường Giáng sinh (CHG-021) – ghép cảnh isometric (engine) với các thẻ React.
-// Nguồn thiết kế: docs/design/prototype/christmas-plaza.html + PLAZA_DESIGN_SPEC.md. Bài luôn ẩn danh: không có trường người viết ở bất kỳ đâu.
+// Nguồn thiết kế: docs/design/prototype/christmas-plaza.html + PLAZA_DESIGN_SPEC.md.
+// Bài mặc định ẩn danh; người chúc có thể tự nhập tên hiển thị cho từng bài (CHG-024) — tên đó không gắn với tài khoản, API không có trường tài khoản nào.
 import { useQueryClient, type InfiniteData } from "@tanstack/react-query";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import type { CreatePostResponse, PlazaStateDto, PostDto, PostsResponse } from "../../../shared/api-types";
-import { slotOfIndex as slotFor } from "../../../shared/plaza";
+import { signatureLabel, slotOfIndex as slotFor } from "../../../shared/plaza";
 import { MusicToggle, AccountMenu } from "../components/shell";
 import { ApiError, api } from "../lib/api";
 import { qk, useMe, usePlazaPosts, usePlazaState, useReducedMotion } from "../lib/queries";
@@ -366,7 +367,7 @@ export function PlazaPage() {
     if (alive.current) setSucc({ post: r.post, got: r.bonusGranted });
   };
 
-  const onSend = async (content: string): Promise<SendResult> => {
+  const onSend = async (content: string, signature: string | null): Promise<SendResult> => {
     const root = rootRef.current!;
     const ta = root.querySelector("#msg");
     const ar = root.getBoundingClientRect();
@@ -374,7 +375,7 @@ export function PlazaPage() {
     const rc = ta?.getBoundingClientRect();
     const rect = rc ? { x: (rc.left - ar.left + rc.width / 2) / k, y: (rc.top - ar.top + rc.height / 2) / k } : { x: ar.width / 2, y: ar.height / 2 };
     try {
-      const r = await api<CreatePostResponse>("/api/plaza/posts", { json: { content } });
+      const r = await api<CreatePostResponse>("/api/plaza/posts", { json: { content, signature } });
       try {
         localStorage.removeItem("cw-plaza-draft");
       } catch {
@@ -393,7 +394,10 @@ export function PlazaPage() {
       return { ok: true };
     } catch (e) {
       if (e instanceof ApiError) {
-        if (e.code === "VALIDATION") return { ok: false, field: "content", message: e.fields.content ?? e.message };
+        if (e.code === "VALIDATION") {
+          if (e.fields.signature) return { ok: false, field: "signature", message: e.fields.signature };
+          return { ok: false, field: "content", message: e.fields.content ?? e.message };
+        }
         if (e.code === "PLAZA_READONLY" || e.code === "PLAZA_CLOSED") {
           qc.invalidateQueries({ queryKey: qk.plazaState });
           return { ok: false, message: e.message };
@@ -422,10 +426,10 @@ export function PlazaPage() {
       icon: "mail",
       title: "Hòm thư Giáng sinh",
       desc: !bonusOn
-        ? "Gửi lời chúc, điều ước hay tâm sự — luôn ẩn danh."
+        ? "Gửi lời chúc, điều ước hay tâm sự — mặc định ẩn danh, hoặc ghi tên bạn muốn."
         : claimed
           ? "Bạn đã nhận +1 lượt hôm nay. Vẫn có thể gửi thêm lời chúc — không cộng thêm lượt."
-          : "Gửi lời chúc, điều ước hay tâm sự — luôn ẩn danh. Lời chúc đầu tiên hôm nay được +1 lượt mở quà.",
+          : "Gửi lời chúc, điều ước hay tâm sự — mặc định ẩn danh, hoặc ghi tên bạn muốn. Lời chúc đầu tiên hôm nay được +1 lượt mở quà.",
       secondary: { label: "Để sau", run: () => setDismissed("mail") },
       primary: { label: "Viết lời chúc", run: openShare },
     };
@@ -558,7 +562,9 @@ export function PlazaPage() {
       )}
       {selPost && mini && !tagPost && (
         <div className="mini" ref={miniRef}>
-          <span>Ẩn danh · {fmtWhen(selPost.createdAt)}</span>
+          <span>
+            {signatureLabel(selPost.signature)} · {fmtWhen(selPost.createdAt)}
+          </span>
           <p>{selPost.content}</p>
           <button className="btn sm red" onClick={() => openTag(sel)}>
             Đọc điều ước
