@@ -278,11 +278,17 @@ export function Banner({
 }) {
   const t = bannerTone[tone];
   return (
-    <div role={tone === "error" ? "alert" : "status"} className={cx("flex items-start gap-3 rounded-2xl border px-4 py-3 text-[15px]", t.cls, className)}>
+    <div
+      role={tone === "error" ? "alert" : "status"}
+      className={cx("grid grid-cols-[auto_1fr] items-start gap-x-3 gap-y-1 rounded-2xl border px-4 py-3 text-[15px]", action && "sm:grid-cols-[auto_1fr_auto]", t.cls, className)}
+    >
       <Icon name={t.icon} className="mt-0.5 size-5 shrink-0" />
-      <div className="min-w-0 flex-1 leading-6">{children}</div>
+      <div className="min-w-0 leading-6">{children}</div>
       {action && (
-        <button className="shrink-0 rounded-lg px-2 py-0.5 font-bold underline underline-offset-2" onClick={action.onClick}>
+        <button
+          className="col-start-2 -ml-2 justify-self-start rounded-lg px-2 py-0.5 font-bold underline underline-offset-2 sm:col-start-3 sm:ml-0 sm:justify-self-end"
+          onClick={action.onClick}
+        >
           {action.label}
         </button>
       )}

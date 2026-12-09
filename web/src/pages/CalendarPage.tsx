@@ -7,7 +7,7 @@ import { CalendarTile, Countdown } from "../components/calendar";
 import { GiftCard, GiftOverlay } from "../components/gift";
 import { Icon } from "../components/icons";
 import { NightScene } from "../components/scene";
-import { AppHeader, NoticePopup } from "../components/shell";
+import { AppHeader, MobileTabs, NoticePopup } from "../components/shell";
 import { Banner, Button, cx, Dialog, IconButton, Skeleton, Spinner, useModalBehavior } from "../components/ui";
 import { api, ApiError, errorMessage } from "../lib/api";
 import { qk, useCalendar, useMe, useReducedMotion, useTick } from "../lib/queries";
@@ -227,9 +227,9 @@ export function CalendarPage() {
       : null;
 
   return (
-    <div className="on-dark relative isolate min-h-dvh pb-24">
+    <div className="on-dark relative isolate min-h-dvh pb-28 min-[720px]:pb-24">
       <NightScene className="fixed" />
-      <AppHeader me={me} stockEmpty={data?.stockEmpty} onShowNotice={() => setNotice(true)} />
+      <AppHeader me={me} stockEmpty={data?.stockEmpty} onShowNotice={() => setNotice(true)} tabs="calendar" />
 
       <main className="mx-auto mt-4 flex w-full max-w-[1200px] flex-col gap-5 px-5 md:max-w-[700px] md:px-8 lg:mt-10 lg:max-w-[1200px] lg:flex-row lg:items-start lg:gap-12 xl:gap-16 xl:px-0">
         {/* Cột trái: lời chào, ngày, đếm ngược, CTA */}
@@ -267,6 +267,11 @@ export function CalendarPage() {
           {cal.isError && (
             <Banner tone="error" action={{ label: "Thử lại", onClick: () => cal.refetch() }}>
               Không tải được lịch.
+            </Banner>
+          )}
+          {data?.bonusAvailable && (
+            <Banner tone="info" action={{ label: "Đến Quảng trường", onClick: () => nav("/plaza") }}>
+              Viết một lời chúc ở Quảng trường để nhận +1 lượt mở quà hôm nay
             </Banner>
           )}
           {data?.phase === "not_configured" && <Banner tone="info">Lịch sắp bắt đầu – ban tổ chức đang chuẩn bị quà.</Banner>}
@@ -339,6 +344,7 @@ export function CalendarPage() {
       </Dialog>
 
       <NoticePopup open={notice} onClose={closeNotice} />
+      <MobileTabs current="calendar" />
     </div>
   );
 }

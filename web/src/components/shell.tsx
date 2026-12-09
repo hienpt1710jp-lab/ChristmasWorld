@@ -180,13 +180,72 @@ export function AccountMenu({
   );
 }
 
-/** AppHeader khu người tham gia: logo + nhạc + avatar */
-export function AppHeader({ me, stockEmpty, onShowNotice }: { me: MeDto; stockEmpty?: boolean; onShowNotice?: () => void }) {
+/** Tab điều hướng khu người tham gia (CHG-021): "Lịch Advent" · "Quảng trường" */
+const TABS: { to: string; label: string; icon: IconName }[] = [
+  { to: "/", label: "Lịch Advent", icon: "calendar" },
+  { to: "/plaza", label: "Quảng trường", icon: "tree" },
+];
+
+/** Desktop (≥ 720px): pill ở header, tab đang chọn nền vàng */
+export function HeaderTabs({ current }: { current: "calendar" | "plaza" }) {
+  return (
+    <nav aria-label="Điều hướng chính" className="hidden gap-1 rounded-full bg-white/10 p-1 min-[720px]:flex">
+      {TABS.map((t) => {
+        const on = (t.to === "/") === (current === "calendar");
+        return (
+          <Link
+            key={t.to}
+            to={t.to}
+            aria-current={on ? "page" : undefined}
+            className={cx(
+              "flex min-h-10 items-center gap-2 rounded-full px-4 text-[15px] font-semibold transition-colors",
+              on ? "bg-star-400 text-[#1B1405]" : "text-white/85 hover:bg-white/10",
+            )}
+          >
+            <Icon name={t.icon} className="size-[18px]" />
+            {t.label}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
+
+/** Mobile (< 720px): thanh tab dưới – "Điều ước" mở thẳng Bộ sưu tập ở Quảng trường */
+export function MobileTabs({ current }: { current: "calendar" | "plaza" }) {
+  const items: { to: string; label: string; icon: IconName; on: boolean }[] = [
+    { to: "/", label: "Lịch Advent", icon: "calendar", on: current === "calendar" },
+    { to: "/plaza", label: "Quảng trường", icon: "tree", on: current === "plaza" },
+    { to: "/plaza?collection=1", label: "Điều ước", icon: "star-line", on: false },
+  ];
+  return (
+    <nav
+      aria-label="Điều hướng chính"
+      className="on-dark fixed inset-x-0 bottom-0 z-30 flex border-t border-white/15 bg-[rgba(8,24,48,.96)] pb-[env(safe-area-inset-bottom)] backdrop-blur min-[720px]:hidden"
+    >
+      {items.map((t) => (
+        <Link
+          key={t.label}
+          to={t.to}
+          aria-current={t.on ? "page" : undefined}
+          className={cx("flex min-h-16 flex-1 flex-col items-center justify-center gap-1 text-xs font-semibold", t.on ? "text-star-400" : "text-white/75")}
+        >
+          <Icon name={t.icon} className="size-6" />
+          {t.label}
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
+/** AppHeader khu người tham gia: logo + (tab) + nhạc + avatar */
+export function AppHeader({ me, stockEmpty, onShowNotice, tabs }: { me: MeDto; stockEmpty?: boolean; onShowNotice?: () => void; tabs?: "calendar" | "plaza" }) {
   return (
     <header className="on-dark relative z-20 mx-auto flex w-full max-w-[1200px] items-center justify-between gap-3 px-5 pt-6 md:px-8 xl:px-0">
       <Link to="/" className="rounded-lg" aria-label="Christmas World – về Lịch">
         <Logo className="text-[34px] md:text-[40px]" />
       </Link>
+      {tabs && <HeaderTabs current={tabs} />}
       <div className="flex items-center gap-2 md:gap-3">
         <MusicToggle />
         <AccountMenu me={me} stockEmpty={stockEmpty} onShowNotice={onShowNotice} />

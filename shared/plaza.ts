@@ -33,6 +33,13 @@ export const postLength = (s: string): number => Array.from(s).length;
 /** Cây hiện tối đa 154 bài mới nhất; mọi bài đọc được trong Bộ sưu tập (BR-038) */
 export const TREE_CAPACITY = 154;
 
+/**
+ * Ô treo của bài ở vị trí `index` (0 = mới nhất) trong tổng `total` bài.
+ * Bài thứ k (0 = cũ nhất) luôn ở ô k mod 154 → vật trang trí không nhảy chỗ khi có bài mới (BR-038).
+ */
+export const slotOfIndex = (index: number, total: number, capacity: number = TREE_CAPACITY): number =>
+  (((total - 1 - index) % capacity) + capacity) % capacity;
+
 export type PostCheck = { ok: true; value: string } | { ok: false; message: string };
 
 /**

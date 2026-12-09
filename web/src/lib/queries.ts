@@ -1,12 +1,14 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import type { CalendarDto, MeResponse } from "../../../shared/api-types";
+import type { CalendarDto, MeResponse, PlazaStateDto, PostsResponse } from "../../../shared/api-types";
 import { api } from "./api";
 
 export const qk = {
   me: ["me"] as const,
   calendar: ["calendar"] as const,
   gifts: ["admin", "gifts"] as const,
+  plazaState: ["plaza", "state"] as const,
+  plazaPosts: ["plaza", "posts"] as const,
 };
 
 export function useMe() {
@@ -19,6 +21,26 @@ export function useCalendar(enabled = true) {
     queryFn: () => api<CalendarDto>("/api/calendar"),
     enabled,
     refetchOnWindowFocus: true,
+  });
+}
+
+/** Quảng trường (CHG-021): trạng thái hôm nay (chip thưởng, quyền gửi bài) */
+export function usePlazaState(enabled = true) {
+  return useQuery({
+    queryKey: qk.plazaState,
+    queryFn: () => api<PlazaStateDto>("/api/plaza/state"),
+    enabled,
+    refetchOnWindowFocus: true,
+  });
+}
+
+/** Bài chia sẻ, mới nhất trước. Trang đầu (200 bài) đủ cho cây (154 bài mới nhất); Bộ sưu tập nạp thêm khi cần. */
+export function usePlazaPosts() {
+  return useInfiniteQuery({
+    queryKey: qk.plazaPosts,
+    initialPageParam: undefined as string | undefined,
+    queryFn: ({ pageParam }) => api<PostsResponse>(`/api/plaza/posts?limit=200${pageParam ? `&cursor=${encodeURIComponent(pageParam)}` : ""}`),
+    getNextPageParam: (last) => last.nextCursor ?? undefined,
   });
 }
 

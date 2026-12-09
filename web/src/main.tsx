@@ -121,6 +121,8 @@ const router = createBrowserRouter([
         children: [
           { path: "/", element: <CalendarPage /> },
           { path: "/profile", element: <ProfilePage /> },
+          // Quảng trường Giáng sinh (CHG-021): tải riêng để Lịch không phải nạp cảnh 2.5D
+          { path: "/plaza", lazy: async () => ({ Component: (await import("./pages/PlazaPage")).PlazaPage }) },
           {
             path: "/admin",
             element: <RequireAdmin />,
