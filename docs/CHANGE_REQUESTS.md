@@ -33,6 +33,7 @@ Trạng thái: `Proposed` → `Approved` → `Implemented` · hoặc `Rejected` 
 
 | ID | Tiêu đề | Trạng thái | Ghi chú |
 |---|---|---|---|
+| CHG-026 | Ẩn danh tuyệt đối bài Quảng trường trong database và file backup (không lưu tài khoản người viết cùng bài; tách bảng lượt thưởng) | **Proposed** (09/12/2026) | Chờ user duyệt; chưa code. Thay thiết kế `posts.author_user_id` + `bonus_day` đang dựng trên nhánh `wish_plaza` (D-090, C-31 ở nhánh đó). Xem chi tiết bên dưới |
 | CHG-025 | Dải thông báo người trúng quà trên màn Lịch (ông già Noel + tuần lộc kéo) | **Approved** (09/12/2026) | Tài liệu đã cập nhật; code chưa triển khai – branch riêng `winner_ticker`, release trước CHG-021 / 022. Prototype `design/prototype/winner-ticker/` |
 | CHG-024 | Quảng trường: người chúc chọn giữ "Ẩn danh" hoặc nhập tên hiển thị tự do cho từng lời chúc | **Implemented** (PO xác nhận 09/12/2026) | Số dành riêng cho nhánh `wish_plaza` – nội dung ở `CHANGE_REQUESTS.md` của nhánh đó, chưa gộp vào `develop` |
 | CHG-023 | Đồng bộ tài liệu gốc (Decision Log, Requirements, Tech, README) và phần design còn lại với bản dựng develop | **Approved** (đã triển khai, chờ xác nhận) | Xem chi tiết bên dưới. Đổi số từ CHG-020 (trùng với CHG-020 vẽ lại canvas) – commit `abc72db` vẫn ghi nhãn cũ |
@@ -123,6 +124,10 @@ Trạng thái: `Proposed` → `Approved` → `Implemented` · hoặc `Rejected` 
   2. *Bảng dữ liệu:* dòng "Ảnh hưởng – kỹ thuật" (bảng `posts` có cột ẩn danh / trạng thái ẩn / loại) đã cũ so với Q-03, Q-04 và việc bỏ chip loại; căn cứ để code là mục 9 `R1_REQUIREMENTS.md` (đã sửa).
   3. *Cờ lượt thưởng:* CR này nói cột `is_bonus` trên `daily_opens`, CHG-022 nói cột `draw_no` + unique `(user_id, day, draw_no)`. Hai thiết kế khác nhau cho cùng một bảng – cần chốt một (đề xuất: chỉ dùng `draw_no`).
   4. *Mức ẩn danh (D-083):* để chặn trùng lượt thưởng vẫn phải lưu được ai đã nhận thưởng; `server/lib/backup.ts` hiện xuất mọi bảng (`users`, `daily_opens`, …) ra JSON mỗi 03:00. Cần chốt "ẩn danh" là chỉ ở giao diện / API hay cả trong DB và file backup (nếu cả backup: không lưu người viết trong `posts`, tách bảng lượt thưởng và loại khỏi backup).
+  - **PO chốt 09/12/2026 (sau rà soát):** điểm 3 → dùng **`draw_no` + cờ `is_bonus`** trên `daily_opens`, unique `(user_id, day, draw_no)` (Design chốt kỹ thuật, khớp CHG-022); điểm 4 → **ẩn danh cả trong database và file backup** (thực thi ở **CHG-026**, Proposed): bảng `posts` không có cột người viết; bảng riêng `share_bonus_claims (user_id, day)` unique `(user_id, day)`, không lưu `post_id` và không lưu giờ nhận; `posts.id` dùng UUID ngẫu nhiên (không đánh số tăng dần) để không đối chiếu được thứ tự.
+  - **Ghi chú kỹ thuật – đối chiếu `tech/TECH_PLAN.md` (09/12/2026):**
+    - Ẩn danh cả ở log: route gửi bài **không** ghi `audit_logs` có `actor_id`, và log request (pino) của route này không ghi user id / IP (IP + giờ gửi đủ để đoán người viết trong LAN). Chống spam (nếu cần) chỉ giữ trong bộ nhớ, không lưu.
+    - Tên gọi: `TECH_PLAN.md` mục 6 dùng "Phase 2" cho Quả cầu ký ức; Quảng trường (CHG-021) cần một mục riêng trong lộ trình kỹ thuật để không trùng tên. Kế hoạch R2 "Cây giáng sinh – bảng `wishes` có `author_id`" chồng lấn với Quảng trường – **PO 09/12: giữ lại trong `TECH_PLAN.md` với ghi chú "Xem xét thay đổi spec"**, chờ Q-08 (C-30).
 
 ## CHG-022 – Số lượt mở quà tối đa mỗi ngày cấu hình được trong `.env`
 - Trạng thái: **Approved** (09/12/2026) – tài liệu đã cập nhật, code chưa triển khai | Ngày đề xuất: 09/12/2026 | Người yêu cầu: user (PO) · phân tích: Claude (Design)
@@ -149,6 +154,13 @@ Trạng thái: `Proposed` → `Approved` → `Implemented` · hoặc `Rejected` 
 - Đã cập nhật (09/12): `R1_REQUIREMENTS.md` (BR-010, BR-041 → BR-043, FR-040, AC-029 → AC-031), `DECISION_LOG.md` (D-088), `SYSTEM_CHANGE_SPEC.md` (§3.10), `CHANGELOG.md`, `design/SCREEN_SPECIFICATION.md` (mục "Nhiều lượt mở quà / ngày – CHG-022").
 - Kế hoạch kiểm thử / hoàn tác: hồi quy với giới hạn 1 (phải giống hiện tại); giới hạn 2, 3; bấm đúp / 2 tab; qua 00:00 giờ VN (`FAKE_NOW`); hết kho giữa lượt; hoàn tác = đặt `DAILY_DRAW_LIMIT=1` (kết quả đã mở vẫn giữ).
 - **Rà soát khi gộp (CHG-023, 09/12/2026) – chờ PO chốt:** Q-22.2 ghi "mở bù ngày hôm trước (grace) 1 lượt như hiện tại", nhưng code **không có mở bù**: `calendar.ts` báo `MISSED` "ô … không mở bù được" (D-053); thứ duy nhất có là dung sai 10 giây quanh 00:00 (`MIDNIGHT_GRACE_MS`). Đề nghị sửa Q-22.2 thành "không mở bù; giữ dung sai 10 giây" (D-088 đã ghi chú). Số hiệu đã đổi khi gộp: FR-029 → FR-035 ⇒ FR-034 → FR-040 · BR-029 → BR-039 ⇒ BR-033 → BR-043 · AC-017 → AC-024 ⇒ AC-024 → AC-031 · UC-010 ⇒ UC-011 · D-060 → D-067 ⇒ D-081 → D-088 · C-24 → C-26 ⇒ C-28 → C-30.
+- **PO chốt 09/12/2026:** Q-22.2 → **không có mở bù** ngày hôm trước ("lỡ là mất", D-053); giữ dung sai 10 giây quanh 00:00 (`MIDNIGHT_GRACE_MS`).
+- **Ghi chú kỹ thuật – đối chiếu `tech/TECH_PLAN.md` mục 5.2 (09/12/2026):**
+  - Hiện "mở quà" idempotent theo `(user, day)`: bấm đúp trả lại đúng 1 kết quả. Với nhiều lượt, bấm đúp có thể **tiêu 2 lượt**. Client phải gửi `drawNo` muốn mở (= số lượt đã mở + 1): đã có `(user, day, drawNo)` → trả lại kết quả cũ; `drawNo` khác lượt kế tiếp → không mở thêm (bản dựng trên nhánh `wish_plaza` trả lỗi `DRAW_OUT_OF_ORDER`, PO chốt theo code 09/12/2026). Giữ khóa `users … FOR UPDATE` như cũ.
+  - **PO xác nhận 09/12/2026:** làm theo cách trên. Xem lại ngày có nhiều quà: phương án "Lật trang ‹ Quà i / n ›", quà mới nhất trước (D-096).
+  - **Đã thêm 09/12/2026:** 3 biến `DAILY_DRAW_LIMIT=1`, `SHARE_BONUS_DRAWS_PER_DAY=1`, `WINNER_TICKER_ENABLED=true` vào `.env`, `.env.example` và `tech/BUILD_GUIDE.md` mục 4 (chưa có hiệu lực tới khi code xong; config hiện bỏ qua biến lạ).
+  - Deep link thẻ quà `/?day=dd` cần thêm số lượt khi một ngày có nhiều quà (`/?day=dd&draw=n`).
+  - `.env` trên máy chạy thật của PO khác `.env` trong repo (C-27): khi triển khai phải thêm `DAILY_DRAW_LIMIT`, `SHARE_BONUS_DRAWS_PER_DAY`, `WINNER_TICKER_ENABLED` vào **cả hai**, và ghi vào `BUILD_GUIDE.md` mục 4.
 
 ## CHG-023 – Đồng bộ tài liệu gốc và phần design còn lại với bản dựng
 - Trạng thái: **Approved** (user yêu cầu trực tiếp 07/12/2026: "check lại thay đổi trong branch develop và update tài liệu, design") · Triển khai xong phần tài liệu, **chờ user xác nhận hoàn tất** trước khi chuyển `Implemented`.
@@ -206,6 +218,28 @@ Trạng thái: `Proposed` → `Approved` → `Implemented` · hoặc `Rejected` 
   - Khi làm `wish_plaza` sau khi `winner_ticker` đã gộp vào `develop`: cập nhật dải theo nhiều lượt (D-096, BR-044 câu "còn N lượt") và vị trí trên thanh tab.
 - Kế hoạch kiểm thử / hoàn tác: chọn A không trùng người xem, không lấy "Chúc may mắn", không lấy tài khoản đã tắt; đủ 5 tình huống; ẩn trước ngày bắt đầu và từ 25/12; tắt bằng `WINNER_TICKER_ENABLED=false`.
 
+## CHG-026 – Ẩn danh tuyệt đối bài Quảng trường trong database và file backup
+- Trạng thái: **Proposed** (chưa có xác nhận thực thi của user) | Ngày đề xuất: 09/12/2026 | Người yêu cầu: user (PO) · phân tích: Claude
+- Loại: BR / DB / TECH
+- Lý do / yêu cầu (ý PO): "PO muốn ẩn danh tuyệt đối" cho bài chia sẻ ở Quảng trường: không ai – kể cả người đọc trực tiếp database hoặc file backup – truy được ai viết bài nào. Khớp chốt của PO ở CHG-021 (09/12/2026): "ẩn danh cả trong database và file backup".
+- Before (bản dựng trên nhánh `wish_plaza` – D-090, rủi ro C-31 ở nhánh đó): `posts.author_user_id` + `bonus_day` được ghi ở bài nhận lượt thưởng (bài hợp lệ đầu tiên của mỗi người mỗi ngày) để chặn trùng bằng unique một phần, `ON DELETE SET NULL`; các bài khác để NULL. API, trang quản trị, log và file sao lưu JSON không chứa người viết (backup chọn từng cột), nhưng người đọc DB trực tiếp (kể cả `data/pglite` nếu commit vào git) truy được tác giả của các bài nhận thưởng.
+- After (đề xuất):
+  1. `posts` **không có cột người viết** và không có `bonus_day`; `posts.id` là UUID ngẫu nhiên (không đánh số tăng dần).
+  2. Bảng riêng `share_bonus_claims` ghi ai đã nhận lượt thưởng ngày nào, unique theo người + ngày; **không** có `post_id`, **không** lưu giờ nhận; hai bảng không có khóa chung. Gửi bài hợp lệ đầu tiên trong ngày: một transaction chèn `share_bonus_claims` (`ON CONFLICT DO NOTHING`) – chèn được thì cộng lượt thưởng (`daily_opens.is_bonus`) – và chèn `posts`.
+  3. Route gửi bài không ghi `audit_logs` có `actor_id`; log request không ghi user id / IP; chống spam (nếu cần) chỉ giữ trong bộ nhớ.
+  4. Migration: tạo `share_bonus_claims`, chuyển dữ liệu từ `posts.author_user_id` + `bonus_day` (nếu đã có), rồi bỏ hai cột và unique một phần. Backup trước khi chạy.
+- Câu hỏi PO (mặc định đề xuất trong ngoặc):
+  - Q-26.1 `share_bonus_claims` lưu `(user_id, day)` rõ như chốt ngày 09/12, hay lưu **dấu băm có khóa** `HMAC(khóa trong .env, user_id + day)`? Ngày nào chỉ có một người gửi bài thì với dạng rõ vẫn suy ra được người viết (trong nhóm khoảng 20 người, nhiều ngày sẽ như vậy); dạng băm thì người đọc DB / backup không có `.env` không truy được. (đề xuất: băm – đúng tinh thần "tuyệt đối")
+  - Q-26.2 `share_bonus_claims` có vào file backup không? (nếu băm: có, để khôi phục không cho nhận lại lượt; nếu dạng rõ: không đưa vào cùng file với `posts`, chấp nhận khôi phục có thể cho nhận lại lượt của ngày đó)
+  - Q-26.3 Giờ gửi `posts.created_at` vẫn hiện trên bài – chấp nhận (không liên quan người viết khi đã băm)? (có)
+- Ảnh hưởng – tài liệu: `R1_REQUIREMENTS.md` (BR-034, mục 9), `DECISION_LOG.md` (D-083; ở nhánh `wish_plaza`: D-090, C-31), `SYSTEM_CHANGE_SPEC.md` (§3.9), `design/PLAZA_DESIGN_SPEC.md`, `tech/TECH_PLAN.md`. Phần mô tả mục tiêu đã sửa theo chốt PO 09/12; chưa có code.
+- Ảnh hưởng – kỹ thuật (làm trên nhánh `wish_plaza`): `server/db/schema.ts` + migration mới trong `drizzle/`, `server/modules/plaza.ts` (gửi bài, chặn trùng lượt thưởng), `server/lib/backup.ts`, `tests/`.
+- Ảnh hưởng – CHG-024 (người chúc chọn hiện tên, nhánh `wish_plaza`): **không trái** – tên hiển thị là chữ tự gõ, công khai, không gắn tài khoản; chỉ cần đảm bảo `signature` không nằm cùng dòng với tài khoản (đúng khi bỏ `author_user_id`).
+- Impact Analysis & rủi ro: mất khả năng truy người viết kể cả khi cần xử lý nội dung xấu (đã chấp nhận ở C-28 / D-084); khó gỡ lỗi hơn (không biết ai viết bài); migration đổi cấu trúc bảng có dữ liệu thật; lỗi ở chặn trùng lượt thưởng có thể cho nhận hai lần.
+- Phương án thay thế: giữ D-090 như đã dựng và chấp nhận rủi ro C-31 (người đọc DB truy được tác giả của các bài nhận thưởng).
+- Xác nhận của user: (chưa có) – hướng "ẩn danh tuyệt đối" do PO nêu; **chưa duyệt thực thi**.
+- Kế hoạch kiểm thử / hoàn tác: gửi 2 bài cùng ngày → chỉ 1 lượt thưởng; 2 tab gửi đồng thời; kiểm tra `posts` và file backup không có cột / giá trị nào truy ra người viết; không có `audit_logs` của route gửi bài; hoàn tác = `git revert` + migration ngược (dữ liệu người viết đã bỏ thì không khôi phục được).
+
 **CHG-014** đã gỡ (đổi nhạc nền không ghi log) – số này **không dùng lại**.
 
-Số CHG kế tiếp: **CHG-026**.
+Số CHG kế tiếp: **CHG-027**.

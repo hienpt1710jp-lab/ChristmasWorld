@@ -14,7 +14,7 @@ Cập nhật lần cuối: 07/12/2026 (CHG-023)
 - **Cảnh báo lệch (C-27):** tài liệu / `CLAUDE.md` nói API **3101**, web **5180**, PostgreSQL local; nhưng `.env`, `vite.config.ts`, `.claude/launch.json` trong repo vẫn là 3100 / 5173 / PGlite. **PO chọn giữ nguyên (09/12/2026, D-080)**: không sửa cấu hình trong repo, repo chỉ là bản mã nguồn; **không đổi cổng** (`CLAUDE.md`).
 
 ## Quy ước
-- **Mọi thay đổi BR / UI / Tech / DB / API đi qua `CHANGE_REQUESTS.md` (CHG-XXX), chờ user xác nhận rồi mới sửa tài liệu gốc / code** (D-057, `CLAUDE.md`). Số CHG kế tiếp: CHG-026. Không tự đánh dấu `Approved` / `Implemented`.
+- **Mọi thay đổi BR / UI / Tech / DB / API đi qua `CHANGE_REQUESTS.md` (CHG-XXX), chờ user xác nhận rồi mới sửa tài liệu gốc / code** (D-057, `CLAUDE.md`). Số CHG kế tiếp: CHG-027. Không tự đánh dấu `Approved` / `Implemented`.
 - Cổng cố định: API **3101** (`PORT` trong `.env`), web **5180** (`npx vite --port 5180 --host`); cổng bị chiếm thì tắt tiến trình chiếm, không đổi cổng (D-059). Khi restart kiểm tra `http://localhost:3101/api/auth/me` và `http://localhost:5180/`.
 - Stack: Node ≥ 24 + TypeScript · Fastify 5 · Drizzle ORM · PostgreSQL (DATABASE_URL) hoặc PGlite (mặc định trong repo, `data/pglite`) · React 19 + Vite 8 + React Router 7 + TanStack Query 5 + Tailwind 4.
 - Một package ở thư mục gốc: `server/` · `shared/` · `web/` (Vite root) · `drizzle/` (3 migration) · `seed/` · `tests/` · `scripts/`.

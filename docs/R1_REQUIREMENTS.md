@@ -210,7 +210,7 @@ Gửi thư / chat ẩn danh · Bầu trời sao · Cây giáng sinh (góp quà v
 | ID | Rule | Nguồn |
 |---|---|---|
 | BR-033 | Bài chia sẻ chỉ là văn bản, 5–300 ký tự (không tính khoảng trắng đầu / cuối); không sửa, không xóa sau khi gửi | D-085 |
-| BR-034 | Bài luôn ẩn danh: không ai thấy người viết, kể cả Super Admin; tài khoản người viết chỉ dùng để xác thực lượt thưởng, không hiển thị và không trả ra API / trang quản trị | D-083 |
+| BR-034 | **Tài khoản người viết không bao giờ lộ và không được lưu cùng bài:** không ai thấy người viết, kể cả Super Admin; hệ thống **không lưu tài khoản người viết** của bài, kể cả trong database và file backup – việc ai đã nhận lượt thưởng ghi ở bảng riêng, không gắn với bài và không lưu giờ (PO chốt 09/12/2026 – "ẩn danh tuyệt đối"; thực thi bằng CHG-026, Proposed, chưa code). Bài mặc định ẩn danh; nếu người viết được tự nhập tên hiển thị (CHG-024, nhánh `wish_plaza`) thì đó là chữ tự gõ, không xác thực, không gắn với tài khoản | D-083 · CHG-026 |
 | BR-035 | Không kiểm duyệt bài: không duyệt trước, không ẩn, không báo cáo | D-084 |
 | BR-036 | Bài hợp lệ đầu tiên trong ngày (giờ VN) → +1 lượt mở quà; tối đa 1 lượt thưởng / ngày; bài sau vẫn lên cây nhưng không cộng lượt; lượt thưởng hết hạn 23:59:59 cùng ngày, không cộng dồn | D-082 |
 | BR-037 | Lượt thưởng mở ở Lịch, dùng chung kho và quy tắc BR-013 → BR-017 (BR-015: vẫn tối đa 1 thẻ "làm theo ý mình" / người) | D-082 |
@@ -223,7 +223,7 @@ Gửi thư / chat ẩn danh · Bầu trời sao · Cây giáng sinh (góp quà v
 | ID | Rule | Nguồn |
 |---|---|---|
 | BR-041 | Số lượt cơ bản / tài khoản / ngày = `DAILY_DRAW_LIMIT` trong `.env` (số nguyên 1–10, mặc định 1); lượt thưởng chia sẻ = `SHARE_BONUS_DRAWS_PER_DAY` (0–1, mặc định 1; 0 = tắt) cộng thêm. Tổng lượt hôm nay = lượt cơ bản + lượt thưởng đã nhận. Lượt cơ bản dùng trước, lượt thưởng sau | D-088 |
-| BR-042 | Lượt không dùng hết trong ngày không cộng dồn sang ngày sau; mở bù ngày hôm trước (nếu có) chỉ được 1 lượt | D-088 |
+| BR-042 | Lượt không dùng hết trong ngày không cộng dồn sang ngày sau; **không có mở bù** ngày hôm trước (giữ D-053; dung sai 10 giây quanh 00:00) | D-088 |
 | BR-043 | Đổi giá trị cấu hình cần khởi động lại server; chỉ áp dụng từ lúc đổi, không bù cho các ngày trước; kết quả đã mở luôn được giữ | D-088 |
 
 ### 5.5 Dải thông báo trúng quà (CHG-025)
@@ -366,8 +366,8 @@ Gửi thư / chat ẩn danh · Bầu trời sao · Cây giáng sinh (góp quà v
 | Quà online | Loại (12 loại), tiêu đề, nội dung / link / ảnh / file nhạc, đáp án (câu đố), cách trao (với voucher / thẻ), số lượng (giới hạn / không), số đã phát, trọng số, trạng thái, người tạo |
 | Mã quà | Mã, thuộc quà nào, trạng thái, người được cấp, thời điểm cấp |
 | Kết quả mở quà | Tài khoản, ngày, quà trúng (bản lưu nội dung lúc trúng – BR-019), mã được cấp (nếu có), câu trả lời (nếu có), thời điểm mở, thời điểm trả lời, thời điểm và người đánh dấu "Đã trao" (FR-029). **Mỗi (tài khoản, ngày) có 1 kết quả; nhiều kết quả / ngày chỉ khi `DAILY_DRAW_LIMIT` > 1 hoặc có lượt thưởng (BR-010, BR-041 → BR-043; CHG-021 / CHG-022)** |
-| Bài chia sẻ (Phase 2) | Nội dung (5–300 ký tự), hình + màu vật trang trí, thời điểm gửi; tài khoản người viết chỉ dùng xác thực lượt thưởng – không hiển thị, không trả ra API / quản trị (BR-034) |
-| Lượt thưởng (Phase 2) | Tài khoản, ngày, đã nhận / đã dùng; kết quả mở quà gắn cờ "lượt thưởng" |
+| Bài chia sẻ (Phase 2) | Mã ngẫu nhiên (UUID), nội dung (5–300 ký tự), hình + màu vật trang trí, thời điểm gửi. **Không lưu người viết** (BR-034) |
+| Lượt thưởng (Phase 2) | Tài khoản + ngày đã nhận lượt thưởng (không gắn bài, không lưu giờ); kết quả mở quà có số thứ tự lượt trong ngày và cờ "lượt thưởng" |
 | Cấu hình | Ngày bắt đầu lịch (trong DB) · `SIGNUP_OPEN` đóng / mở tạo tài khoản (biến môi trường `.env`, cần khởi động lại API) |
 | Nhật ký quản trị (DATA-01 · S) | Ai thêm / sửa / ẩn quà, ai đặt lại mật khẩu, ai cấp quyền, lúc nào (D-054) |
 

@@ -74,8 +74,13 @@ Mở `.env` (lấy từ Git thì sửa file có sẵn) và sửa:
 | `SUPER_ADMIN_PASSWORD` | mật khẩu mạnh của bạn | Bỏ trống → hệ thống tự sinh và **in ra màn hình 1 lần** |
 | `SESSION_DAYS` | `120` | Số ngày ghi nhớ đăng nhập |
 | `BACKUP_KEEP` | `30` | Số bản sao lưu JSON giữ lại |
+| `DAILY_DRAW_LIMIT` | `1` (1–10) | Số lượt mở quà cơ bản mỗi người mỗi ngày (CHG-022). Đổi xong **khởi động lại** server |
+| `SHARE_BONUS_DRAWS_PER_DAY` | `1` (0 hoặc 1) | Lượt thưởng khi gửi bài ở Quảng trường; `0` = tắt (CHG-021 / CHG-022) |
+| `WINNER_TICKER_ENABLED` | `true` / `false` | Dải thông báo trúng quà ở chân màn Lịch (CHG-025) |
 
 > Giá trị trong `.env` **được ưu tiên** hơn biến môi trường cùng tên của hệ điều hành.
+
+> Ba biến `DAILY_DRAW_LIMIT`, `SHARE_BONUS_DRAWS_PER_DAY`, `WINNER_TICKER_ENABLED` (thêm 09/12/2026) đã có trong `.env` và `.env.example` của repo; **máy chủ sự kiện / máy của PO phải thêm cả ba vào `.env` của máy đó**. Chỉ có hiệu lực khi bản code CHG-021 / 022 / 025 được triển khai.
 
 ## 5. Cơ sở dữ liệu
 

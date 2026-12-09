@@ -202,7 +202,7 @@ Nguồn chuẩn: prototype `prototype/christmas-plaza.html` (16 trạng thái, d
 | SCR-004 ô "Hôm nay" | Dưới nhãn "Hôm nay": huy hiệu vàng **"Còn N lượt"** khi còn lượt. Mở hết: trạng thái "đã mở" + huy hiệu nhỏ **"×N"** (số quà của ngày) góc trên phải. Ô các ngày trước có nhiều quà cũng hiện "×N" |
 | SCR-004 CTA | Chưa mở lượt nào: "Mở quà hôm nay" · đã mở, còn lượt cơ bản: **"Mở tiếp · còn N lượt"** · chỉ còn lượt thưởng: "Mở thêm 1 quà · lượt thưởng" · hết lượt: "Xem lại quà hôm nay" |
 | SCR-005 Thẻ quà | Nhãn nhỏ trên thẻ: "Lượt i / N" (lượt thưởng: "Lượt thưởng"). Chân thẻ: nút chính **"Mở tiếp · còn N lượt"** khi còn lượt (đi thẳng OVL-001), nút phụ "Về Lịch" |
-| SCR-006 Xem lại quà | Ngày có nhiều quà: thanh chuyển "‹ Quà i / n ›" (vuốt ngang trên mobile), mỗi quà một thẻ như SCR-005 |
+| SCR-006 Xem lại quà | Bấm ô ngày có nhiều quà → thẻ quà như SCR-005, mở **quà mới nhất trước**; thanh "‹ Quà i / n ›" + chấm trang dưới thẻ (mobile vuốt ngang, desktop nút ‹ › và phím ← →); mỗi thẻ có nhãn "Lượt i" / "Lượt thưởng". Ô lịch: icon loại của quà mới nhất + huy hiệu "×N" (PO chọn 09/12 – D-096) |
 | Hết lượt | Gọi mở khi đã hết: toast "Hôm nay bạn đã mở hết lượt. Hẹn gặp lại ngày mai!" (mã `DAILY_LIMIT_REACHED`), làm mới trạng thái ô |
 | SCR-011 Ai trúng quà gì | Thêm cột "Lượt" (1, 2, …, "Thưởng"); mỗi lượt một dòng |
 | Requirement | FR-039, FR-040, BR-010, BR-036, BR-041 → BR-043, AC-029 → AC-031 |

@@ -109,7 +109,7 @@ Tài liệu này mô tả **hệ thống sau thay đổi** (To-Be hiện hành) 
 ### 3.9 Quảng trường Giáng sinh & lượt thưởng chia sẻ (CHG-021 – đã duyệt 09/12, chưa code)
 - **Nghiệp vụ:** BR-033 → BR-040, FR-034 → FR-039 (`R1_REQUIREMENTS.md`); quyết định D-081 → D-087. BR-010 bổ sung: + tối đa 1 lượt thưởng / ngày.
 - **Màn hình:** SCR-015 Quảng trường · SCR-016 Chia sẻ · DLG-010 Đọc điều ước · SCR-017 Bộ sưu tập · bổ sung SCR-004 (banner + lượt thưởng). Chi tiết: `design/PLAZA_DESIGN_SPEC.md`, prototype `design/prototype/christmas-plaza.html`.
-- **Dữ liệu (đề xuất cho dev):** bảng `posts` (nội dung, hình / màu vật trang trí, thời điểm, tài khoản người viết – không bao giờ trả ra API / quản trị); kết quả mở quà thêm cờ lượt thưởng, ràng buộc tối đa 1 lượt thưởng / (tài khoản, ngày).
+- **Dữ liệu (PO chốt 09/12 – ẩn danh tuyệt đối; thực thi bằng CHG-026, Proposed, chưa code):** bảng `posts` (UUID, nội dung, hình / màu vật trang trí, thời điểm) – **không có cột người viết**; bảng `share_bonus_claims` (người + ngày, unique; dạng rõ hay băm có khóa: Q-26.1), không gắn bài, không lưu giờ; kết quả mở quà dùng `draw_no` + `is_bonus` (xem §3.10). Ẩn danh áp dụng cả database và file backup.
 - **API (đề xuất):** `GET /plaza/posts` (không có người viết), `POST /plaza/posts` → `{post, bonusGranted, bonusClaimedToday}`, `GET /me/bonus-today`; Lịch trả thêm trạng thái lượt thưởng.
 - **Rủi ro chấp nhận:** C-28 (ẩn danh tuyệt đối + không kiểm duyệt), C-29 (kho quà tiêu hao nhanh hơn).
 

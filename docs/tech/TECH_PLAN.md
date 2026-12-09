@@ -118,7 +118,7 @@ christmas-world/
 
 | Release | Bảng mới | Ghi chú |
 |---|---|---|
-| R2 – Cây giáng sinh | `physical_gifts` (người góp, mô tả, tag[], trạng thái nộp, mã dán quà) · `wishes` (user, nội dung, tag[]) | Điều ước chỉ chủ sở hữu + Super Admin xem (D-022); nội dung công khai ẩn danh tách khỏi `author_id` (C-20) |
+| R2 – Cây giáng sinh | `physical_gifts` (người góp, mô tả, tag[], trạng thái nộp, mã dán quà) · `wishes` (user, nội dung, tag[]) | Điều ước chỉ chủ sở hữu + Super Admin xem (D-022); nội dung công khai ẩn danh tách khỏi `author_id` (C-20) · **Xem xét thay đổi spec (PO 09/12/2026):** giữ lại, chờ quyết định quan hệ với Quảng trường (CHG-021) – Quảng trường đã chọn ẩn danh không lưu người viết; Q-08 / C-30 |
 | R2 – Gửi thư | `letters` (sender_id, recipient_id, nội dung, ẩn danh?, đã đọc) · `letter_threads` nếu là chat 2 chiều | `sender_id` không bao giờ trả về API cho người nhận / Admin (D-024). Cân nhắc mã hóa cột `sender_id` bằng khóa chỉ Super Admin có (C-21) |
 | R3 – Ghép quà | `matching_runs` (thời điểm, seed, tham số, trạng thái) · `matches` (run_id, physical_gift_id, recipient_id, score) | Lưu seed + tham số để chạy lại / giải thích kết quả |
 | Phase 2 | `memory_quizzes`, `memory_media` | Video lưu `data/media`, phát bằng HTTP Range |
@@ -202,7 +202,7 @@ Ràng buộc `UNIQUE (user_id, day)` là lưới an toàn cuối cùng.
 ### R2 – Cây giáng sinh + Gửi thư (Đề xuất – chờ BA Vòng 5)
 
 - **Điều hướng:** header → bottom tab bar 3 mục trên mobile (SITEMAP 5.1).
-- **Cây giáng sinh:** góp quà vật lý (mô tả, tag, ảnh tùy chọn) + điều ước; trang cây hiển thị hộp quà/điều ước **ẩn danh**; API tách nội dung công khai và `author_id` (C-20, C-23 – nhắc người dùng không viết quá cụ thể).
+- **Cây giáng sinh:** góp quà vật lý (mô tả, tag, ảnh tùy chọn) + điều ước; trang cây hiển thị hộp quà/điều ước **ẩn danh**; API tách nội dung công khai và `author_id` (C-20, C-23 – nhắc người dùng không viết quá cụ thể). — **Xem xét thay đổi spec (PO 09/12/2026):** giữ lại, chờ quyết định quan hệ với Quảng trường (CHG-021) – Quảng trường đã chọn ẩn danh không lưu người viết; Q-08 / C-30
 - **Gửi thư / chat ẩn danh:** realtime bằng **Server-Sent Events** (đủ cho < 20 người, không cần thư viện) hoặc `@fastify/websocket` nếu cần chat 2 chiều; lưu `sender_id` nhưng không bao giờ trả cho người nhận / Admin (D-024). Câu hỏi C-21 (chặn / báo cáo tin khó chịu) cần chốt trước khi code.
 - **Khóa dữ liệu trước ghép:** trạng thái `locked_at` cho quà vật lý / điều ước theo hạn chót (C-19).
 

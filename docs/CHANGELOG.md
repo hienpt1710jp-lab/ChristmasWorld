@@ -118,6 +118,7 @@ Loại: **BR** Business Requirement/Rule · **UI** UI/UX · **TECH** Technical �
 ## CHG-022 – Số lượt mở quà mỗi ngày cấu hình trong `.env` (BR/TECH/DB/API/UI) · 09/12
 - **Before:** cứng 1 lượt / tài khoản / ngày (unique `daily_opens (user_id, day)`).
 - **After (tài liệu, đã duyệt 09/12):** `DAILY_DRAW_LIMIT` (mặc định 1) + `SHARE_BONUS_DRAWS_PER_DAY` (mặc định 1) cộng thêm; không cộng dồn; mở bù 1 lượt; đổi cần khởi động lại. Spec giao diện "Còn N lượt" / "Mở tiếp" trong `design/SCREEN_SPECIFICATION.md`.
+- **09/12 (cấu hình, PO yêu cầu):** thêm `DAILY_DRAW_LIMIT=1`, `SHARE_BONUS_DRAWS_PER_DAY=1`, `WINNER_TICKER_ENABLED=true` vào `.env`, `.env.example`, `tech/BUILD_GUIDE.md` – chưa có hiệu lực tới khi code. Chốt D-096 (xem nhiều quà: lật trang); `drawNo` khi mở quà theo bản dựng trên `wish_plaza` (`DRAW_OUT_OF_ORDER`).
 - **Chưa làm:** code – triển khai cùng CHG-021 trên branch `wish_plaza`.
 
 ## CHG-023 – Đồng bộ tài liệu gốc và phần design còn lại với bản dựng (tài liệu) · 07/12
@@ -134,6 +135,7 @@ Loại: **BR** Business Requirement/Rule · **UI** UI/UX · **TECH** Technical �
 ## CHG-025 – Dải thông báo trúng quà trên Lịch (BR/UI/API) · 09/12
 - **Before:** chỉ Super Admin biết ai trúng gì (D-022, BR-020).
 - **After (tài liệu + prototype, đã duyệt 09/12):** dải ở chân màn Lịch, xe tuần lộc kéo dải băng chạy ngang; công khai tên + tên quà của một người trúng ngẫu nhiên (hôm nay, nếu chưa có thì ngày gần nhất trước đó); người xem đã trúng thì chúc mừng quà của mình. Prototype `design/prototype/winner-ticker/`.
+- **Kèm (CHG-021 / CHG-022, PO chốt 09/12):** ẩn danh tuyệt đối bài viết cả trong DB và backup – đã sửa BR-034, D-083 và mô tả dữ liệu, **code chờ CHG-026 (Proposed)**; lượt mở quà dùng `draw_no` + `is_bonus`; không có mở bù ngày hôm trước.
 - **Chưa làm:** code.
 
 ---
