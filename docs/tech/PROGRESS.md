@@ -8,7 +8,7 @@ Cập nhật lần cuối: 09/12/2026 (CHG-024 – tên người chúc – trên
 
 ## Trạng thái: R1 đã code xong toàn bộ màn Must + Should (01/12) và đã chỉnh theo CHG-001 → CHG-019 (01 – 03/12) – chờ diễn tập / triển khai trên máy chủ sự kiện
 
-- Nhánh làm việc: **`wish_plaza`** (tách từ `develop` tại `abc72db`) – **đã có code CHG-021 (Quảng trường + lượt thưởng chia sẻ), CHG-022 (nhiều lượt mở quà / ngày) và CHG-024 (người chúc chọn "Ẩn danh" hoặc nhập tên)**, chờ user xác nhận (CR vẫn `Approved`, chưa `Implemented`); **chưa gộp `develop`, chưa push**. `develop` = `abc72db` + tài liệu gộp CHG-020 → CHG-023, `main` dừng ở `f943728`.
+- Nhánh làm việc: **`wish_plaza`** (tách từ `develop` tại `abc72db`) – **đã có code CHG-021 (Quảng trường + lượt thưởng chia sẻ), CHG-022 (nhiều lượt mở quà / ngày) và CHG-024 (người chúc chọn "Ẩn danh" hoặc nhập tên)**; **user đã xác nhận 09/12/2026 → ba CR này `Implemented`**; đã push `origin/wish_plaza` (`85f2664`), **chưa gộp `develop`**. `develop` = `abc72db` + tài liệu gộp CHG-020 → CHG-023, `main` dừng ở `f943728`.
 - Kiểm tra 09/12/2026 trên `wish_plaza` (sau CHG-024): `npm run typecheck` sạch, `npm test` **85/85** qua (7 file: `auth`, `calendar`, `admin`, `db`, `multi-draw`, `plaza`, `plaza-scene`), `npm run build` qua (Quảng trường là chunk lazy riêng). Trên `develop` (07/12): 38/38.
 - **Chạy `wish_plaza`:** `.env` của repo **không đổi**; cấu hình mới đọc lúc khởi động – `DAILY_DRAW_LIMIT` (1–10, mặc định 1) và `SHARE_BONUS_DRAWS_PER_DAY` (0–1, mặc định 1; 0 = tắt thưởng) – xem `.env.example`. Server tự chạy migration `0003` và `0004` khi khởi động (DB PGlite đang commit trong `data/` chưa được migrate; backup trước khi chạy trên dữ liệu thật). Xem trang Quảng trường: `/plaza` (mobile: thanh tab dưới). Thử cửa sổ ngày bằng `FAKE_NOW` (01 → 24/12 gửi được, từ 25/12 chỉ xem, trước 01/12 chưa mở).
 - Mốc go-live 06/12 đã qua; chưa có thông tin máy chủ sự kiện (Decision Log C-26). Tạo tài khoản mới đang **đóng** trên máy của PO (`SIGNUP_OPEN=false`, D-077).
@@ -49,7 +49,8 @@ Cập nhật lần cuối: 09/12/2026 (CHG-024 – tên người chúc – trên
 
 ## Việc tiếp theo (đề xuất)
 1. [x] **Code CHG-021 + CHG-022** trên nhánh `wish_plaza` – xong 09/12 (xem "Đã xong"). 4 điểm rà soát đã được dev xử lý và ghi D-089 → D-092 / C-31 (cờ `is_bonus` + `draw_no`, mức ẩn danh vs backup, Q-22.2 chỉ dung sai 10 giây, bảng `posts`).
-   - [ ] **Chờ user**: xác nhận CHG-021 / CHG-022 / CHG-024 → `Implemented`; xác nhận D-089 → D-092, C-31 và D-093 (tên tự nhập, rủi ro mạo danh C-28); Q-08 (quan hệ với R2 cũ); duyệt **gộp `wish_plaza` vào `develop`** và **push** (chưa làm – theo yêu cầu).
+   - [x] **User đã xác nhận (09/12/2026):** CHG-021 / CHG-022 / CHG-024 → `Implemented`; D-089 → D-093 → Confirmed; `wish_plaza` đã push lên origin.
+   - [ ] **Còn chờ user**: chấp nhận rủi ro C-31 (mức ẩn danh trong DB) và C-28 (tên tự nhập có thể mạo danh); Q-08 (quan hệ với R2 cũ); duyệt **gộp `wish_plaza` vào `develop`** (chưa làm).
    - [ ] **Đo hiệu năng cảnh Quảng trường trên 1–2 điện thoại thật** (T-13); kiểm `prefers-reduced-motion` bằng trình duyệt thật; thử `DAILY_DRAW_LIMIT=2` / `3` trên máy chạy thật (cần restart sau khi đổi `.env`).
    - [ ] Trước khi chạy trên dữ liệu thật: backup `data/` / `pg_dump` (migration `0003` đổi unique index của `daily_opens`; `0004` chỉ thêm cột nullable) và bổ sung quà nếu tăng số lượt (C-29).
 2. [x] C-27 (repo lệch môi trường thật): PO chọn **giữ nguyên** 09/12/2026 (D-080) – không cần CR.

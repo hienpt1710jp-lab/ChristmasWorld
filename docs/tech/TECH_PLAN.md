@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Phiên bản | 1.3 – 09/12/2026 (CHG-021 / CHG-022: nhiều lượt mở quà + Quảng trường, **trên branch `wish_plaza`**, chờ user xác nhận; v1.2: 07/12/2026 CHG-023; v1.1: cập nhật theo bản dựng R1; v1.0: 30/11/2026) · đã đồng bộ với CHG-001 → CHG-019 và CHG-021 / CHG-022 (`../CHANGELOG.md`). Các mục ghi "(CHG-021)" / "(CHG-022)" chỉ có trên `wish_plaza`, chưa vào `develop` |
+| Phiên bản | 1.3 – 09/12/2026 (CHG-021 / CHG-022: nhiều lượt mở quà + Quảng trường, **trên branch `wish_plaza`**, user xác nhận 09/12/2026; v1.2: 07/12/2026 CHG-023; v1.1: cập nhật theo bản dựng R1; v1.0: 30/11/2026) · đã đồng bộ với CHG-001 → CHG-019 và CHG-021 / CHG-022 (`../CHANGELOG.md`). Các mục ghi "(CHG-021)" / "(CHG-022)" chỉ có trên `wish_plaza`, chưa vào `develop` |
 | Phạm vi | R1 (Tài khoản + Lịch + Admin quà online) → R2 (Cây giáng sinh + Gửi thư) → R3 (Ghép quà 11:11 ngày 25/12) → Phase 2 (Quả cầu ký ức) → Phase 3 (Time Capsule) |
 | Đầu vào | `R1_REQUIREMENTS.md` v1.2 · `DECISION_LOG.md` (D-001 → D-093) · bộ `design/` (A3 Đêm Advent, DQ-01 → DQ-08; Quảng trường: `design/PLAZA_DESIGN_SPEC.md` + prototype `design/prototype/christmas-plaza.html`) |
 | Hướng dẫn build | [`BUILD_GUIDE.md`](BUILD_GUIDE.md) |
@@ -301,4 +301,4 @@ Hiện có **38 test** ở 4 file (`auth`, `calendar`, `admin`, `db`) trên nhá
 7. Lượt mở quà 08/12 của "Hien" chỉ còn trong DB PGlite của repo (DB PostgreSQL của PO đã xóa tài khoản này – CHG-012): xóa hay giữ nếu còn dùng DB repo (C-24).
 8. Có chuyển sang PostgreSQL server không (cần viết lệnh chuyển dữ liệu – C-25).
 9. Xác nhận D-070 / D-071 / D-072 (khác nhẹ so với đề xuất thiết kế) và xác nhận hồi tố CHG-001 → CHG-023 (D-076 → D-079).
-10. Xác nhận CHG-021 / CHG-022 / CHG-024 đã triển khai trên `wish_plaza` (→ `Implemented`), D-089 → D-092 và rủi ro C-31 (mức ẩn danh trong DB), D-093 (tên người chúc tự nhập, rủi ro mạo danh C-28), Q-08 (quan hệ với R2 cũ); duyệt gộp `wish_plaza` vào `develop` và push khi sẵn sàng.
+10. ~~Xác nhận CHG-021 / CHG-022 / CHG-024 (→ `Implemented`), D-089 → D-093~~ – user xác nhận 09/12/2026. Còn chờ: chấp nhận rủi ro C-31 (mức ẩn danh trong DB) và C-28 (tên người chúc tự nhập có thể mạo danh), Q-08 (quan hệ với R2 cũ); duyệt gộp `wish_plaza` vào `develop` khi sẵn sàng.

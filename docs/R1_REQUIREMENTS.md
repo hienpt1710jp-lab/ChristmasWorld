@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Phiên bản | **1.3 – Finalized**, cập nhật theo bản dựng, các quyết định thiết kế và CHG-001 → CHG-019 (CHG-023, v1.2) · thêm Phase 2 CHG-021 / CHG-022 (v1.3, đã duyệt, chưa code) |
+| Phiên bản | **1.3 – Finalized**, cập nhật theo bản dựng, các quyết định thiết kế và CHG-001 → CHG-019 (CHG-023, v1.2) · thêm Phase 2 CHG-021 / CHG-022 / CHG-024 (v1.3, đã duyệt và Implemented 09/12/2026 trên branch `wish_plaza`) |
 | Ngày | 09/12/2026 (v1.2: 07/12/2026 · v1.0: 30/11/2026) |
 | Phạm vi | Tài khoản · Màn hình Lịch · Admin quản lý quà online |
 | Go-live | Sớm nhất có thể, **trễ nhất 06/12/2026** (D-026) |
@@ -35,12 +35,12 @@
 - **Popup / nhạc:** POP-001 hiện trước đăng nhập; nhạc tự phát (FR-031, FR-032).
 - Thêm AC-020 → AC-023, trạng thái "Tài khoản" ở mục 8, EC-13; Phụ lục C cập nhật (38 test).
 
-**Thay đổi so với v1.2 (CHG-021 / CHG-022, 09/12/2026)** – Phase 2, đã duyệt, đã triển khai trên branch `wish_plaza` (chờ user xác nhận)
+**Thay đổi so với v1.2 (CHG-021 / CHG-022, 09/12/2026)** – Phase 2, đã duyệt, đã triển khai trên branch `wish_plaza`, user xác nhận 09/12/2026 (Implemented)
 
 - Quảng trường Giáng sinh + lượt thưởng chia sẻ (mục 4.4, 5.3, UC-011); số lượt mở quà mỗi ngày cấu hình bằng `DAILY_DRAW_LIMIT` (mục 5.4); BR-010, BR-018 sửa.
 - Số hiệu mới sau khi gộp với CHG-023: FR-034 → FR-040 · BR-033 → BR-043 · UC-011 · AC-024 → AC-031 · D-081 → D-088 · C-28 → C-30 (trước đó bản Design dùng FR-029…, BR-029…, AC-017…, UC-010, D-060…, C-24… – trùng với phần đã push).
 
-**Thay đổi so với CHG-021 (CHG-024, 09/12/2026)** – đã duyệt, đã triển khai trên branch `wish_plaza` (chờ user xác nhận)
+**Thay đổi so với CHG-021 (CHG-024, 09/12/2026)** – đã duyệt, đã triển khai trên branch `wish_plaza`, user xác nhận 09/12/2026 (Implemented)
 
 - Người chúc chọn **"Ẩn danh" (mặc định) hoặc nhập tên hiển thị** cho từng lời chúc (D-093, sửa một phần D-083). Sửa FR-035, FR-037, FR-038, BR-033, **BR-034 (viết lại)**, UC-011, AC-026; thêm AC-032, AC-033; mục 9 (dữ liệu `posts.signature`). Tài khoản người viết vẫn không bao giờ lộ.
 

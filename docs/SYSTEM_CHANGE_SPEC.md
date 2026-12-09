@@ -4,7 +4,7 @@
 |---|---|
 | Phiên bản | 1.3 (09/12/2026 – gộp Phase 2 CHG-021 / CHG-022 và design CHG-020) · 1.2 (07/12/2026 – CHG-023: tài liệu gốc đã đồng bộ, thêm vấn đề C-27) · 1.1: 03/12/2026, CHG-019 |
 | Ngày | 03/12/2026 (cập nhật 09/12/2026) |
-| Phạm vi | Toàn bộ thay đổi kể từ sau khi khởi tạo dự án (R1, 01/12/2026): **CHG-001 → CHG-023** (không có CHG-014); CHG-020 = vẽ lại design R1.1, CHG-021 / CHG-022 = Phase 2 (mục 3.9, 3.10; đã duyệt, chưa code), CHG-023 = đồng bộ tài liệu gốc |
+| Phạm vi | Toàn bộ thay đổi kể từ sau khi khởi tạo dự án (R1, 01/12/2026): **CHG-001 → CHG-023** (không có CHG-014); CHG-020 = vẽ lại design R1.1, CHG-021 / CHG-022 / CHG-024 = Phase 2 (mục 3.9, 3.10; Implemented 09/12/2026 trên branch `wish_plaza`, chưa gộp `develop`), CHG-023 = đồng bộ tài liệu gốc |
 | Nguồn | `CHANGELOG.md` (nhật ký), `CHANGE_REQUESTS.md` (quy trình), `DECISION_LOG.md` (quyết định) |
 | Trạng thái | **Bản nháp chờ user xác nhận.** Các thay đổi đã được triển khai theo yêu cầu trực tiếp (hồi tố), chưa chuyển `Implemented`. |
 
@@ -106,7 +106,7 @@ Tài liệu này mô tả **hệ thống sau thay đổi** (To-Be hiện hành) 
 
 ---
 
-### 3.9 Quảng trường Giáng sinh & lượt thưởng chia sẻ (CHG-021 + CHG-024 – đã duyệt 09/12, đã triển khai trên branch `wish_plaza`, chờ user xác nhận)
+### 3.9 Quảng trường Giáng sinh & lượt thưởng chia sẻ (CHG-021 + CHG-024 – đã duyệt 09/12, Implemented 09/12 – user xác nhận; code trên branch `wish_plaza`)
 - **Nghiệp vụ:** BR-033 → BR-040, FR-034 → FR-039 (`R1_REQUIREMENTS.md`); quyết định D-081 → D-087. BR-010 bổ sung: + tối đa 1 lượt thưởng / ngày.
 - **Màn hình:** SCR-015 Quảng trường · SCR-016 Chia sẻ · DLG-010 Đọc điều ước · SCR-017 Bộ sưu tập · bổ sung SCR-004 (banner + lượt thưởng). Chi tiết: `design/PLAZA_DESIGN_SPEC.md`, prototype `design/prototype/christmas-plaza.html`.
 - **Dữ liệu:** bảng `posts` (nội dung, hình / màu vật trang trí, thời điểm, **`signature` – tên người chúc tự nhập, null = ẩn danh (CHG-024)**; `author_user_id` + `bonus_day` chỉ ở bài nhận lượt thưởng, không bao giờ trả ra API / quản trị / sao lưu – D-090); kết quả mở quà thêm `draw_no` + `is_bonus`, ràng buộc tối đa 1 lượt thưởng / (tài khoản, ngày). Migration `0003`, `0004` (mục 4).
@@ -114,7 +114,7 @@ Tài liệu này mô tả **hệ thống sau thay đổi** (To-Be hiện hành) 
 - **CHG-024 (tên người chúc):** người chúc chọn "Ẩn danh" (mặc định) hoặc nhập tên hiển thị ≤ 30 ký tự cho từng bài; sửa một phần D-083 (D-093); tài khoản vẫn không bao giờ lộ. Màn hình: SCR-016 (khối "Người chúc"), DLG-010, thẻ xem nhanh, SCR-017 (tìm theo tên), thẻ thành công.
 - **Rủi ro chấp nhận:** C-28 (không kiểm duyệt + tên tự nhập không xác thực → mạo danh / tên phản cảm không gỡ được), C-29 (kho quà tiêu hao nhanh hơn), C-31 (mức bảo vệ tài khoản trong DB).
 
-### 3.10 Số lượt mở quà mỗi ngày cấu hình được (CHG-022 – đã duyệt 09/12, đã triển khai trên branch `wish_plaza`, chờ user xác nhận)
+### 3.10 Số lượt mở quà mỗi ngày cấu hình được (CHG-022 – đã duyệt 09/12, Implemented 09/12 – user xác nhận; code trên branch `wish_plaza`)
 - **Nghiệp vụ:** BR-010 (sửa), BR-041 → BR-043, FR-040, AC-029 → AC-031; quyết định D-088.
 - **Cấu hình mới** (`server/config.ts`, `.env.example`): `DAILY_DRAW_LIMIT` (1–10, mặc định 1) · `SHARE_BONUS_DRAWS_PER_DAY` (0–1, mặc định 1, 0 = tắt lượt thưởng – dùng thay `SHARE_BONUS_ENABLED`).
 - **Dữ liệu (đề xuất):** `daily_opens` thêm `draw_no` (1..N, liên tục trong ngày) và `is_bonus`; unique `(user_id, day, draw_no)`; dữ liệu cũ `draw_no = 1`, `is_bonus = false`. Mở quà trong transaction: đếm lượt đã mở, còn lượt thì chèn `draw_no` kế tiếp.
@@ -204,7 +204,7 @@ Lý do ghi theo lời yêu cầu của PO trong chat; khi PO không nêu lý do 
 | 4. Vận hành dữ liệu | 02–03/12 | 011, 012, 013 | Tồn kho / trọng số; nhân bản Zai Zai; reset kết quả 01/12; xóa user Test, Hien; backup | Chuẩn bị chạy thật 12 người; dọn dữ liệu thử; có bản sao lưu; đổi bài nền theo ý PO | Code (chỉ dữ liệu / file) |
 | 5. Kiểm soát truy cập | 03/12 | 015, 016 | Đóng tạo tài khoản mới tạm thời; tắt / bật tài khoản (xóa mềm) | PO muốn chỉ cho người đang có tài khoản dùng tiếp; cần cách vô hiệu hóa tài khoản an toàn thay vì xóa cứng | Dữ liệu lịch sử, thuật toán bốc quà |
 | 6. Quy tắc và tài liệu | 03/12 | 017, 018, 019 | Cổng cố định; Change Management; System Change Spec; đồng bộ tài liệu thiết kế | PO yêu cầu quản lý thay đổi chặt chẽ, design luôn khớp bản mới nhất | Code, DB, API |
-| 7. Phase 2 – Quảng trường | 09/12 | 021, 022, 024 | Quảng trường 2.5D, bài chia sẻ hoá vật trang trí (mặc định ẩn danh, người chúc có thể tự chọn hiện tên – CHG-024), +1 lượt mở quà / ngày khi chia sẻ, số lượt mỗi ngày cấu hình được | PO muốn thêm hoạt động viết lời chúc / điều ước / tâm sự và thưởng lượt quay; sau đó muốn người chúc được chọn hiện tên | Đã code trên `wish_plaza` (chờ xác nhận); không đổi luật random, kho quà, tài khoản |
+| 7. Phase 2 – Quảng trường | 09/12 | 021, 022, 024 | Quảng trường 2.5D, bài chia sẻ hoá vật trang trí (mặc định ẩn danh, người chúc có thể tự chọn hiện tên – CHG-024), +1 lượt mở quà / ngày khi chia sẻ, số lượt mỗi ngày cấu hình được | PO muốn thêm hoạt động viết lời chúc / điều ước / tâm sự và thưởng lượt quay; sau đó muốn người chúc được chọn hiện tên | Đã code trên `wish_plaza`, user xác nhận 09/12; không đổi luật random, kho quà, tài khoản |
 
 ## 12. Danh mục màn hình đã đổi design và file design mới
 

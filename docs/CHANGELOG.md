@@ -5,7 +5,7 @@ Nhật ký mọi thay đổi **kể từ sau khi khởi tạo dự án** (bản 
 - Mỗi thay đổi có Change ID duy nhất `CHG-XXX`.
 - **Ghi nhận hồi tố:** CHG-001 → CHG-017 được triển khai trực tiếp theo yêu cầu của user trong chat (01–03/12/2026) trước khi quy trình Change Management có hiệu lực, nên chưa có Change Request riêng. Trạng thái trong `CHANGE_REQUESTS.md` là *Chờ xác nhận hồi tố* cho đến khi user xác nhận.
 - Ngày ghi theo ngày làm việc trong phiên (01–03/12/2026); không ghi giờ.
-- Kiểm thử sau thay đổi gần nhất (09/12/2026, branch `wish_plaza` – CHG-021 / CHG-022 / CHG-024): typecheck sạch, **85/85** test Vitest qua, `npm run build` qua. (Nhánh `develop`: 38/38 – chưa có code CHG-021 / CHG-022 / CHG-024.)
+- Kiểm thử sau thay đổi gần nhất (09/12/2026, branch `wish_plaza` – CHG-021 / CHG-022 / CHG-024): typecheck sạch, **85/85** test Vitest qua, `npm run build` qua. (Nhánh `develop`: 38/38 – chưa có code CHG-021 / CHG-022 / CHG-024; ba CR này đã `Implemented` trên `wish_plaza`, chưa gộp.)
 
 Loại: **BR** Business Requirement/Rule · **UI** UI/UX · **TECH** Technical · **DB** Database · **API** · **DATA** dữ liệu vận hành · **OPS** vận hành.
 
@@ -113,7 +113,7 @@ Loại: **BR** Business Requirement/Rule · **UI** UI/UX · **TECH** Technical �
 - **Before:** mỗi tài khoản mở tối đa 1 quà / ngày; chưa có nơi viết / đọc chia sẻ công khai.
 - **After (tài liệu + thiết kế, đã duyệt 09/12):** màn Quảng trường 2.5D (SCR-015), form "Chia sẻ Giáng sinh của bạn" (SCR-016), thẻ đọc điều ước (DLG-010), Bộ sưu tập điều ước (SCR-017); bài luôn ẩn danh (kể cả Super Admin), không kiểm duyệt, 5–300 ký tự, vật trang trí ngẫu nhiên (quả châu, ngôi sao, tất Giáng sinh, chuông, lá thư); bài hợp lệ đầu tiên trong ngày được +1 lượt mở quà (tối đa 1 / ngày). Prototype `design/prototype/christmas-plaza.html`, spec `design/PLAZA_DESIGN_SPEC.md`, ảnh `design/ui-reference/screens-p2/`, canvas trang "Phase 2 · Quảng trường (CHG-021)".
 - **Tài liệu đã sửa:** `R1_REQUIREMENTS.md`, `DECISION_LOG.md` (D-081 → D-087), `SYSTEM_CHANGE_SPEC.md`, `design/*`.
-- **Đã triển khai (09/12, branch `wish_plaza`, chờ user xác nhận – chưa `Implemented`, chưa gộp `develop`, chưa push):**
+- **Đã triển khai (09/12, branch `wish_plaza`; user xác nhận 09/12 → `Implemented`; đã push lên `origin/wish_plaza`, chưa gộp `develop`):**
   - **DB:** migration `0003_chg021_022_multi_draw_plaza` – bảng `posts`; `author_user_id` + `bonus_day` chỉ được ghi ở bài nhận lượt thưởng để chống trùng (unique một phần), các bài khác để NULL; không ra API / log / audit / file sao lưu (D-090, C-31). File sao lưu JSON (`server/lib/backup.ts`) có thêm `posts` (từng cột, không có người viết).
   - **API:** `GET` / `POST /api/plaza/posts`, `GET /api/plaza/state`; bài 5–300 ký tự, gửi 01 → 24/12 giờ VN, từ 25/12 chỉ xem; dạng + màu vật trang trí do máy chủ chọn; lượt thưởng +1 / ngày idempotent (`server/modules/plaza.ts`, `shared/plaza.ts`).
   - **Web:** route `/plaza` (lazy) với cảnh 2.5D isometric port từ prototype (`web/src/plaza/*`, `web/src/pages/PlazaPage.tsx`); tab "Lịch Advent · Quảng trường" (≥ 720px) và thanh tab dưới (< 720px); banner mời chia sẻ ở Lịch; thẻ đọc điều ước, thư chia sẻ, hiệu ứng bay lên cây, thẻ thành công, Bộ sưu tập (tìm không dấu, lọc), trạng thái tải / lỗi / trống / chỉ xem / chưa mở. `Banner` dùng chung xuống dòng nút hành động trên màn hẹp.
@@ -124,7 +124,7 @@ Loại: **BR** Business Requirement/Rule · **UI** UI/UX · **TECH** Technical �
 ## CHG-022 – Số lượt mở quà mỗi ngày cấu hình trong `.env` (BR/TECH/DB/API/UI) · 09/12
 - **Before:** cứng 1 lượt / tài khoản / ngày (unique `daily_opens (user_id, day)`).
 - **After (tài liệu, đã duyệt 09/12):** `DAILY_DRAW_LIMIT` (mặc định 1) + `SHARE_BONUS_DRAWS_PER_DAY` (mặc định 1) cộng thêm; không cộng dồn; mở bù 1 lượt; đổi cần khởi động lại. Spec giao diện "Còn N lượt" / "Mở tiếp" trong `design/SCREEN_SPECIFICATION.md`.
-- **Đã triển khai (09/12, branch `wish_plaza`, chờ user xác nhận – chưa `Implemented`, chưa gộp `develop`, chưa push):**
+- **Đã triển khai (09/12, branch `wish_plaza`; user xác nhận 09/12 → `Implemented`; đã push lên `origin/wish_plaza`, chưa gộp `develop`):**
   - **Cấu hình:** `DAILY_DRAW_LIMIT` (1–10, mặc định 1), `SHARE_BONUS_DRAWS_PER_DAY` (0–1, mặc định 1) trong `server/config.ts` + `.env.example`; `.env` của repo không đổi (không khai báo = hành vi cũ). Đổi giá trị cần khởi động lại.
   - **DB:** `daily_opens.draw_no` + `is_bonus`; unique `(user_id, day)` → `(user_id, day, draw_no)`; dữ liệu cũ `draw_no = 1`.
   - **API:** mở quà nhiều lượt trong 1 transaction (khóa dòng user), `DAILY_LIMIT_REACHED` / `DRAW_OUT_OF_ORDER`, idempotent theo `drawNo`, Lịch / mở quà / kết quả một ngày trả thêm thông tin lượt, quản trị Ai trúng gì mỗi lượt một dòng; dung sai 10 giây quanh 00:00 chỉ 1 lượt (D-091).
@@ -145,7 +145,7 @@ Loại: **BR** Business Requirement/Rule · **UI** UI/UX · **TECH** Technical �
 ## CHG-024 – Quảng trường: người chúc chọn "Ẩn danh" hoặc nhập tên hiển thị (BR/UI/DB/API) · 09/12
 - **Before (CHG-021):** bài luôn ẩn danh (D-083); form có khối cố định "Luôn ẩn danh"; mọi nơi hiện bài đều ghi "Ẩn danh"; `PostDto = {id, content, shape, color, createdAt}`.
 - **After (đã duyệt 09/12 – "Duyệt A, làm đi", phương án A + mặc định Q-24.1 → Q-24.7):** mỗi bài người chúc chọn **"Ẩn danh"** (mặc định mỗi lần mở form, không nhớ lần trước) hoặc **"Hiện tên"** + tên tự nhập (text tự do, không xác thực, 1–30 ký tự, một dòng; trống = ẩn danh). Tên hiện ở thẻ đọc, thẻ xem nhanh, Bộ sưu tập, thẻ thành công; Bộ sưu tập tìm cả theo tên. Bài cũ giữ "Ẩn danh"; không sửa / xóa tên (D-085); không kiểm duyệt (D-084). **Tài khoản người viết vẫn không bao giờ lộ** (D-090). Quyết định: **D-093** (D-083 Superseded một phần); rủi ro C-28 mở rộng (mạo danh / tên phản cảm).
-- **Đã triển khai (09/12, branch `wish_plaza`, chờ user xác nhận – chưa `Implemented`, chưa gộp `develop`, chưa push):**
+- **Đã triển khai (09/12, branch `wish_plaza`; user xác nhận 09/12 → `Implemented`; đã push lên `origin/wish_plaza`, chưa gộp `develop`):**
   - **DB:** migration `0004_chg024_post_signature` – `posts.signature text` (nullable; bài cũ = null).
   - **API / shared:** `POST /api/plaza/posts` nhận `{content, signature?}` (lỗi tên ở `fields.signature`); `PostDto.signature`; `checkSignature` / `signatureLabel` / `SIGNATURE_MAX = 30` ở `shared/plaza.ts` (web và server dùng chung); `server/lib/backup.ts` xuất `signature` (nội dung công khai), vẫn không xuất `author_user_id` / `bonus_day`.
   - **Web:** SCR-016 khối "Người chúc" (radio Ẩn danh / Hiện tên, ô nhập, bộ đếm `n/30`, xem trước "Sẽ hiện: «Tên»", lỗi hiện ngay khi nhập sai); icon "người" thay mặt nạ khi có tên; Bộ sưu tập tìm theo nội dung và tên (không dấu); đổi chữ "luôn ẩn danh" → "mặc định ẩn danh", bỏ "tất cả đều ẩn danh" ở tiêu đề Bộ sưu tập.
@@ -166,7 +166,7 @@ Loại: **BR** Business Requirement/Rule · **UI** UI/UX · **TECH** Technical �
 | `design/*` còn lại | — | CHG-002, 004–010, 015–016 | **Đã đồng bộ (CHG-019, CHG-023)** |
 | `R1_REQUIREMENTS.md`, `DECISION_LOG.md`, `SYSTEM_CHANGE_SPEC.md`, `design/*` | Phase 2 Quảng trường | CHG-021 | **Đã cập nhật 09/12** |
 | `tech/TECH_PLAN.md`, `tech/PROGRESS.md` | Quảng trường + nhiều lượt mở quà / ngày | CHG-021, CHG-022 | **Đã cập nhật 09/12** (branch `wish_plaza`, cùng code) |
-| `DECISION_LOG.md` D-089 → D-092, C-31 | Quyết định phát sinh khi triển khai (draw_no + is_bonus, mức ẩn danh vs DB, dung sai 10 giây, 154 ô) | CHG-021, CHG-022 | **Đã ghi 09/12** – chờ PO xác nhận |
+| `DECISION_LOG.md` D-089 → D-092, C-31 | Quyết định phát sinh khi triển khai (draw_no + is_bonus, mức ẩn danh vs DB, dung sai 10 giây, 154 ô) | CHG-021, CHG-022 | **Đã ghi 09/12** – D-089 → D-092 đã xác nhận 09/12; C-31 (rủi ro mức ẩn danh trong DB) còn chờ PO chấp nhận |
 | `R1_REQUIREMENTS.md`, `DECISION_LOG.md` (D-093, D-083), `SYSTEM_CHANGE_SPEC.md`, `design/SCREEN_SPECIFICATION.md`, `PLAZA_DESIGN_SPEC.md`, `COMPONENT_SPECIFICATION.md`, `tech/TECH_PLAN.md`, `tech/PROGRESS.md` | Tên người chúc ("Ẩn danh" hoặc tự nhập) | CHG-024 | **Đã cập nhật 09/12** (branch `wish_plaza`); prototype + `screens-p2/` chưa vẽ lại |
 
-Chờ user xác nhận: CHG-021 / CHG-022 / CHG-024 → `Implemented`; CHG-023 → `Implemented`; xác nhận hồi tố CHG-001 → CHG-019. (C-27 đã chốt giữ nguyên ngày 09/12/2026 – D-080.)
+CHG-021 / CHG-022 / CHG-024: user đã xác nhận 09/12/2026 → `Implemented` (D-089 → D-093 → Confirmed). Còn chờ user xác nhận: CHG-023 → `Implemented`; hồi tố CHG-001 → CHG-019; rủi ro C-28, C-31 và Q-08. (C-27 đã chốt giữ nguyên ngày 09/12/2026 – D-080.)

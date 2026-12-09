@@ -1,6 +1,6 @@
 # Christmas Plaza – Design & Interaction Spec (Phase 2 · CHG-021)
 
-> Trạng thái: **Approved 09/12/2026** (CHG-021). Nghiệp vụ: `R1_REQUIREMENTS.md` BR-033 → BR-040, FR-034 → FR-039 · quyết định D-081 → D-087. Đã triển khai trên branch `wish_plaza` (chờ user xác nhận).
+> Trạng thái: **Approved 09/12/2026** (CHG-021). Nghiệp vụ: `R1_REQUIREMENTS.md` BR-033 → BR-040, FR-034 → FR-039 · quyết định D-081 → D-087. Đã triển khai trên branch `wish_plaza`; user xác nhận 09/12/2026 (Implemented).
 > **CHG-024 (09/12/2026, D-093):** người chúc chọn **"Ẩn danh" (mặc định) hoặc nhập tên hiển thị** cho từng bài – các chỗ ghi "luôn ẩn danh / Ẩn danh cố định" bên dưới (P-02, mục 3, mục 8–10, trạng thái 7) đã được sửa theo; **prototype `christmas-plaza.html` và ảnh `ui-reference/screens-p2/` vẫn là bản cũ (chưa vẽ lại)**.
 > Prototype tương tác: `docs/design/prototype/christmas-plaza.html` (mở trực tiếp bằng trình duyệt, không cần server) · bản online: Artifact "Christmas Plaza – Prototype".
 > Prototype có bảng **Trạng thái thiết kế** (chỉ có trong prototype) để mở 16 trạng thái, đổi khung Desktop / Mobile, mức đầy của cây, trạng thái thưởng và mô phỏng lỗi gửi. Có thể mở thẳng bằng hash `#s1` … `#s16`.
