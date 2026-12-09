@@ -205,3 +205,41 @@ export interface TickerDto {
   /** Số lượt mở quà còn lại hôm nay của người xem (0 / 1 khi chưa có CHG-022). Tùy chọn */
   drawsLeft?: number;
 }
+
+/** Một quà trong Giỏ quà (CHG-027, SCR-018). Chỉ gồm nội dung lưu lúc trúng của chính người đang đăng nhập */
+export interface MyGiftItemDto {
+  /** Ngày trong tháng 12 (dd) */
+  day: number;
+  /** YYYY-MM-DD giờ VN */
+  date: string;
+  /** Khi có CHG-022 (nhiều lượt / ngày) */
+  drawNo?: number;
+  isBonus?: boolean;
+  type: GiftType;
+  title: string;
+  /** Mô tả ngắn (tối đa 200 ký tự) – không chứa đáp án */
+  summary: string;
+  /** Mã voucher / thẻ (quà trao bằng mã) */
+  code?: string;
+  /** Chỉ có ở quà trao tận tay: Super Admin đã đánh dấu "Đã trao" chưa (FR-029) */
+  handedOver?: boolean;
+  /** Chỉ có ở câu đố / thử thách / câu hỏi thật lòng: đã trả lời chưa */
+  answered?: boolean;
+  /** Bài hát phát được ngay trên web */
+  hasPlayer?: boolean;
+  /** "Chúc may mắn" hoặc quà dự phòng khi hết kho (BR-016, BR-050) */
+  isLuck: boolean;
+  openedAt: string;
+}
+
+export interface MyGiftsDto {
+  /** Ngày mới nhất trước; cùng ngày thì lượt sau trước */
+  items: MyGiftItemDto[];
+  counts: {
+    /** Số món quà (không tính "Chúc may mắn") – cũng là số trên huy hiệu ở header */
+    gifts: number;
+    /** Quà trao tận tay còn chờ nhận */
+    waiting: number;
+    luck: number;
+  };
+}

@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import type { CalendarDto, MeResponse, TickerDto } from "../../../shared/api-types";
+import type { CalendarDto, MeResponse, MyGiftsDto, TickerDto } from "../../../shared/api-types";
 import { api } from "./api";
 
 export const qk = {
@@ -8,6 +8,7 @@ export const qk = {
   calendar: ["calendar"] as const,
   gifts: ["admin", "gifts"] as const,
   ticker: ["ticker"] as const,
+  myGifts: ["my-gifts"] as const,
 };
 
 export function useMe() {
@@ -32,6 +33,15 @@ export function useTicker(enabled = true) {
     retry: false,
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,
+  });
+}
+
+/** SCR-018 Giỏ quà + huy hiệu trên header – luôn lấy lại khi mở màn (có mã voucher, trạng thái "Đã trao" đổi phía admin) */
+export function useMyGifts(enabled = true) {
+  return useQuery({
+    queryKey: qk.myGifts,
+    queryFn: () => api<MyGiftsDto>("/api/me/gifts"),
+    enabled,
   });
 }
 

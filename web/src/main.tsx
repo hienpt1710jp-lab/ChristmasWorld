@@ -17,6 +17,7 @@ import { AnswersPage, SettingsPage, UsersPage, WinnersPage } from "./pages/admin
 import { LoginPage } from "./pages/auth";
 import { CalendarPage } from "./pages/CalendarPage";
 import { ErrorPage } from "./pages/ErrorPage";
+import { GiftBasketPage } from "./pages/GiftBasketPage";
 import { ProfilePage } from "./pages/ProfilePage";
 
 const queryClient = new QueryClient({
@@ -120,6 +121,7 @@ const router = createBrowserRouter([
         element: <RequireUser />,
         children: [
           { path: "/", element: <CalendarPage /> },
+          { path: "/gifts", element: <GiftBasketPage /> },
           { path: "/profile", element: <ProfilePage /> },
           {
             path: "/admin",

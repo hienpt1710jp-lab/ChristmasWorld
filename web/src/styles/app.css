@@ -423,3 +423,324 @@
     animation: none;
   }
 }
+
+/* ---- SCR-018 Giỏ quà (CHG-027) – port từ docs/design/prototype/gift-basket ---- */
+.gb-btn {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 2px solid rgba(242, 184, 75, 0.3);
+  color: #f2b84b;
+  background: transparent;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+.gb-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+.gb-btn[aria-current="page"] {
+  border-color: #f2b84b;
+  background: rgba(242, 184, 75, 0.12);
+}
+.gb-badge {
+  position: absolute;
+  top: -4px;
+  right: -6px;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 11px;
+  background: #d7353b;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  border: 2px solid #0e2747;
+}
+.gb-stat {
+  padding: 10px 16px;
+  border-radius: 16px;
+  background: rgba(8, 24, 48, 0.7);
+  border: 1px solid rgba(207, 226, 239, 0.18);
+}
+.gb-stat b {
+  display: block;
+  font-family: var(--font-day);
+  font-weight: 400;
+  font-size: 34px;
+  line-height: 1;
+  color: #f2b84b;
+}
+.gb-stat span {
+  font-size: 13.5px;
+  color: #b9cde6;
+}
+@media (max-width: 767px) {
+  .gb-stat {
+    padding: 8px 6px;
+  }
+  .gb-stat b {
+    font-size: 28px;
+  }
+  .gb-stat span {
+    display: block;
+    font-size: 12.5px;
+    line-height: 1.25;
+  }
+}
+.gb-tabs {
+  display: flex;
+  gap: 6px;
+  padding: 4px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(207, 226, 239, 0.18);
+  width: max-content;
+  max-width: 100%;
+  margin-bottom: 12px;
+}
+.gb-tabs button {
+  min-height: 42px;
+  padding: 0 16px;
+  border-radius: 12px;
+  font-weight: 600;
+  font-size: 15px;
+  color: #b9cde6;
+  white-space: nowrap;
+}
+.gb-tabs button[aria-selected="true"] {
+  background: #f2b84b;
+  color: #1b1405;
+}
+.gb-chips {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 2px 14px;
+  scrollbar-width: none;
+}
+.gb-chips::-webkit-scrollbar {
+  display: none;
+}
+.gb-chips button {
+  flex: none;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1.5px solid #748cae;
+  color: #b9cde6;
+  font-size: 14px;
+  font-weight: 600;
+}
+.gb-chips button[aria-pressed="true"] {
+  border-color: #f2b84b;
+  background: rgba(242, 184, 75, 0.15);
+  color: #fff;
+}
+/* Thẻ quà kiểu gift tag */
+.gb-tag {
+  position: relative;
+  display: grid;
+  grid-template-columns: 52px 1fr;
+  gap: 4px 14px;
+  align-items: start;
+  width: 100%;
+  text-align: left;
+  padding: 16px 16px 14px 18px;
+  border-radius: 8px 16px 16px 8px;
+  background: #fbf4e4;
+  color: #14274a;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25);
+  transition: transform 0.15s;
+}
+.gb-tag:hover {
+  transform: translateY(-2px);
+}
+.gb-tag::before {
+  content: "";
+  position: absolute;
+  left: -6px;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  margin-top: -6px;
+  border-radius: 50%;
+  background: #0e2747;
+  box-shadow: inset 0 0 0 2px #b9862a;
+}
+.gb-tag.wish {
+  background: linear-gradient(#fff8e4, #f8ebc8);
+  outline: 2px dashed #f2b84b;
+  outline-offset: -7px;
+}
+.gb-tag.luck {
+  background: #e9eef5;
+}
+/* Cả thẻ là một nút (mở thẻ quà); các thành phần con không bắt chuột, trừ ô mã + "Sao chép" (.gb-act) */
+.gb-hit {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.gb-hit:focus-visible {
+  outline: 3px solid #f2b84b;
+  outline-offset: 3px;
+}
+.gb-tag > :not(.gb-hit) {
+  pointer-events: none;
+}
+.gb-act {
+  position: relative;
+  z-index: 2;
+  pointer-events: auto;
+}
+.gb-ti {
+  grid-row: span 3;
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  background: #0e2747;
+  color: #f2b84b;
+}
+.gb-tt {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #4a5b78;
+  padding-right: 58px;
+}
+.gb-tn {
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: #a8242a;
+  padding-right: 58px;
+  overflow-wrap: anywhere;
+}
+.gb-tag.luck .gb-tn {
+  color: #14274a;
+}
+.gb-stp {
+  position: absolute;
+  right: 14px;
+  top: 10px;
+  text-align: right;
+  font-size: 13px;
+  font-weight: 700;
+  color: #4a5b78;
+  line-height: 1;
+}
+.gb-stp b {
+  font-family: var(--font-day);
+  font-weight: 400;
+  font-size: 34px;
+  line-height: 1;
+  color: #d7353b;
+}
+.gb-stp i {
+  display: block;
+  font-style: normal;
+  font-weight: 500;
+  font-size: 12.5px;
+  margin-top: 2px;
+}
+.gb-tag.luck .gb-stp b {
+  color: #4a5b78;
+}
+.gb-ts {
+  font-size: 14px;
+  color: #4a5b78;
+  line-height: 1.45;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.gb-tf {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1.5px dashed #d8c9a6;
+}
+.gb-cp {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 13px;
+  font-size: 13px;
+  font-weight: 600;
+  background: #efe3c8;
+  color: #14274a;
+  white-space: nowrap;
+}
+.gb-cp.ok {
+  background: #ddf1e3;
+  color: #1e6b3a;
+}
+.gb-cp.wait {
+  background: #fce7c3;
+  color: #7a4e0b;
+}
+.gb-cp.red {
+  background: #f8dada;
+  color: #a8242a;
+}
+.gb-op {
+  margin-left: auto;
+  font-size: 14px;
+  font-weight: 700;
+  color: #a8242a;
+}
+.gb-cd {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1.5px dashed #b9862a;
+  background: #fff8e4;
+  font: 700 14px/1 ui-monospace, "Cascadia Mono", Consolas, monospace;
+  letter-spacing: 0.06em;
+  color: #14274a;
+  user-select: all;
+  max-width: 100%;
+}
+.gb-cpy {
+  display: inline-grid;
+  place-items: center;
+  min-height: 44px;
+  margin: -6px 0;
+  padding: 0 8px;
+  border-radius: 8px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #1e4a8c;
+  text-decoration: underline;
+}
+.gb-cpy:focus-visible {
+  outline: 3px solid #1e4a8c;
+  outline-offset: 1px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gb-tag,
+  .gb-btn {
+    transition: none;
+  }
+  .gb-tag:hover {
+    transform: none;
+  }
+}
