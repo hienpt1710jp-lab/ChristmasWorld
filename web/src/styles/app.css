@@ -744,3 +744,470 @@
     transform: none;
   }
 }
+
+/* ---- POP-002 Popup thông báo (CHG-028) – port từ docs/design/prototype/announcement ---- */
+.an-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 85;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(6, 16, 32, 0.72);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  animation: anFade 0.25s ease-out;
+}
+.an {
+  position: relative;
+  width: min(520px, 100%);
+  max-height: calc(100vh - 48px);
+  max-height: calc(100dvh - 48px);
+  overflow: auto;
+  border-radius: 24px;
+  background: #fbf4e4;
+  color: #14274a;
+  box-shadow:
+    0 30px 80px rgba(0, 0, 0, 0.55),
+    0 0 0 1px rgba(242, 184, 75, 0.4);
+  animation: anPop 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.15);
+  scrollbar-width: thin;
+}
+.an:focus {
+  outline: none;
+}
+@keyframes anFade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes anPop {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.94);
+  }
+}
+@keyframes anUp {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes anPage {
+  from {
+    opacity: 0;
+    transform: translateX(18px);
+  }
+}
+/* hero */
+.an-hero {
+  position: relative;
+  height: 212px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  isolation: isolate;
+}
+.an-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+.t-night .an-hero {
+  background: radial-gradient(120% 95% at 50% 105%, #24569e 0, #123463 45%, #0b2141 100%);
+}
+.t-night .an-hero::before {
+  background:
+    radial-gradient(1.6px 1.6px at 8% 38%, #fff 50%, transparent 60%),
+    radial-gradient(1.2px 1.2px at 18% 70%, #fffc 50%, transparent 60%),
+    radial-gradient(1.8px 1.8px at 27% 30%, #ffe3a3 50%, transparent 60%),
+    radial-gradient(1.2px 1.2px at 72% 34%, #fff 50%, transparent 60%),
+    radial-gradient(1.6px 1.6px at 86% 62%, #ffe3a3 50%, transparent 60%),
+    radial-gradient(1.2px 1.2px at 93% 28%, #fffc 50%, transparent 60%),
+    radial-gradient(1.4px 1.4px at 62% 80%, #fff9 50%, transparent 60%),
+    radial-gradient(1.2px 1.2px at 40% 84%, #fff9 50%, transparent 60%);
+}
+.t-festive .an-hero {
+  background: linear-gradient(160deg, #e0464b 0, #c22e34 45%, #8f1d23 100%);
+}
+.t-festive .an-hero::before {
+  background:
+    repeating-linear-gradient(135deg, transparent 0 26px, rgba(242, 184, 75, 0.13) 26px 30px),
+    radial-gradient(70% 60% at 50% 60%, rgba(255, 227, 163, 0.28), transparent 70%);
+}
+.t-snow .an-hero {
+  background: linear-gradient(180deg, #eaf3fa 0, #d3e6f2 70%, #c4dceb 100%);
+}
+.t-snow .an-hero::before {
+  background:
+    radial-gradient(3px 3px at 10% 30%, #fff 60%, transparent 70%),
+    radial-gradient(2px 2px at 22% 64%, #fff 60%, transparent 70%),
+    radial-gradient(3.5px 3.5px at 84% 26%, #fff 60%, transparent 70%),
+    radial-gradient(2.4px 2.4px at 92% 66%, #fff 60%, transparent 70%),
+    radial-gradient(2px 2px at 70% 82%, #fff 60%, transparent 70%),
+    radial-gradient(3px 3px at 33% 22%, #fff 60%, transparent 70%),
+    radial-gradient(60% 50% at 50% 55%, rgba(255, 255, 255, 0.75), transparent 70%);
+}
+.an-garland {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: auto;
+  z-index: 0;
+  pointer-events: none;
+}
+.an-wave {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  width: 100%;
+  height: 30px;
+  z-index: 2;
+  pointer-events: none;
+}
+.an-ill {
+  position: relative;
+  z-index: 1;
+  width: 236px;
+  height: auto;
+  max-height: 172px;
+  margin-top: 22px;
+  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.28));
+}
+.an-ill.an-sl {
+  width: 300px;
+  margin-top: 40px;
+}
+.an-cover {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.an-moon {
+  position: absolute;
+  right: 16%;
+  top: 30px;
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 38%, #fff6da, #f2d58b 70%);
+  box-shadow: 0 0 40px rgba(255, 227, 163, 0.55);
+  z-index: 0;
+}
+.t-snow .an-ill {
+  filter: drop-shadow(0 10px 14px rgba(20, 39, 74, 0.2));
+}
+/* nhãn + nút X */
+.an-badge {
+  position: absolute;
+  left: 16px;
+  top: 16px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 12px 0 9px;
+  border-radius: 999px;
+  font: 700 12.5px/1 "Be Vietnam Pro", system-ui, sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+.an-badge svg {
+  width: 14px;
+  height: 14px;
+}
+.t-night .an-badge {
+  background: #f2b84b;
+  color: #14274a;
+}
+.t-festive .an-badge {
+  background: #fbf4e4;
+  color: #a8242a;
+}
+.t-snow .an-badge {
+  background: #14274a;
+  color: #fff;
+}
+.an-x {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  z-index: 3;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 0;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+  transition: background 0.15s;
+}
+.an-x:hover {
+  background: rgba(255, 255, 255, 0.28);
+}
+.an-x svg {
+  width: 20px;
+  height: 20px;
+}
+.t-snow .an-x {
+  background: rgba(20, 39, 74, 0.08);
+  color: #14274a;
+}
+.t-snow .an-x:hover {
+  background: rgba(20, 39, 74, 0.16);
+}
+/* thân */
+.an-body {
+  padding: 6px 32px 0;
+  animation: anPage 0.24s ease-out;
+}
+.an-kick {
+  margin: 0 0 6px;
+  font: 700 12.5px/1.2 "Be Vietnam Pro", system-ui, sans-serif;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #a8242a;
+}
+.an-kick span {
+  color: #5e6f86;
+  letter-spacing: 0.04em;
+}
+.an h2 {
+  margin: 0 0 10px;
+  font: 700 40px/1.06 "Dancing Script", cursive;
+  color: #a8242a;
+  text-wrap: balance;
+}
+.t-night.an h2 {
+  color: #14274a;
+}
+.an-txt {
+  margin: 0 0 12px;
+  font-size: 16px;
+  line-height: 1.6;
+  color: #34425a;
+  text-wrap: pretty;
+}
+.an-emo {
+  display: inline-block;
+  width: 26px;
+  height: 26px;
+  vertical-align: -7px;
+  margin-left: 2px;
+}
+.an-list {
+  list-style: none;
+  margin: 0 0 4px;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.an-list li {
+  display: grid;
+  grid-template-columns: 26px 1fr;
+  gap: 10px;
+  align-items: start;
+  font-size: 15.5px;
+  line-height: 1.5;
+  color: #14274a;
+}
+.an-list i {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  background: #0e2747;
+  color: #f2b84b;
+}
+.t-festive .an-list i {
+  background: #a8242a;
+  color: #ffe3a3;
+}
+.t-snow .an-list i {
+  background: #d3e6f2;
+  color: #14274a;
+}
+.an-list i svg {
+  width: 15px;
+  height: 15px;
+}
+/* chân */
+.an-foot {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 32px 26px;
+}
+.an-dots {
+  display: flex;
+  gap: 6px;
+  margin-right: auto;
+}
+.an-dots button {
+  position: relative;
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border-radius: 4px;
+  border: 0;
+  background: #c9bfa6;
+  cursor: pointer;
+  transition:
+    width 0.2s,
+    background 0.2s;
+}
+.an-dots button::after {
+  content: "";
+  position: absolute;
+  inset: -18px -4px;
+}
+.an-dots button[aria-current="true"] {
+  width: 24px;
+  background: #a8242a;
+}
+.an-sec {
+  min-height: 48px;
+  padding: 0 14px;
+  border-radius: 14px;
+  border: 0;
+  background: none;
+  color: #34425a;
+  font: 600 15px "Be Vietnam Pro", system-ui, sans-serif;
+  cursor: pointer;
+  margin-left: auto;
+}
+.an-dots + .an-sec {
+  margin-left: 0;
+}
+.an-sec:hover {
+  background: rgba(20, 39, 74, 0.06);
+  text-decoration: underline;
+}
+.an-pri {
+  min-height: 48px;
+  padding: 0 20px 0 22px;
+  border-radius: 14px;
+  border: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: linear-gradient(180deg, #de4046, #b62a30);
+  color: #fff;
+  font: 700 16px "Be Vietnam Pro", system-ui, sans-serif;
+  cursor: pointer;
+  box-shadow:
+    0 6px 16px rgba(168, 36, 42, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+.an-pri:hover {
+  filter: brightness(1.06);
+}
+.an-pri svg {
+  width: 18px;
+  height: 18px;
+}
+.an-only .an-pri {
+  margin-left: auto;
+}
+.an button:focus-visible {
+  outline: 3px solid #f2b84b;
+  outline-offset: 2px;
+}
+.an-sec:focus-visible {
+  outline-color: #1e4a8c;
+}
+/* mobile: bottom sheet */
+@media (max-width: 600px) {
+  .an-scrim {
+    place-items: end stretch;
+    padding: 0;
+  }
+  .an {
+    width: 100%;
+    max-height: 92vh;
+    max-height: 92dvh;
+    border-radius: 24px 24px 0 0;
+    animation: anUp 0.36s cubic-bezier(0.2, 0.9, 0.3, 1);
+  }
+  .an-hero {
+    height: 178px;
+  }
+  .an-hero::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 8px;
+    width: 40px;
+    height: 4px;
+    margin-left: -20px;
+    border-radius: 2px;
+    background: rgba(255, 255, 255, 0.55);
+    z-index: 3;
+  }
+  .t-snow .an-hero::after {
+    background: rgba(20, 39, 74, 0.25);
+  }
+  .an-ill {
+    width: 200px;
+    max-height: 142px;
+    margin-top: 20px;
+  }
+  .an-ill.an-sl {
+    width: 260px;
+    margin-top: 34px;
+  }
+  .an-moon {
+    width: 48px;
+    height: 48px;
+    top: 34px;
+    right: 24%;
+  }
+  .an-body {
+    padding: 4px 20px 0;
+  }
+  .an h2 {
+    font-size: 34px;
+  }
+  .an-txt {
+    font-size: 15.5px;
+  }
+  .an-foot {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    gap: 4px;
+    padding: 16px 20px calc(14px + env(safe-area-inset-bottom));
+  }
+  .an-dots {
+    order: 3;
+    margin: 0 auto 10px;
+  }
+  .an-pri {
+    justify-content: center;
+    width: 100%;
+  }
+  .an-sec {
+    margin: 0;
+    width: 100%;
+  }
+}
+/* giảm chuyển động: chỉ hiện dần, tuần lộc đứng yên */
+@media (prefers-reduced-motion: reduce) {
+  .an-scrim,
+  .an,
+  .an-body {
+    animation: anFade 0.2s ease-out;
+  }
+  .an .tk-lg {
+    animation: none;
+  }
+}

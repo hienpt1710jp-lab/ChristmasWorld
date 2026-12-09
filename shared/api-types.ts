@@ -25,6 +25,8 @@ export interface MeResponse {
   noticeVersion: number;
   /** false = tạm ngừng tạo tài khoản mới, chỉ người đã có tài khoản mới đăng nhập được */
   signupOpen: boolean;
+  /** CHG-028: false = không hiện popup thông báo (POP-002) trên màn Lịch */
+  announcementPopupEnabled: boolean;
 }
 
 export interface CalendarTileDto {

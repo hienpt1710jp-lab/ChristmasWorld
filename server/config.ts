@@ -17,6 +17,8 @@ const schema = z.object({
   SIGNUP_OPEN: z.enum(["true","false"]).default("true"),
   /** Dải thông báo trúng quà ở chân màn Lịch (CHG-025) */
   WINNER_TICKER_ENABLED: z.enum(["true", "false"]).default("true"),
+  /** Popup thông báo trên màn Lịch (CHG-028) */
+  ANNOUNCEMENT_POPUP_ENABLED: z.enum(["true", "false"]).default("true"),
   FAKE_NOW: z.string().optional(),
 });
 
@@ -33,6 +35,7 @@ export type Config = {
   backupKeep: number;
   signupOpen: boolean;
   winnerTickerEnabled: boolean;
+  announcementPopupEnabled: boolean;
   fakeNow: string | null;
 };
 
@@ -57,6 +60,7 @@ export function parseConfig(env: Record<string, string | undefined>): Config {
     backupKeep: e.BACKUP_KEEP,
     signupOpen: e.SIGNUP_OPEN === "true",
     winnerTickerEnabled: e.WINNER_TICKER_ENABLED === "true",
+    announcementPopupEnabled: e.ANNOUNCEMENT_POPUP_ENABLED === "true",
     fakeNow: e.NODE_ENV === "production" ? null : e.FAKE_NOW?.trim() || null,
   };
 }
