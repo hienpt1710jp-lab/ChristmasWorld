@@ -138,6 +138,16 @@ Loại: **BR** Business Requirement/Rule · **UI** UI/UX · **TECH** Technical �
 - **Kèm (CHG-021 / CHG-022, PO chốt 09/12):** ẩn danh tuyệt đối bài viết cả trong DB và backup – đã sửa BR-034, D-083 và mô tả dữ liệu, **code chờ CHG-026 (Proposed)**; lượt mở quà dùng `draw_no` + `is_bonus`; không có mở bù ngày hôm trước.
 - **Chưa làm:** code.
 
+## CHG-027 – Giỏ quà: danh sách mọi quà đã nhận (UI/API) · 09/12
+- **Before:** chỉ xem lại từng quà bằng cách bấm từng ô đã mở trên Lịch.
+- **After (tài liệu + prototype, đã duyệt 09/12):** màn SCR-018 Giỏ quà (`/gifts`): thẻ gift tag mới nhất trước, tab "Quà" / "Lời chúc may mắn", lọc theo nhóm, **mã voucher / thẻ hiện ngay trên thẻ + "Sao chép"**, chip trạng thái (trao tận tay, đã trả lời…); lối vào nút giỏ quà trên header (huy hiệu) + mục menu tài khoản. API mới `GET /api/me/gifts` (chỉ quà của mình), không đổi DB. FR-042, BR-048 → BR-050, AC-038 → AC-041, D-097, D-098, C-33.
+- **Chưa làm:** code – cùng CHG-025 trên branch `winner_ticker`.
+
+## CHG-028 – Popup thông báo hằng ngày trên màn Lịch (UI/TECH/API) · 09/12
+- **Before:** chỉ có POP-001 (thể lệ đổi quà, nội dung cố định).
+- **After (tài liệu + prototype, đã duyệt 09/12):** POP-002 trên màn Lịch – khung chung + biến thể (night / festive / snow, minh họa, nhãn, 1–3 trang); mỗi thông báo là 1 file code trong `web/src/announcements/`, có khoảng ngày `from` → `to`; mỗi thông báo hiện 1 lần / tài khoản (lưu ở trình duyệt), không có mục xem lại; bật / tắt bằng `ANNOUNCEMENT_POPUP_ENABLED`. Không đổi DB. FR-043, BR-051 → BR-053, AC-042 → AC-045, D-099, D-100, C-34.
+- **Chưa làm:** code – cùng CHG-025 / 027 trên branch `winner_ticker`. **Máy của PO cần thêm `ANNOUNCEMENT_POPUP_ENABLED=true` vào `.env`.**
+
 ---
 
 ## Tài liệu gốc – trạng thái đồng bộ (cập nhật 07/12/2026, CHG-023)

@@ -125,6 +125,19 @@ Tài liệu này mô tả **hệ thống sau thay đổi** (To-Be hiện hành) 
 - **API (đề xuất):** `GET /api/ticker` → `{ mode: "tease" | "won" | "empty", winner?: { name, giftTitle, day }, myGift?: { title }, drawsLeft }`; server chọn ngẫu nhiên, loại người xem / tài khoản đã tắt / "Chúc may mắn" / quà dự phòng; client gọi lại mỗi lượt chạy (hoặc nhận danh sách tối đa 10 người để xoay vòng); cache ngắn 30–60 giây. Không đổi DB.
 - **Cấu hình:** `WINNER_TICKER_ENABLED` (mặc định true).
 
+### 3.12 Giỏ quà (CHG-027 – đã duyệt 09/12, chưa code)
+- **Nghiệp vụ:** FR-042, BR-048 → BR-050, AC-038 → AC-041; quyết định D-097, D-098; rủi ro C-33.
+- **Màn hình:** SCR-018 Giỏ quà (`/gifts`); nút giỏ quà + huy hiệu trên header; mục "Giỏ quà" trong menu tài khoản. Prototype `design/prototype/gift-basket/`.
+- **API (đề xuất):** `GET /api/me/gifts` → `{ items: [{ day, drawNo?, isBonus?, type, title, summary, code?, handedOver?, answered?, isLuck, openedAt }], counts: { gifts, waiting, luck } }` – chỉ quà của người đang đăng nhập (lấy từ phiên, không nhận id người dùng), sắp xếp ngày giảm dần rồi lượt giảm dần; `Cache-Control: no-store`; chưa đăng nhập → 401. Mở thẻ dùng API xem lại sẵn có. Không đổi DB.
+- **Release:** cùng CHG-025 trên branch `winner_ticker`.
+
+### 3.13 Popup thông báo trên màn Lịch (CHG-028 – đã duyệt 09/12, chưa code)
+- **Nghiệp vụ:** FR-043, BR-051 → BR-053, AC-042 → AC-045; quyết định D-099, D-100; rủi ro C-34.
+- **Màn hình:** POP-002 trên SCR-004 (desktop hộp thoại 520 px, mobile bottom sheet). Prototype `design/prototype/announcement/`.
+- **Web:** `web/src/announcements/` – mỗi thông báo 1 file (`defineAnnouncement({ id, from, to, theme, badge, pages, dismiss? })`) + `index.ts` liệt kê; component `AnnouncementModal` dựng khung chung; "đã xem" lưu `localStorage` khóa `cw-announce-seen:<userId>` (mảng id, giữ tối đa 50).
+- **Server / API:** biến `ANNOUNCEMENT_POPUP_ENABLED` (mặc định true); `GET /api/auth/me` thêm `announcementPopupEnabled`. Ngày hiện tại lấy theo ngày máy chủ API lịch trả về (theo `FAKE_NOW` khi test). Không đổi DB.
+- **Release:** cùng CHG-025 / CHG-027 trên `winner_ticker`; thông báo đầu tiên `2026-12-10-gio-qua` (Giỏ quà + dải thông báo trúng quà).
+
 ## 4. Thay đổi cơ sở dữ liệu
 
 | Migration | Bảng | Thay đổi | CHG | Tương thích ngược |
@@ -144,6 +157,9 @@ Không xóa/đổi kiểu cột nào. Đã chạy trên DB `christmas_world`. Ba
 | `POST /api/admin/users/:id/active` | **Mới** `{active: boolean}`; Super Admin | 016 |
 | `GET /api/admin/users` | Thêm `deactivatedAt` | 016 |
 | `POST /api/admin/uploads/gift-audio` | **Mới** – tải file nhạc ≤ 20 MB | 009 |
+| `GET /api/ticker` | **Mới (đề xuất, chưa code)** – dữ liệu dải thông báo trúng quà | 025 |
+| `GET /api/me/gifts` | **Mới (đề xuất, chưa code)** – Giỏ quà: quà của chính mình, kèm mã | 027 |
+| `GET /api/auth/me` | Thêm `announcementPopupEnabled` (đề xuất, chưa code) | 028 |
 | API quà (admin / snapshot) | Thêm `solution`; loại `present`; URL cho phép `/uploads/songs/…` | 004, 008, 009 |
 | Upload multipart | Giới hạn 25 MB (ảnh vẫn 5 MB) | 009 |
 
@@ -155,6 +171,8 @@ Không xóa/đổi kiểu cột nào. Đã chạy trên DB `christmas_world`. Ba
 | Cổng web (Vite) | **5180** | **Không được đổi** |
 | `SIGNUP_OPEN` | `false` hiện tại (mặc định `true`) | Đổi + restart API để mở/đóng tạo tài khoản |
 | `DATABASE_URL` | Postgres local `christmas_world` | CHG-001 |
+| `WINNER_TICKER_ENABLED` | `true` (mặc định) | Dải thông báo trúng quà – CHG-025, chưa code |
+| `ANNOUNCEMENT_POPUP_ENABLED` | `true` (mặc định) | Popup thông báo trên màn Lịch – CHG-028, chưa code |
 
 ## 7. Dữ liệu vận hành (không thay đổi code)
 

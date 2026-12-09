@@ -47,7 +47,7 @@ Màn này **đã bị bỏ**: hồ sơ không còn bắt buộc (kể cả Super
 | Artboard (hiện hành) | `screens-r1.1/UI-SCR-004-390` · `UI-SCR-004-1440` · `UI-Menu-390` (menu) · `screens/UI-SCR-004-390-opened` (trạng thái ô, không đổi) |
 | Layout | Mobile: AppHeader (logo + avatar) · "Chào {tên}," + "Thứ Năm, 03/12" · dòng **"Event đổi quà 25/12"** (icon đồng hồ) + Countdown (Ngày · Giờ · Phút · Giây) · CalendarGrid 5 × 5 · CTA · chú thích "Ô tối: ngày đã qua · [icon khóa] chưa đến" · cảnh núi tuyết. Desktop: cột trái 420 (lời chào, ngày, câu "Mỗi ngày một món quà bất ngờ. Bỏ lỡ là mất – nhớ mở trước 23:59.", Countdown, CTA, chú giải 4 trạng thái) + lưới 5 × 5 ô 112 px bên phải |
 | Trạng thái ô | Xem CalendarTile trong `COMPONENT_SPECIFICATION.md`. Tính theo giờ máy chủ UTC+7 |
-| Hành động | Ô hôm nay chưa mở / CTA "Mở quà hôm nay" → OVL-001 → SCR-005 · Ô hôm nay đã mở / CTA "Xem lại quà hôm nay" → SCR-005 không hiệu ứng · Ô đã mở ngày trước → SCR-006 · Ô chưa đến → toast "Mở vào ngày dd/mm – quay lại nhé!" · Ô đã lỡ → toast "Đã lỡ – ô dd/12 không mở bù được" · Ô trước go-live → không phản hồi (disabled) · Ô 25/12 → DLG-003 · Avatar → Menu (Cài đặt tài khoản · Quản trị* · Thể lệ đổi quà · Đăng xuất) |
+| Hành động | Ô hôm nay chưa mở / CTA "Mở quà hôm nay" → OVL-001 → SCR-005 · Ô hôm nay đã mở / CTA "Xem lại quà hôm nay" → SCR-005 không hiệu ứng · Ô đã mở ngày trước → SCR-006 · Ô chưa đến → toast "Mở vào ngày dd/mm – quay lại nhé!" · Ô đã lỡ → toast "Đã lỡ – ô dd/12 không mở bù được" · Ô trước go-live → không phản hồi (disabled) · Ô 25/12 → DLG-003 · Avatar → Menu (Giỏ quà · Cài đặt tài khoản · Quản trị* · Thể lệ đổi quà · Đăng xuất) · Nút giỏ quà trên header → SCR-018 (CHG-027) |
 | Hiển thị | CTA ẩn khi hôm nay ngoài khoảng go-live → 24/12. Mục "Quản trị" chỉ Admin / SA, có badge "Kho hết" khi BR-016 xảy ra |
 | Tương tác | Ngày 25/12: dòng chào/ghi chú đổi thành **"Chuẩn bị quà và chuẩn bị nhận quà nhé 🎁"**. Qua 00:00 khi đang mở: tự cập nhật ô + toast "Đã sang ngày mới – mở quà hôm nay nhé!" · Ô hôm nay có today-pulse (tắt khi reduce-motion) · Deep link `/?day=dd` mở lại quà đã mở của ngày đó (SCR-006) |
 | Trạng thái | Loading: skeleton lưới 5 × 5 · Lỗi: banner "Không tải được lịch." + "Thử lại" · Chưa đặt ngày bắt đầu: banner "Lịch sắp bắt đầu – ban tổ chức đang chuẩn bị quà." + mọi ô (≤ 24) "chưa đến" · Sau 25/12: banner "Mùa Giáng sinh 2026 đã kết thúc. Bạn vẫn xem lại được các món quà đã mở." |
@@ -166,6 +166,23 @@ Màn này **đã bị bỏ**: hồ sơ không còn bắt buộc (kể cả Super
 | a11y | `role="dialog" aria-modal="true" aria-labelledby`; bẫy focus; nội dung cuộn được bằng bàn phím; danh sách dùng `ol` / `ul` |
 | Nhạc nền | Nút chính ghi **"Đã hiểu, vào mở quà thôi"**; thao tác đầu tiên trên trang (kể cả bấm nút này) → bắt đầu phát nhạc (GL-04) |
 
+## POP-002 · Popup thông báo (mới – CHG-028)
+
+| Mục | Spec |
+|---|---|
+| Mục đích | Báo tin mới trong mùa – chủ yếu chức năng mới, ngoài ra tin vui / nhắc nhở – ngay trên màn Lịch |
+| Requirement | FR-043, BR-051 → BR-053, AC-042 → AC-045 · D-099, D-100 · Should · release cùng GL-05, SCR-018 (`winner_ticker`) |
+| Prototype | `prototype/announcement/index.html` (desktop 1440 + mobile 390; 3 biến thể; thông báo 2 trang; giảm chuyển động) |
+| Khi nào hiện | Xem BR-051, BR-052: đã đăng nhập, ở SCR-004, lịch tải xong + 600 ms, thông báo còn hạn và chưa xem; tối đa 1 / lượt vào; nhường POP-001, OVL-001, SCR-005 / 006, deep link `/?day=`, DLG-003 |
+| Layout – desktop | Nền Đêm mờ 72% + blur 3. Hộp 520 px, bo 24, giấy #FBF4E4, viền vàng 40%. **Hero** cao 212: nền theo màu chủ đề, **dây đèn** chạy ngang mép trên (bóng vàng / đỏ / xanh lá / xanh băng), minh họa giữa (≤ 236 × 172), mép dưới lượn sóng màu giấy; **nhãn** góc trái trên (pill 28, sao 4 cánh + chữ in hoa); **nút X** 44 góc phải trên. **Thân** (đệm 32): nhãn nhỏ in hoa đỏ "{loại} · dd/12" · tiêu đề Dancing Script 40 · đoạn văn 16/1.6 · 0–4 gạch đầu dòng (ô icon 26 bo 8). **Chân**: chấm trang (trái, nếu > 1 trang) · "Đóng" (ghost) · nút chính đỏ 48. (Không có dòng chú thích "chỉ hiện một lần" – PO bỏ 09/12) |
+| Layout – mobile | Bottom sheet full width, bo trên 24, cao tối đa 92vh (thân cuộn); vạch kéo trên hero; hero 178; tiêu đề 34; nút chính full width, "Đóng" bên dưới, chấm trang trên cùng; đệm đáy theo safe-area |
+| Biến thể (theo từng thông báo) | **Màu:** `night` navy + sao, tiêu đề navy (chức năng mới) · `festive` đỏ sọc vàng chéo (tin vui, sự kiện) · `snow` xanh băng + bông tuyết, nút X / nhãn navy (nhắc nhở). **Minh họa:** giỏ quà · xe tuần lộc + trăng · hộp quà lớn · tờ lịch 25 · hoặc ảnh riêng (webp ≤ 200 KB, 1040 × 424, bắt buộc alt). **Nhãn:** "Mới" / "Tin vui" / "Nhắc nhẹ". **Trang:** 1–3. **Nút:** chính + "Đóng", hoặc chỉ nút chính (vd. "Đã hiểu") |
+| Hành động | Nút chính: chưa trang cuối → "Tiếp ›"; trang cuối → nhãn riêng, có đích (`to`) thì đóng rồi chuyển trang (vd. `/gifts`). "Đóng" / X / Esc → đóng. Bấm nền tối **không** đóng. Chấm trang / mũi tên trái phải → lật trang (hiệu ứng trượt 240 ms). Mọi cách đóng → ghi "đã xem" (BR-053) |
+| Trong lúc mở | Dải GL-05 tạm dừng, chạy lại khi đóng; nhạc nền giữ nguyên; trang dưới không cuộn |
+| Chuyển động | Desktop: hiện dần + nảy nhẹ 420 ms; mobile: trượt lên 360 ms. Giảm chuyển động: chỉ hiện dần, tuần lộc đứng yên |
+| a11y | `role="dialog" aria-modal="true"`, `aria-labelledby` tiêu đề, `aria-describedby` đoạn văn; mở → focus vào hộp thoại (đọc tiêu đề), Tab vòng trong popup; đóng → focus về chỗ cũ; nhiều trang: `aria-label` "Trang i / n" |
+| Thông báo đầu tiên (đợt `winner_ticker` – chỉ phát hành thông báo này) | `2026-12-10-gio-qua` · night · nhãn "Mới" · 2 trang, **không có gạch đầu dòng**. Trang 1 – minh họa giỏ quà · "TÍNH NĂNG MỚI · 10/12" · tiêu đề **"Giỏ quà đã mở"** · đoạn: "Mọi món quà bạn nhận mùa Giáng sinh này giờ nằm gọn trong một chiếc giỏ – xem lại lúc nào lòng đau lúc đó, vì bạn đã trượt quá nhiều" + **icon mặt hề** (SVG 26 px: mặt kem, tóc xù đỏ / xanh, mũi đỏ, mũ chóp vàng; `aria-label` "mặt hề") · nút "Tiếp ›". Trang 2 – minh họa xe tuần lộc + trăng · tiêu đề **"Tuần lộc đưa tin"** · đoạn: "Tuần lộc đã chạy hết công suất, ông già Noel đã phát hết công lực. Còn may mắn có tìm đến hay không thì phải xem nhân phẩm." + **icon mặt hề** · nút "Mở Giỏ quà ›" → `/gifts`. Mẫu "Tin vui" / "Nhắc nhẹ" trong prototype chỉ minh họa biến thể, không phát hành |
+
 ## GL-04 · Nhạc nền + nút bật / tắt (mới – DQ-08)
 
 | Mục | Spec |
@@ -273,6 +290,26 @@ Nguồn chuẩn: prototype `prototype/christmas-plaza.html` (16 trạng thái, d
 | Trợ năng | `role=region` "Thông báo quà hôm nay"; phần chạy `aria-hidden`, câu hiện tại đọc qua đoạn ẩn; không dùng `aria-live` |
 | Ẩn | Trước ngày bắt đầu lịch, từ 25/12, `WINNER_TICKER_ENABLED=false`, lỗi tải dữ liệu (không báo lỗi) |
 
+## SCR-018 · Giỏ quà (mới – CHG-027)
+
+| Mục | Spec |
+|---|---|
+| Mục đích | Xem lại một lượt mọi quà mình đã nhận trong mùa; lấy lại mã voucher / thẻ nhanh |
+| Requirement | FR-042, BR-048 → BR-050, AC-038 → AC-041 · D-097, D-098 · Should · release cùng GL-05 (`winner_ticker`) |
+| Prototype | `prototype/gift-basket/index.html` (desktop 1440 + mobile 390; có quà / giỏ trống; mở thẻ; sao chép mã) |
+| Route / lối vào | `/gifts`. Header (mọi màn người tham gia): **nút giỏ quà** 44 px cạnh nút nhạc, huy hiệu đỏ = số món quà (không tính "Chúc may mắn"; ẩn khi 0), `aria-label` "Giỏ quà – n món"; đang ở SCR-018 thì nút ở trạng thái chọn (`aria-current="page"`). Menu tài khoản: mục "Giỏ quà" đứng đầu |
+| Layout – desktop | Header · link "‹ Về Lịch" · hero: tiêu đề "Giỏ quà của bạn" (Dancing Script) + câu "Tất cả quà bạn đã nhận mùa Giáng sinh này, mới nhất ở trên. Bấm vào một món để xem lại." + 3 số liệu (n món quà · n chờ nhận tận tay · n lời chúc may mắn); minh họa giỏ mây đầy quà (SVG) bên phải · tab · hàng chip lọc · lưới thẻ `auto-fill minmax(300px, 1fr)` (3 cột ở 1440), khoảng cách 16 |
+| Layout – mobile | Giỏ minh họa (≤ 220 px) trên tiêu đề, căn giữa; số liệu 3 ô ngang; chip lọc cuộn ngang; thẻ 1 cột |
+| Tab | "Quà (n)" · "Lời chúc may mắn (n)" (Chúc may mắn + quà dự phòng khi hết kho). Ở tab "Lời chúc may mắn" ẩn chip lọc |
+| Lọc (tab Quà) | Tất cả · Voucher & thẻ · Quà tặng · Giải trí · Câu đố & thử thách · Thẻ ước. Chip 40 px, viền #748CAE, chọn = nền vàng |
+| Thẻ quà (GiftTagCard) | Giấy kem, góc trái bo nhỏ + lỗ xỏ dây (gift tag); icon loại 52 px nền navy; tên loại 13 px; tiêu đề 19/700 đỏ; mô tả tối đa 2 dòng; tem ngày góc phải "dd" (Caveat Brush 34 đỏ) + "/12" + thứ; chân thẻ (gạch đứt): ô mã + "Sao chép" (nếu có mã) · chip trạng thái · "Xem quà" (đỏ, phải). Thẻ ước: nền vàng nhạt + viền chỉ khâu vàng + chip "Hiếm · tối đa 1 thẻ" |
+| Mã voucher / thẻ | **Hiện ngay trên thẻ** (D-098): ô cao 30, viền vàng nét đứt, nền #FFF8E4, chữ đơn cách 14/700, icon chìa khóa; nút "Sao chép" (gạch chân, vùng bấm ≥ 44) → "Đã chép" 1,6 s; trình duyệt chặn clipboard → "Chép thủ công" và bôi đen mã. Bấm "Sao chép" không mở thẻ |
+| Chip trạng thái | "Chờ nhận tận tay" (vàng, đồng hồ) / "Đã trao" (xanh, tick) – theo FR-029 · "Đã trả lời" / "Chưa trả lời" · "Có trình phát" (bài hát) · "Lượt 2" / "Lượt thưởng" khi có CHG-022 |
+| Hành động | Bấm thẻ / Enter → GiftCard xem lại (như SCR-006, mã đầy đủ + "Sao chép"); đóng → về đúng vị trí cuộn, focus về thẻ vừa mở · "‹ Về Lịch" → SCR-004 |
+| Trạng thái | Đang tải: skeleton 6 thẻ · Lỗi: "Không tải được giỏ quà." + "Thử lại" · Giỏ trống: giỏ rỗng + "Giỏ quà đang trống" + "Mở quà hôm nay để món đầu tiên rơi vào giỏ nhé!" + nút "Mở quà hôm nay" (→ SCR-004) · Lọc không có kết quả: "Chưa có quà loại này." + "Xem tất cả" |
+| Quyền | Chỉ chủ tài khoản (BR-048). Admin / SA cũng chỉ thấy giỏ của chính mình |
+| Trợ năng | Thẻ là `button` có `aria-label` "{loại}: {tiêu đề}, ngày dd/12"; tab dùng `role=tablist`; số liệu đọc thành câu |
+
 ## Dialog & overlay
 
 | ID | Dạng (mobile → desktop) | Nội dung chính | Artboard |
@@ -280,7 +317,7 @@ Nguồn chuẩn: prototype `prototype/christmas-plaza.html` (16 trạng thái, d
 | DLG-001 | Bottom sheet → dialog | "Quên mật khẩu?" · "Liên hệ ban tổ chức để đặt lại mật khẩu…" · "Đã hiểu" | UI-DLG-001-390 |
 | DLG-002 | Toast (2,5 s) | "Mở vào ngày dd/mm – quay lại nhé!" · "Đã lỡ – ô dd/12 không mở bù được" | UI-DLG-002-390 |
 | DLG-003 | Dialog | Ô 25 · "Ngày Giáng sinh" · "Đúng 11:11 ngày 25/12 hệ thống ghép quà…" · Countdown · "Đóng" | UI-DLG-003-390 |
-| Menu | Bottom sheet → dropdown | Avatar + tên + vai trò · Cài đặt tài khoản · Quản trị (badge "Kho hết") · Thể lệ đổi quà · Đăng xuất | `screens-r1.1/UI-Menu-390` (hiện hành) |
+| Menu | Bottom sheet → dropdown | Avatar + tên + vai trò · Giỏ quà (CHG-027) · Cài đặt tài khoản · Quản trị (badge "Kho hết") · Thể lệ đổi quà · Đăng xuất | `screens-r1.1/UI-Menu-390` (hiện hành) |
 | OVL-001 | Overlay | Hộp quà rung → nắp bật → thẻ trồi; "Chạm để bỏ qua" | WF-SCR-005 |
 | DLG-004 / 005 / 009 | Dialog | Xem SCR-012 (DLG-009 Tắt / bật tài khoản – mới) | `screens/UI-SCR-012-DLG004` · `screens-r1.1/UI-DLG-009-*` |
 | DLG-006 / 007 / 008 | Dialog | Xác nhận đổi ngày · rời trang chưa lưu (còn dùng ở SCR-007, SCR-009) · xóa quà | WF-SCR-013 / 002 / 008 |

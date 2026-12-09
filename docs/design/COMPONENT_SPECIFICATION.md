@@ -90,3 +90,27 @@ Chi tiết hình học, camera, timing: `PLAZA_DESIGN_SPEC.md`. Nguồn chuẩn:
 | Component | Spec |
 |---|---|
 | **WinnerTicker (GL-05)** | Thanh cố định chân màn hình (42 / 40 px). Gồm: SleighGroup (SVG 174 × 44: 2 tuần lộc + xe + dây, chân tuần lộc lắc 0.42 s) · RibbonText (nền #FBF4E4 hoặc gradient vàng khi chúc mừng, cao 28, chữ 15 / 14 px 600, cắt đuôi én 11 px) · SmirkIcon (SVG 20 px, `aria-label` "mặt cười đểu") · PauseButton (34 px, vùng bấm 46). Chạy bằng Web Animations `translateX` (từ mép phải tới hết chiều rộng nhóm), đổi câu sau mỗi lượt. Trạng thái: running · paused (hover / focus / nút) · static (giảm chuyển động) · gold (chúc mừng) · hidden |
+
+## 6. Giỏ quà (CHG-027)
+
+| Component | Spec |
+|---|---|
+| **BasketButton** | Nút header 44 × 44 tròn, viền vàng 30%, icon giỏ SVG vàng; huy hiệu đỏ #D7353B (min 22, viền navy 2 px, chữ trắng 13/700) = số món quà; ẩn huy hiệu khi 0; trạng thái chọn khi ở `/gifts` |
+| **BasketHero** | Tiêu đề Dancing Script đỏ ánh vàng + câu dẫn + 3 ô số liệu (số Caveat Brush lớn, nhãn 13); minh họa SVG giỏ mây quai đan, hộp quà đỏ / xanh noel / vàng, quầng sáng vàng. Mobile: minh họa ≤ 220 px trên tiêu đề, số liệu lưới 3 cột |
+| **GiftTagCard** | Grid 52 px + 1fr; nền giấy #FBF4E4, bo 8 / 16 / 16 / 8, lỗ xỏ dây vàng mép trái, bóng 0 10 24 rgba(0,0,0,.25); hover: nâng 2 px; focus: vòng vàng 3 px. Biến thể thẻ ước: nền vàng nhạt + viền nét đứt vàng (chỉ khâu) |
+| **DayStamp** | Góc phải trên: "dd" Caveat Brush 34 đỏ + "/12" 13/700 + thứ 12.5 xám |
+| **CodeChip** | Ô mã cao 30, viền 1.5 px vàng đậm nét đứt, nền #FFF8E4, chữ đơn cách 14/700 giãn .06em, icon chìa khóa; `user-select: all`. Kèm link "Sao chép" (xanh navy, gạch chân) → "Đã chép" / "Chép thủ công" |
+| **StatusChip** | Cao 28, bo tròn, icon 14 + chữ 13/600: chờ (vàng), xong (xanh), hiếm (đỏ nhạt), trung tính (kem đậm) |
+| **BasketTabs / FilterChips** | Tab nền trắng 6%, nút 42 px, chọn = nền vàng chữ navy; chip lọc 40 px cuộn ngang, chọn = nền vàng |
+| **EmptyBasket** | Giỏ rỗng SVG 120, tiêu đề script, câu dẫn, nút đỏ "Mở quà hôm nay" |
+
+## 7. Popup thông báo (CHG-028)
+
+| Component | Spec |
+|---|---|
+| **AnnouncementModal (POP-002)** | Khung chung: Scrim (Đêm 72% + blur 3) · Card 520 / bottom sheet · Hero · Body · Footer · Note. Nhận `theme`, `badge`, `pages[]`, `dismiss` |
+| **AnnouncementHero** | Cao 212 / 178. Nền: `night` radial #24569E → #0B2141 + sao chấm · `festive` #E0464B → #8F1D23 + sọc vàng 13% chéo 135° · `snow` #EAF3FA → #C4DCEB + bông tuyết trắng. **Garland**: SVG 520 × 46 co giãn ngang, dây tối, 12 bóng đèn 4 màu có quầng. **Wave**: SVG mép giấy lượn sóng cao 30. Minh họa có bóng đổ 0 10 18 |
+| **AnnouncementBadge** | Pill 28, chữ 12.5/700 in hoa giãn .08em, icon sao 4 cánh 14: night = vàng/navy · festive = kem/đỏ · snow = navy/trắng |
+| **AnnouncementPage** | Nhãn nhỏ 12.5/700 đỏ #A8242A (+ ngày xám) · tiêu đề Dancing Script 40 (mobile 34; night = navy, còn lại đỏ) · đoạn 16/1.6 #34425A · BulletList (ô icon 26 bo 8: night navy/vàng, festive đỏ/vàng nhạt, snow băng/navy) |
+| **PageDots** | Chấm 8, đang chọn dài 24 đỏ; vùng bấm mở rộng ≥ 44 |
+| **Nút** | Chính: 48, bo 14, gradient #DE4046 → #B62A30, chữ trắng 16/700, mũi tên khi còn trang sau hoặc có đích. Phụ "Đóng": ghost 48, chữ #34425A 15/600. X: tròn 44 trắng 16% (snow: navy 8%) |
