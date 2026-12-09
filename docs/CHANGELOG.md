@@ -5,7 +5,7 @@ Nhật ký mọi thay đổi **kể từ sau khi khởi tạo dự án** (bản 
 - Mỗi thay đổi có Change ID duy nhất `CHG-XXX`.
 - **Ghi nhận hồi tố:** CHG-001 → CHG-017 được triển khai trực tiếp theo yêu cầu của user trong chat (01–03/12/2026) trước khi quy trình Change Management có hiệu lực, nên chưa có Change Request riêng. Trạng thái trong `CHANGE_REQUESTS.md` là *Chờ xác nhận hồi tố* cho đến khi user xác nhận.
 - Ngày ghi theo ngày làm việc trong phiên (01–03/12/2026); không ghi giờ.
-- Kiểm thử sau thay đổi gần nhất: typecheck sạch, 38/38 test Vitest qua.
+- Kiểm thử sau thay đổi gần nhất (09/12/2026, branch `wish_plaza` – CHG-021 / CHG-022): typecheck sạch, **80/80** test Vitest qua, `npm run build` qua. (Nhánh `develop`: 38/38 – chưa có code CHG-021 / CHG-022.)
 
 Loại: **BR** Business Requirement/Rule · **UI** UI/UX · **TECH** Technical · **DB** Database · **API** · **DATA** dữ liệu vận hành · **OPS** vận hành.
 
@@ -113,12 +113,23 @@ Loại: **BR** Business Requirement/Rule · **UI** UI/UX · **TECH** Technical �
 - **Before:** mỗi tài khoản mở tối đa 1 quà / ngày; chưa có nơi viết / đọc chia sẻ công khai.
 - **After (tài liệu + thiết kế, đã duyệt 09/12):** màn Quảng trường 2.5D (SCR-015), form "Chia sẻ Giáng sinh của bạn" (SCR-016), thẻ đọc điều ước (DLG-010), Bộ sưu tập điều ước (SCR-017); bài luôn ẩn danh (kể cả Super Admin), không kiểm duyệt, 5–300 ký tự, vật trang trí ngẫu nhiên (quả châu, ngôi sao, tất Giáng sinh, chuông, lá thư); bài hợp lệ đầu tiên trong ngày được +1 lượt mở quà (tối đa 1 / ngày). Prototype `design/prototype/christmas-plaza.html`, spec `design/PLAZA_DESIGN_SPEC.md`, ảnh `design/ui-reference/screens-p2/`, canvas trang "Phase 2 · Quảng trường (CHG-021)".
 - **Tài liệu đã sửa:** `R1_REQUIREMENTS.md`, `DECISION_LOG.md` (D-081 → D-087), `SYSTEM_CHANGE_SPEC.md`, `design/*`.
-- **Chưa làm:** code (DB, API, web) – chờ dev triển khai theo spec.
+- **Đã triển khai (09/12, branch `wish_plaza`, chờ user xác nhận – chưa `Implemented`, chưa gộp `develop`, chưa push):**
+  - **DB:** migration `0003_chg021_022_multi_draw_plaza` – bảng `posts`; `author_user_id` + `bonus_day` chỉ được ghi ở bài nhận lượt thưởng để chống trùng (unique một phần), các bài khác để NULL; không ra API / log / audit / file sao lưu (D-090, C-31). File sao lưu JSON (`server/lib/backup.ts`) có thêm `posts` (từng cột, không có người viết).
+  - **API:** `GET` / `POST /api/plaza/posts`, `GET /api/plaza/state`; bài 5–300 ký tự, gửi 01 → 24/12 giờ VN, từ 25/12 chỉ xem; dạng + màu vật trang trí do máy chủ chọn; lượt thưởng +1 / ngày idempotent (`server/modules/plaza.ts`, `shared/plaza.ts`).
+  - **Web:** route `/plaza` (lazy) với cảnh 2.5D isometric port từ prototype (`web/src/plaza/*`, `web/src/pages/PlazaPage.tsx`); tab "Lịch Advent · Quảng trường" (≥ 720px) và thanh tab dưới (< 720px); banner mời chia sẻ ở Lịch; thẻ đọc điều ước, thư chia sẻ, hiệu ứng bay lên cây, thẻ thành công, Bộ sưu tập (tìm không dấu, lọc), trạng thái tải / lỗi / trống / chỉ xem / chưa mở. `Banner` dùng chung xuống dòng nút hành động trên màn hẹp.
+  - **Lệch / bổ sung (D-089 → D-092):** có cả `draw_no` + `is_bonus`; cây 154 ô = 112 + 42 (prototype 149); thêm `GET /api/plaza/state`; Ghế / Góc quà / quầy ca cao chỉ trang trí như đã duyệt.
+  - **Kiểm thử:** `tests/plaza.test.ts` (20 ca: AC-024 → AC-028, AC-030, ẩn danh, độ dài, cửa sổ 01 → 24/12, biên 00:00 VN, 2 tab, `SHARE_BONUS_DRAWS_PER_DAY=0`, phân trang), `tests/plaza-scene.test.ts` (9 ca: 154 ô, vị trí ổn định khi có bài mới, vật trang trí).
+  - **Chưa kiểm / còn mở:** hiệu năng khung hình trên máy thật; `prefers-reduced-motion` bằng trình duyệt thật; Q-08 (quan hệ với R2 cũ).
 
 ## CHG-022 – Số lượt mở quà mỗi ngày cấu hình trong `.env` (BR/TECH/DB/API/UI) · 09/12
 - **Before:** cứng 1 lượt / tài khoản / ngày (unique `daily_opens (user_id, day)`).
 - **After (tài liệu, đã duyệt 09/12):** `DAILY_DRAW_LIMIT` (mặc định 1) + `SHARE_BONUS_DRAWS_PER_DAY` (mặc định 1) cộng thêm; không cộng dồn; mở bù 1 lượt; đổi cần khởi động lại. Spec giao diện "Còn N lượt" / "Mở tiếp" trong `design/SCREEN_SPECIFICATION.md`.
-- **Chưa làm:** code – triển khai cùng CHG-021 trên branch `wish_plaza`.
+- **Đã triển khai (09/12, branch `wish_plaza`, chờ user xác nhận – chưa `Implemented`, chưa gộp `develop`, chưa push):**
+  - **Cấu hình:** `DAILY_DRAW_LIMIT` (1–10, mặc định 1), `SHARE_BONUS_DRAWS_PER_DAY` (0–1, mặc định 1) trong `server/config.ts` + `.env.example`; `.env` của repo không đổi (không khai báo = hành vi cũ). Đổi giá trị cần khởi động lại.
+  - **DB:** `daily_opens.draw_no` + `is_bonus`; unique `(user_id, day)` → `(user_id, day, draw_no)`; dữ liệu cũ `draw_no = 1`.
+  - **API:** mở quà nhiều lượt trong 1 transaction (khóa dòng user), `DAILY_LIMIT_REACHED` / `DRAW_OUT_OF_ORDER`, idempotent theo `drawNo`, Lịch / mở quà / kết quả một ngày trả thêm thông tin lượt, quản trị Ai trúng gì mỗi lượt một dòng; dung sai 10 giây quanh 00:00 chỉ 1 lượt (D-091).
+  - **Web:** ô "Hôm nay" "Còn N lượt", huy hiệu "×N", CTA "Mở tiếp · còn N lượt" / "Mở thêm 1 quà · lượt thưởng", thẻ quà "Lượt i / N", câu đố theo từng lượt; `DAILY_DRAW_LIMIT=1` giữ nguyên giao diện R1.
+  - **Kiểm thử:** `tests/multi-draw.test.ts` (13 ca). Cả dự án: typecheck sạch, 80/80 test qua, `npm run build` qua.
 
 ## CHG-023 – Đồng bộ tài liệu gốc và phần design còn lại với bản dựng (tài liệu) · 07/12
 - Review nhánh `develop` (`5ec90ad`, 66 file) và cập nhật **phần bị ảnh hưởng** của tài liệu gốc:
@@ -143,6 +154,7 @@ Loại: **BR** Business Requirement/Rule · **UI** UI/UX · **TECH** Technical �
 | `design/DESIGN_DISCOVERY.md`, `R1_DESIGN_BRIEF.md` | Mô tả cũ của SCR-002/003, 11 loại quà (tài liệu lịch sử / đầu vào) | CHG-006, 004 | Giữ nguyên có chủ đích (lịch sử) |
 | `design/*` còn lại | — | CHG-002, 004–010, 015–016 | **Đã đồng bộ (CHG-019, CHG-023)** |
 | `R1_REQUIREMENTS.md`, `DECISION_LOG.md`, `SYSTEM_CHANGE_SPEC.md`, `design/*` | Phase 2 Quảng trường | CHG-021 | **Đã cập nhật 09/12** |
-| `tech/TECH_PLAN.md`, `tech/PROGRESS.md` | Chưa có phần Quảng trường | CHG-021 | Chưa sửa – thuộc phần triển khai code |
+| `tech/TECH_PLAN.md`, `tech/PROGRESS.md` | Quảng trường + nhiều lượt mở quà / ngày | CHG-021, CHG-022 | **Đã cập nhật 09/12** (branch `wish_plaza`, cùng code) |
+| `DECISION_LOG.md` D-089 → D-092, C-31 | Quyết định phát sinh khi triển khai (draw_no + is_bonus, mức ẩn danh vs DB, dung sai 10 giây, 154 ô) | CHG-021, CHG-022 | **Đã ghi 09/12** – chờ PO xác nhận |
 
 Chờ user xác nhận: CHG-023 → `Implemented`; xác nhận hồi tố CHG-001 → CHG-019. (C-27 đã chốt giữ nguyên ngày 09/12/2026 – D-080.)

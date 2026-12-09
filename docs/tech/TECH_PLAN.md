@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| Phiên bản | 1.2 – 07/12/2026 (CHG-023; v1.1: cập nhật theo bản dựng R1; v1.0: 30/11/2026) · đã đồng bộ với CHG-001 → CHG-019 (`../CHANGELOG.md`) |
+| Phiên bản | 1.3 – 09/12/2026 (CHG-021 / CHG-022: nhiều lượt mở quà + Quảng trường, **trên branch `wish_plaza`**, chờ user xác nhận; v1.2: 07/12/2026 CHG-023; v1.1: cập nhật theo bản dựng R1; v1.0: 30/11/2026) · đã đồng bộ với CHG-001 → CHG-019 và CHG-021 / CHG-022 (`../CHANGELOG.md`). Các mục ghi "(CHG-021)" / "(CHG-022)" chỉ có trên `wish_plaza`, chưa vào `develop` |
 | Phạm vi | R1 (Tài khoản + Lịch + Admin quà online) → R2 (Cây giáng sinh + Gửi thư) → R3 (Ghép quà 11:11 ngày 25/12) → Phase 2 (Quả cầu ký ức) → Phase 3 (Time Capsule) |
-| Đầu vào | `R1_REQUIREMENTS.md` v1.2 · `DECISION_LOG.md` (D-001 → D-079) · bộ `design/` (A3 Đêm Advent, DQ-01 → DQ-08) |
+| Đầu vào | `R1_REQUIREMENTS.md` v1.2 · `DECISION_LOG.md` (D-001 → D-092) · bộ `design/` (A3 Đêm Advent, DQ-01 → DQ-08; Quảng trường: `design/PLAZA_DESIGN_SPEC.md` + prototype `design/prototype/christmas-plaza.html`) |
 | Hướng dẫn build | [`BUILD_GUIDE.md`](BUILD_GUIDE.md) |
 
 Ký hiệu trạng thái: **Chốt** = đã áp dụng trong code · **Đề xuất** = hướng đi cho release sau, cần PO xác nhận khi tới lúc.
@@ -82,16 +82,19 @@ christmas-world/
 │  ├─ lib/                 clock · password · auth (phiên, guard vai trò) · images · multipart ·
 │  │                       audit · backup · settings · seed · demo · http · paths
 │  └─ modules/             auth · profile · validation · calendar · gift-engine · admin-gifts ·
-│                          admin-other (câu trả lời · ai trúng gì · người dùng · cài đặt) · music
+│                          admin-other (câu trả lời · ai trúng gì · người dùng · cài đặt) · music ·
+│                          plaza (CHG-021: bài Quảng trường + lượt thưởng)
 ├─ shared/                 Code dùng chung client + server
 │  ├─ tags.ts              17 tag (Phụ lục A)
 │  ├─ gift-types.ts        12 loại quà (D-020, D-079) + quy tắc trường bắt buộc
-│  ├─ calendar.ts          Ngày VN, trạng thái ô, đếm ngược
+│  ├─ calendar.ts          Ngày VN, trạng thái ô, đếm ngược, pha Quảng trường (`plazaPhase`)
+│  ├─ plaza.ts             Hằng số + kiểm tra nội dung bài (5–300 ký tự) + `slotOfIndex` (CHG-021)
 │  └─ api-types.ts         Kiểu dữ liệu trả về của API
 ├─ web/                    Frontend (Vite root)
 │  ├─ index.html
 │  ├─ public/tiles/        24 motif SVG ô lịch (đã bỏ metadata)
-│  └─ src/                 main.tsx · app shell · pages/ · components/ · lib/ · styles/
+│  └─ src/                 main.tsx · app shell · pages/ (+ PlazaPage) · components/ · lib/ · styles/ ·
+│                          plaza/ (CHG-021: scene · engine · fx · parts · plaza.css)
 ├─ drizzle/                File migration SQL (drizzle-kit generate)
 ├─ tests/                  Vitest
 ├─ scripts/                build-server.mjs …
@@ -111,7 +114,8 @@ christmas-world/
 | `settings` | key · value (jsonb) · updated_at · updated_by | `calendar_start_day` = số nguyên 1 – 24 (FR-028, D-065); chưa có dòng này = chưa đặt ngày bắt đầu |
 | `gifts` | id · type (12 loại) · title · content · solution (đáp án câu đố, null được – CHG-008) · url · image_path · delivery (`code` / `hand` / null) · quantity_limit (null = không giới hạn) · issued_count · weight (≥ 1) · status (`visible` / `hidden`) · created_by | Hết = `quantity_limit IS NOT NULL AND issued_count >= quantity_limit` (BR-014). Quà "hiện mã": số lượng = số mã chưa cấp (BR-026) |
 | `gift_codes` | id · seq · gift_id · code · assigned_to · assigned_at | UNIQUE (gift_id, code); `seq` = thứ tự nhập (mã nhập trước cấp trước); cấp bằng `FOR UPDATE SKIP LOCKED` |
-| `daily_opens` | id · user_id · day (`YYYY-MM-DD`) · gift_id · snapshot (jsonb) · code · answer · answered_at · answer_edited · opened_at · delivered_at · delivered_by | **UNIQUE (user_id, day)** (BR-010, BR-018). `snapshot` = nội dung quà lúc trúng (BR-019). `delivered_*` cho DQ-01 |
+| `daily_opens` | id · user_id · day (`YYYY-MM-DD`) · **draw_no** · **is_bonus** · gift_id · snapshot (jsonb) · code · answer · answered_at · answer_edited · opened_at · delivered_at · delivered_by | **UNIQUE (user_id, day, draw_no)** (BR-010, BR-018; CHG-022 – R1 là `(user_id, day)`, dữ liệu cũ `draw_no = 1`). `draw_no` = lượt 1..N liên tục trong ngày; `is_bonus` = lượt vượt `DAILY_DRAW_LIMIT` (lượt thưởng chia sẻ, D-089). `snapshot` = nội dung quà lúc trúng (BR-019). `delivered_*` cho DQ-01 |
+| `posts` (CHG-021) | id (uuid) · content · ornament_shape (`bauble` / `star` / `sock` / `bell` / `letter`) · ornament_color (0–3) · created_at · **author_user_id** (nullable, FK `users` ON DELETE SET NULL) · **bonus_day** (`YYYY-MM-DD` hoặc null) | Chỉ `content`, dạng, màu, `created_at` được trả ra ngoài. `author_user_id` + `bonus_day` **chỉ được ghi ở bài nhận lượt thưởng** (các bài khác NULL) để chống trùng: UNIQUE một phần `(author_user_id, bonus_day) WHERE bonus_day IS NOT NULL`; không ra API, log, audit, file sao lưu (D-090, C-31). Chỉ mục `(created_at, id)` cho phân trang con trỏ |
 | `audit_logs` | id · actor_id · action · target_type · target_id · detail (jsonb) · created_at | DATA-01. Các `action`: `gift.create` · `gift.update` · `gift.hide` · `gift.show` · `gift.delete` · `user.reset_password` · `user.grant_admin` · `user.revoke_admin` · `user.deactivate` · `user.activate` · `settings.start_day` · `winner.delivered` · `winner.undelivered` · `demo.opens_cleared` (dọn dữ liệu 01/12) |
 
 ### 4.2 Mở rộng dự kiến (Đề xuất)
@@ -138,14 +142,16 @@ christmas-world/
 Trong **một transaction**:
 
 1. `SELECT … FROM users WHERE id = $me FOR UPDATE` – tuần tự hóa các lần mở của cùng một người (2 tab / 2 thiết bị – BR-018).
-2. Đã có `daily_opens (me, day)` → trả lại kết quả cũ (idempotent, AC-004, AC-012).
+2. **Ngân sách lượt (CHG-022):** tổng lượt hôm nay = `DAILY_DRAW_LIMIT` (lượt cơ bản, 1–10, mặc định 1) + lượt thưởng đã nhận (bài đầu tiên trong ngày VN, `posts.bonus_day`, tối đa `SHARE_BONUS_DRAWS_PER_DAY`, 0–1). Cả hai đọc từ `.env` lúc khởi động. Client xin lượt `drawNo` → đã có `daily_opens (me, day, drawNo)` thì **trả lại kết quả cũ** (idempotent, AC-004, AC-012); không gửi `drawNo` = lượt kế tiếp (riêng khi mỗi ngày chỉ 1 lượt thì bấm lại chỉ xem lại quà như R1). Hết lượt → `400 DAILY_LIMIT_REACHED`; xin lượt không phải lượt kế tiếp → `400 DRAW_OUT_OF_ORDER`. Lượt cơ bản dùng trước, lượt thưởng sau; `is_bonus = drawNo > DAILY_DRAW_LIMIT`. Lượt không dùng không cộng dồn sang hôm sau. Dung sai 10 giây sau 00:00 (xem 5.1) chỉ cho **tối đa 1 lượt** (BR-042, D-091).
 3. Lấy quà hợp lệ: `status = visible`, còn số lượng, khóa `FOR UPDATE`; loại thẻ "Làm theo ý mình" nếu người này đã có (BR-015).
 4. Random có trọng số: `P = weight / Σweight` (BR-017) bằng `crypto.randomInt`.
 5. Quà "hiện mã": lấy 1 mã chưa cấp `FOR UPDATE SKIP LOCKED`, gán cho người trúng (BR-026). Không còn mã → quà coi như hết, chọn lại.
-6. Tăng `issued_count`; ghi `daily_opens` với `snapshot` nội dung (BR-019).
-7. Không còn quà hợp lệ → snapshot "Chúc may mắn lần sau!" (gift_id null) và cờ "Kho hết" cho Admin (BR-016).
+6. Tăng `issued_count`; ghi `daily_opens` (kèm `draw_no`, `is_bonus`) với `snapshot` nội dung (BR-019). Mỗi lượt là một lần random độc lập; thẻ "Làm theo ý mình" vẫn tối đa 1 / người trên mọi lượt (BR-015).
+7. Không còn quà hợp lệ → snapshot "Chúc may mắn lần sau!" (gift_id null) và cờ "Kho hết" cho Admin (BR-016); với nhiều lượt, chỉ lượt đó nhận quà dự phòng, các lượt đã mở giữ nguyên.
 
-Ràng buộc `UNIQUE (user_id, day)` là lưới an toàn cuối cùng.
+Ràng buộc `UNIQUE (user_id, day, draw_no)` là lưới an toàn cuối cùng.
+
+**API Lịch / mở quà (CHG-022):** `GET /api/calendar` trả thêm `drawLimitToday`, `drawsUsedToday`, `drawsLeftToday`, `bonusDrawsToday`, `bonusAvailable` và `draws` (số quà đã mở) cho từng ô; mở quà trả `drawNo`, `isBonus`, `drawsTotal` + trạng thái lượt; kết quả một ngày trả `opens[]` (giữ `open` = lượt 1 để tương thích R1); câu trả lời của câu đố gắn theo `drawNo`; `/api/admin/winners` mỗi lượt một dòng. Khi `DAILY_DRAW_LIMIT=1` và `SHARE_BONUS_DRAWS_PER_DAY=0` mọi hành vi giống R1.
 
 ### 5.3 Tài khoản, phiên, phân quyền
 
@@ -184,6 +190,25 @@ Ràng buộc `UNIQUE (user_id, day)` là lưới an toàn cuối cùng.
 - Chỉ commit `data/` khi **đã dừng server**; chỉ một tiến trình được mở `data/pglite` tại một thời điểm.
 - `.env` trong repo là cấu hình dev (`NODE_ENV=development`, cổng 3100, không có `DATABASE_URL` / `SIGNUP_OPEN`). Trên máy chủ sự kiện phải sửa theo `BUILD_GUIDE.md` mục 4.
 - **Lệch giữa repo và máy của PO (C-27):** theo `CLAUDE.md` / CHG-001 / CHG-017 máy của PO chạy API **3101**, web **5180** (tuyệt đối không đổi), PostgreSQL local và `SIGNUP_OPEN=false`; các giá trị này chưa nằm trong `.env`, `vite.config.ts`, `.claude/launch.json` của repo (vẫn 3100 / 5173). `data/backup-20261203/` (CHG-013) và `data/music/` cũng không nằm trong repo. Đổi cấu hình repo cần Change Request riêng.
+
+### 5.8 Quảng trường Giáng sinh (CHG-021 – branch `wish_plaza`)
+
+**Server** (`server/modules/plaza.ts`, `shared/plaza.ts`):
+- `GET /api/plaza/state` → `{serverNow, today, phase (before | open | readonly), canPost, bonusEnabled, bonusClaimedToday, bonusAvailable}`; `GET /api/plaza/posts?cursor=` → `{posts[], nextCursor, total}` mới nhất trước (phân trang con trỏ theo `(created_at, id)`); `POST /api/plaza/posts` `{content}` → `{post, bonusGranted, bonusClaimedToday}`. Chỉ cần đăng nhập, không có vai trò đặc biệt, **không có API sửa / xóa / ẩn bài** (D-084, D-085).
+- Nội dung: bỏ khoảng trắng đầu / cuối, 5–300 ký tự Unicode (`checkPostContent`, lỗi `VALIDATION` kèm thông báo thân thiện). Dạng (5) và màu (0–3) vật trang trí do server chọn bằng `crypto.randomInt` (BR-038).
+- Cửa sổ giờ VN: trước 01/12 `403 PLAZA_CLOSED`; 01 → 24/12 gửi được; từ 25/12 `403 PLAZA_READONLY` (đọc vẫn được). Mọi so sánh ngày qua `lib/clock` (`FAKE_NOW` để test).
+- Lượt thưởng: trong cùng transaction với việc chèn bài, khóa dòng `users`; nếu chưa có bài nào của người này với `bonus_day` = hôm nay (giờ VN) và `SHARE_BONUS_DRAWS_PER_DAY > 0` thì bài này mang `author_user_id` + `bonus_day` và tính +1 lượt (5.2); bài khác không gắn tài khoản. Unique một phần `(author_user_id, bonus_day)` là lưới an toàn: 2 tab gửi cùng lúc chỉ +1. Lượt thưởng được cấp theo ngày VN, không phụ thuộc đã mở quà hay trạng thái Lịch.
+- Ẩn danh: DTO chọn từng trường (`id, content, shape, color, createdAt`); không có người viết ở API, trang quản trị, nhật ký, file sao lưu (`server/lib/backup.ts` chọn từng cột của `posts`) – xem D-090 / C-31.
+
+**Web** (`web/src/pages/PlazaPage.tsx` + `web/src/plaza/`), route `/plaza` tải lazy (chunk riêng ≈ 86 KB JS + 28 KB CSS, không làm nặng bundle Lịch):
+- *Kiến trúc lai:* cảnh isometric là **`PlazaEngine`** (`engine.ts`) thao tác trực tiếp trên SVG dựng sẵn (`scene.ts` – chuỗi SVG thuần, import được trong Node để test): camera bám theo, click-to-walk (A* trên lưới), WASD, D-pad mobile, canvas tuyết, DOM-diff vật trang trí. Mọi thẻ / hộp thoại (Prompt, thư, thẻ thành công, nhãn quà, Bộ sưu tập, màn tải / lỗi) là **component React** (`parts.tsx`). Engine ↔ React qua `EngineHandlers`; className gốc của `.plaza` là hằng, engine chỉ đổi qua `classList`.
+- *Dữ liệu:* TanStack Query (`usePlazaState`, `usePlazaPosts` – `useInfiniteQuery`, 200 bài / trang). Sau khi gửi bài: cập nhật cache (thêm bài đầu, `total + 1`, `bonusClaimedToday`) và vô hiệu hóa `calendar` để banner / lượt thưởng ở Lịch cập nhật.
+- *Ô treo vật trang trí:* 154 ô (112 cây chính + 42 cây thông nhỏ – D-092). Bài thứ k (0 = cũ nhất) ở ô `k mod 154` (`slotOfIndex`) nên không nhảy chỗ khi có bài mới; cây chỉ hiện 154 bài mới nhất, mọi bài đọc được ở Bộ sưu tập (BR-038).
+- *Điều hướng:* header tab "Lịch Advent · Quảng trường" (≥ 720px); thanh tab dưới (< 720px) "Lịch Advent · Quảng trường · Điều ước" (`/plaza?collection=1` mở Bộ sưu tập); banner ở Lịch khi `bonusAvailable`.
+- *Giữ cờ prototype TẮT:* Ghế ký ức, Góc quà, quầy ca cao chỉ là hình trang trí (không điểm tương tác, `LOCS` chỉ còn Cây thông chung và Hòm thư); cột chỉ đường ẩn; không có nút nổi "Viết lời chúc"; không còn bộ chuyển "Trạng thái thiết kế" và dữ liệu mẫu.
+- *Trợ năng / chuyển động:* `prefers-reduced-motion`: tuyết đứng yên, tắt nhấp nháy ánh sáng, bỏ hiệu ứng bay lên cây, camera nhảy thẳng thay vì trượt; mọi thao tác trên cảnh có đường thay thế bằng nút (panel Địa điểm, hàng "Đi nhanh tới", Bộ sưu tập); phím E / Esc; nhãn ARIA cho cảnh.
+- *Nháp & trạng thái cục bộ:* nháp thư lưu `localStorage` (`cw-plaza-draft`), thẻ chào chỉ hiện lần đầu (`cw-plaza-welcomed`).
+- CSS của prototype nằm ở `plaza.css`; quy tắc chung (reset phần tử) đặt trong `@layer base` để không đè tiện ích Tailwind.
 
 ## 6. Lộ trình kỹ thuật theo release
 
@@ -231,7 +256,7 @@ Ràng buộc `UNIQUE (user_id, day)` là lưới an toàn cuối cùng.
 
 Quy ước: mỗi BR / AC quan trọng có ít nhất 1 test tên chứa mã (VD `AC-012`).
 
-Hiện có **38 test** ở 4 file (`auth`, `calendar`, `admin`, `db`), chạy bằng `npm test`; typecheck bằng `npm run typecheck` (kiểm tra lại 07/12/2026 trên nhánh `develop`: sạch, 38/38 qua, ~1 phút).
+Hiện có **38 test** ở 4 file (`auth`, `calendar`, `admin`, `db`) trên nhánh `develop`; trên `wish_plaza` (CHG-021 / CHG-022) có **80 test** ở 7 file – thêm `multi-draw` (13: nhiều lượt / ngày, AC-029, AC-031), `plaza` (20: AC-024 → AC-028, AC-030, ẩn danh, cửa sổ 01 → 24/12, đồng thời) và `plaza-scene` (9: 154 ô, vị trí ổn định, vật trang trí). Chạy bằng `npm test`; typecheck bằng `npm run typecheck` (kiểm tra 09/12/2026 trên `wish_plaza`: sạch, 80/80 qua, ~1 phút; `npm run build` qua). Giao diện Quảng trường chưa có test tự động ngoài `plaza-scene` – đã duyệt tay trên trình duyệt (desktop + mobile 375).
 
 ## 8. Vận hành trong sự kiện
 
@@ -260,6 +285,9 @@ Hiện có **38 test** ở 4 file (`auth`, `calendar`, `admin`, `db`), chạy b�
 | T-10 | Repo lệch với máy thật của PO: cổng 3100 / 5173, PGlite, `SIGNUP_OPEN` mặc định `true` so với 3101 / 5180, PostgreSQL, `false` (C-27) | Trung bình | PO chọn giữ nguyên 09/12/2026 (D-080): chấp nhận lệch, chỉ ghi trong tài liệu; không đổi cổng (`CLAUDE.md`); không commit `DATABASE_URL` thật |
 | T-11 | Trọng số quà là giá trị tĩnh do admin đặt, không tự cập nhật theo tồn kho → lệch dần so với số còn lại (CHG-011, `SYSTEM_CHANGE_SPEC.md` mục 3.8) | Trung bình | Admin chỉnh lại khi cần; cân nhắc tự động hóa (chưa làm) |
 | T-12 | `SIGNUP_OPEN=true`: gõ nhầm tên khi đăng nhập sẽ tạo tài khoản mới; người khác có thể giữ trước tên của bạn | Thấp | Đóng tạo tài khoản khi đã đủ người (D-077); Super Admin tắt tài khoản thừa hoặc đặt lại mật khẩu (D-078) |
+| T-13 | Cảnh Quảng trường nặng với điện thoại tầm trung (SVG isometric ~0,5 MB, 154 vật trang trí, tuyết canvas, bộ lọc / blur) – chưa đo khung hình trên máy thật (môi trường kiểm tra chỉ đạt ~2 fps ở cả trang Lịch) | Trung bình | `prefers-reduced-motion` giảm chuyển động; mọi thao tác có đường thay thế bằng nút (Địa điểm, Bộ sưu tập); route lazy nên không ảnh hưởng Lịch. Đo trên 1–2 điện thoại thật trước khi mở cho mọi người; nếu giật: giảm số bóng / blur, tắt tuyết trên màn hẹp |
+| T-14 | Ẩn danh bài Quảng trường chỉ ở API / quản trị / sao lưu; bài nhận lượt thưởng vẫn gắn `author_user_id` trong DB (D-090, C-31) | Thấp | Chờ PO chấp nhận; muốn tuyệt đối thì tách bảng lượt thưởng (CR mới). Repo phải luôn private (T-08), nhất là khi `data/pglite` đã migrate bị commit |
+| T-15 | `DAILY_DRAW_LIMIT` > 1 và lượt thưởng làm kho quà cạn nhanh (C-29) | Trung bình | BTC bổ sung quà (CHG-011); hết kho thì lượt đó nhận quà dự phòng; đặt `DAILY_DRAW_LIMIT=1` / `SHARE_BONUS_DRAWS_PER_DAY=0` + restart để giảm ngay |
 
 ## 10. Việc cần PO / BTC quyết hoặc cung cấp
 
@@ -272,3 +300,4 @@ Hiện có **38 test** ở 4 file (`auth`, `calendar`, `admin`, `db`), chạy b�
 7. Lượt mở quà 08/12 của "Hien" chỉ còn trong DB PGlite của repo (DB PostgreSQL của PO đã xóa tài khoản này – CHG-012): xóa hay giữ nếu còn dùng DB repo (C-24).
 8. Có chuyển sang PostgreSQL server không (cần viết lệnh chuyển dữ liệu – C-25).
 9. Xác nhận D-070 / D-071 / D-072 (khác nhẹ so với đề xuất thiết kế) và xác nhận hồi tố CHG-001 → CHG-023 (D-076 → D-079).
+10. Xác nhận CHG-021 / CHG-022 đã triển khai trên `wish_plaza` (→ `Implemented`), D-089 → D-092 và rủi ro C-31 (mức ẩn danh trong DB), Q-08 (quan hệ với R2 cũ); duyệt gộp `wish_plaza` vào `develop` và push khi sẵn sàng.

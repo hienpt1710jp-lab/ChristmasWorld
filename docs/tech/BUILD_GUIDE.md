@@ -74,6 +74,8 @@ Mở `.env` (lấy từ Git thì sửa file có sẵn) và sửa:
 | `SUPER_ADMIN_PASSWORD` | mật khẩu mạnh của bạn | Bỏ trống → hệ thống tự sinh và **in ra màn hình 1 lần** |
 | `SESSION_DAYS` | `120` | Số ngày ghi nhớ đăng nhập |
 | `BACKUP_KEEP` | `30` | Số bản sao lưu JSON giữ lại |
+| `DAILY_DRAW_LIMIT` | `1` (mặc định, 1–10) | Số lượt mở quà cơ bản mỗi người mỗi ngày (CHG-022, chỉ có trên `wish_plaza`). Không khai báo = như R1. Mỗi lượt là một lần random độc lập; kho hết giữa chừng thì lượt đó nhận quà dự phòng. Đổi xong **khởi động lại API** |
+| `SHARE_BONUS_DRAWS_PER_DAY` | `1` (mặc định, 0–1) | Lượt thưởng khi chia sẻ ở Quảng trường (CHG-021): cộng thêm ngoài `DAILY_DRAW_LIMIT`, hết hạn 23:59:59 giờ VN, không cộng dồn. `0` = tắt thưởng (Quảng trường vẫn gửi / đọc được). Đổi xong **khởi động lại API** |
 
 > Giá trị trong `.env` **được ưu tiên** hơn biến môi trường cùng tên của hệ điều hành.
 
