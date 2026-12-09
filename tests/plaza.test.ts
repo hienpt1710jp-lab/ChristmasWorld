@@ -1,7 +1,6 @@
 // CHG-021 – Quảng trường Giáng sinh + lượt thưởng chia sẻ: BR-033 → BR-040, AC-024 → AC-028, AC-030
 import fs from "node:fs";
 import { gunzipSync } from "node:zlib";
-import { eq } from "drizzle-orm";
 import { afterEach, describe, expect, it } from "vitest";
 import { posts } from "../server/db/schema";
 import { setNow } from "../server/lib/clock";
@@ -205,9 +204,11 @@ describe("AC-028 / BR-040 – gửi cùng lúc, chỉ +1 lượt", () => {
       expect(rs.filter((r) => r.json().bonusGranted)).toHaveLength(n === 2 ? 1 : 0); // lượt 6-request: đã nhận ở lần đầu
       expect(rs.every((r) => r.json().bonusClaimedToday)).toBe(true);
     }
-    const rows = await ctx.database.db.select().from(posts).where(eq(posts.authorUserId, a.id));
+    const rows = await ctx.database.db.select().from(posts);
     expect(rows).toHaveLength(8);
-    expect(rows.filter((r) => r.bonusDay != null)).toHaveLength(1);
+    // Chỉ bài nhận lượt thưởng mới gắn tài khoản; 7 bài còn lại không gắn với ai (ẩn danh, BR-034)
+    expect(rows.filter((r) => r.authorUserId === a.id && r.bonusDay != null)).toHaveLength(1);
+    expect(rows.filter((r) => r.authorUserId == null && r.bonusDay == null)).toHaveLength(7);
     expect((await calendar(a.cookie)).drawLimitToday).toBe(2);
   });
 

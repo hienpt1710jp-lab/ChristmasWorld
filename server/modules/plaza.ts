@@ -1,7 +1,7 @@
 // Quảng trường Giáng sinh (CHG-021): đọc bài, gửi bài, lượt thưởng chia sẻ.
 //
-// ẨN DANH (BR-034): `posts.author_user_id` / `bonus_day` chỉ dùng trong giao dịch gửi bài để cộng lượt thưởng
-// đúng 1 lần / ngày. Không bao giờ đưa vào DTO, log hay audit; không có API / trang quản trị nào đọc bài.
+// ẨN DANH (BR-034): `posts.author_user_id` / `bonus_day` chỉ có ở bài nhận lượt thưởng (tối đa 1 bài / người / ngày) và
+// chỉ dùng để cộng lượt thưởng đúng 1 lần / ngày. Không bao giờ đưa vào DTO, log hay audit; không có API / trang quản trị nào đọc bài.
 import { randomInt } from "node:crypto";
 import { count, desc, eq, sql } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
@@ -105,7 +105,8 @@ export async function plazaRoutes(app: FastifyInstance) {
           ornamentShape: ORNAMENT_SHAPES[randomInt(ORNAMENT_SHAPES.length)],
           ornamentColor: randomInt(ORNAMENT_COLORS),
           createdAt: at,
-          authorUserId: me.id,
+          // Chỉ bài nhận lượt thưởng mới gắn tài khoản (để chặn trùng); các bài còn lại không gắn với ai (BR-034)
+          authorUserId: grant ? me.id : null,
           bonusDay: grant ? today : null,
         })
         .returning({ id: posts.id, content: posts.content, ornamentShape: posts.ornamentShape, ornamentColor: posts.ornamentColor, createdAt: posts.createdAt });

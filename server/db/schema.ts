@@ -114,8 +114,9 @@ export const dailyOpens = pgTable(
 
 /**
  * Bài chia sẻ ở Quảng trường (CHG-021, BR-033 → BR-040).
- * Luôn ẩn danh: `authorUserId` và `bonusDay` CHỈ dùng để xác thực / chống trùng lượt thưởng;
- * không bao giờ đưa vào DTO, log, trang quản trị hay file backup (BR-034).
+ * Luôn ẩn danh: `authorUserId` và `bonusDay` CHỈ có ở bài nhận lượt thưởng và CHỈ dùng để xác thực /
+ * chống trùng lượt thưởng (các bài khác để NULL); không bao giờ đưa vào DTO, log, trang quản trị
+ * hay file backup (BR-034).
  */
 export const posts = pgTable(
   "posts",
