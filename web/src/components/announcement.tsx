@@ -80,7 +80,15 @@ export function AnnouncementModal({ announcement, onClose }: { announcement: Ann
   };
 
   return createPortal(
-    <div ref={scrim} className="an-scrim" onKeyDown={onKeyDown}>
+    <div
+      ref={scrim}
+      className="an-scrim"
+      onKeyDown={onKeyDown}
+      // Bấm nền tối không đóng (BR-053) và cũng không để focus rơi ra <body> – nếu không Tab sẽ lọt ra trang phía sau
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) e.preventDefault();
+      }}
+    >
       <div
         ref={card}
         className={cx("an", `t-${announcement.theme}`, only && "an-only")}
