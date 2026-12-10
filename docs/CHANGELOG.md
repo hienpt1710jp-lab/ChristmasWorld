@@ -5,7 +5,7 @@ Nhật ký mọi thay đổi **kể từ sau khi khởi tạo dự án** (bản 
 - Mỗi thay đổi có Change ID duy nhất `CHG-XXX`.
 - **Ghi nhận hồi tố:** CHG-001 → CHG-017 được triển khai trực tiếp theo yêu cầu của user trong chat (01–03/12/2026) trước khi quy trình Change Management có hiệu lực, nên chưa có Change Request riêng. Trạng thái trong `CHANGE_REQUESTS.md` là *Chờ xác nhận hồi tố* cho đến khi user xác nhận.
 - Ngày ghi theo ngày làm việc trong phiên (01–03/12/2026); không ghi giờ.
-- Kiểm thử sau thay đổi gần nhất: typecheck sạch, 38/38 test Vitest qua.
+- Kiểm thử sau thay đổi gần nhất (10/12/2026, nhánh `winner_ticker`): typecheck sạch, **81/81** test Vitest qua (7 file), `vite build` thành công.
 
 Loại: **BR** Business Requirement/Rule · **UI** UI/UX · **TECH** Technical · **DB** Database · **API** · **DATA** dữ liệu vận hành · **OPS** vận hành.
 
@@ -136,17 +136,17 @@ Loại: **BR** Business Requirement/Rule · **UI** UI/UX · **TECH** Technical �
 - **Before:** chỉ Super Admin biết ai trúng gì (D-022, BR-020).
 - **After (tài liệu + prototype, đã duyệt 09/12):** dải ở chân màn Lịch, xe tuần lộc kéo dải băng chạy ngang; công khai tên + tên quà của một người trúng ngẫu nhiên (hôm nay, nếu chưa có thì ngày gần nhất trước đó); người xem đã trúng thì chúc mừng quà của mình. Prototype `design/prototype/winner-ticker/`.
 - **Kèm (CHG-021 / CHG-022, PO chốt 09/12):** ẩn danh tuyệt đối bài viết cả trong DB và backup – đã sửa BR-034, D-083 và mô tả dữ liệu, **code chờ CHG-026 (Proposed)**; lượt mở quà dùng `draw_no` + `is_bonus`; không có mở bù ngày hôm trước.
-- **Chưa làm:** code.
+- **Đã code (10/12/2026, nhánh `winner_ticker`, commit `ffa0113`) – code xong, chờ PO xác nhận** (CR chưa chuyển `Implemented`). API `GET /api/ticker` (`server/modules/ticker.ts`, `Cache-Control: no-store`, biến `WINNER_TICKER_ENABLED` mặc định `true`), dải `WinnerTicker` ở chân màn Lịch (Web Animations, dừng khi rê chuột / focus / nút, tĩnh khi giảm chuyển động), 15 test (AC-034 → AC-037, riêng tư BR-046). Khác đặc tả có chủ đích: DTO thêm chế độ `hidden` (tắt bằng env / chưa vào mùa) và trường `today`; **không** cache 30–60 giây phía server (mỗi lần gọi chọn ngẫu nhiên, client chỉ gọi 1 lần mỗi vòng chạy); `drawsLeft` chỉ là 0 / 1 vì chưa có CHG-022 trên nhánh này; toast desktop nâng lên `lg:bottom-16` để không đè dải.
 
 ## CHG-027 – Giỏ quà: danh sách mọi quà đã nhận (UI/API) · 09/12
 - **Before:** chỉ xem lại từng quà bằng cách bấm từng ô đã mở trên Lịch.
 - **After (tài liệu + prototype, đã duyệt 09/12):** màn SCR-018 Giỏ quà (`/gifts`): thẻ gift tag mới nhất trước, tab "Quà" / "Lời chúc may mắn", lọc theo nhóm, **mã voucher / thẻ hiện ngay trên thẻ + "Sao chép"**, chip trạng thái (trao tận tay, đã trả lời…); lối vào nút giỏ quà trên header (huy hiệu) + mục menu tài khoản. API mới `GET /api/me/gifts` (chỉ quà của mình), không đổi DB. FR-042, BR-048 → BR-050, AC-038 → AC-041, D-097, D-098, C-33.
-- **Chưa làm:** code – cùng CHG-025 trên branch `winner_ticker`.
+- **Đã code (10/12/2026, nhánh `winner_ticker`, commit `703c90f`) – code xong, chờ PO xác nhận** (CR chưa chuyển `Implemented`). `GET /api/me/gifts` (`server/modules/my-gifts.ts`: chỉ lấy user từ phiên, `Cache-Control: no-store`, 401 khi chưa đăng nhập, kèm mã), màn `/gifts` (`GiftBasketPage`), `BasketButton` + huy hiệu (không tính "Chúc may mắn", ẩn khi 0), "Giỏ quà" đầu menu tài khoản, 11 test (AC-038 → AC-041). Khác đặc tả có chủ đích: DTO thêm các trường tùy chọn `handedOver` / `answered` / `hasPlayer`; `GiftModal` / `OpenedMeta` chuyển từ `CalendarPage` sang `components/gift.tsx` để dùng chung.
 
 ## CHG-028 – Popup thông báo hằng ngày trên màn Lịch (UI/TECH/API) · 09/12
 - **Before:** chỉ có POP-001 (thể lệ đổi quà, nội dung cố định).
 - **After (tài liệu + prototype, đã duyệt 09/12):** POP-002 trên màn Lịch – khung chung + biến thể (night / festive / snow, minh họa, nhãn, 1–3 trang); mỗi thông báo là 1 file code trong `web/src/announcements/`, có khoảng ngày `from` → `to`; mỗi thông báo hiện 1 lần / tài khoản (lưu ở trình duyệt), không có mục xem lại; bật / tắt bằng `ANNOUNCEMENT_POPUP_ENABLED`. Không đổi DB. FR-043, BR-051 → BR-053, AC-042 → AC-045, D-099, D-100, C-34.
-- **Chưa làm:** code – cùng CHG-025 / 027 trên branch `winner_ticker`. **Máy của PO cần thêm `ANNOUNCEMENT_POPUP_ENABLED=true` vào `.env`.**
+- **Đã code (10/12/2026, nhánh `winner_ticker`, commit `e192af6`) – code xong, chờ PO xác nhận** (CR chưa chuyển `Implemented`). `ANNOUNCEMENT_POPUP_ENABLED` (mặc định `true`) → `GET /api/auth/me` trả `announcementPopupEnabled`; `web/src/announcements/` (`defineAnnouncement`, `select.ts`, `visit.ts`, chỉ thông báo `2026-12-10-gio-qua`); `AnnouncementModal`; tích hợp màn Lịch (600 ms sau khi lịch tải xong, nhường POP-001 / thẻ quà / deep link / hộp thoại 25/12, tối đa 1 thông báo mỗi lượt vào, tạm dừng dải GL-05); 17 test (AC-042 → AC-045). **Máy của PO cần thêm `ANNOUNCEMENT_POPUP_ENABLED=true` vào `.env`** (không có biến thì mặc định vẫn là bật).
 
 ---
 

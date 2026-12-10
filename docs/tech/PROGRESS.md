@@ -4,10 +4,11 @@
 > **Đọc trước:** `../../CLAUDE.md` (quy trình Change Management + **cổng cố định**), `../CHANGE_REQUESTS.md`, `../CHANGELOG.md`.
 > Đọc kèm: `TECH_PLAN.md` (kiến trúc, quyết định stack), `BUILD_GUIDE.md`, `../R1_REQUIREMENTS.md`, `../SYSTEM_CHANGE_SPEC.md` (hệ thống sau CHG-001 → CHG-019), `../design/SCREEN_SPECIFICATION.md`, `../design/COMPONENT_SPECIFICATION.md`, `../design/DESIGN_SYSTEM.md`, ảnh tham chiếu hiện hành `../design/ui-reference/screens-r1.1/*.png` (ảnh cũ `screens/*.html` chỉ dùng cho màn không đổi).
 
-Cập nhật lần cuối: 07/12/2026 (CHG-023)
+Cập nhật lần cuối: 10/12/2026 (CHG-025 / 027 / 028 – nhánh `winner_ticker`)
 
 ## Trạng thái: R1 đã code xong toàn bộ màn Must + Should (01/12) và đã chỉnh theo CHG-001 → CHG-019 (01 – 03/12) – chờ diễn tập / triển khai trên máy chủ sự kiện
 
+- **Nhánh `winner_ticker` (10/12/2026): code xong CHG-025 (dải thông báo trúng quà GL-05), CHG-027 (Giỏ quà SCR-018), CHG-028 (popup thông báo POP-002) – chờ PO xác nhận** (CR chưa chuyển `Implemented`). Commit: `ffa0113`, `703c90f`, `e192af6`. Kiểm tra: typecheck sạch, `npm test` **81/81** (7 file; thêm `ticker`, `basket`, `announcement`), `vite build` thành công. **Chưa kiểm tra trực quan trên trình duyệt** (cổng 3101 / 5180 đang bị tiến trình scratch cũ chiếm; không đổi cổng). Không có thay đổi DB / migration. Biến mới: `WINNER_TICKER_ENABLED`, `ANNOUNCEMENT_POPUP_ENABLED` (mặc định `true`). Không merge vào `develop`.
 - Nhánh làm việc: **`wish_plaza`** (tách từ `develop` tại `abc72db`, dành cho code CHG-021 / CHG-022 – Quảng trường + nhiều lượt / ngày; **chưa có code**). `develop` = `abc72db` + tài liệu gộp CHG-020 → CHG-023, `main` dừng ở `f943728`.
 - Kiểm tra 07/12/2026 trên `develop`: `npm run typecheck` sạch, `npm test` **38/38** qua (4 file: `auth`, `calendar`, `admin`, `db`).
 - Mốc go-live 06/12 đã qua; chưa có thông tin máy chủ sự kiện (Decision Log C-26). Tạo tài khoản mới đang **đóng** trên máy của PO (`SIGNUP_OPEN=false`, D-077).
@@ -37,13 +38,17 @@ Cập nhật lần cuối: 07/12/2026 (CHG-023)
 - [x] Đã kiểm tra trên trình duyệt (01 – 03/12): login 390/1440, POP-001, lịch 390/1440, mở quà, kho quà, thêm quà voucher có mã, ai trúng gì, người dùng, cài đặt; ảnh `screens-r1.1/` chụp từ bản chạy 03/12.
 - [x] `npm run build` + `node dist/server/index.js` phục vụ SPA + API + font + ảnh ô lịch.
 
+- [x] 10/12 – CHG-025 / 027 / 028 (nhánh `winner_ticker`): `server/modules/ticker.ts`, `server/modules/my-gifts.ts`, `shared/ticker.ts`, `shared/gift-types.ts` (nhóm giỏ quà, `isPlayableAudio`); web: `components/{ticker,basket,announcement,illustrations}.tsx`, `pages/GiftBasketPage.tsx`, `announcements/*`, `lib/clipboard.ts`; CSS `.tk-*` / `.gb-*` / `.an-*` trong `styles/app.css`.
+
 ## Khác biệt có chủ đích so với tài liệu gốc 1.0
 - Tên đăng nhập 2–30 ký tự = tên hiển thị (design 1.0 ghi 3–30; D-070, D-076).
 - `gift_codes.seq`: mã nhập trước cấp trước.
 - Nhạc nền: file ở `data/music/`, không nằm trong repo; chưa có file → nút nhạc tự ẩn.
 - Chi tiết các chỗ khác: cuối `design/SCREEN_SPECIFICATION.md` và `SYSTEM_CHANGE_SPEC.md`.
+- `winner_ticker`: ticker DTO có thêm chế độ `hidden` + trường `today`; không cache 30–60 giây phía server (`SYSTEM_CHANGE_SPEC.md` §3.11 đề xuất cache ngắn; code chọn ngẫu nhiên mỗi lần gọi, client chỉ gọi 1 lần mỗi vòng chạy); `drawsLeft` chỉ 0 / 1 (chưa có CHG-022); DTO Giỏ quà thêm `handedOver` / `answered` / `hasPlayer`; `GiftModal` dùng chung ở `components/gift.tsx`.
 
 ## Việc tiếp theo (đề xuất)
+0. [ ] **Nhánh `winner_ticker`:** PO xác nhận CHG-025 / 027 / 028 (→ `Implemented`, rồi mới đồng bộ `SYSTEM_CHANGE_SPEC.md` mục 3.11 – 3.13 đang ghi "chưa code"); kiểm tra trực quan trên trình duyệt (dải ở 1440 / 390, màn `/gifts`, popup 2 trang + giảm chuyển động); thêm `ANNOUNCEMENT_POPUP_ENABLED=true` / `WINNER_TICKER_ENABLED=true` vào `.env` máy của PO; merge theo quyết định của PO.
 1. [ ] **Code CHG-021 + CHG-022** (nhánh `wish_plaza`; spec: `design/PLAZA_DESIGN_SPEC.md`, prototype `design/prototype/christmas-plaza.html`, `R1_REQUIREMENTS.md` mục 4.4 / 5.3 / 5.4). Trước khi code: chốt 4 điểm rà soát ở cuối CHG-021 / CHG-022 trong `CHANGE_REQUESTS.md` (cờ `is_bonus` hay `draw_no`, mức ẩn danh vs backup, Q-22.2 không có mở bù, bảng `posts`) và Q-08.
 2. [x] C-27 (repo lệch môi trường thật): PO chọn **giữ nguyên** 09/12/2026 (D-080) – không cần CR.
 3. [ ] **Chờ user xác nhận**: CHG-023 (→ `Implemented`), hồi tố CHG-001 → CHG-019, D-070 → D-072, D-076 → D-079.
