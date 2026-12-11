@@ -1,7 +1,7 @@
 import { asc, count, desc, eq } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
-import type { GiftAdminDto, GiftDetailDto, GiftListResponse } from "../../shared/api-types";
+import type { GiftAdminDto, GiftDetailDto, GiftListResponse, GiftSnapshot } from "../../shared/api-types";
 import { GIFT_TYPE_META, GIFT_TYPES, maskCode, parseCodeList, type GiftType } from "../../shared/gift-types";
 import type { DbOrTx } from "../db/client";
 import { dailyOpens, giftCodes, gifts, type GiftRow } from "../db/schema";
@@ -10,6 +10,7 @@ import { requireAdmin } from "../lib/auth";
 import { badRequest, notFound } from "../lib/http";
 import { MAX_AUDIO_BYTES, saveGiftAudio, saveGiftImage, uploadUrl } from "../lib/images";
 import { readMultipart } from "../lib/multipart";
+import { giverNames } from "./member-wish";
 
 const giftInputSchema = z.object({
   type: z.enum(GIFT_TYPES, { error: "Hãy chọn loại quà." }),
@@ -40,7 +41,7 @@ function isEligible(g: GiftRow): boolean {
   return g.status === "visible" && (rem == null || rem > 0) && g.weight >= 1;
 }
 
-function toDto(g: GiftRow, totalWeight: number): GiftAdminDto {
+function toDto(g: GiftRow, totalWeight: number, giverName?: string | null): GiftAdminDto {
   const remaining = remainingOf(g);
   const eligible = isEligible(g);
   return {
@@ -60,9 +61,16 @@ function toDto(g: GiftRow, totalWeight: number): GiftAdminDto {
     status: g.status,
     effectiveStatus: g.status === "hidden" ? "hidden" : remaining === 0 ? "out" : "visible",
     estimatedPercent: eligible && totalWeight > 0 ? Math.round((g.weight / totalWeight) * 1000) / 10 : null,
+    ...(g.giverUserId ? { memberWish: true } : {}),
+    ...(giverName ? { giverName } : {}),
     createdAt: g.createdAt.toISOString(),
     updatedAt: g.updatedAt.toISOString(),
   };
+}
+
+/** CHG-029: tên hiện tại của người tặng thẻ ước của thành viên */
+async function giverNameMap(db: DbOrTx, rows: GiftRow[]): Promise<Map<string, string>> {
+  return giverNames(db, rows.filter((g) => g.giverUserId).map((g) => ({ giverUserId: g.giverUserId ?? undefined }) as GiftSnapshot));
 }
 
 async function loadAll(db: DbOrTx) {
@@ -93,9 +101,11 @@ export async function adminGiftRoutes(app: FastifyInstance) {
 
   // SCR-008 Kho quà
   app.get("/api/admin/gifts", async (req): Promise<GiftListResponse> => {
-    requireAdmin(req);
+    const me = requireAdmin(req);
     const { rows, totalWeight } = await loadAll(db);
-    const dtos = rows.map((g) => toDto(g, totalWeight));
+    // CHG-029: chỉ Super Admin thấy người tặng thẻ ước của thành viên
+    const names = me.role === "super_admin" ? await giverNameMap(db, rows) : new Map<string, string>();
+    const dtos = rows.map((g) => toDto(g, totalWeight, g.giverUserId ? names.get(g.giverUserId) : null));
     const visibleInRandom = rows.filter(isEligible).length;
     return { gifts: dtos, totalWeight, visibleInRandom, stockEmpty: visibleInRandom === 0 };
   });
@@ -113,7 +123,7 @@ export async function adminGiftRoutes(app: FastifyInstance) {
       .orderBy(asc(giftCodes.seq));
     const masked = me.role !== "super_admin"; // BR-022
     return {
-      ...toDto(g, totalWeight),
+      ...toDto(g, totalWeight, g.giverUserId && !masked ? (await giverNameMap(db, [g])).get(g.giverUserId) : null),
       codes: codes.map((c) => ({ id: c.id, code: masked ? maskCode(c.code) : c.code, assigned: c.assignedTo != null })),
       codesMasked: masked,
     };
@@ -177,6 +187,10 @@ export async function adminGiftRoutes(app: FastifyInstance) {
     await db.transaction(async (tx) => {
       const [g] = await tx.select().from(gifts).where(eq(gifts.id, id)).for("update");
       if (!g) throw notFound("Không tìm thấy quà.");
+      // CHG-029: thẻ ước của thành viên – nội dung chỉ đọc (tên người tặng điền lúc hiển thị); chỉ chỉnh trọng số / số lượng / ẩn
+      if (g.giverUserId && (input.type !== g.type || input.title.trim() !== g.title || input.content !== g.content)) {
+        throw badRequest("Thẻ ước của thành viên chỉ chỉnh được trọng số, số lượng và hiện / ẩn.", undefined, "MEMBER_WISH_READONLY");
+      }
       const issued = g.issuedCount;
       if (issued > 0 && input.type !== g.type) {
         throw badRequest("Quà đã có người trúng – không đổi được loại quà.", { type: "Không đổi được loại khi đã có người trúng." });

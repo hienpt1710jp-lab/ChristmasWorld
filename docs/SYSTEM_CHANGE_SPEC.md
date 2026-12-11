@@ -141,6 +141,18 @@ Tài liệu này mô tả **hệ thống sau thay đổi** (To-Be hiện hành) 
 - **Server / API:** biến `ANNOUNCEMENT_POPUP_ENABLED` (mặc định true); `GET /api/auth/me` thêm `announcementPopupEnabled`. Ngày hiện tại lấy theo ngày máy chủ API lịch trả về (theo `FAKE_NOW` khi test). Không đổi DB.
 - **Release:** cùng CHG-025 / CHG-027 trên `winner_ticker`; thông báo đầu tiên `2026-12-10-gio-qua` (Giỏ quà + dải thông báo trúng quà).
 
+### 3.14 Đổi tên, lời mời Premium tặng thẻ ước, ×2 lượt thưởng 14/12, popup 12/12 (CHG-029 – Approved 11/12, code trên `chg029-030`, chờ PO xác nhận)
+- **Nghiệp vụ:** FR-044, FR-045, FR-048, FR-049; BR-054 → BR-058, BR-065 → BR-069; AC-047 → AC-054, AC-064 → AC-069; D-102 → D-105; C-36.
+- **Màn hình:** SCR-007 khối "Tên của bạn" (neo `#ten-hien-thi`) + DLG-011; POP-003 (2 trang) trên SCR-004; GiftCard / Giỏ quà biến thể thẻ ước của thành viên; Kho quà / Ai trúng quà gì có nhãn thẻ của thành viên (tên người tặng chỉ Super Admin thấy).
+- **Server:** `PATCH /api/profile/name` cập nhật `username`, `username_lower`, `display_name` cùng lúc; `PUT /api/profile/premium` (giao dịch, khóa dòng user, tạo thẻ `wish` gắn `giver_user_id`); lựa chọn lưu ở `settings` (`premium_offer:<userId>`); `publicGift` thay nội dung thẻ bằng câu theo tên hiện tại và bỏ `giverUserId` trước khi trả cho người chơi; bốc quà loại thẻ của chính mình.
+- **Cấu hình:** `SHARE_BONUS_DOUBLE_DAYS` (danh sách ngày tháng 12, mặc định `14`; rỗng = tắt).
+
+### 3.15 Chuỗi chăm chỉ và mở bù quà cuối tuần ngày 25/12 (CHG-030 – Approved 11/12, code trên `chg029-030`, chờ PO xác nhận)
+- **Nghiệp vụ:** FR-046, FR-047; BR-059 → BR-064 (ngoại lệ của BR-012, BR-042); AC-055 → AC-063; D-106 → D-108; C-37.
+- **Màn hình:** GL-05 câu nhắc; SCR-004 thẻ / chip chuỗi, ô Mở bù, banner, nút mở bù; DLG-012; thẻ quà nhãn "Mở bù".
+- **Server:** `shared/streak.ts` (hàm thuần `streakOf`, `makeupDays`, `makeupOf`, `tickerReminder`); `POST /api/calendar/makeup` gọi `openGift` với ngày cuối tuần, `drawNo = 1` (unique sẵn có chống mở 2 lần). Không migration.
+- **Cấu hình:** `WEEKEND_MAKEUP_ENABLED` (mặc định `true`).
+
 ## 4. Thay đổi cơ sở dữ liệu
 
 | Migration | Bảng | Thay đổi | CHG | Tương thích ngược |
@@ -149,6 +161,7 @@ Tài liệu này mô tả **hệ thống sau thay đổi** (To-Be hiện hành) 
 | `0002_silent_randall` | `users` | Thêm `deactivated_at timestamptz` (null) | 016 | Có – null = đang hoạt động |
 | `0003_chg021_022_multi_draw_plaza` | `posts` (mới), `daily_opens` | Tạo `posts`; `daily_opens` thêm `draw_no` (mặc định 1), `is_bonus` (mặc định false), đổi unique `(user_id, day)` → `(user_id, day, draw_no)` | 021, 022 | Có – dữ liệu cũ nhận `draw_no = 1`, `is_bonus = false` |
 | `0004_chg024_post_signature` | `posts` | Thêm `signature text` (null = ẩn danh) | 024 | Có – cột nullable, bài cũ giữ ẩn danh |
+| `0005_chg029_member_wish` | `gifts` | Thêm `giver_user_id uuid` (null, FK `users.id` `on delete set null`) + unique index một phần `gifts_giver_uq` (khi không null) | 029 | Có – cột nullable, quà cũ không đổi |
 
 Không xóa/đổi kiểu cột nào. Migration 0001, 0002 đã chạy trên DB `christmas_world`. Backup trước migration 0002: `data/backup-20261203/db-before-deactivate.sql`. **Migration 0003, 0004 (Phase 2) mới được chạy trên DB thử (PGlite) khi triển khai trên `wish_plaza`; chưa ghi nhận đã chạy trên Postgres thật của PO** – khi gộp / triển khai cần backup trước.
 
@@ -168,6 +181,14 @@ Không xóa/đổi kiểu cột nào. Migration 0001, 0002 đã chạy trên DB 
 | API quà (admin / snapshot) | Thêm `solution`; loại `present`; URL cho phép `/uploads/songs/…` | 004, 008, 009 |
 | Upload multipart | Giới hạn 25 MB (ảnh vẫn 5 MB) | 009 |
 | `GET /api/plaza/posts`, `GET /api/plaza/state` | **Mới** – danh sách bài (phân trang con trỏ, mới nhất trước; `PostDto = {id, content, shape, color, signature, createdAt}`, không có tài khoản người viết) và trạng thái Quảng trường / lượt thưởng | 021, 024 |
+| `PATCH /api/profile/name` | **Mới** `{name}` → `{user}`; lỗi `400 VALIDATION` (`fields.name`), `409 NAME_TAKEN` | 029 |
+| `PUT /api/profile/premium` | **Mới** `{choice: "yes" \| "no", source}` → `{premiumChoice}`; `409 PREMIUM_LOCKED` khi đã Đồng ý mà chọn Không | 029 |
+| `GET /api/auth/me` | Thêm `user.premiumChoice` | 029 |
+| `GET /api/calendar` | Thêm `bonusAmountToday`, `streak`, `makeup`; tile thêm `makeup` | 029, 030 |
+| `POST /api/calendar/makeup` | **Mới** `{day}` → `OpenResponse` + `makeupLeft`; lỗi `MAKEUP_DISABLED`, `MAKEUP_NOT_ELIGIBLE`, `MAKEUP_NOT_YET`, `MAKEUP_CLOSED`, `MAKEUP_NOT_WEEKEND`, `MAKEUP_NOT_AVAILABLE` (400) | 030 |
+| `GET /api/ticker` | Thêm `reminder` | 030 |
+| Thẻ quà / Giỏ quà / Ai trúng quà gì | `gift.giver` (tên hiện tại người tặng), `isMakeup`; admin: `memberWish`, `giverName` | 029, 030 |
+| `GET /api/plaza/state`, `POST /api/plaza/posts` | Thêm `bonusAmount` / `bonusDraws` | 029 |
 | `POST /api/plaza/posts` | **Mới** `{content, signature?}` → `{post, bonusGranted, bonusClaimedToday}`; lỗi `400 VALIDATION` (`fields.content` / `fields.signature`), `403 PLAZA_CLOSED`, `403 PLAZA_READONLY` | 021, 024 |
 
 ## 6. Cấu hình
@@ -180,6 +201,8 @@ Không xóa/đổi kiểu cột nào. Migration 0001, 0002 đã chạy trên DB 
 | `DATABASE_URL` | Postgres local `christmas_world` | CHG-001 |
 | `WINNER_TICKER_ENABLED` | `true` (mặc định) | Dải thông báo trúng quà – CHG-025, chưa code |
 | `ANNOUNCEMENT_POPUP_ENABLED` | `true` (mặc định) | Popup thông báo trên màn Lịch – CHG-028, chưa code |
+| `SHARE_BONUS_DOUBLE_DAYS` | `14` (mặc định) | Ngày tháng 12 lượt thưởng chia sẻ ×2, cách nhau dấu phẩy; rỗng = tắt – CHG-029 |
+| `WEEKEND_MAKEUP_ENABLED` | `true` (mặc định) | Câu nhắc chuyên cần, thẻ chuỗi và mở bù cuối tuần – CHG-030 |
 
 ## 7. Dữ liệu vận hành (không thay đổi code)
 

@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SCR-007 Cài đặt tài khoản – đổi tên (đề xuất)</title>
+<!-- Prototype rename-premium · ĐỀ XUẤT CHG-029, chưa duyệt. Trang responsive: xem ở 390 (mobile) và 1440 (desktop).
+     Font tự host trong ./fonts (DB-03) – chạy offline, không CDN. Dữ liệu là dữ liệu giả. -->
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="profile.css">
+</head>
+<body>
+<div class="scene" aria-hidden="true">
+<svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice"><g fill="#DCE7F5"><circle cx="120" cy="90" r="2"/><circle cx="300" cy="200" r="1.6"/><circle cx="520" cy="70" r="2.2"/><circle cx="760" cy="140" r="1.4"/><circle cx="980" cy="60" r="2"/><circle cx="1200" cy="180" r="1.8"/><circle cx="1360" cy="90" r="2.2"/><circle cx="60" cy="330" r="1.5"/><circle cx="1400" cy="360" r="1.6"/><circle cx="220" cy="460" r="1.3"/><circle cx="1260" cy="470" r="1.8"/></g>
+<path d="M0 660L173 470 288 560 475 390 677 540 864 430 1066 570 1238 470 1440 600V900H0z" fill="#12305A"/>
+<path d="M0 760q360-90 720-30t720-20V900H0z" fill="#DDE5EE" opacity=".16"/><path d="M0 820q380-60 760-10t680-10V900H0z" fill="#F2F6FA" opacity=".22"/></svg>
+</div>
+
+<main class="pf">
+<div class="pf-card">
+  <header class="pf-head on-dark">
+    <svg class="stars" aria-hidden="true" viewBox="0 0 960 260" preserveAspectRatio="xMidYMid slice"><g fill="#DCE7F5"><circle cx="620" cy="60" r="2.2"/><circle cx="700" cy="150" r="1.6"/><circle cx="820" cy="90" r="2.4"/><circle cx="900" cy="190" r="1.4"/><circle cx="540" cy="200" r="1.8"/><circle cx="350" cy="120" r="1.3"/><circle cx="460" cy="70" r="1.6"/><circle cx="930" cy="50" r="1.8"/></g></svg>
+    <span id="garland"></span>
+    <div class="pf-bar">
+      <a class="circ" href="#" aria-label="Về Lịch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></a>
+      <h1>Cài đặt tài khoản</h1>
+      <button class="circ music" type="button" aria-pressed="true" aria-label="Tắt nhạc nền"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><svg class="bars" viewBox="0 0 14 10" aria-hidden="true"><rect x="0" y="4" width="3" height="6" rx="1" fill="#F2B84B"/><rect x="5.5" y="0" width="3" height="10" rx="1" fill="#F2B84B"/><rect x="11" y="3" width="3" height="7" rx="1" fill="#F2B84B"/></svg></button>
+    </div>
+    <div class="pf-id">
+      <span class="av" id="hdrAv" aria-hidden="true">MA</span>
+      <div style="min-width:0">
+        <p class="pf-name" id="hdrName">Minh Anh</p>
+        <p class="pf-meta"><span id="hdrChip"></span><span>Người tham gia</span></p>
+        <button class="pf-photo" type="button">Đổi ảnh</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="pf-sheet">
+    <div class="pf-col left">
+      <!-- ===== MỚI: Tên của bạn – dùng để đăng nhập và hiện với mọi người (CHG-029) ===== -->
+      <section class="sec nm" id="ten-hien-thi" aria-labelledby="nmH" tabindex="-1">
+        <div class="nm-top"><h2 id="nmH">Tên của bạn</h2><span class="nm-new"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.2 6.6L21 11l-6.8 2.4L12 20l-2.2-6.6L3 11l6.8-2.4z"/></svg>Mới</span></div>
+        <div id="nmBanner"></div>
+        <form class="nm-form" id="nmForm" novalidate>
+          <div class="fld" id="nmFld">
+            <div class="fld-top"><label for="nmIn">Tên đăng nhập &amp; tên hiển thị</label><span class="fld-count" id="nmCount" aria-hidden="true">8/30</span></div>
+            <input class="inp" id="nmIn" name="displayName" value="Minh Anh" maxlength="30" autocomplete="username" spellcheck="false" aria-describedby="nmHelp">
+            <p class="fld-help" id="nmHelp">2–30 ký tự: chữ có dấu, số, khoảng trắng và&nbsp;.&nbsp;_&nbsp;- · Đổi tên thì lần sau đăng nhập bằng tên mới nhé.</p>
+            <p class="fld-err" id="nmErr" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.4v.1"/></svg><span></span></p>
+          </div>
+          <div class="nm-prev">
+            <p class="nm-prev-cap" id="prevCap">Trên dải tuần lộc khi bạn trúng quà, mọi người sẽ thấy:</p>
+            <div class="nm-ribbon" role="img" aria-labelledby="prevCap prevTxt">
+              <svg class="sl" viewBox="-6 -2 182 46" aria-hidden="true">
+<defs><radialGradient id="tkGlow"><stop offset="0" stop-color="#FF6B6B" stop-opacity=".9"/><stop offset="1" stop-color="#FF6B6B" stop-opacity="0"/></radialGradient></defs>
+<path d="M33 24 Q52 30 48 22 M73 26 Q100 32 102 25 M33 21 Q70 14 102 22" stroke="#F2B84B" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+<g transform="translate(2,9)"><circle cx="-2.6" cy="7.4" r="6" fill="url(#tkGlow)"/>
+<path d="M2 3l-1-6M1.4 0l-3.4-1.4M4 3l2.4-5.6M5.2-.4l3.4-1" stroke="#E9D2A6" stroke-width="1.3" stroke-linecap="round" fill="none"/>
+<path d="M8 15L2.4 8" stroke="#9A6A45" stroke-width="4.4" stroke-linecap="round"/><ellipse cx="1.6" cy="6.6" rx="4.4" ry="3.3" fill="#9A6A45"/><circle cx="-2.6" cy="7.4" r="2" fill="#FF4B4B"/><circle cx="2.4" cy="5.4" r=".8" fill="#14274A"/>
+<g ><path d="M11 21l-4.5 6M15 21.5l-2 7M25 21l3.5 6M29 20l5 5" stroke="#7A5234" stroke-width="2.3" stroke-linecap="round"/></g>
+<ellipse cx="19" cy="16" rx="13" ry="6.6" fill="#9A6A45"/><ellipse cx="17" cy="18.6" rx="8" ry="2.6" fill="#C08A60" opacity=".6"/><circle cx="32" cy="13.4" r="2.1" fill="#F5E7CF"/><path d="M5 12.5q4 4 8 1" stroke="#D7353B" stroke-width="2" fill="none"/><circle cx="9" cy="15" r="1.5" fill="#F2B84B"/></g>
+<g transform="translate(42,11)">
+<path d="M2 3l-1-6M1.4 0l-3.4-1.4M4 3l2.4-5.6M5.2-.4l3.4-1" stroke="#E9D2A6" stroke-width="1.3" stroke-linecap="round" fill="none"/>
+<path d="M8 15L2.4 8" stroke="#8A5A3B" stroke-width="4.4" stroke-linecap="round"/><ellipse cx="1.6" cy="6.6" rx="4.4" ry="3.3" fill="#8A5A3B"/><circle cx="-2.4" cy="7.2" r="1.5" fill="#3B2418"/><circle cx="2.4" cy="5.4" r=".8" fill="#14274A"/>
+<g ><path d="M11 21l-4.5 6M15 21.5l-2 7M25 21l3.5 6M29 20l5 5" stroke="#6B4630" stroke-width="2.3" stroke-linecap="round"/></g>
+<ellipse cx="19" cy="16" rx="13" ry="6.6" fill="#8A5A3B"/><circle cx="32" cy="13.4" r="2.1" fill="#F5E7CF"/><path d="M5 12.5q4 4 8 1" stroke="#D7353B" stroke-width="2" fill="none"/><circle cx="9" cy="15" r="1.5" fill="#F2B84B"/></g>
+<g transform="translate(96,2)">
+<path d="M62 35H10Q1 35 1 27" stroke="#F2B84B" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M18 30v5M48 30v5" stroke="#F2B84B" stroke-width="2"/>
+<ellipse cx="46" cy="14" rx="9" ry="8" fill="#1F7A4F"/><path d="M41 8q5-5 10 0" stroke="#F2B84B" stroke-width="1.6" fill="none"/>
+<path d="M26 20c0-7 4-11 8-11s7 4 7 10z" fill="#D7353B"/><circle cx="27" cy="12" r="4.6" fill="#F2F6FA"/><circle cx="27.4" cy="8.6" r="3.2" fill="#F6D7BC"/><path d="M23.6 7.6c1-5 7-6 10-2l4 3-1.6 1.6-3.4-2.4z" fill="#D7353B"/><rect x="23" y="6.6" width="9" height="2.6" rx="1.3" fill="#F2F6FA"/><circle cx="37.8" cy="9.6" r="1.8" fill="#fff"/><circle cx="25.4" cy="8.4" r=".7" fill="#14274A"/>
+<path d="M7 19H54Q60 19 58 31H15Q6 31 7 19Z" fill="#D7353B"/><path d="M9 23H56" stroke="#F2B84B" stroke-width="1.4"/><path d="M7 19Q0 15 4 10q3-3 5 0" stroke="#F2B84B" stroke-width="2" fill="none" stroke-linecap="round"/></g>
+<path d="M156 26Q166 30 176 24" stroke="#F2B84B" stroke-width="1.2" fill="none" stroke-dasharray="2 2"/>
+</svg>
+              <span class="rb"><span id="prevTxt"><b class="n" id="prevName">Minh Anh</b> đã trúng <b class="g">Voucher cà phê</b></span></span>
+            </div>
+          </div>
+          <div class="nm-prem" id="nmPrem" aria-live="polite" tabindex="-1"></div>
+          <button class="btn sec fit" id="nmSave" type="submit">Lưu tên mới</button>
+        </form>
+      </section>
+
+      <!-- ===== Hiện có (giữ nguyên, chỉ bỏ ô chỉ đọc "Tên đăng nhập (cũng là tên hiển thị) · Không đổi được" – nay sửa được ở khối trên) ===== -->
+      <section class="sec" aria-labelledby="piH">
+        <h2 id="piH">Thông tin cá nhân (không bắt buộc)</h2>
+        <div class="chips-head"><span>Sở thích (tối đa 5, không bắt buộc)</span><span class="cnt">1/5</span></div>
+        <div class="chips" role="group" aria-label="Sở thích (tối đa 5, không bắt buộc)">
+          <button class="chip" type="button" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Đồ ăn vặt</button>
+          <button class="chip" type="button" aria-pressed="false">Cà phê – trà</button><button class="chip" type="button" aria-pressed="false">Sách – truyện</button><button class="chip" type="button" aria-pressed="false">Văn phòng phẩm</button><button class="chip" type="button" aria-pressed="false">Đồ dùng bàn làm việc</button><button class="chip" type="button" aria-pressed="false">Cây cảnh</button><button class="chip" type="button" aria-pressed="false">Trang trí – decor</button><button class="chip" type="button" aria-pressed="false">Nến thơm – tinh dầu</button><button class="chip" type="button" aria-pressed="false">Làm đẹp – chăm sóc cá nhân</button><button class="chip" type="button" aria-pressed="false">Phụ kiện thời trang</button><button class="chip" type="button" aria-pressed="false">Phụ kiện công nghệ</button><button class="chip" type="button" aria-pressed="false">Thể thao – sức khỏe</button><button class="chip" type="button" aria-pressed="false">Đồ chơi – giải trí</button><button class="chip" type="button" aria-pressed="false">Gấu bông – đồ cute</button><button class="chip" type="button" aria-pressed="false">Handmade – DIY</button><button class="chip" type="button" aria-pressed="false">Vui nhộn – troll</button><button class="chip" type="button" aria-pressed="false">Khác</button>
+        </div>
+        <div class="fld"><div class="fld-top"><label for="note">Mô tả thêm về sở thích</label></div><textarea class="inp" id="note" placeholder="Không bắt buộc" maxlength="200"></textarea><p class="fld-help">0/200</p></div>
+        <button class="btn pri" type="button">Lưu thay đổi</button>
+      </section>
+    </div>
+
+    <div class="pf-col right">
+      <section class="sec" aria-labelledby="pwH">
+        <h2 id="pwH">Đặt lại mật khẩu</h2>
+        <div class="fld"><label for="pw1">Mật khẩu hiện tại</label><div class="pw-wrap"><input class="inp" id="pw1" type="password" autocomplete="current-password"><button class="pw-eye" type="button" aria-label="Hiện mật khẩu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
+        <div class="fld"><label for="pw2">Mật khẩu mới</label><div class="pw-wrap"><input class="inp" id="pw2" type="password" autocomplete="new-password" aria-describedby="pw2h"><button class="pw-eye" type="button" aria-label="Hiện mật khẩu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div><p class="fld-help" id="pw2h">Tối thiểu 6 ký tự.</p></div>
+        <div class="fld"><label for="pw3">Nhập lại mật khẩu mới</label><div class="pw-wrap"><input class="inp" id="pw3" type="password" autocomplete="new-password"><button class="pw-eye" type="button" aria-label="Hiện mật khẩu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
+        <button class="btn sec" type="button">Lưu mật khẩu mới</button>
+      </section>
+      <button class="btn ghost" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Đăng xuất</button>
+    </div>
+  </div>
+</div>
+</main>
+
+<!-- ===== DLG-011 · Lời mời Premium ===== -->
+<div class="dlg-scrim" id="dlgScrim" hidden>
+  <div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT" aria-describedby="dlgD" tabindex="-1">
+    <div class="dlg-handle" aria-hidden="true"></div>
+    <div class="dlg-head">
+      <svg class="dlg-ros" viewBox="-30 -30 60 76" aria-hidden="true"><defs><radialGradient id="dRos" cx=".38" cy=".32"><stop offset="0" stop-color="#FFF6DA"/><stop offset=".55" stop-color="#F2D58B"/><stop offset="1" stop-color="#E2A43A"/></radialGradient></defs><path d="M-13 14l-9 30 11-6 7 10 6-29z" fill="#D7353B"/><path d="M13 14l9 30-11-6-7 10-6-29z" fill="#A8242A"/><circle r="25" fill="url(#dRos)" stroke="#B9862A" stroke-width="2"/><circle r="19" fill="none" stroke="#FFF6DA" stroke-width="1.5" stroke-dasharray="2 3"/><path d="M0-11.5l3.3 6.8 7.4.9-5.5 5.1 1.5 7.3L0 4.9l-6.5 3.7 1.5-7.3-5.5-5.1 7.4-.9z" fill="#A8242A"/></svg>
+      <div><h2 id="dlgT">Lời mời Premium</h2><p class="dlg-sub" id="dlgD">Thành viên Premium được đổi tên. Đọc kỹ điều kiện rồi hãy chọn nhé.</p></div>
+      <button class="dlg-x" type="button" data-act="close" aria-label="Đóng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="dlg-body">
+      <section class="po" aria-labelledby="poK">
+        <div class="po-head"><span class="po-seal" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.4l-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z"/></svg></span><div><p class="po-k" id="poK">Điều kiện lên Premium</p><p class="po-t">Tặng hệ thống <b>1 thẻ ước</b> vào kho quà. Ai bốc trúng thẻ, bạn sẽ làm <b>1 điều bất kỳ</b> người đó yêu cầu.</p><p class="po-sub">Thẻ ghi tên hiện tại của bạn – danh tính thật được công bố ngày 25/12.</p></div></div>
+        <p class="po-q" id="poQ">Bạn đồng ý chứ?</p>
+        <div class="po-opts" role="group" aria-labelledby="poQ">
+          <button type="button" class="po-opt yes" data-choice="yes" aria-pressed="false"><span class="po-dot" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span>Đồng ý</span></button>
+          <button type="button" class="po-opt no" data-choice="no" aria-pressed="false"><span class="po-dot" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span>Không đồng ý</span></button>
+        </div>
+        <div class="po-res" id="poRes" role="status" aria-live="polite"></div>
+      </section>
+    </div>
+    <div class="dlg-foot"><button class="btn pri" type="button" data-act="close">Xong</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<script src="profile.js"></script>
+</body>
+</html>

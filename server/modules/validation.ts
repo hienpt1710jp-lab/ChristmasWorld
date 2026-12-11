@@ -2,12 +2,10 @@ import { z } from "zod";
 import { TAG_CODES, TAG_MAX } from "../../shared/tags";
 import { PASSWORD_MAX, PASSWORD_MIN } from "../lib/password";
 
-/** Tên đăng nhập cũng là tên hiển thị: 2–30 ký tự, cho phép chữ có dấu, số, khoảng trắng, . _ - */
-export const USERNAME_RE = /^[\p{L}\p{N}][\p{L}\p{N} ._-]{1,29}$/u;
+import { normalizeUsername, USERNAME_RE } from "../../shared/names";
 
-export function normalizeUsername(raw: string): string {
-  return raw.normalize("NFC").replace(/\s+/g, " ").trim();
-}
+/** Tên đăng nhập cũng là tên hiển thị: 2–30 ký tự, cho phép chữ có dấu, số, khoảng trắng, . _ - (quy tắc ở shared/names.ts) */
+export { normalizeUsername, USERNAME_RE };
 
 export const usernameSchema = z
   .string({ error: "Hãy nhập tên đăng nhập." })

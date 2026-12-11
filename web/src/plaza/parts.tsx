@@ -63,7 +63,7 @@ export function PromptCard({ spec }: { spec: PromptSpec }) {
 }
 
 // ---------- Thẻ chào / thẻ chỉ-xem ----------
-export function HintCard({ mode, bonus, onOk }: { mode: "welcome" | "readonly" | "before"; bonus: boolean; onOk: () => void }) {
+export function HintCard({ mode, bonus, amount = 1, onOk }: { mode: "welcome" | "readonly" | "before"; bonus: boolean; amount?: number; onOk: () => void }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const t = setTimeout(() => ref.current?.querySelector<HTMLElement>("button")?.focus({ preventScroll: true }), 40);
@@ -83,7 +83,7 @@ export function HintCard({ mode, bonus, onOk }: { mode: "welcome" | "readonly" |
           Gửi một lời chúc ở <b>Hòm thư</b> — nó sẽ hoá thành vật trang trí trên cây
           {bonus ? (
             <>
-              , và bạn được <b>+1 lượt mở quà</b> hôm nay.
+              , và bạn được <b>+{amount} lượt mở quà</b> hôm nay{amount > 1 ? " (duy nhất hôm nay)" : ""}.
             </>
           ) : (
             "."
@@ -262,6 +262,7 @@ export type SendResult = { ok: true } | { ok: false; field?: string; message: st
 
 export function ShareLetter({
   bonus,
+  amount = 1,
   claimed,
   today,
   isM,
@@ -269,6 +270,8 @@ export function ShareLetter({
   onSend,
 }: {
   bonus: boolean;
+  /** Số lượt thưởng hôm nay (CHG-029: 14/12 = 2) */
+  amount?: number;
   claimed: boolean;
   today: string;
   isM: boolean;
@@ -465,7 +468,7 @@ export function ShareLetter({
                 <li>
                   Mặc định lời chúc hiện trên cây và trong Bộ sưu tập với nhãn <b>Ẩn danh</b>. Chỉ khi bạn chọn <b>Hiện tên</b> thì tên bạn nhập mới hiện — cho riêng lời chúc đó.
                 </li>
-                <li>Tài khoản chỉ dùng để kiểm tra lượt thưởng +1 mỗi ngày — không hiển thị ở bất kỳ đâu, kể cả trang quản trị.</li>
+                <li>Tài khoản chỉ dùng để kiểm tra lượt thưởng mỗi ngày — không hiển thị ở bất kỳ đâu, kể cả trang quản trị.</li>
                 <li>Nếu muốn giữ kín, đừng ghi tên thật hay viết chi tiết giúp người khác đoán ra bạn.</li>
               </ul>
             </div>
@@ -473,7 +476,9 @@ export function ShareLetter({
           {bonus && (
             <p className={`bl${claimed ? " done" : ""}`}>
               <PIcon name={claimed ? "check" : "gift"} />
-              <span>{claimed ? "Hôm nay bạn đã nhận +1 lượt — vẫn gửi tiếp được, không cộng thêm lượt." : "Lời chúc đầu tiên hôm nay: +1 lượt mở quà"}</span>
+              <span>{claimed
+                  ? `Hôm nay bạn đã nhận +${amount} lượt — vẫn gửi tiếp được, không cộng thêm lượt.`
+                  : `Viết lời chúc hôm nay: +${amount} lượt mở quà${amount > 1 ? " (duy nhất hôm nay)" : ""}`}</span>
             </p>
           )}
           {sendErr && (
@@ -508,12 +513,14 @@ export function ShareLetter({
 // ---------- Thẻ thành công ----------
 export function SuccessCard({
   post,
+  amount = 1,
   bonusOn,
   got,
   onStay,
   onGo,
 }: {
   post: PostDto;
+  amount?: number;
   bonusOn: boolean;
   got: boolean;
   onStay: () => void;
@@ -530,7 +537,7 @@ export function SuccessCard({
       </p>
       {bonusOn && got && (
         <div className="ticket">
-          <b>+1</b>
+          <b>+{amount}</b>
           <span>
             <strong>lượt mở quà hôm nay</strong>
             <small>Dùng ở Lịch Advent trước 23:59 hôm nay</small>

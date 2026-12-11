@@ -7,6 +7,8 @@ import { LUCK_DEFAULT_TEXT, WISH_DEFAULT_TEXT, type GiftType } from "../../share
 import type { DB, DbOrTx } from "../db/client";
 import { dailyOpens, giftCodes, gifts, posts, users, type DailyOpenRow, type GiftRow } from "../db/schema";
 import { HttpError } from "../lib/http";
+import { isMakeupOpen } from "../../shared/streak";
+import { publicGift } from "./member-wish";
 import { uploadUrl } from "../lib/images";
 
 /** Quà còn hợp lệ cho random: đang hiện, còn số lượng, trọng số ≥ 1 (BR-013, BR-014) */
@@ -40,6 +42,8 @@ export function giftSnapshot(g: GiftRow): GiftSnapshot {
     url: g.url,
     imageUrl: uploadUrl(g.imagePath),
     delivery: type === "voucher" || type === "phone_card" ? g.delivery : null,
+    // CHG-029: thẻ ước của thành viên – giữ người tặng ở server kể cả khi dòng quà bị xóa
+    ...(g.giverUserId ? { giverUserId: g.giverUserId } : {}),
   };
 }
 
@@ -78,15 +82,26 @@ export interface DrawConfig {
   dailyLimit: number;
   /** SHARE_BONUS_DRAWS_PER_DAY, 0–1 (0 = tắt) */
   shareBonusPerDay: number;
+  /** SHARE_BONUS_DOUBLE_DAYS: ngày tháng 12 được gấp đôi lượt thưởng (CHG-029, BR-068) */
+  doubleDays?: number[];
 }
 
 /** Mặc định = hành vi R1: 1 lượt / ngày, không có lượt thưởng */
 export const R1_DRAW_CONFIG: DrawConfig = { dailyLimit: 1, shareBonusPerDay: 0 };
 
-export const drawConfigOf = (c: { dailyDrawLimit: number; shareBonusDrawsPerDay: number }): DrawConfig => ({
+export const drawConfigOf = (c: { dailyDrawLimit: number; shareBonusDrawsPerDay: number; shareBonusDoubleDays?: number[] }): DrawConfig => ({
   dailyLimit: c.dailyDrawLimit,
   shareBonusPerDay: c.shareBonusDrawsPerDay,
+  doubleDays: c.shareBonusDoubleDays ?? [],
 });
+
+/** Số lượt thưởng khi chia sẻ ở ngày `dateKey` (CHG-029, BR-068): ngày thuộc SHARE_BONUS_DOUBLE_DAYS được gấp đôi */
+export function bonusAmountFor(cfg: DrawConfig, dateKey: string): number {
+  if (cfg.shareBonusPerDay <= 0) return 0;
+  const dd = Number(dateKey.slice(8, 10));
+  const doubled = dateKey.slice(5, 7) === "12" && (cfg.doubleDays ?? []).includes(dd);
+  return cfg.shareBonusPerDay * (doubled ? 2 : 1);
+}
 
 export interface DrawBudget {
   /** Lượt cơ bản (DAILY_DRAW_LIMIT) */
@@ -101,14 +116,14 @@ export interface DrawBudget {
   left: number;
 }
 
-/** Số lượt thưởng đã nhận ở `dateKey` – bài chia sẻ đầu tiên trong ngày đã cộng lượt (BR-036) */
+/** Số lượt thưởng đã nhận ở `dateKey` – bài chia sẻ đầu tiên trong ngày đã cộng lượt (BR-036); 14/12 = 2 (CHG-029) */
 export async function bonusReceived(db: DbOrTx, userId: string, dateKey: string, cfg: DrawConfig): Promise<number> {
   if (cfg.shareBonusPerDay <= 0) return 0;
   const [r] = await db
     .select({ n: count() })
     .from(posts)
     .where(and(eq(posts.authorUserId, userId), eq(posts.bonusDay, dateKey)));
-  return Math.min(r?.n ?? 0, cfg.shareBonusPerDay);
+  return (r?.n ?? 0) > 0 ? bonusAmountFor(cfg, dateKey) : 0;
 }
 
 export function makeBudget(cfg: DrawConfig, bonus: number, used: number): DrawBudget {
@@ -195,6 +210,8 @@ export async function openGift(
 
     let candidates = await tx.select().from(gifts).where(eligibleGiftWhere).orderBy(asc(gifts.createdAt), asc(gifts.id)).for("update");
     if (hasWish) candidates = candidates.filter((g) => g.type !== "wish");
+    // BR-067: người tặng không trúng thẻ ước của chính mình
+    candidates = candidates.filter((g) => g.giverUserId !== userId);
 
     while (candidates.length > 0) {
       const g = weightedPick(candidates, rand);
@@ -255,7 +272,8 @@ export async function isStockEmpty(db: DbOrTx): Promise<boolean> {
 /**
  * @param drawsTotal tổng số lượt của ngày đó (hôm nay: lượt cơ bản + thưởng đã nhận; ngày trước: số kết quả đã mở) – cho nhãn "Lượt i / N"
  */
-export function toOpenDto(o: DailyOpenRow, eventYear: number, todayKey: string, drawsTotal = 1): OpenDto {
+export function toOpenDto(o: DailyOpenRow, eventYear: number, todayKey: string, drawsTotal = 1, names?: Map<string, string>): OpenDto {
+  const snap = publicGift(o.snapshot, names);
   const day = Number(o.day.slice(8, 10));
   return {
     day,
@@ -265,12 +283,13 @@ export function toOpenDto(o: DailyOpenRow, eventYear: number, todayKey: string, 
     drawsTotal: Math.max(drawsTotal, o.drawNo),
     openedAt: o.openedAt.toISOString(),
     // Đáp án chỉ lộ sau khi người chơi đã trả lời (hoặc khi hết hạn trả lời)
-    gift: o.snapshot.solution && o.answer == null && !answersLocked(todayKey, eventYear) ? { ...o.snapshot, solution: null } : o.snapshot,
+    gift: snap.solution && o.answer == null && !answersLocked(todayKey, eventYear) ? { ...snap, solution: null } : snap,
     code: o.code,
     answer: o.answer,
     answeredAt: o.answeredAt?.toISOString() ?? null,
     answerEdited: o.answerEdited,
     answerLocked: answersLocked(todayKey, eventYear),
+    ...(isMakeupOpen(o.day, o.openedAt) ? { isMakeup: true } : {}),
   };
 }
 

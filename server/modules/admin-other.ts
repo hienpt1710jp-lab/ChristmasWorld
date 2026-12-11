@@ -6,6 +6,8 @@ import { decemberKey, LAST_GIFT_DAY, vnDateKey } from "../../shared/calendar";
 import { GIFT_TYPE_META, GIFT_TYPES, type GiftType } from "../../shared/gift-types";
 import { dailyOpens, users } from "../db/schema";
 import { audit } from "../lib/audit";
+import { isMakeupOpen } from "../../shared/streak";
+import { giverNames } from "./member-wish";
 import { destroyOtherSessions, isProfileComplete, requireAdmin, requireSuperAdmin } from "../lib/auth";
 import { now } from "../lib/clock";
 import { badRequest, notFound } from "../lib/http";
@@ -84,15 +86,23 @@ export async function adminOtherRoutes(app: FastifyInstance) {
         ),
       )
       .orderBy(desc(dailyOpens.day), desc(dailyOpens.openedAt), asc(dailyOpens.drawNo));
+    const names = await giverNames(db, rows.map((r) => r.open.snapshot));
     return {
       winners: rows.map(({ open, user }) => ({
         id: open.id,
         day: open.day,
         drawNo: open.drawNo,
         isBonus: open.isBonus,
+        ...(isMakeupOpen(open.day, open.openedAt) ? { isMakeup: true } : {}),
         openedAt: open.openedAt.toISOString(),
         user: { id: user.id, displayName: user.displayName, username: user.username, avatarUrl: uploadUrl(user.avatarPath) },
-        gift: { type: open.snapshot.type, title: open.snapshot.title, fallback: !!open.snapshot.fallback },
+        gift: {
+          type: open.snapshot.type,
+          title: open.snapshot.title,
+          fallback: !!open.snapshot.fallback,
+          // CHG-029: thẻ ước của thành viên – người tặng (để BTC công bố 25/12)
+          ...(open.snapshot.giverUserId ? { giverName: names.get(open.snapshot.giverUserId) ?? "(tài khoản đã xóa)" } : {}),
+        },
         delivery: open.snapshot.delivery,
         code: open.code,
         deliveredAt: open.deliveredAt?.toISOString() ?? null,

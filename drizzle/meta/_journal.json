@@ -36,6 +36,13 @@
       "when": 1796781954992,
       "tag": "0004_chg024_post_signature",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797002337301,
+      "tag": "0005_chg029_member_wish",
+      "breakpoints": true
     }
   ]
 }

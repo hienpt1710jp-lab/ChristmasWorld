@@ -5,6 +5,8 @@ import type { MyGiftItemDto, MyGiftsDto } from "../../shared/api-types";
 import { GIFT_TYPE_META, isPlayableAudio } from "../../shared/gift-types";
 import { dailyOpens, type DailyOpenRow } from "../db/schema";
 import { requireUser } from "../lib/auth";
+import { isMakeupOpen } from "../../shared/streak";
+import { giverNames, publicGift } from "./member-wish";
 
 const SUMMARY_MAX = 200;
 
@@ -13,8 +15,8 @@ function summarize(text: string): string {
   return t.length > SUMMARY_MAX ? `${t.slice(0, SUMMARY_MAX - 1).trimEnd()}…` : t;
 }
 
-export function toMyGiftItem(o: DailyOpenRow): MyGiftItemDto {
-  const s = o.snapshot;
+export function toMyGiftItem(o: DailyOpenRow, names?: Map<string, string>): MyGiftItemDto {
+  const s = publicGift(o.snapshot, names);
   const item: MyGiftItemDto = {
     day: Number(o.day.slice(8, 10)),
     date: o.day,
@@ -25,6 +27,8 @@ export function toMyGiftItem(o: DailyOpenRow): MyGiftItemDto {
     isLuck: s.type === "luck",
     openedAt: o.openedAt.toISOString(),
   };
+  if (s.giver) item.giver = s.giver;
+  if (isMakeupOpen(o.day, o.openedAt)) item.isMakeup = true;
   if (o.code) item.code = o.code;
   if (s.delivery === "hand") item.handedOver = o.deliveredAt != null;
   if (GIFT_TYPE_META[s.type]?.answerable) item.answered = o.answer != null;
@@ -45,7 +49,8 @@ export async function myGiftRoutes(app: FastifyInstance) {
       .from(dailyOpens)
       .where(eq(dailyOpens.userId, me.id))
       .orderBy(desc(dailyOpens.day), desc(dailyOpens.openedAt));
-    const items = rows.map(toMyGiftItem);
+    const names = await giverNames(db, rows.map((r) => r.snapshot));
+    const items = rows.map((r) => toMyGiftItem(r, names));
     return {
       items,
       counts: {

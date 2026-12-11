@@ -12,7 +12,9 @@ import { GiftCard, GiftOverlay } from "../components/gift";
 import { Icon } from "../components/icons";
 import { NightScene } from "../components/scene";
 import { AppHeader, MobileTabs, NoticePopup } from "../components/shell";
+import { StreakCard, StreakChip, StreakDialog } from "../components/streak";
 import { WinnerTicker } from "../components/ticker";
+import { isWeekend } from "../../../shared/streak";
 import { Banner, Button, cx, Dialog, IconButton, Skeleton, Spinner, useModalBehavior } from "../components/ui";
 import { api, ApiError, errorMessage } from "../lib/api";
 import { qk, useCalendar, useMe, useReducedMotion, useTick } from "../lib/queries";
@@ -30,6 +32,8 @@ type Overlay = {
   index: number;
   error: string | null;
   loading: boolean;
+  /** CHG-030: lớp phủ mở bù cuối tuần ngày 25/12 */
+  makeup?: boolean;
 };
 
 /** CTA "Mở quà" theo lượt còn lại hôm nay (SCR-004 – CHG-022) */
@@ -39,6 +43,52 @@ function todayCta(d: CalendarDto): { label: string; canOpen: boolean } {
   if (d.drawsLeftToday > 0 && d.drawsUsedToday < base) return { label: `Mở tiếp · còn ${d.drawsLeftToday} lượt`, canOpen: true };
   if (d.drawsLeftToday > 0) return { label: "Mở thêm 1 quà · lượt thưởng", canOpen: true };
   return { label: "Xem lại quà hôm nay", canOpen: false };
+}
+
+/** Banner mở bù trên lưới ngày 25/12 – chỉ người đủ chuỗi (CHG-030, Q-30.8) */
+function MakeupBanner({ makeup }: { makeup: NonNullable<CalendarDto["makeup"]> }) {
+  if (makeup.status === "none" || makeup.status === "closed") return null;
+  const n = makeup.days.length;
+  const left = makeup.days.filter((d) => !d.opened).length;
+  const list = makeup.days.map((d) => d.date.slice(8, 10)).join(", ");
+  if (n === 0)
+    return (
+      <Banner tone="success">
+        <b>Siêng quá!</b> Bạn giữ đủ chuỗi và không lỡ ngày cuối tuần nào – không có quà cần mở bù.
+      </Banner>
+    );
+  if (makeup.status === "wait")
+    return (
+      <Banner tone="info">
+        <b>Bạn giữ đủ chuỗi chăm chỉ!</b> Đúng 11:11 hôm nay mở bù {n} quà cuối tuần đã lỡ ({list}/12).
+      </Banner>
+    );
+  if (left > 0)
+    return (
+      <Banner tone="warn">
+        <b>Đến giờ mở bù rồi!</b> Còn {left} quà cuối tuần – bấm ô viền vàng hoặc nút "Mở bù", trước 23:59 hôm nay.
+      </Banner>
+    );
+  return (
+    <Banner tone="success">
+      <b>Đã mở bù đủ {n} quà cuối tuần.</b> Giáng sinh an lành!
+    </Banner>
+  );
+}
+
+/** Câu "Đã lỡ" theo ngữ cảnh mở bù (CHG-030, DLG-002) */
+function missedText(t: CalendarTileDto, d: CalendarDto | undefined): string {
+  const base = `Đã lỡ – ô ${ddmm(t.date)} không mở bù được`;
+  const st = d?.streak;
+  if (!d || !st) return base;
+  const year = d.eventYear;
+  const weekend = isWeekend(year, t.day) && t.day <= 20;
+  const xmas = d.today === `${year}-12-25`;
+  if (!xmas && d.today < `${year}-12-25` && weekend && st.status !== "broken")
+    return `Đã lỡ – giữ chuỗi chăm chỉ 14 → 24/12 để mở bù ô ${ddmm(t.date)} vào ngày 25/12.`;
+  if (xmas && weekend && st.status !== "complete") return `Đã lỡ – ô ${ddmm(t.date)} không mở bù được: chưa đủ chuỗi chăm chỉ 14 → 24/12.`;
+  if (xmas && !weekend && st.status === "complete") return "Đã lỡ – chỉ thứ Bảy, Chủ nhật mới được mở bù.";
+  return base;
 }
 
 export function CalendarPage() {
@@ -56,6 +106,8 @@ export function CalendarPage() {
   const [christmasOpen, setChristmasOpen] = useState(false);
   const [notice, setNotice] = useState(false); // POP-001 tự hiện ở Root khi mở web; ở đây chỉ mở lại từ menu
   const [announcement, setAnnouncement] = useState<Announcement | null>(null); // POP-002 (CHG-028)
+  const [streakDlg, setStreakDlg] = useState(false); // DLG-012 (CHG-030)
+  const streakToast = useRef<string | null>(null); // hiện sau khi đóng thẻ quà
   const tileRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const ctaRef = useRef<HTMLButtonElement>(null);
   useTick(1000);
@@ -153,10 +205,14 @@ export function CalendarPage() {
               drawsLeftToday: r.drawsLeftToday,
             }
           : {}),
+        ...(r.open.isMakeup && old.makeup
+          ? { makeup: { ...old.makeup, days: old.makeup.days.map((d) => (d.date === r.open.date ? { ...d, opened: true } : d)) } }
+          : {}),
         tiles: old.tiles.map((t) =>
           t.day === r.open.day
             ? {
                 ...t,
+                ...(r.open.isMakeup ? { makeup: "done" as const } : {}),
                 state: isToday ? "today_opened" : "opened",
                 giftType: t.giftType ?? r.open.gift.type,
                 ...(r.drawsUsedToday >= 2 ? { draws: r.drawsUsedToday } : {}),
@@ -197,6 +253,12 @@ export function CalendarPage() {
         };
       });
       setParams({ day: String(day).padStart(2, "0") }, { replace: true });
+      // CHG-030: lượt đầu của một ngày bắt buộc → toast tiến độ chuỗi khi đóng thẻ
+      const st = data?.streak;
+      if (st && !r.alreadyOpened && st.status !== "broken" && st.days.some((x) => x.date === r.open.date && x.state === "today")) {
+        const n = st.done + 1;
+        streakToast.current = n >= st.required ? `Đủ chuỗi chăm chỉ ${st.required}/${st.required}! Hẹn 11:11 ngày 25/12 mở bù quà cuối tuần.` : `Chuỗi chăm chỉ ${n}/${st.required} – giữ vững nhé!`;
+      }
       applyOpened(r);
     } catch (e) {
       if (e instanceof ApiError && e.code === "DAILY_LIMIT_REACHED") {
@@ -215,7 +277,30 @@ export function CalendarPage() {
     }
   };
 
+  /** CHG-030: mở bù 1 ngày cuối tuần đã lỡ (25/12, 11:11 → 23:59) */
+  const openMakeup = async (day: number, more = false) => {
+    setOverlay((o) =>
+      more && o
+        ? { ...o, day, mode: "open", animating: !reduced, loading: true, error: null, makeup: true }
+        : { day, mode: "open", animating: !reduced, opens: [], index: 0, error: null, loading: true, makeup: true },
+    );
+    try {
+      const r = await api<OpenResponse>("/api/calendar/makeup", { json: { day } });
+      setOverlay((o) => (o ? { ...o, day, opens: [r.open], index: 0, loading: false, animating: r.alreadyOpened ? false : o.animating } : o));
+      applyOpened(r);
+    } catch (e) {
+      qc.invalidateQueries({ queryKey: qk.calendar });
+      setOverlay((o) => (o ? { ...o, loading: false, animating: false, error: e instanceof ApiError && e.isNetwork ? errorMessage(e) : "Không mở được quà mở bù. Quà chưa được tạo, bạn có thể thử lại." } : o));
+    }
+  };
+  const makeupLeft = data?.makeup?.status === "open" ? data.makeup.days.filter((d) => !d.opened) : [];
+  const isXmas = !!data && Number(data.today.slice(8, 10)) === 25 && data.today.slice(5, 7) === "12";
+  // Thẻ / chip chuỗi: tới hết 24/12; 25/12 chỉ cho người đủ chuỗi có ngày lỡ (chip mở bù)
+  const showStreak = !!data?.streak && data.phase !== "ended" && (!isXmas || (data.makeup?.status !== "none" && (data.makeup?.days.length ?? 0) > 0));
+
   const onTile = (t: CalendarTileDto) => {
+    if (t.makeup === "ready") return openMakeup(t.day);
+    if (t.makeup === "wait") return toast("Mở bù lúc 11:11 hôm nay – quay lại nhé!", { icon: "clock" });
     switch (t.state) {
       case "today":
         return openDraw(t.day);
@@ -225,7 +310,7 @@ export function CalendarPage() {
       case "locked":
         return toast(data?.startDay == null ? "Lịch sắp bắt đầu – ban tổ chức đang chuẩn bị quà." : `Mở vào ngày ${ddmm(t.date)} – quay lại nhé!`, { icon: "lock" });
       case "missed":
-        return toast(`Đã lỡ – ô ${ddmm(t.date)} không mở bù được`, { icon: "info" });
+        return toast(missedText(t, data), { icon: "info" });
       case "christmas":
         return setChristmasOpen(true);
       default:
@@ -236,6 +321,11 @@ export function CalendarPage() {
   const closeOverlay = () => {
     const day = overlay?.day;
     setOverlay(null);
+    if (streakToast.current) {
+      const m = streakToast.current;
+      streakToast.current = null;
+      setTimeout(() => toast(m, { icon: "calendar" }), 200);
+    }
     setParams({}, { replace: true });
     if (day) setTimeout(() => tileRefs.current[day - 1]?.focus(), 30);
   };
@@ -263,8 +353,10 @@ export function CalendarPage() {
   };
 
   // Nút "Mở tiếp" trên thẻ quà: chỉ khi đang ở quà vừa mở mới nhất của hôm nay và còn lượt
-  const nextInfo =
-    overlay && overlay.mode === "open" && data && cta?.canOpen && todayTile?.day === overlay.day && overlay.index === overlay.opens.length - 1
+  const nextMakeup = overlay?.makeup && overlay.mode === "open" && !overlay.loading ? makeupLeft.find((d) => Number(d.date.slice(8, 10)) !== overlay.day) : undefined;
+  const nextInfo = nextMakeup
+    ? { label: `Mở bù tiếp · còn ${makeupLeft.filter((d) => Number(d.date.slice(8, 10)) !== overlay!.day).length}` }
+    : overlay && !overlay.makeup && overlay.mode === "open" && data && cta?.canOpen && todayTile?.day === overlay.day && overlay.index === overlay.opens.length - 1
       ? { label: cta.label }
       : null;
 
@@ -287,10 +379,17 @@ export function CalendarPage() {
           </div>
           {data && (
             <div className="flex flex-col gap-3">
-              <p className="flex items-center gap-2 text-sm font-semibold text-muted-dark">
-                <Icon name="clock" className="size-4" />
-                Event đổi quà 25/12
-              </p>
+              <div className="flex items-center justify-between gap-2">
+                <p className="flex items-center gap-2 text-sm font-semibold text-muted-dark">
+                  <Icon name="clock" className="size-4" />
+                  Event đổi quà 25/12
+                </p>
+                {data.streak && showStreak && (
+                  <span className="lg:hidden">
+                    <StreakChip streak={data.streak} makeup={data.makeup} onClick={() => setStreakDlg(true)} />
+                  </span>
+                )}
+              </div>
               <Countdown msLeft={msLeft} size="lg" />
             </div>
           )}
@@ -301,7 +400,25 @@ export function CalendarPage() {
               </Button>
             </div>
           )}
+          {data?.streak && showStreak && !isXmas && (
+            <div className="hidden lg:block">
+              <StreakCard streak={data.streak} makeup={data.makeup} onDetails={() => setStreakDlg(true)} />
+            </div>
+          )}
+          {makeupLeft.length > 0 && (
+            <div className="mt-2 hidden lg:block">
+              <Button surface="dark" icon="gift" fullWidth onClick={() => openMakeup(Number(makeupLeft[0].date.slice(8, 10)))}>
+                Mở bù quà cuối tuần · còn {makeupLeft.length}
+              </Button>
+            </div>
+          )}
           <Legend className="hidden lg:flex" />
+          {makeupLeft.length > 0 && (
+            <p className="hidden items-center gap-2 text-sm text-muted-dark lg:flex">
+              <span className="size-4 rounded-[4px] border-2 border-dashed border-star-400 bg-noel-700" aria-hidden />
+              Viền vàng – cuối tuần được mở bù
+            </p>
+          )}
         </section>
 
         {/* Lưới lịch */}
@@ -313,9 +430,16 @@ export function CalendarPage() {
           )}
           {data?.bonusAvailable && (
             <Banner tone="info" action={{ label: "Đến Quảng trường", onClick: () => nav("/plaza") }}>
-              Viết một lời chúc ở Quảng trường để nhận +1 lượt mở quà hôm nay
+              {data.bonusAmountToday > 1 ? (
+                <>
+                  Viết một lời chúc ở Quảng trường để nhận <b>+{data.bonusAmountToday} lượt</b> mở quà (duy nhất hôm nay)
+                </>
+              ) : (
+                "Viết một lời chúc ở Quảng trường để nhận +1 lượt mở quà hôm nay"
+              )}
             </Banner>
           )}
+          {data?.makeup && isXmas && <MakeupBanner makeup={data.makeup} />}
           {data?.phase === "not_configured" && <Banner tone="info">Lịch sắp bắt đầu – ban tổ chức đang chuẩn bị quà.</Banner>}
           {data?.phase === "before" && data.startDay != null && (
             <Banner tone="info">Lịch bắt đầu từ ngày {String(data.startDay).padStart(2, "0")}/12 – hẹn gặp bạn!</Banner>
@@ -337,6 +461,13 @@ export function CalendarPage() {
               : Array.from({ length: 25 }, (_, i) => <Skeleton key={i} className="aspect-[64/68] bg-white/10" />)}
           </div>
 
+          {makeupLeft.length > 0 && (
+            <div className="md:mx-auto md:w-[320px] lg:hidden">
+              <Button surface="dark" icon="gift" fullWidth onClick={() => openMakeup(Number(makeupLeft[0].date.slice(8, 10)))}>
+                Mở bù quà cuối tuần · còn {makeupLeft.length}
+              </Button>
+            </div>
+          )}
           {data && canOpenToday && cta && (
             <div className="md:mx-auto md:w-[320px] lg:hidden">
               <Button surface="dark" icon="gift" variant={cta.canOpen ? "primary" : "secondary"} fullWidth onClick={onCta}>
@@ -345,7 +476,7 @@ export function CalendarPage() {
             </div>
           )}
           <p className="flex items-center justify-center gap-1.5 text-sm text-muted-dark lg:hidden">
-            Ô tối: ngày đã qua · <Icon name="lock" className="size-3.5" /> chưa đến
+            {makeupLeft.length > 0 ? "Ô viền vàng: cuối tuần được mở bù · " : ""}Ô tối: ngày đã qua · <Icon name="lock" className="size-3.5" /> chưa đến
           </p>
         </section>
       </main>
@@ -353,10 +484,10 @@ export function CalendarPage() {
       <GiftModal
         overlay={overlay}
         onClose={closeOverlay}
-        onRetry={() => overlay && openDraw(overlay.day)}
+        onRetry={() => overlay && (overlay.makeup ? openMakeup(overlay.day) : openDraw(overlay.day))}
         onUpdate={(o) => setOverlay((x) => (x ? { ...x, opens: x.opens.map((y) => (y.drawNo === o.drawNo ? o : y)) } : x))}
         onIndex={(i) => setOverlay((x) => (x ? { ...x, index: i } : x))}
-        onNext={nextInfo ? () => overlay && openDraw(overlay.day, true) : undefined}
+        onNext={nextInfo ? () => overlay && (nextMakeup ? openMakeup(Number(nextMakeup.date.slice(8, 10)), true) : openDraw(overlay.day, true)) : undefined}
         nextLabel={nextInfo?.label}
         onAnimDone={() => setOverlay((x) => (x ? { ...x, animating: false } : x))}
         reduced={reduced}
@@ -382,13 +513,37 @@ export function CalendarPage() {
           <div className="rounded-2xl bg-night-900 p-4">
             <Countdown msLeft={msLeft} />
           </div>
+          {data?.makeup && data.makeup.days.some((d) => !d.opened) && (data.makeup.status === "open" || data.makeup.status === "wait") && (
+            <div className="flex flex-col items-center gap-2">
+              <p className="text-[15px] text-ink-900">Bạn còn {data.makeup.days.filter((d) => !d.opened).length} quà cuối tuần được mở bù</p>
+              {data.makeup.status === "open" ? (
+                <Button
+                  size="md"
+                  icon="gift"
+                  onClick={() => {
+                    setChristmasOpen(false);
+                    openMakeup(Number(data.makeup!.days.find((d) => !d.opened)!.date.slice(8, 10)));
+                  }}
+                >
+                  Mở bù ngay
+                </Button>
+              ) : (
+                <p className="text-sm font-semibold text-noel-700">Mở bù lúc 11:11</p>
+              )}
+            </div>
+          )}
         </div>
       </Dialog>
 
+      {data?.streak && (
+        <StreakDialog open={streakDlg} onClose={() => setStreakDlg(false)} streak={data.streak} makeup={data.makeup} isChristmas={isXmas} />
+      )}
       <NoticePopup open={notice} onClose={closeNotice} />
       <MobileTabs current="calendar" />
-      <WinnerTicker paused={!!announcement} />
-      {announcement && <AnnouncementModal announcement={announcement} onClose={closeAnnouncement} />}
+      <WinnerTicker paused={!!announcement || streakDlg} />
+      {announcement && (
+        <AnnouncementModal announcement={announcement} onClose={closeAnnouncement} ctx={{ today: data?.today ?? announcement.from, bonusAmount: data?.bonusAmountToday ?? 1 }} />
+      )}
     </div>
   );
 }

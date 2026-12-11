@@ -1,6 +1,8 @@
 import { useId, useRef, useState, type KeyboardEvent } from "react";
 import { createPortal } from "react-dom";
-import { announcementDate, type Announcement, type AnnouncementHero } from "../announcements/define";
+import { announcementDate, type Announcement, type AnnouncementContext, type AnnouncementHero } from "../announcements/define";
+import { MailboxIllustration, NametagIllustration } from "./illustrations-premium";
+import { PremiumOffer } from "./premium";
 import { Icon } from "./icons";
 import { BasketIllustration, CalendarIllustration, Garland, GiftBoxIllustration, PaperWave, SleighSvg } from "./illustrations";
 import { cx, useModalBehavior } from "./ui";
@@ -22,7 +24,7 @@ function Arrow() {
   );
 }
 
-function Hero({ hero }: { hero: AnnouncementHero }) {
+function Hero({ hero, ctx }: { hero: AnnouncementHero; ctx: AnnouncementContext }) {
   if (typeof hero === "object") return <img className="an-cover" src={hero.image} alt={hero.alt} width={520} height={212} decoding="async" />;
   switch (hero) {
     case "basket":
@@ -38,6 +40,10 @@ function Hero({ hero }: { hero: AnnouncementHero }) {
       return <GiftBoxIllustration className="an-ill" />;
     case "calendar":
       return <CalendarIllustration className="an-ill" />;
+    case "mailbox":
+      return <MailboxIllustration className="an-ill" amount={ctx.bonusAmount} />;
+    case "nametag":
+      return <NametagIllustration className="an-ill" />;
   }
 }
 
@@ -46,7 +52,15 @@ function Hero({ hero }: { hero: AnnouncementHero }) {
  * Đóng bằng X / "Đóng" / Esc / nút chính ở trang cuối → `onClose(to?)`; bấm nền tối KHÔNG đóng (BR-053).
  * `to` có giá trị khi nút chính ở trang cuối có đích → nơi gọi ghi "đã xem" rồi chuyển trang.
  */
-export function AnnouncementModal({ announcement, onClose }: { announcement: Announcement; onClose: (to?: string) => void }) {
+export function AnnouncementModal({
+  announcement,
+  onClose,
+  ctx = { today: announcement.from, bonusAmount: 1 },
+}: {
+  announcement: Announcement;
+  onClose: (to?: string) => void;
+  ctx?: AnnouncementContext;
+}) {
   const [page, setPage] = useState(0);
   const scrim = useRef<HTMLDivElement>(null);
   const card = useRef<HTMLDivElement>(null);
@@ -66,7 +80,7 @@ export function AnnouncementModal({ announcement, onClose }: { announcement: Ann
   const onPrimary = () => (last ? onClose(p.primary.to) : go(page + 1));
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-    if (n > 1 && (e.key === "ArrowRight" || e.key === "ArrowLeft") && !(e.target as HTMLElement).closest(".an-txt")) {
+    if (n > 1 && (e.key === "ArrowRight" || e.key === "ArrowLeft") && !(e.target as HTMLElement).closest(".an-txt, .po")) {
       go(page + (e.key === "ArrowRight" ? 1 : -1));
       return;
     }
@@ -91,7 +105,7 @@ export function AnnouncementModal({ announcement, onClose }: { announcement: Ann
     >
       <div
         ref={card}
-        className={cx("an", `t-${announcement.theme}`, only && "an-only")}
+        className={cx("an", `t-${announcement.theme}`, only && "an-only", p.offer && "has-offer")}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
@@ -100,7 +114,7 @@ export function AnnouncementModal({ announcement, onClose }: { announcement: Ann
         data-autofocus
       >
         <div className="an-hero">
-          <Hero hero={p.hero} />
+          <Hero hero={p.hero} ctx={ctx} />
           <Garland className="an-garland" />
           <PaperWave className="an-wave" />
           <span className="an-badge">
@@ -118,7 +132,7 @@ export function AnnouncementModal({ announcement, onClose }: { announcement: Ann
           </p>
           <h2 id={titleId}>{p.title}</h2>
           <p className="an-txt" id={bodyId}>
-            {p.body}
+            {typeof p.body === "function" ? p.body(ctx) : p.body}
           </p>
           {p.bullets && p.bullets.length > 0 && (
             <ul className="an-list">
@@ -132,6 +146,7 @@ export function AnnouncementModal({ announcement, onClose }: { announcement: Ann
               ))}
             </ul>
           )}
+          {p.offer === "premium" && <PremiumOffer source="popup" />}
         </div>
 
         <div className="an-foot">

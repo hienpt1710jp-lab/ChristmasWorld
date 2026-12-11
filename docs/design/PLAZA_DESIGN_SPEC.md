@@ -17,6 +17,19 @@
 
 - Form SCR-016 có thêm lỗi khi gửi nội dung "nhập cho có" (test, asdf, zakakdfs, aaaa…): "🚨 Phát hiện nội dung có dấu hiệu nhập cho có. Yêu cầu thêm chút tâm huyết!" – hiện ở cùng chỗ và cùng kiểu với lỗi độ dài (viền đỏ, focus ô chữ). Quy tắc chi tiết: BR-033 / D-101. Prototype không vẽ lại.
 
+## 0c. Cập nhật 11/12/2026 (PO – CHG-029)
+
+Ai viết lời chúc cũng được thưởng (1 lần / người / ngày), ngày 14/12 +2 (BR-068, D-104). Chữ lượt thưởng ở SCR-015 / SCR-016 lấy số từ API (`bonusAmount` – không viết cứng "14/12"), thêm "(duy nhất hôm nay)" khi số > 1:
+
+| Chỗ | Hiện tại | Ngày thường (mới) | Ngày 14/12 |
+|---|---|---|---|
+| SCR-016 dòng thưởng – chưa nhận | "Lời chúc đầu tiên hôm nay: +1 lượt mở quà" | "Viết lời chúc hôm nay: +1 lượt mở quà" | "Viết lời chúc hôm nay: +2 lượt mở quà (duy nhất hôm nay)" |
+| SCR-016 dòng thưởng – đã nhận | "Hôm nay bạn đã nhận +1 lượt — vẫn gửi tiếp được, không cộng thêm lượt." | Giữ | "Hôm nay bạn đã nhận +2 lượt — vẫn gửi tiếp được, không cộng thêm lượt." |
+| SCR-016 thẻ thành công – vé vàng | "+1 lượt mở quà hôm nay · …" | Giữ | "+2 lượt mở quà hôm nay · …" |
+| SCR-015 hộp Hòm thư (`PlazaPage` desc) | "… Lời chúc đầu tiên hôm nay được +1 lượt mở quà." | "… Viết lời chúc hôm nay để nhận +1 lượt mở quà." | "… Viết lời chúc hôm nay để nhận +2 lượt mở quà (duy nhất hôm nay)." |
+| SCR-015 chip header | "Chia sẻ để nhận +1 lượt" / "Đã nhận +1 lượt hôm nay" (`data-s` "+1") | Giữ | "Chia sẻ để nhận +2 lượt" / "Đã nhận +2 lượt hôm nay" (`data-s` "+2"); `aria-label` "… thêm 2 lượt mở quà hôm nay" |
+| SCR-015 toast khi bấm chip đã nhận | "Bạn đã nhận +1 lượt hôm nay. …" | Giữ | "Bạn đã nhận +2 lượt hôm nay. …" |
+
 ## 1. Quyết định đã chốt (PO, 09/12/2026)
 
 | # | Nội dung | Quyết định |

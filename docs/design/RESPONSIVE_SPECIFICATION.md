@@ -33,6 +33,30 @@ Không chỉ thu nhỏ: điều hướng, bố cục và kiểu overlay đổi t
 
 Cảnh minh họa (núi, đồi tuyết, dây đèn) là SVG co giãn theo chiều ngang; số bông tuyết giảm còn 8 ở xs.
 
+### 2.1 Bổ sung CHG-029
+
+| Phần | xs 360 | sm 390 | md 768 | lg 1280 | xl 1440 |
+|---|---|---|---|---|---|
+| **SCR-007 – khối Tên của bạn** | 1 cột, đầu sheet; dải xem trước cao 44, câu cắt "…"; nút "Lưu tên mới" full width | Như xs | Thẻ 720, 1 cột; nút rộng theo nội dung (≥ 200) | 2 cột `1fr 340` | Như lg, thẻ 960 |
+| **POP-003** | Bottom sheet, tối đa 92vh, thân cuộn; 2 nút PremiumOffer vẫn 2 cột | Như xs | Hộp 520 giữa màn | Hộp 520 | Hộp 520 |
+| **DLG-011** | Bottom sheet có tay nắm; "Xong" full width | Như xs | Dialog 480 | Dialog 480 | Dialog 480 |
+| **SCR-004 banner lượt thưởng** | Nút "Đến Quảng trường" xuống dòng dưới chữ (Banner chuẩn); khối lịch dài thêm, trang cuộn | Như xs | Nút cùng hàng, canh phải | Banner rộng = lưới 616 | Như lg |
+| **SCR-018 / SCR-005 thẻ ước của thành viên** | Tag 1 cột; chip "Danh tính: công bố 25/12" 1 dòng; GiverBox chữ xuống dòng | Như xs | Lưới tag `minmax(300px,1fr)`; GiftCard mở ra rộng 560 | Như md | Như md |
+
+Có thanh tab dưới (< 720) thì POP-003 / DLG-011 nằm đè lên thanh tab và dải GL-05 như POP-002 hiện tại. Đã xem trực quan ở 390 và 1440; 360 / 768 / 1280 dựng theo quy tắc, chưa chụp.
+
+### 2.2 Bổ sung CHG-030
+
+| Phần | xs 360 | sm 390 | md 768 | lg 1280 | xl 1440 |
+|---|---|---|---|---|---|
+| **Chuỗi chăm chỉ** | Chip cuối dòng "Event đổi quà" (30 / 44); xs: bỏ chấm mini, chỉ "n/9 ›" | Chip + 9 chấm mini | Chip (cột trái chưa tách) | Thẻ ở cột trái, dưới CTA; chấm 28 | Như lg |
+| **Banner 25/12** | Trên lưới, chữ 14/20, không nút | Như xs | Trên lưới, rộng bằng lưới | Trên lưới (cột phải); không nút – CTA ở cột trái | Như lg |
+| **CTA mở bù** | Dưới lưới, full width | Như xs | Dưới lưới, 320 giữa | Cột trái, 300 | Như lg |
+| **Ô mở bù** | Nhãn 10 px cao 18; huy hiệu 18 | Như xs | Như lg (ô 104) | Nhãn 13 cao 23; huy hiệu 30 | Như lg |
+| **DLG-012** | Bottom sheet, tối đa 92%; chấm 24, ô "T7·CN" chỉ còn khoảng trống | Như xs | Dialog 480 | Dialog 480 | Dialog 480 |
+| **GL-05 khoảng trống trước câu nhắc** | 140 px | 140 px | 200 px | 200 px | 200 px |
+| **GL-05 tĩnh** | 2 dòng xếp chồng, câu nhắc bản ngắn; dải cao tới ~140 px | Như xs | 2 dòng | 2 dòng | 2 dòng |
+
 ## 3. Quản trị
 
 | Thành phần | ≤ 767 | 768 – 1279 | ≥ 1280 |

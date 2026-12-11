@@ -6,6 +6,7 @@ import { users } from "../db/schema";
 import { clearLoginFailures, createSession, destroySession, loginBlocked, recordLoginFailure, toMeDto } from "../lib/auth";
 import { badRequest, conflict, HttpError, zodFields } from "../lib/http";
 import { hashPassword, verifyPassword } from "../lib/password";
+import { getPremiumChoice } from "./member-wish";
 import { normalizeUsername, passwordSchema, USERNAME_RE, USERNAME_TAKEN, usernameSchema } from "./validation";
 
 /** Phiên bản nội dung POP-001 – tăng khi BTC đổi thể lệ để hiện lại 1 lần (DQ-07) */
@@ -16,7 +17,7 @@ export async function authRoutes(app: FastifyInstance) {
 
   app.get("/api/auth/me", async (req): Promise<MeResponse> => {
     return {
-      user: req.user ? toMeDto(req.user) : null,
+      user: req.user ? { ...toMeDto(req.user), premiumChoice: await getPremiumChoice(db, req.user.id) } : null,
       noticeVersion: NOTICE_VERSION,
       signupOpen: config.signupOpen,
       announcementPopupEnabled: config.announcementPopupEnabled,

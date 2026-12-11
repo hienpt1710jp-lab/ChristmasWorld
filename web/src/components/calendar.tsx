@@ -16,6 +16,8 @@ const STATE_LABEL: Record<CalendarTileDto["state"], string> = {
   christmas: "ngày Giáng sinh, ghép quà lúc 11:11",
 };
 
+const WEEKDAY = ["Chủ nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"];
+
 /** CalendarTile – COMPONENT_SPECIFICATION mục 2 */
 export const CalendarTile = forwardRef<
   HTMLButtonElement,
@@ -29,7 +31,11 @@ export const CalendarTile = forwardRef<
 >(function CalendarTile({ tile, onClick, reducedMotion, drawsLeft = 0 }, ref) {
   const { day, state, giftType, draws } = tile;
   const dd = String(day).padStart(2, "0");
-  const label = `${dd}/12, ${STATE_LABEL[state]}${giftType ? `, ${GIFT_TYPE_META[giftType].label}` : ""}${draws ? `, ${draws} quà` : ""}${drawsLeft > 0 ? `, còn ${drawsLeft} lượt` : ""}`;
+  const mk = tile.makeup;
+  const wd = WEEKDAY[new Date(`${tile.date}T00:00:00Z`).getUTCDay()];
+  const stateText =
+    mk === "wait" ? `${wd} đã lỡ, mở bù lúc 11:11` : mk === "ready" ? `${wd}, mở bù được – mở quà` : mk === "done" ? "đã mở bù" : STATE_LABEL[state];
+  const label = `${dd}/12, ${stateText}${giftType ? `, ${GIFT_TYPE_META[giftType].label}` : ""}${draws ? `, ${draws} quà` : ""}${drawsLeft > 0 ? `, còn ${drawsLeft} lượt` : ""}`;
   const base = "relative block aspect-[64/68] w-full rounded-tile outline-offset-2 transition-transform duration-200 select-none";
   const num = "absolute top-[5%] left-[9%] font-day leading-none text-[26px] min-[390px]:text-[30px] md:text-[40px] xl:text-[46px]";
 
@@ -48,6 +54,39 @@ export const CalendarTile = forwardRef<
         <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 rounded-full border-2 border-white bg-red-500 px-1.5 py-px text-[10px] font-bold text-white md:text-xs">
           11:11
         </span>
+      </button>
+    );
+  }
+
+  // CHG-030: ô cuối tuần đã lỡ của người đủ chuỗi, ngày 25/12
+  if (state === "missed" && (mk === "wait" || mk === "ready")) {
+    const ready = mk === "ready";
+    return (
+      <button
+        ref={ref}
+        onClick={onClick}
+        aria-label={label}
+        className={cx(base, "overflow-visible", ready ? cx("mk-ready bg-noel-700 hover:-translate-y-0.5", !reducedMotion && "mk-breathe") : "bg-past-dark")}
+      >
+        <span className={cx("mk-dash", ready && "on")} aria-hidden />
+        <span className={cx(num, ready ? "text-white" : "text-[#B9CDE6]")}>{day}</span>
+        {ready ? (
+          <>
+            <Icon name="gift" className="absolute right-[9%] bottom-[11%] size-[28%] text-star-400" strokeWidth={1.8} />
+            <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 rounded-full border-2 border-white bg-red-500 px-1.5 py-px text-[10px] font-bold whitespace-nowrap text-white md:text-xs">
+              Mở bù
+            </span>
+          </>
+        ) : (
+          <>
+            <span className="mk-corner" aria-hidden>
+              <Icon name="clock" className="size-[70%]" strokeWidth={2.4} />
+            </span>
+            <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 rounded-full border-[1.5px] border-star-400 bg-night-900 px-1.5 py-px text-[10px] font-bold whitespace-nowrap text-star-400 md:text-[13px]">
+              11:11
+            </span>
+          </>
+        )}
       </button>
     );
   }
@@ -78,6 +117,11 @@ export const CalendarTile = forwardRef<
         <span className={cx(num, "text-red-500")}>{day}</span>
         {giftType && <Icon name={GIFT_ICON[giftType]} className="absolute right-[9%] bottom-[9%] size-[28%] text-noel-700" strokeWidth={1.8} />}
         {draws != null && draws >= 2 && <DrawsBadge n={draws} />}
+        {mk === "done" && (
+          <span className="mk-corner done" aria-hidden>
+            <Icon name="star" className="size-[62%]" />
+          </span>
+        )}
         {isToday && (
           <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 rounded-full border-2 border-white bg-noel-700 px-1.5 py-px text-[10px] font-bold whitespace-nowrap text-white md:text-xs">
             Hôm nay

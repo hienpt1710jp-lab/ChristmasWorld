@@ -40,12 +40,19 @@ describe("AC-042 chọn thông báo theo ngày + ghi 'đã xem'", () => {
     expect(readSeen("u1", store)).toEqual([]);
     expect(readSeen("u1", null)).toEqual([]);
   });
-  it("chỉ phát hành đúng một thông báo 2026-12-10-gio-qua (2 trang, không gạch đầu dòng)", () => {
-    expect(ANNOUNCEMENTS.map((a) => a.id)).toEqual(["2026-12-10-gio-qua"]);
-    const [a] = ANNOUNCEMENTS;
+  it("phát hành 2026-12-10-gio-qua (2 trang, không gạch đầu dòng, hết hạn 11/12 – CHG-029) và 2026-12-12-loi-chuc-doi-ten", () => {
+    expect(ANNOUNCEMENTS.map((a) => a.id)).toEqual(["2026-12-10-gio-qua", "2026-12-12-loi-chuc-doi-ten"]);
+    const [a, b] = ANNOUNCEMENTS;
     expect(a.pages).toHaveLength(2);
+    expect(a.to).toBe("2026-12-11");
     expect(a.pages.every((p) => !p.bullets?.length)).toBe(true);
     expect(a.pages[1].primary).toEqual({ label: "Mở Giỏ quà", to: "/gifts" });
+    // POP-003 (CHG-029): 12 → 24/12, trang 2 có lời mời Premium, nút "Đổi tên ngay"
+    expect(b).toMatchObject({ from: "2026-12-12", to: "2026-12-24" });
+    expect(b.pages).toHaveLength(2);
+    expect(b.pages[1]).toMatchObject({ offer: "premium", primary: { label: "Đổi tên ngay", to: "/profile#ten-hien-thi" } });
+    // Từ 12/12 không ai thấy lại popup 10/12
+    expect(pickAnnouncement(ANNOUNCEMENTS, "2026-12-12", [])?.id).toBe("2026-12-12-loi-chuc-doi-ten");
   });
 });
 

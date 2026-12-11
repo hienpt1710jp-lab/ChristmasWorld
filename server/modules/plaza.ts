@@ -14,7 +14,7 @@ import { posts, users, type PostRow } from "../db/schema";
 import { requireUser } from "../lib/auth";
 import { now } from "../lib/clock";
 import { badRequest, HttpError } from "../lib/http";
-import { bonusReceived, drawConfigOf } from "./gift-engine";
+import { bonusAmountFor, bonusReceived, drawConfigOf } from "./gift-engine";
 
 const PAGE_DEFAULT = 100;
 const PAGE_MAX = 200;
@@ -59,6 +59,7 @@ export async function plazaRoutes(app: FastifyInstance) {
       bonusEnabled: cfg.shareBonusPerDay > 0,
       bonusClaimedToday: claimed,
       bonusAvailable: cfg.shareBonusPerDay > 0 && !claimed && phase === "open",
+      bonusAmount: bonusAmountFor(cfg, today),
     };
   };
 
@@ -111,7 +112,7 @@ export async function plazaRoutes(app: FastifyInstance) {
       // Chỉ mục duy nhất một phần (author_user_id, bonus_day) là lớp bảo vệ thứ hai.
       await tx.select({ id: users.id }).from(users).where(eq(users.id, me.id)).for("update");
       const claimedBefore = await bonusReceived(tx, me.id, today, cfg);
-      const grant = claimedBefore < cfg.shareBonusPerDay;
+      const grant = claimedBefore === 0 && cfg.shareBonusPerDay > 0;
       const [row] = await tx
         .insert(posts)
         .values({
@@ -128,6 +129,6 @@ export async function plazaRoutes(app: FastifyInstance) {
       return { row, grant, claimed: claimedBefore > 0 || grant };
     });
 
-    return { post: toPostDto(result.row), bonusGranted: result.grant, bonusClaimedToday: result.claimed };
+    return { post: toPostDto(result.row), bonusGranted: result.grant, bonusClaimedToday: result.claimed, bonusDraws: bonusAmountFor(cfg, today) };
   });
 }

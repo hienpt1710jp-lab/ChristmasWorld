@@ -17,11 +17,14 @@ Christmas World (web LAN)
 ├── Người tham gia – mọi tài khoản
 │   ├── SCR-004 Lịch  [Home]
 │   │   ├── POP-002 Popup thông báo – 1 lần / thông báo  [S – CHG-028]
+│   │   ├── POP-003 Popup chức năng mới 12/12 (khung POP-002; 2 trang)  [S – CHG-029]
+│   │   ├── DLG-012 Chuỗi chăm chỉ  [S – CHG-030]
 │   │   ├── SCR-005 Mở quà / Thẻ quà  (OVL-001 hiệu ứng mở hộp)
 │   │   ├── SCR-006 Xem lại quà  [M – DQ-06]
 │   │   ├── DLG-002 Thông báo ô: Chưa đến / Đã lỡ
 │   │   └── DLG-003 Ngày Giáng sinh (25/12)
-│   ├── SCR-007 Cài đặt tài khoản: hồ sơ tùy chọn · đặt lại mật khẩu  [S]
+│   ├── SCR-007 Cài đặt tài khoản: đổi tên · hồ sơ tùy chọn · đặt lại mật khẩu  [S]
+│   │   └── DLG-011 Lời mời Premium  [S – CHG-029]
 │   ├── SCR-018 Giỏ quà – mọi quà đã nhận  [S – CHG-027] (mở thẻ = SCR-006)
 │   └── SCR-015 Quảng trường Giáng sinh  [Phase 2 – CHG-021]
 │       ├── SCR-016 Chia sẻ Giáng sinh của bạn (lá thư)
@@ -58,7 +61,7 @@ Bản trực quan: trang **2.1 Discovery** trên canvas Design.
 |---|---|
 | `/login` | SCR-001 (đăng nhập + tạo tài khoản). `/register` và `/onboarding` **không còn** |
 | `/` | SCR-004 (SCR-005 / SCR-006 mở dạng overlay, có thể deep link `/?day=08`) |
-| `/profile` | SCR-007 (Cài đặt tài khoản) |
+| `/profile` | SCR-007 (Cài đặt tài khoản). Neo `/profile#ten-hien-thi` = khối Tên của bạn (đích của POP-003 – CHG-029) |
 | `/gifts` | SCR-018 Giỏ quà (CHG-027 – chưa code); lối vào: nút giỏ quà trên header + mục menu tài khoản |
 | `/plaza` | SCR-015 (SCR-016 / DLG-010 / SCR-017 mở dạng overlay; deep link `/plaza?wish=<id>` – P) |
 | `/admin/gifts` · `/admin/gifts/new` · `/admin/gifts/:id` | SCR-008 · SCR-009 |
@@ -73,3 +76,5 @@ Bản trực quan: trang **2.1 Discovery** trên canvas Design.
 - CHG-028: thêm POP-002 Popup thông báo trên SCR-004 (không có route riêng, không có mục xem lại).
 - CHG-027: thêm SCR-018 Giỏ quà (`/gifts`), nút giỏ quà trên header và mục "Giỏ quà" đầu menu avatar.
 - Khu Quản trị dưới 1280 px dùng thanh trên + drawer (không dùng "tab ngang" ở bảng 5.1) – CHG-023.
+- CHG-029: SCR-007 thêm khối Tên của bạn (neo `#ten-hien-thi`) và DLG-011 Lời mời Premium; POP-003 trên SCR-004 (không route riêng); thẻ ước của thành viên hiện trong SCR-005 / SCR-018 (không màn mới). Không cấp SCR-019 / GL-06 / OVL-002.
+- CHG-030: SCR-004 thêm thẻ / chip Chuỗi chăm chỉ, ô Mở bù ngày 25/12, banner + nút mở bù và DLG-012; GL-05 thêm câu nhắc chuyên cần. Không route mới, không API route màn mới (chỉ `POST /api/calendar/makeup`).

@@ -46,14 +46,16 @@ function StatusChip({ tone = "plain", icon, children }: { tone?: ChipTone; icon:
 /** Chip trạng thái theo BR-050 (và "Lượt …" khi có CHG-022) */
 function statusChips(item: MyGiftItemDto) {
   const chips: { key: string; tone: ChipTone; icon: IconName; text: string }[] = [];
-  if (item.isBonus) chips.push({ key: "bonus", tone: "plain", icon: "sparkle", text: "Lượt thưởng" });
+  if (item.isMakeup) chips.push({ key: "makeup", tone: "plain", icon: "calendar", text: "Mở bù 25/12" });
+  else if (item.isBonus) chips.push({ key: "bonus", tone: "plain", icon: "sparkle", text: "Lượt thưởng" });
   else if (item.drawNo && item.drawNo > 1) chips.push({ key: "draw", tone: "plain", icon: "sparkle", text: `Lượt ${item.drawNo}` });
   if (item.handedOver === false) chips.push({ key: "hand", tone: "wait", icon: "clock", text: "Chờ nhận tận tay" });
   if (item.handedOver === true) chips.push({ key: "hand", tone: "ok", icon: "check", text: "Đã trao" });
   if (item.answered === true) chips.push({ key: "ans", tone: "ok", icon: "check", text: "Đã trả lời" });
   if (item.answered === false) chips.push({ key: "ans", tone: "plain", icon: "edit", text: "Chưa trả lời" });
   if (item.hasPlayer) chips.push({ key: "play", tone: "plain", icon: "music", text: "Có trình phát" });
-  if (item.type === "wish") chips.push({ key: "wish", tone: "red", icon: "star", text: "Hiếm · tối đa 1 thẻ" });
+  if (item.type === "wish" && item.giver) chips.push({ key: "giver", tone: "red", icon: "user", text: "Danh tính: công bố 25/12" });
+  else if (item.type === "wish") chips.push({ key: "wish", tone: "red", icon: "star", text: "Hiếm · tối đa 1 thẻ" });
   return chips;
 }
 

@@ -7,21 +7,31 @@ import type { IconName } from "../components/icons";
 export type AnnouncementTheme = "night" | "festive" | "snow";
 export type AnnouncementBadge = "Mới" | "Tin vui" | "Nhắc nhẹ";
 /** Minh họa có sẵn: giỏ quà · xe tuần lộc + trăng · hộp quà lớn · tờ lịch 25 */
-export type AnnouncementHeroKey = "basket" | "sleigh" | "gift" | "calendar";
+export type AnnouncementHeroKey = "basket" | "sleigh" | "gift" | "calendar" | "mailbox" | "nametag";
 /** Hoặc ảnh riêng (webp ≤ 200 KB, 1040 × 424), bắt buộc có alt */
 export type AnnouncementHero = AnnouncementHeroKey | { image: string; alt: string };
-export type AnnouncementBulletIcon = Extract<IconName, "key" | "clock" | "basket" | "gift" | "info" | "calendar" | "star" | "check">;
+export type AnnouncementBulletIcon = Extract<IconName, string> & ("key" | "clock" | "basket" | "gift" | "info" | "calendar" | "star" | "check");
 
 export interface AnnouncementPage {
   hero: AnnouncementHero;
   /** Nhãn nhỏ in hoa trên tiêu đề, VD "Tính năng mới" – ngày (dd/mm của `from`) tự nối phía sau */
   kicker: string;
   title: string;
-  body: ReactNode;
+  /** Nội dung – hoặc hàm theo ngày (CHG-029: chữ ngày 14/12 khác ngày thường) */
+  body: ReactNode | ((ctx: AnnouncementContext) => ReactNode);
   /** 0–4 gạch đầu dòng có icon: [icon, nội dung] */
   bullets?: [AnnouncementBulletIcon, string][];
   /** Nút chính. Chưa tới trang cuối luôn là "Tiếp"; trang cuối dùng nhãn này, có `to` thì đóng rồi chuyển trang */
   primary: { label: string; to?: string };
+  /** CHG-029: chèn khối lời mời Premium dưới đoạn văn */
+  offer?: "premium";
+}
+
+/** Dữ liệu ngày hiện tại truyền vào popup (từ /api/calendar) */
+export interface AnnouncementContext {
+  today: string;
+  /** Số lượt thưởng khi chia sẻ hôm nay (1; ngày gấp đôi = 2) */
+  bonusAmount: number;
 }
 
 export interface Announcement {

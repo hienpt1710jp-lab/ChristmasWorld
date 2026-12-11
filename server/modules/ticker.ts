@@ -8,6 +8,7 @@ import { dailyOpens, users } from "../db/schema";
 import { requireUser } from "../lib/auth";
 import { now } from "../lib/clock";
 import { getStartDay } from "../lib/settings";
+import { streakOf, tickerReminder } from "../../shared/streak";
 
 /** Quà thật: loại "Chúc may mắn" và quà dự phòng khi hết kho (BR-016, BR-045) */
 const realGift = sql`(${dailyOpens.snapshot}->>'type') <> 'luck' and coalesce(${dailyOpens.snapshot}->>'fallback', 'false') <> 'true'`;
@@ -34,7 +35,13 @@ export async function tickerRoutes(app: FastifyInstance) {
       .where(and(eq(dailyOpens.userId, me.id), eq(dailyOpens.day, today), realGift))
       .orderBy(desc(dailyOpens.openedAt))
       .limit(1);
-    if (mine[0]) return { mode: "won", today, myGift: { title: mine[0].title }, drawsLeft: 0 };
+    // CHG-030: câu nhắc chuyên cần theo chuỗi của người xem
+    let reminder: TickerDto["reminder"] = null;
+    if (config.weekendMakeupEnabled) {
+      const rows = await db.select({ day: dailyOpens.day, openedAt: dailyOpens.openedAt }).from(dailyOpens).where(eq(dailyOpens.userId, me.id));
+      reminder = tickerReminder(streakOf(rows, year, today), today, year);
+    }
+    if (mine[0]) return { mode: "won", today, myGift: { title: mine[0].title }, drawsLeft: 0, reminder };
 
     // Còn lượt hôm nay = chưa mở quà hôm nay (mỗi ngày 1 lượt khi chưa có CHG-022)
     const opened = await db
@@ -68,15 +75,15 @@ export async function tickerRoutes(app: FastifyInstance) {
     };
 
     const day = await pickDay();
-    if (!day) return { mode: "empty", today, drawsLeft };
+    if (!day) return { mode: "empty", today, drawsLeft, reminder };
 
     const pool = await db
       .select({ name: users.username, giftTitle: sql<string>`${dailyOpens.snapshot}->>'title'` })
       .from(dailyOpens)
       .innerJoin(users, eq(users.id, dailyOpens.userId))
       .where(eligible(eq(dailyOpens.day, day)));
-    if (!pool.length) return { mode: "empty", today, drawsLeft }; // vừa bị tắt tài khoản giữa hai truy vấn
+    if (!pool.length) return { mode: "empty", today, drawsLeft, reminder }; // vừa bị tắt tài khoản giữa hai truy vấn
     const w = pool[randomInt(pool.length)];
-    return { mode: "tease", today, winner: { name: w.name, giftTitle: w.giftTitle, day }, drawsLeft };
+    return { mode: "tease", today, winner: { name: w.name, giftTitle: w.giftTitle, day }, drawsLeft, reminder };
   });
 }

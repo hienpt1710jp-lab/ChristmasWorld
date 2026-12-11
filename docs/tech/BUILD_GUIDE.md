@@ -78,6 +78,8 @@ Mở `.env` (lấy từ Git thì sửa file có sẵn) và sửa:
 | `SHARE_BONUS_DRAWS_PER_DAY` | `1` (mặc định, 0–1) | Lượt thưởng khi chia sẻ ở Quảng trường (CHG-021): cộng thêm ngoài `DAILY_DRAW_LIMIT`, hết hạn 23:59:59 giờ VN, không cộng dồn. `0` = tắt thưởng (Quảng trường vẫn gửi / đọc được). Đổi xong **khởi động lại API** |
 | `WINNER_TICKER_ENABLED` | `true` / `false` | Dải thông báo trúng quà ở chân màn Lịch (CHG-025) |
 | `ANNOUNCEMENT_POPUP_ENABLED` | `true` / `false` | Popup thông báo trên màn Lịch (CHG-028). Nội dung thông báo nằm trong code `web/src/announcements/` |
+| `SHARE_BONUS_DOUBLE_DAYS` | `14` (mặc định) | Các ngày tháng 12 lượt thưởng chia sẻ được gấp đôi (CHG-029), vd `14` hoặc `14,21`; để rỗng = không ngày nào gấp đôi. Đổi xong **khởi động lại API** |
+| `WEEKEND_MAKEUP_ENABLED` | `true` / `false` | Chuỗi chăm chỉ 14 → 24/12 và mở bù cuối tuần ngày 25/12 (CHG-030). `false` = bỏ câu nhắc, thẻ chuỗi và mở bù. Đổi xong **khởi động lại API** |
 
 > Giá trị trong `.env` **được ưu tiên** hơn biến môi trường cùng tên của hệ điều hành.
 

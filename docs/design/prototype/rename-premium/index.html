@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Đổi tên · Premium · Popup chức năng mới – Prototype (đề xuất)</title>
+<meta name="claude:search" content="Design proposal prototype for an internal Christmas advent web app: change display name on the account settings screen, a playful one-way Premium offer that puts a wish card from the member into the gift pool (real identity revealed on Christmas), a two-page new-feature popup, a double-bonus banner on 14 December, and the member wish card in the gift basket.">
+<link rel="stylesheet" href="fonts.css">
+<style>
+/* Trang trình bày prototype – cùng phong cách prototype announcement / winner-ticker. Chạy offline. */
+:root{color-scheme:dark;--bg:#081A33;--ink:#F2F6FA;--mut:#B9CDE6;--gold:#F2B84B;--line:rgba(207,226,239,.18)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:radial-gradient(90% 60% at 50% 0,#15325C,var(--bg) 70%) fixed;color:var(--ink);font:16px/1.55 'Be Vietnam Pro',system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,48px) max(4vw,16px);max-width:1640px;margin:0 auto}
+h1{font:700 clamp(34px,4vw,48px)/1.05 'Dancing Script',cursive;margin:0 0 8px;color:#FFE3A3;text-wrap:balance}
+h2{font:700 24px/1.3 'Be Vietnam Pro';margin:48px 0 6px;color:#FFE3A3}
+h3{font:700 17px/1.3 'Be Vietnam Pro';margin:28px 0 8px;color:#FFE3A3}
+.lead{margin:0 0 14px;color:var(--mut);max-width:84ch}
+.tag{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 12px;border-radius:999px;background:rgba(242,184,75,.14);border:1px solid rgba(242,184,75,.5);color:#FFE3A3;font-size:13px;font-weight:700;letter-spacing:.04em}
+.codes{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}
+.codes span{display:inline-flex;align-items:center;height:28px;padding:0 10px;border-radius:8px;background:rgba(255,255,255,.06);border:1px solid var(--line);font-size:13.5px;color:var(--mut)}
+.codes b{color:var(--ink);margin-right:6px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}
+.bar .lbl{font-size:13px;font-weight:600;color:var(--mut);margin-right:2px;min-width:118px}
+.bar button{min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid #748CAE;background:rgba(255,255,255,.04);color:var(--mut);font:600 14.5px 'Be Vietnam Pro';cursor:pointer}
+.bar button.on{background:var(--gold);border-color:var(--gold);color:#1B1405}
+.bar button[aria-pressed=true]{border-color:var(--gold);color:#FFE3A3}
+.bar button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.bar .sep{width:1px;height:28px;background:var(--line);margin:0 4px}
+.status{min-height:24px;margin:4px 0 18px;font-size:14.5px;color:#FFE3A3}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:28px;align-items:start}
+.frame{border-radius:18px;overflow:hidden;background:#0E2747;box-shadow:0 20px 60px rgba(0,0,0,.5);border:1px solid var(--line)}
+.cap{font-size:14px;color:var(--mut);margin:0 0 8px}
+.dk{position:relative;width:100%;aspect-ratio:1440/960}
+.dk iframe{position:absolute;left:0;top:0;width:1440px;height:960px;border:0;transform-origin:0 0}
+.dk.tall{aspect-ratio:1440/1000}.dk.tall iframe{height:1000px}
+.mb{width:390px;height:844px;border-radius:36px;overflow:hidden;border:10px solid #121b29;box-shadow:0 0 0 2px #2e3c52,0 20px 60px rgba(0,0,0,.5);box-sizing:content-box}
+.mb iframe{width:390px;height:844px;border:0;display:block}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+th{color:var(--mut);font-weight:600;font-size:14px;width:230px}
+td b{color:#FFE3A3}
+code{font:13.5px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#D8E6F5;background:rgba(255,255,255,.06);padding:1px 5px;border-radius:5px}
+.note{font-size:14px;color:var(--mut);margin:14px 0 0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+/* luồng UF-12 */
+.flow{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin:8px 0 0;counter-reset:st}
+.flow li{list-style:none;position:relative;padding:14px 14px 14px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid var(--line);font-size:14px;color:var(--mut)}
+.flow li b{display:block;color:var(--ink);font-size:15px;margin-bottom:4px}
+.flow li::before{counter-increment:st;content:counter(st);position:absolute;top:-10px;left:12px;width:22px;height:22px;border-radius:50%;background:var(--gold);color:#1B1405;font:700 12.5px/22px 'Be Vietnam Pro';text-align:center}
+.flow li:not(:last-child)::after{content:"";position:absolute;right:-11px;top:50%;width:10px;height:2px;background:var(--gold)}
+ol.qs{margin:8px 0 0;padding-left:22px;display:grid;gap:8px;color:var(--mut)}
+ol.qs b{color:var(--ink)}
+ol.qs em{font-style:normal;color:#FFE3A3}
+ul.done{margin:8px 0 0;padding-left:20px;display:grid;gap:6px;color:var(--mut)}
+ul.done b{color:var(--ink)}
+.tag.ok{background:rgba(95,185,138,.14);border-color:rgba(95,185,138,.55);color:#CDEFD9}
+@media(max-width:1100px){.grid,.two{grid-template-columns:minmax(0,1fr)}.mb{margin:0 auto}.flow{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.mb{transform:scale(.86);transform-origin:top center;margin-bottom:-118px}table{font-size:13.5px}th{width:110px}.flow{grid-template-columns:1fr}.flow li::after{display:none}}
+</style>
+</head>
+<body>
+<div class="band">
+<p><span class="tag">ĐỀ XUẤT · CHG-029 · Proposed – chưa duyệt</span> <span class="tag ok">Đã sửa theo góp ý PO 11/12 (vòng 2 → 4)</span></p>
+<h1>Đổi tên · Premium thẻ ước · Popup chức năng mới</h1>
+<p class="lead">Người chơi tự <b>đổi tên</b> ở <code>/profile</code> – chỉ có một tên, vừa để đăng nhập vừa hiện với mọi người; đổi tên thì lần sau <b>đăng nhập bằng tên mới</b>. "Lời mời Premium": đồng ý thì <b>tặng 1 thẻ ước vào kho quà</b>; ai bốc trúng, người tặng làm 1 điều bất kỳ người đó yêu cầu. Thẻ ghi tên hiện tại của người tặng (lưu theo <code>user_id</code>); Giỏ quà ghi "Danh tính thật sẽ được công bố vào ngày 25/12" – app không tự công bố. Không đồng ý vẫn đổi tên được; đổi ý chỉ một chiều Không → Đồng ý. Popup chức năng mới đợt 12/12 có <b>2 trang cho mọi người</b>. Tin 10/12 (Giỏ quà + Tuần lộc đưa tin) không nhắc lại nữa. Ngày 14/12 viết lời chúc được <b>+2 lượt</b>.</p>
+<div class="codes"><span><b>POP-003</b>Popup chức năng mới 12/12</span><span><b>SCR-004</b>Banner lượt thưởng lời chúc (14/12)</span><span><b>SCR-007</b>Cài đặt tài khoản – khối Tên của bạn</span><span><b>DLG-011</b>Lời mời Premium</span><span><b>SCR-018</b>Giỏ quà – thẻ ước của thành viên</span><span><b>UF-12</b>Luồng</span></div>
+<p class="note">Không dùng (để trống, không cấp số): SCR-019, GL-06, OVL-002. Đặc tả bàn giao: <code>docs/design/_handoff/rename-premium.md</code>.</p>
+
+<h2>Đã sửa theo góp ý 11/12</h2>
+<ul class="done">
+<li><b>Lời chúc:</b> ai viết cũng được thêm lượt (bỏ chữ "lời chúc đầu tiên"); mỗi người tối đa 1 lần mỗi ngày như hệ thống đang chạy. <b>14/12: +2 lượt.</b> Banner trên Lịch ngày 14/12: "Viết một lời chúc ở Quảng trường để nhận +2 lượt mở quà (duy nhất hôm nay)"; các ngày khác giữ chữ hiện tại. Popup trang 1 bỏ 2 dòng "+1 lượt bốc…" và "Lượt thưởng…".</li>
+<li><b>Bỏ trang "Có thể bạn đã lỡ · Tin 10/12".</b> Đổi hạn tin 10/12 thành hết 11/12 → từ 12/12 không ai thấy lại tin Giỏ quà / Tuần lộc đưa tin.</li>
+<li><b>Premium = tặng 1 thẻ ước vào kho quà</b> (loại "Làm theo ý mình"). Thẻ ghi tên hiện tại của người tặng (lưu <code>giver_user_id</code>, đổi tên thì thẻ đổi theo): "<b>Tuyết Nhi</b> có thể không biến bạn thành tỷ phú, nhưng sẽ cố gắng giúp một điều ước nhỏ thành hiện thực." Giỏ quà ghi danh tính thật sẽ được công bố ngày 25/12 (không có phần "… chính là …" trong app). Mỗi người tặng tối đa 1 thẻ.</li>
+<li><b>Đổi ý một chiều:</b> Không đồng ý → Đồng ý được (thêm thẻ); Đồng ý thì khóa. Bấm là lưu ngay (không có bước xác nhận, không có dòng ghi chú "Đồng ý rồi thì…"). SCR-007: Premium chỉ hiện "Đã hứa tặng 1 thẻ ước vào kho quà."; thành viên thường chỉ có nút "Đổi ý"; bỏ dòng "Không lên Premium – vẫn đổi tên thoải mái".</li>
+<li><b>Một tên cho cả đăng nhập và hiển thị.</b> Đổi tên thì lần sau đăng nhập bằng tên mới (tên cũ không dùng được nữa). Bỏ ô chỉ đọc "Tên đăng nhập · Không đổi"; ô tên ghi "Tên đăng nhập &amp; tên hiển thị" + "Đổi tên thì lần sau đăng nhập bằng tên mới nhé."</li>
+<li><b>Chữ popup trang 1:</b> "Cây thông Quảng trường đang chờ treo lời chúc của bạn. Ông già Noel sẽ thưởng thêm cho bạn 1 lượt mở quà mỗi ngày" (14/12: "– duy nhất hôm nay 14/12 được +2 lượt").</li>
+</ul>
+
+<!-- ================= POP-003 + SCR-004 ================= -->
+<h2>POP-003 · Popup chức năng mới · SCR-004 banner lượt thưởng</h2>
+<p class="lead">Khung POP-002 giữ nguyên. 2 trang cho mọi người: (1) Viết lời chúc, thêm lượt mở quà · (2) Đổi tên – đặc quyền Premium (khối PremiumOffer). Chọn ngày 14/12 để xem chữ trang 1 và banner trên Lịch đổi thành +2 (vé trên hòm thư cũng ghi +2). Bấm "Không có popup" để thấy banner.</p>
+<div class="bar" role="group" aria-label="Ngày">
+<span class="lbl">Ngày</span>
+<button data-g="day" data-v="12" class="on">12/12 (ngày thường)</button>
+<button data-g="day" data-v="14">14/12 (+2 lượt)</button>
+<span class="sep" aria-hidden="true"></span>
+<button data-g="none">Không có popup → xem banner</button>
+</div>
+<div class="bar" role="group" aria-label="Trang">
+<span class="lbl">Trang</span>
+<button data-g="pg" data-v="0" class="on">1 · Viết lời chúc</button>
+<button data-g="pg" data-v="1">2 · Đổi tên Premium</button>
+</div>
+<div class="bar" role="group" aria-label="Lựa chọn Premium trong popup">
+<span class="lbl">Lựa chọn Premium</span>
+<button data-g="ch" data-v="" class="on">Chưa chọn</button>
+<button data-g="ch" data-v="yes">Đã tặng thẻ (khóa)</button>
+<button data-g="ch" data-v="no">Không đồng ý</button>
+<button data-g="ch" data-v="saving">Đang cất thẻ</button>
+<button data-g="ch" data-v="err">Lỗi lưu</button>
+<span class="sep" aria-hidden="true"></span>
+<button id="rm1" aria-pressed="false">Giảm chuyển động</button>
+</div>
+<p class="status" id="st1" role="status">Đang hiện: 12/12 – trang 1/2.</p>
+<div class="grid">
+<div><p class="cap">Desktop 1440 – hộp thoại 520 px giữa màn (khung POP-002)</p><div class="frame dk" data-dk><iframe src="cal-1440.html" title="Màn Lịch desktop có POP-003" id="c1"></iframe></div></div>
+<div><p class="cap">Mobile 390 – bottom sheet; thanh tab dưới 64 px, dải tuần lộc ngay trên</p><div class="mb"><iframe src="cal-390.html" title="Màn Lịch mobile có POP-003" id="c2"></iframe></div></div>
+</div>
+
+<h3>Quy tắc hiển thị (đề xuất)</h3>
+<table><tbody>
+<tr><th>Thông báo</th><td>id <code>2026-12-12-loi-chuc-doi-ten</code> · <code>from 2026-12-12</code> → <code>to 2026-12-24</code> · theme night · nhãn "Mới" · <b>2 trang cho mọi người</b>. BR-051, BR-052 giữ nguyên</td></tr>
+<tr><th>Tin 10/12</th><td>Sửa <code>2026-12-10-gio-qua.tsx</code>: <code>to: "2026-12-13"</code> → <code>"2026-12-11"</code>. Từ 12/12 tin này không còn hạn nên không bao giờ hiện lại, kể cả với người chưa xem. Không cần trang tóm tắt, không cần đọc "đã xem" của tin cũ</td></tr>
+<tr><th>Trang 1 – chữ</th><td>Ngày thường: "Cây thông Quảng trường đang chờ treo lời chúc của bạn. Ông già Noel sẽ thưởng thêm cho bạn 1 lượt mở quà mỗi ngày." · 14/12: "… Ông già Noel sẽ thưởng thêm cho bạn 1 lượt mở quà mỗi ngày – duy nhất hôm nay 14/12 được <b>+2 lượt</b>." · 1 gạch đầu dòng: "Mặc định ẩn danh – muốn thì ký tên"</td></tr>
+<tr><th>Banner SCR-004</th><td>Banner info có sẵn (hiện khi <code>bonusAvailable</code>). 14/12: "Viết một lời chúc ở Quảng trường để nhận <b>+2 lượt</b> mở quà (duy nhất hôm nay)" · ngày khác giữ "Viết một lời chúc ở Quảng trường để nhận +1 lượt mở quà hôm nay" · nút "Đến Quảng trường"</td></tr>
+<tr><th>PremiumOffer</th><td>"Tặng hệ thống <b>1 thẻ ước</b> vào kho quà. Ai bốc trúng thẻ, bạn sẽ làm <b>1 điều bất kỳ</b> người đó yêu cầu." + "Thẻ ghi tên hiện tại của bạn – danh tính thật được công bố ngày 25/12." Không bắt buộc chọn. Bấm là lưu ngay: <b>Không đồng ý</b> → "Đã ghi nhận…"; <b>Đồng ý</b> → thẻ vào kho, "Đã ký!…", nút "Không đồng ý" khóa. Không có ghi chú dưới 2 nút</td></tr>
+<tr><th>Ghi "đã xem"</th><td>Mọi cách đóng ghi <code>2026-12-12-loi-chuc-doi-ten</code>. Bấm nền tối không đóng (BR-053)</td></tr>
+<tr><th>Bàn phím / trợ năng</th><td>Như POP-002. Nút đã khóa là <code>disabled</code> (Tab bỏ qua). Kết quả đọc qua <code>role=status</code></td></tr>
+</tbody></table>
+
+<!-- ================= SCR-007 + DLG-011 ================= -->
+<h2>SCR-007 · Cài đặt tài khoản – khối "Tên của bạn" · DLG-011 Lời mời Premium</h2>
+<p class="lead">Một ô tên duy nhất "Tên đăng nhập &amp; tên hiển thị", dòng gợi ý "Đổi tên thì lần sau đăng nhập bằng tên mới nhé."; lưu xong toast nhắc lại. Dải xem trước cho thấy tên mới hiện thế nào trên dải tuần lộc. Dòng trạng thái Premium: <b>Premium</b> chỉ báo đã hứa (không có nút) · <b>Thành viên thường</b> chỉ có nút "Đổi ý" · <b>Chưa trả lời</b> có link "Xem lời mời Premium".</p>
+<div class="bar" role="group" aria-label="Trạng thái khối Tên của bạn">
+<span class="lbl">Tên hiển thị</span>
+<button data-g="pf" data-v="normal" class="on">Bình thường</button>
+<button data-g="pf" data-v="editing">Đang sửa (xem trước)</button>
+<button data-g="pf" data-v="loading">Đang tải</button>
+<button data-g="pf" data-v="saving">Đang lưu</button>
+<button data-g="pf" data-v="saved">Đã lưu</button>
+<button data-g="pf" data-v="popup">Vào từ popup</button>
+<button data-g="pf" data-v="long">Tên dài 30 ký tự</button>
+</div>
+<div class="bar" role="group" aria-label="Lỗi">
+<span class="lbl">Lỗi</span>
+<button data-g="pf" data-v="empty">Để trống</button>
+<button data-g="pf" data-v="short">1 ký tự</button>
+<button data-g="pf" data-v="invalid">Ký tự không cho phép</button>
+<button data-g="pf" data-v="taken">Trùng tên người khác</button>
+<button data-g="pf" data-v="same">Giống tên hiện tại</button>
+<button data-g="pf" data-v="neterr">Lỗi mạng</button>
+</div>
+<div class="bar" role="group" aria-label="Premium">
+<span class="lbl">Premium</span>
+<button data-g="pr" data-v="yes" class="on">Đã tặng thẻ (Premium)</button>
+<button data-g="pr" data-v="no">Không đồng ý</button>
+<button data-g="pr" data-v="null">Chưa trả lời</button>
+<span class="sep" aria-hidden="true"></span>
+<button data-g="dlg" data-v="open">Mở DLG-011</button>
+<button data-g="dlg" data-v="yes">DLG-011 đã tặng</button>
+<button data-g="dlg" data-v="saving">DLG-011 đang lưu</button>
+<button data-g="dlg" data-v="err">DLG-011 lỗi lưu</button>
+<span class="sep" aria-hidden="true"></span>
+<button id="rm2" aria-pressed="false">Giảm chuyển động</button>
+</div>
+<p class="status" id="st2" role="status">Đang hiện: bình thường – Minh Anh, Premium.</p>
+<div class="grid">
+<div><p class="cap">Desktop 1440 – thẻ 960, 2 cột; cuộn trong khung</p><div class="frame dk" data-dk><iframe src="profile.html" title="Cài đặt tài khoản desktop" id="p1"></iframe></div></div>
+<div><p class="cap">Mobile 390 – 1 cột; DLG-011 là bottom sheet</p><div class="mb"><iframe src="profile.html" title="Cài đặt tài khoản mobile" id="p2"></iframe></div></div>
+</div>
+
+<div class="two">
+<div>
+<h3>Tên của bạn (đề xuất)</h3>
+<table><tbody>
+<tr><th>Định dạng</th><td>Như BR-009: chuẩn hóa NFC, gộp khoảng trắng; 2–30 ký tự; bắt đầu bằng chữ hoặc số; chỉ chữ (có dấu), số, khoảng trắng, <code>. _ -</code></td></tr>
+<tr><th>Không trùng</th><td>Không trùng (không phân biệt hoa / thường) tên hiện tại của người khác. Tên vừa đổi đi không giữ chỗ (PO chốt)</td></tr>
+<tr><th>Đăng nhập</th><td><b>Bằng tên mới.</b> Tên cũ không đăng nhập được nữa (báo lỗi chung như sai tên / mật khẩu – không gợi ý tên mới để khỏi lộ ai đã đổi thành ai). Phiên đang đăng nhập và mật khẩu giữ nguyên</td></tr>
+<tr><th>Lưu</th><td>"Lưu tên mới" → "Đang lưu…" → toast "Đã đổi tên thành «…» – lần sau đăng nhập bằng tên này nhé.". Thẻ ước đã tặng đổi tên theo ngay</td></tr>
+</tbody></table>
+</div>
+<div>
+<h3>DLG-011 · Lời mời Premium</h3>
+<table><tbody>
+<tr><th>Mở từ</th><td>"Xem lời mời Premium" (chưa trả lời) · "Đổi ý" (thành viên thường). Premium không có lối mở</td></tr>
+<tr><th>Hành vi</th><td>Như PremiumOffer: bấm là lưu ngay; Đồng ý → thêm thẻ vào kho → khóa. Lỗi: "Chưa cất được thẻ ước vào kho." + "Thử lại"</td></tr>
+<tr><th>Đóng</th><td>X, "Xong", Esc, bấm nền tối. Focus về nút đã mở hộp thoại</td></tr>
+</tbody></table>
+</div>
+</div>
+
+<!-- ================= SCR-018 ================= -->
+<h2>SCR-018 · Giỏ quà – thẻ ước do thành viên tặng</h2>
+<p class="lead">Người trúng (ví dụ Thu Hà) thấy thẻ loại "Làm theo ý mình": "<b>Tuyết Nhi</b> có thể không biến bạn thành tỷ phú, nhưng sẽ cố gắng giúp một điều ước nhỏ thành hiện thực." Tên lấy theo tài khoản người tặng (Minh Anh đã đổi tên thành Tuyết Nhi). Chip "Danh tính: công bố 25/12" và hộp "Người tặng thẻ: Tuyết Nhi · Danh tính thật sẽ được công bố vào ngày 25/12. Đoán thử xem là ai?" – không đổi theo giờ, app không tự công bố. Thẻ quà lúc vừa mở ở Lịch (SCR-005) dùng cùng phần thân này. Trên web, thẻ ước của thành viên mở ra rộng 560 để câu vừa 2 dòng.</p>
+<div class="bar" role="group" aria-label="Thẻ ước">
+<span class="lbl">Thẻ ước</span>
+<button data-g="bko" data-v="15">Mở thẻ ước</button>
+<button data-g="bko" data-v="0">Đóng thẻ</button>
+<button data-g="bkf" data-v="wish">Lọc "Thẻ ước"</button>
+<button data-g="bkf" data-v="all">Tất cả</button>
+</div>
+<div class="grid">
+<div><p class="cap">Desktop 1440 – người xem: Thu Hà</p><div class="frame dk tall" data-dk><iframe src="basket.html" title="Giỏ quà desktop có thẻ ước của thành viên" id="b1"></iframe></div></div>
+<div><p class="cap">Mobile 390</p><div class="mb"><iframe src="basket.html" title="Giỏ quà mobile có thẻ ước của thành viên" id="b2"></iframe></div></div>
+</div>
+<h3>Thẻ ước của thành viên (đề xuất)</h3>
+<table><tbody>
+<tr><th>Tạo thẻ</th><td>Đồng ý → server thêm 1 dòng <code>gifts</code>: <code>type = wish</code>, tiêu đề 'Thẻ "Làm theo ý mình"', <code>quantity_limit = 1</code>, <code>weight = 1</code>, <code>giver_user_id = người tặng</code> (cột mới, unique → tối đa 1 thẻ / người)</td></tr>
+<tr><th>Tên trên thẻ</th><td>Đọc lúc hiển thị: tên <b>hiện tại</b> của <code>giver_user_id</code>. Không lưu chữ tên vào thẻ → đổi tên thì thẻ đổi theo, cả thẻ đã có người trúng</td></tr>
+<tr><th>Danh tính thật</th><td>Không bao giờ gửi về app (API không có id hay tên cũ của người tặng). BTC công bố ngày 25/12 – Super Admin xem người tặng ở Kho quà</td></tr>
+<tr><th>Ai trúng được</th><td>Mọi người trừ chính người tặng. BR-015 giữ: ai đã có 1 thẻ ước (của BTC hay của thành viên) thì không trúng thêm</td></tr>
+</tbody></table>
+
+<!-- ================= UF-12 ================= -->
+<h2>UF-12 · Luồng tóm tắt</h2>
+<ol class="flow">
+<li><b>Vào Lịch (SCR-004)</b>Đủ điều kiện BR-051 / 052, chưa xem POP-003 trên trình duyệt này</li>
+<li><b>POP-003 · 2 trang</b>Viết lời chúc (14/12: +2) → Đổi tên Premium</li>
+<li><b>PremiumOffer</b>Bấm là lưu ngay · Đồng ý: thẻ vào kho → khóa</li>
+<li><b>"Đổi tên ngay"</b>→ <code>/profile#ten-hien-thi</code>, focus ô tên</li>
+<li><b>Lưu tên mới</b>Toast; lần sau đăng nhập bằng tên mới; dải tuần lộc và thẻ ước dùng tên mới</li>
+<li><b>Người khác trúng thẻ</b>Giỏ quà: "{tên} có thể không biến bạn thành tỷ phú…" · danh tính công bố ngày 25/12</li>
+</ol>
+
+<!-- ================= Câu hỏi PO ================= -->
+<h2>PO đã chốt (11/12)</h2>
+<ol class="qs">
+<li><b>Công bố danh tính người tặng:</b> <em>tại Event đổi quà 25/12</em> – Super Admin xem người tặng và người trúng ở Kho quà.</li>
+<li><b>Thưởng lời chúc:</b> <em>mỗi người 1 lần / ngày</em>; 14/12 cũng 1 lần nhưng được +2.</li>
+<li><b>Tên vừa đổi đi:</b> <em>không giữ chỗ</em>.</li>
+<li><b>Tỉ lệ trúng thẻ ước của thành viên:</b> <em>như 1 món quà thường</em>; Admin chỉnh hoặc ẩn được.</li>
+<li><b>Quảng trường ngày 14/12:</b> <em>ghi "+2"</em>.</li>
+</ol>
+<p class="note">Câu nhỏ còn theo phương án đề xuất: không bắt buộc chọn Có/Không, huy hiệu Premium chỉ ở Cài đặt tài khoản, popup 12 → 24/12, không giới hạn số lần đổi tên, chặn trùng tên, người tặng không biết thẻ đã có chủ, thẻ không ai trúng thì thôi, chưa đổi tên thì thẻ hiện tên thật – xem handoff mục 6.2.</p>
+<p class="note">Tên người, quà và số liệu trong khung là dữ liệu giả. Prototype chạy offline: font trong <code>./fonts</code> (OFL), không gọi CDN.</p>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const fit=()=>document.querySelectorAll('[data-dk]').forEach(d=>{const f=d.querySelector('iframe');f.style.transform=`scale(${d.clientWidth/1440})`});
+new ResizeObserver(fit).observe(document.body);fit();
+const C=[$('#c1'),$('#c2')],P=[$('#p1'),$('#p2')],B=[$('#b1'),$('#b2')];
+const post=(fs,m)=>fs.forEach(f=>{try{f.contentWindow.postMessage(m,'*')}catch(_){}});
+// ---- POP-003 ----
+const pop={day:12,pg:0,ch:''};
+const CHN={yes:'đã tặng thẻ (khóa)',no:'Không đồng ý',saving:'đang cất thẻ',err:'lỗi lưu'};
+function sendPop(){const m={day:pop.day,pg:pop.pg};
+ if(pop.ch==='saving')m.saving='yes',m.slow=true;else if(pop.ch==='err')m.err='yes';else m.choice=pop.ch||null;
+ post(C,{p3:m});
+ $('#st1').textContent=`Đang hiện: ${pop.day}/12 – trang ${pop.pg+1}/2${pop.ch?` · lựa chọn: ${CHN[pop.ch]}`:''}.`}
+function mark(g,b){document.querySelectorAll(`[data-g="${g}"]`).forEach(x=>x.classList.toggle('on',x===b))}
+document.addEventListener('click',e=>{const b=e.target.closest('button[data-g]');if(!b)return;const g=b.dataset.g,v=b.dataset.v;
+ if(g==='day'){pop.day=+v;mark('day',b);post(C,{day:pop.day});sendPop()}
+ else if(g==='pg'){pop.pg=+v;mark('pg',b);sendPop()}
+ else if(g==='ch'){pop.ch=v;mark('ch',b);pop.pg=1;mark('pg',document.querySelector('[data-g="pg"][data-v="1"]'));sendPop()}
+ else if(g==='none'){post(C,{p3:{mode:'none'}});$('#st1').textContent=`Không có popup (đã xem / hết hạn / ANNOUNCEMENT_POPUP_ENABLED=false) → thấy banner lượt thưởng ngày ${pop.day}/12. Bấm một nút ở trên để mở lại popup.`}
+ else if(g==='pf'){mark('pf',b);post(P,{pf:{scene:v,premium:prem()}});}
+ else if(g==='pr'){mark('pr',b);post(P,{pf:{premium:prem()}});}
+ else if(g==='dlg'){let pr=prem();if(pr==='yes'){pr=null;mark('pr',document.querySelector('[data-g="pr"][data-v="null"]'))}post(P,{pf:{scene:'normal',premium:pr,dlg:v}});mark('pf',document.querySelector('[data-g="pf"][data-v="normal"]'))}
+ else if(g==='bko'){post(B,{bk:{open:+v||null}})}
+ else if(g==='bkf'){post(B,{bk:{flt:v}})}
+});
+const prem=()=>{const v=document.querySelector('[data-g="pr"].on').dataset.v;return v==='null'?null:v};
+const rm=[false,false];
+$('#rm1').onclick=()=>{rm[0]=!rm[0];$('#rm1').setAttribute('aria-pressed',rm[0]);post(C,{rm:rm[0]})};
+$('#rm2').onclick=()=>{rm[1]=!rm[1];$('#rm2').setAttribute('aria-pressed',rm[1]);post(P,{pf:{rm:rm[1]}})};
+const HOW={x:'nút X',sec:'"Đóng"',esc:'Esc'};
+addEventListener('message',e=>{const d=e.data||{};
+ if(d.annClosed&&d.annClosed!=='reset'){const how=d.annClosed.startsWith('cta:')?`"Đổi tên ngay" → chuyển tới ${d.annClosed.slice(4)}`:HOW[d.annClosed]||d.annClosed;$('#st1').textContent=`Đã đóng bằng ${how} → ghi "đã xem": ${d.marked.join(' + ')}. Lần sau vào Lịch không hiện lại. Phía sau là banner lượt thưởng.`}
+ if(d.pf&&e.source===P[0].contentWindow){const p=d.pf;$('#st2').textContent=`Đang hiện: tên "${p.name}" · ${({yes:'Premium (đã tặng thẻ ước)',no:'Thành viên thường'})[p.premium]||'Premium: chưa trả lời'}${p.saving?' · đang lưu':''}${p.dlg?' · DLG-011 đang mở':''}.`}
+});
+C.forEach(f=>f.addEventListener('load',()=>setTimeout(sendPop,500)));
+B.forEach(f=>f.addEventListener('load',()=>post([f],{bk:{shot:1}})));
+}
+</script>
+</body>
+</html>

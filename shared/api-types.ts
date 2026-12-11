@@ -2,6 +2,9 @@
 import type { CalendarPhase, PlazaPhase, TileState } from "./calendar";
 import type { Delivery, GiftType } from "./gift-types";
 import type { OrnamentShape } from "./plaza";
+import type { MakeupDto, StreakDto } from "./streak";
+
+export type { MakeupDto, StreakDto };
 
 export type Role = "participant" | "admin" | "super_admin";
 
@@ -19,6 +22,8 @@ export interface MeDto {
   role: Role;
   profileComplete: boolean;
   noticeSeenVersion: number;
+  /** CHG-029: lời mời Premium – "yes" đã tặng thẻ ước (không rút lại), "no" thành viên thường, null chưa trả lời. Chỉ có ở /api/auth/me và các API hồ sơ */
+  premiumChoice?: "yes" | "no" | null;
 }
 
 export interface MeResponse {
@@ -38,6 +43,8 @@ export interface CalendarTileDto {
   giftType?: GiftType;
   /** Số quà đã mở trong ngày (chỉ khi ≥ 2 → hiện "×N", CHG-022) */
   draws?: number;
+  /** CHG-030: ô cuối tuần đã lỡ của người đủ chuỗi – wait (trước 11:11 ngày 25/12) · ready (đang mở bù) · done (đã mở bù) */
+  makeup?: "wait" | "ready" | "done";
 }
 
 /** Lượt mở quà của hôm nay (CHG-022, CHG-021) – dùng chung cho lịch và kết quả mở quà */
@@ -58,12 +65,18 @@ export interface CalendarDto extends DrawStateDto {
   tiles: CalendarTileDto[];
   /** Đã mở ít nhất 1 quà hôm nay */
   todayOpened: boolean;
-  /** Số lượt thưởng chia sẻ đã nhận hôm nay (0 hoặc 1) – lượt cơ bản = drawLimitToday − bonusDrawsToday */
+  /** Số lượt thưởng chia sẻ đã nhận hôm nay (0, 1; ngày gấp đôi 2) – lượt cơ bản = drawLimitToday − bonusDrawsToday */
   bonusDrawsToday: number;
   /** Hôm nay còn nhận được lượt thưởng khi chia sẻ ở Quảng trường (đang bật, chưa nhận, trong 01 → 24/12) */
   bonusAvailable: boolean;
+  /** Số lượt thưởng khi chia sẻ hôm nay: 1, ngày gấp đôi (14/12) = 2 (CHG-029) */
+  bonusAmountToday: number;
   /** Chỉ trả cho Admin / Super Admin: kho không còn quà hợp lệ (BR-016) */
   stockEmpty?: boolean;
+  /** CHG-030: chuỗi chăm chỉ 14 → 24/12 (không có khi WEEKEND_MAKEUP_ENABLED=false) */
+  streak?: StreakDto;
+  /** CHG-030: mở bù quà cuối tuần ngày 25/12 */
+  makeup?: MakeupDto;
 }
 
 export interface GiftSnapshot {
@@ -77,6 +90,10 @@ export interface GiftSnapshot {
   solution?: string | null;
   /** Quà do hệ thống trả khi kho hết (BR-016) */
   fallback?: boolean;
+  /** CHG-029: thẻ ước của thành viên – CHỈ lưu ở server (bản chụp), không bao giờ gửi ra API (BR-066) */
+  giverUserId?: string;
+  /** CHG-029: thẻ ước của thành viên – tên HIỆN TẠI của người tặng (server điền lúc trả về) */
+  giver?: { name: string };
 }
 
 export interface OpenDto {
@@ -95,11 +112,15 @@ export interface OpenDto {
   answeredAt: string | null;
   answerEdited: boolean;
   answerLocked: boolean;
+  /** CHG-030: quà mở bù cuối tuần (mở ngày 25/12) */
+  isMakeup?: boolean;
 }
 
 export interface OpenResponse extends DrawStateDto {
   open: OpenDto;
   alreadyOpened: boolean;
+  /** CHG-030: số ngày cuối tuần còn chờ mở bù (chỉ ở POST /api/calendar/makeup) */
+  makeupLeft?: number;
 }
 
 /** SCR-006: mọi quà đã mở của một ngày, theo lượt */
@@ -130,6 +151,10 @@ export interface GiftAdminDto {
   effectiveStatus: GiftEffectiveStatus;
   /** % ước tính trong random hiện tại (BR-017), null nếu không nằm trong random */
   estimatedPercent: number | null;
+  /** CHG-029: thẻ ước của thành viên (Premium) – nội dung chỉ đọc */
+  memberWish?: boolean;
+  /** CHG-029: tên hiện tại của người tặng – chỉ trả cho Super Admin (để BTC công bố 25/12) */
+  giverName?: string;
   createdAt: string;
   updatedAt: string;
 }
@@ -191,9 +216,11 @@ export interface WinnerDto {
   /** Lượt 1..N trong ngày; isBonus = "Thưởng" (SCR-011, CHG-022) */
   drawNo: number;
   isBonus: boolean;
+  /** CHG-030: lượt mở bù cuối tuần (mở ngày 25/12) */
+  isMakeup?: boolean;
   openedAt: string;
   user: { id: string; displayName: string; username: string; avatarUrl: string | null };
-  gift: { type: GiftType; title: string; fallback: boolean };
+  gift: { type: GiftType; title: string; fallback: boolean; /** CHG-029: thẻ ước của thành viên – tên hiện tại người tặng */ giverName?: string };
   delivery: Delivery | null;
   code: string | null;
   deliveredAt: string | null;
@@ -237,8 +264,10 @@ export interface PlazaStateDto {
   bonusEnabled: boolean;
   /** Hôm nay đã nhận lượt thưởng chia sẻ */
   bonusClaimedToday: boolean;
-  /** Gửi bài bây giờ sẽ được +1 lượt */
+  /** Gửi bài bây giờ sẽ được +N lượt */
   bonusAvailable: boolean;
+  /** Số lượt thưởng hôm nay (1; ngày gấp đôi = 2 – CHG-029) */
+  bonusAmount: number;
 }
 
 export interface CreatePostResponse {
@@ -247,6 +276,8 @@ export interface CreatePostResponse {
   bonusGranted: boolean;
   /** Hôm nay đã nhận lượt thưởng (gồm cả bài này nếu vừa được cộng) */
   bonusClaimedToday: boolean;
+  /** Số lượt thưởng của hôm nay (1 / 2 – CHG-029) */
+  bonusDraws: number;
 }
 
 export interface UserAdminDto {
@@ -289,6 +320,8 @@ export interface TickerDto {
   myGift?: { title: string };
   /** Số lượt mở quà còn lại hôm nay của người xem (0 / 1 khi chưa có CHG-022). Tùy chọn */
   drawsLeft?: number;
+  /** CHG-030: câu nhắc chuyên cần chạy sau câu trúng quà – streak (còn giữ chuỗi) · complete (đủ chuỗi) · null (không hiện) */
+  reminder?: "streak" | "complete" | null;
 }
 
 /** Một quà trong Giỏ quà (CHG-027, SCR-018). Chỉ gồm nội dung lưu lúc trúng của chính người đang đăng nhập */
@@ -314,6 +347,10 @@ export interface MyGiftItemDto {
   hasPlayer?: boolean;
   /** "Chúc may mắn" hoặc quà dự phòng khi hết kho (BR-016, BR-050) */
   isLuck: boolean;
+  /** CHG-029: thẻ ước của thành viên – tên hiện tại của người tặng */
+  giver?: { name: string };
+  /** CHG-030: quà mở bù cuối tuần */
+  isMakeup?: boolean;
   openedAt: string;
 }
 
