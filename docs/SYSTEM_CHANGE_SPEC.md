@@ -4,7 +4,7 @@
 |---|---|
 | Phiên bản | 1.3 (09/12/2026 – gộp Phase 2 CHG-021 / CHG-022 và design CHG-020) · 1.2 (07/12/2026 – CHG-023: tài liệu gốc đã đồng bộ, thêm vấn đề C-27) · 1.1: 03/12/2026, CHG-019 |
 | Ngày | 03/12/2026 (cập nhật 09/12/2026) |
-| Phạm vi | Toàn bộ thay đổi kể từ sau khi khởi tạo dự án (R1, 01/12/2026): **CHG-001 → CHG-023** (không có CHG-014); CHG-020 = vẽ lại design R1.1, CHG-021 / CHG-022 / CHG-024 = Phase 2 (mục 3.9, 3.10; Implemented 09/12/2026 trên branch `wish_plaza`, chưa gộp `develop`), CHG-023 = đồng bộ tài liệu gốc |
+| Phạm vi | Toàn bộ thay đổi kể từ sau khi khởi tạo dự án (R1, 01/12/2026): **CHG-001 → CHG-023** (không có CHG-014); CHG-020 = vẽ lại design R1.1, CHG-021 / CHG-022 / CHG-024 = Phase 2 (mục 3.9, 3.10; Implemented 09/12/2026 trên branch `wish_plaza`, gộp vào `develop` qua PR #3), CHG-023 = đồng bộ tài liệu gốc |
 | Nguồn | `CHANGELOG.md` (nhật ký), `CHANGE_REQUESTS.md` (quy trình), `DECISION_LOG.md` (quyết định) |
 | Trạng thái | **Bản nháp chờ user xác nhận.** Các thay đổi đã được triển khai theo yêu cầu trực tiếp (hồi tố), chưa chuyển `Implemented`. |
 
@@ -112,13 +112,33 @@ Tài liệu này mô tả **hệ thống sau thay đổi** (To-Be hiện hành) 
 - **Dữ liệu:** bảng `posts` (nội dung, hình / màu vật trang trí, thời điểm, **`signature` – tên người chúc tự nhập, null = ẩn danh (CHG-024)**; `author_user_id` + `bonus_day` chỉ ở bài nhận lượt thưởng, không bao giờ trả ra API / quản trị / sao lưu – D-090); kết quả mở quà thêm `draw_no` + `is_bonus`, ràng buộc tối đa 1 lượt thưởng / (tài khoản, ngày). Migration `0003`, `0004` (mục 4).
 - **API:** `GET /api/plaza/posts` (không có tài khoản người viết; có `signature`), `POST /api/plaza/posts` nhận `{content, signature?}` → `{post, bonusGranted, bonusClaimedToday}`, `GET /api/plaza/state`; Lịch trả thêm trạng thái lượt thưởng.
 - **CHG-024 (tên người chúc):** người chúc chọn "Ẩn danh" (mặc định) hoặc nhập tên hiển thị ≤ 30 ký tự cho từng bài; sửa một phần D-083 (D-093); tài khoản vẫn không bao giờ lộ. Màn hình: SCR-016 (khối "Người chúc"), DLG-010, thẻ xem nhanh, SCR-017 (tìm theo tên), thẻ thành công.
-- **Rủi ro chấp nhận:** C-28 (không kiểm duyệt + tên tự nhập không xác thực → mạo danh / tên phản cảm không gỡ được), C-29 (kho quà tiêu hao nhanh hơn), C-31 (mức bảo vệ tài khoản trong DB).
+- **Đích đã chốt, chưa code (CHG-026, Proposed):** PO chốt 09/12 "ẩn danh tuyệt đối" – `posts` bỏ `author_user_id` + `bonus_day`; bảng riêng `share_bonus_claims` (người + ngày, unique; dạng rõ hay băm có khóa: Q-26.1), không gắn bài, không lưu giờ. Khi CHG-026 được duyệt và triển khai thì thay mô tả "Dữ liệu" ở trên.
+- **Rủi ro chấp nhận:** C-28 (không kiểm duyệt + tên tự nhập không xác thực → mạo danh / tên phản cảm không gỡ được), C-29 (kho quà tiêu hao nhanh hơn), C-31 (mức bảo vệ tài khoản trong DB – hết khi CHG-026 xong).
 
 ### 3.10 Số lượt mở quà mỗi ngày cấu hình được (CHG-022 – đã duyệt 09/12, Implemented 09/12 – user xác nhận; code trên branch `wish_plaza`)
 - **Nghiệp vụ:** BR-010 (sửa), BR-041 → BR-043, FR-040, AC-029 → AC-031; quyết định D-088.
 - **Cấu hình mới** (`server/config.ts`, `.env.example`): `DAILY_DRAW_LIMIT` (1–10, mặc định 1) · `SHARE_BONUS_DRAWS_PER_DAY` (0–1, mặc định 1, 0 = tắt lượt thưởng – dùng thay `SHARE_BONUS_ENABLED`).
 - **Dữ liệu (đề xuất):** `daily_opens` thêm `draw_no` (1..N, liên tục trong ngày) và `is_bonus`; unique `(user_id, day, draw_no)`; dữ liệu cũ `draw_no = 1`, `is_bonus = false`. Mở quà trong transaction: đếm lượt đã mở, còn lượt thì chèn `draw_no` kế tiếp.
 - **API (đề xuất):** lịch trả `drawLimitToday`, `drawsUsedToday`, `drawsLeftToday`, `bonusAvailable` và danh sách kết quả mỗi ngày; mở quà trả `drawNo`, `isBonus`, `drawsLeftToday`; hết lượt → lỗi `DAILY_LIMIT_REACHED`.
+
+### 3.11 Dải thông báo trúng quà trên Lịch (CHG-025 – đã duyệt 09/12, chưa code)
+- **Nghiệp vụ:** BR-020 (ngoại lệ), FR-041, BR-044 → BR-047, AC-034 → AC-037; quyết định D-094, D-095; rủi ro C-32.
+- **Màn hình:** GL-05 trên SCR-004, cố định chân màn hình (desktop 42 px, mobile 40 px; có thanh tab dưới thì nằm ngay trên). Prototype `design/prototype/winner-ticker/`.
+- **API (đề xuất):** `GET /api/ticker` → `{ mode: "tease" | "won" | "empty", winner?: { name, giftTitle, day }, myGift?: { title }, drawsLeft }`; server chọn ngẫu nhiên, loại người xem / tài khoản đã tắt / "Chúc may mắn" / quà dự phòng; client gọi lại mỗi lượt chạy (hoặc nhận danh sách tối đa 10 người để xoay vòng); cache ngắn 30–60 giây. Không đổi DB.
+- **Cấu hình:** `WINNER_TICKER_ENABLED` (mặc định true).
+
+### 3.12 Giỏ quà (CHG-027 – đã duyệt 09/12, chưa code)
+- **Nghiệp vụ:** FR-042, BR-048 → BR-050, AC-038 → AC-041; quyết định D-097, D-098; rủi ro C-33.
+- **Màn hình:** SCR-018 Giỏ quà (`/gifts`); nút giỏ quà + huy hiệu trên header; mục "Giỏ quà" trong menu tài khoản. Prototype `design/prototype/gift-basket/`.
+- **API (đề xuất):** `GET /api/me/gifts` → `{ items: [{ day, drawNo?, isBonus?, type, title, summary, code?, handedOver?, answered?, isLuck, openedAt }], counts: { gifts, waiting, luck } }` – chỉ quà của người đang đăng nhập (lấy từ phiên, không nhận id người dùng), sắp xếp ngày giảm dần rồi lượt giảm dần; `Cache-Control: no-store`; chưa đăng nhập → 401. Mở thẻ dùng API xem lại sẵn có. Không đổi DB.
+- **Release:** cùng CHG-025 trên branch `winner_ticker`.
+
+### 3.13 Popup thông báo trên màn Lịch (CHG-028 – đã duyệt 09/12, chưa code)
+- **Nghiệp vụ:** FR-043, BR-051 → BR-053, AC-042 → AC-045; quyết định D-099, D-100; rủi ro C-34.
+- **Màn hình:** POP-002 trên SCR-004 (desktop hộp thoại 520 px, mobile bottom sheet). Prototype `design/prototype/announcement/`.
+- **Web:** `web/src/announcements/` – mỗi thông báo 1 file (`defineAnnouncement({ id, from, to, theme, badge, pages, dismiss? })`) + `index.ts` liệt kê; component `AnnouncementModal` dựng khung chung; "đã xem" lưu `localStorage` khóa `cw-announce-seen:<userId>` (mảng id, giữ tối đa 50).
+- **Server / API:** biến `ANNOUNCEMENT_POPUP_ENABLED` (mặc định true); `GET /api/auth/me` thêm `announcementPopupEnabled`. Ngày hiện tại lấy theo ngày máy chủ API lịch trả về (theo `FAKE_NOW` khi test). Không đổi DB.
+- **Release:** cùng CHG-025 / CHG-027 trên `winner_ticker`; thông báo đầu tiên `2026-12-10-gio-qua` (Giỏ quà + dải thông báo trúng quà).
 
 ## 4. Thay đổi cơ sở dữ liệu
 
@@ -141,6 +161,9 @@ Không xóa/đổi kiểu cột nào. Migration 0001, 0002 đã chạy trên DB 
 | `POST /api/admin/users/:id/active` | **Mới** `{active: boolean}`; Super Admin | 016 |
 | `GET /api/admin/users` | Thêm `deactivatedAt` | 016 |
 | `POST /api/admin/uploads/gift-audio` | **Mới** – tải file nhạc ≤ 20 MB | 009 |
+| `GET /api/ticker` | **Mới (đề xuất, chưa code)** – dữ liệu dải thông báo trúng quà | 025 |
+| `GET /api/me/gifts` | **Mới (đề xuất, chưa code)** – Giỏ quà: quà của chính mình, kèm mã | 027 |
+| `GET /api/auth/me` | Thêm `announcementPopupEnabled` (đề xuất, chưa code) | 028 |
 | API quà (admin / snapshot) | Thêm `solution`; loại `present`; URL cho phép `/uploads/songs/…` | 004, 008, 009 |
 | Upload multipart | Giới hạn 25 MB (ảnh vẫn 5 MB) | 009 |
 | `GET /api/plaza/posts`, `GET /api/plaza/state` | **Mới** – danh sách bài (phân trang con trỏ, mới nhất trước; `PostDto = {id, content, shape, color, signature, createdAt}`, không có tài khoản người viết) và trạng thái Quảng trường / lượt thưởng | 021, 024 |
@@ -154,6 +177,8 @@ Không xóa/đổi kiểu cột nào. Migration 0001, 0002 đã chạy trên DB 
 | Cổng web (Vite) | **5180** | **Không được đổi** |
 | `SIGNUP_OPEN` | `false` hiện tại (mặc định `true`) | Đổi + restart API để mở/đóng tạo tài khoản |
 | `DATABASE_URL` | Postgres local `christmas_world` | CHG-001 |
+| `WINNER_TICKER_ENABLED` | `true` (mặc định) | Dải thông báo trúng quà – CHG-025, chưa code |
+| `ANNOUNCEMENT_POPUP_ENABLED` | `true` (mặc định) | Popup thông báo trên màn Lịch – CHG-028, chưa code |
 
 ## 7. Dữ liệu vận hành (không thay đổi code)
 

@@ -1,0 +1,107 @@
+// CHG-028 – POP-002 Popup thông báo (FR-043, BR-051 → BR-053, AC-042 → AC-045)
+import { describe, expect, it } from "vitest";
+import type { MeResponse } from "../shared/api-types";
+import { defineAnnouncement, type Announcement } from "../web/src/announcements/define";
+import { ANNOUNCEMENTS } from "../web/src/announcements";
+import { canShowAnnouncement, markSeen, pickAnnouncement, readSeen, SEEN_MAX, type PopupContext, type SeenStore } from "../web/src/announcements/select";
+import { createTestApp } from "./helpers";
+
+const page = { hero: "basket" as const, kicker: "Mới", title: "Tiêu đề", body: "Nội dung", primary: { label: "Tiếp" } };
+const make = (id: string, from: string, to: string): Announcement =>
+  defineAnnouncement({ id, from, to, theme: "night", badge: "Mới", pages: [page] });
+
+function memoryStore(): SeenStore & { data: Map<string, string> } {
+  const data = new Map<string, string>();
+  return { data, getItem: (k) => data.get(k) ?? null, setItem: (k, v) => void data.set(k, v) };
+}
+
+describe("AC-042 chọn thông báo theo ngày + ghi 'đã xem'", () => {
+  const gioQua = make("a-gio-qua", "2026-12-10", "2026-12-13");
+  it("hiện trong from → to (gồm hai đầu), ngoài khoảng thì không", () => {
+    expect(pickAnnouncement([gioQua], "2026-12-09", [])).toBeNull();
+    expect(pickAnnouncement([gioQua], "2026-12-10", [])?.id).toBe("a-gio-qua");
+    expect(pickAnnouncement([gioQua], "2026-12-13", [])?.id).toBe("a-gio-qua");
+    expect(pickAnnouncement([gioQua], "2026-12-14", [])).toBeNull();
+  });
+  it("đóng → ghi đã xem → không hiện lại (kể cả sau khi tải lại)", () => {
+    const store = memoryStore();
+    expect(pickAnnouncement([gioQua], "2026-12-11", readSeen("u1", store))?.id).toBe("a-gio-qua");
+    markSeen("u1", "a-gio-qua", store);
+    expect(pickAnnouncement([gioQua], "2026-12-11", readSeen("u1", store))).toBeNull();
+    expect(pickAnnouncement([gioQua], "2026-12-11", readSeen("u2", store))?.id).toBe("a-gio-qua"); // theo tài khoản
+  });
+  it("khóa lưu là cw-announce-seen:<userId>, giữ tối đa 50 id mới nhất, dữ liệu hỏng coi như chưa xem", () => {
+    const store = memoryStore();
+    for (let i = 0; i < SEEN_MAX + 5; i++) markSeen("u1", `id-${i}`, store);
+    const saved = JSON.parse(store.data.get("cw-announce-seen:u1")!) as string[];
+    expect(saved).toHaveLength(SEEN_MAX);
+    expect(saved.at(-1)).toBe(`id-${SEEN_MAX + 4}`);
+    store.data.set("cw-announce-seen:u1", "{hỏng");
+    expect(readSeen("u1", store)).toEqual([]);
+    expect(readSeen("u1", null)).toEqual([]);
+  });
+  it("chỉ phát hành đúng một thông báo 2026-12-10-gio-qua (2 trang, không gạch đầu dòng)", () => {
+    expect(ANNOUNCEMENTS.map((a) => a.id)).toEqual(["2026-12-10-gio-qua"]);
+    const [a] = ANNOUNCEMENTS;
+    expect(a.pages).toHaveLength(2);
+    expect(a.pages.every((p) => !p.bullets?.length)).toBe(true);
+    expect(a.pages[1].primary).toEqual({ label: "Mở Giỏ quà", to: "/gifts" });
+  });
+});
+
+describe("AC-044 hai thông báo cùng còn hạn", () => {
+  const cu = make("a-cu", "2026-12-10", "2026-12-20");
+  const moi = make("a-moi", "2026-12-12", "2026-12-20");
+  it("lần 1 hiện cái có from mới nhất, lần sau hiện cái còn lại", () => {
+    const seen: string[] = [];
+    const first = pickAnnouncement([cu, moi], "2026-12-13", seen)!;
+    expect(first.id).toBe("a-moi");
+    seen.push(first.id);
+    expect(pickAnnouncement([cu, moi], "2026-12-13", seen)?.id).toBe("a-cu");
+    seen.push("a-cu");
+    expect(pickAnnouncement([cu, moi], "2026-12-13", seen)).toBeNull();
+  });
+});
+
+describe("AC-043 / AC-045 điều kiện hiện (BR-051, BR-052)", () => {
+  const ok: PopupContext = { enabled: true, signedIn: true, calendarLoaded: true, noticeShownThisVisit: false, giftOverlayOpen: false, christmasDialogOpen: false, deepLink: false, alreadyShownThisVisit: false };
+  it("đủ điều kiện → hiện", () => expect(canShowAnnouncement(ok)).toBe(true));
+  it.each([
+    ["tắt bằng ANNOUNCEMENT_POPUP_ENABLED=false", { enabled: false }],
+    ["chưa đăng nhập", { signedIn: false }],
+    ["lịch chưa tải xong", { calendarLoaded: false }],
+    ["lượt vào này đã hiện POP-001", { noticeShownThisVisit: true }],
+    ["đang có thẻ quà / hiệu ứng mở quà", { giftOverlayOpen: true }],
+    ["đang mở hộp thoại ngày 25/12", { christmasDialogOpen: true }],
+    ["vào bằng deep link /?day=", { deepLink: true }],
+    ["lượt vào này đã hiện một thông báo", { alreadyShownThisVisit: true }],
+  ] as [string, Partial<PopupContext>][])("không hiện khi %s", (_n, patch) => expect(canShowAnnouncement({ ...ok, ...patch })).toBe(false));
+});
+
+describe("defineAnnouncement kiểm tra cấu hình", () => {
+  const base: Announcement = { id: "x-1", from: "2026-12-10", to: "2026-12-11", theme: "night", badge: "Mới", pages: [page] };
+  it("từ chối cấu hình sai", () => {
+    expect(() => defineAnnouncement({ ...base, from: "2026-12-12" })).toThrow(/from/);
+    expect(() => defineAnnouncement({ ...base, from: "10/12/2026" })).toThrow();
+    expect(() => defineAnnouncement({ ...base, pages: [] })).toThrow(/trang/);
+    expect(() => defineAnnouncement({ ...base, pages: [page, page, page, page] })).toThrow(/trang/);
+    expect(() => defineAnnouncement({ ...base, pages: [{ ...page, primary: { label: "Đi", to: "https://x.vn" } }] })).toThrow(/nội bộ/);
+    expect(() => defineAnnouncement({ ...base, pages: [{ ...page, hero: { image: "/a.webp", alt: " " } }] })).toThrow(/alt/);
+    expect(() => defineAnnouncement({ ...base, pages: [{ ...page, bullets: Array(5).fill(["key", "x"]) }] })).toThrow(/gạch/);
+  });
+  it("nhận cấu hình đúng", () => expect(defineAnnouncement(base).id).toBe("x-1"));
+});
+
+describe("GET /api/auth/me trả announcementPopupEnabled", () => {
+  it("mặc định true; ANNOUNCEMENT_POPUP_ENABLED=false → false (AC-043)", async () => {
+    for (const [env, want] of [[{}, true], [{ ANNOUNCEMENT_POPUP_ENABLED: "false" }, false]] as [Record<string, string>, boolean][]) {
+      const ctx = await createTestApp(env);
+      try {
+        const res = await ctx.app.inject({ method: "GET", url: "/api/auth/me" });
+        expect((res.json() as MeResponse).announcementPopupEnabled).toBe(want);
+      } finally {
+        await ctx.close();
+      }
+    }
+  });
+});

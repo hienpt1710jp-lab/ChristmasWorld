@@ -19,6 +19,10 @@ const schema = z.object({
   DAILY_DRAW_LIMIT: z.coerce.number().int().min(1).max(10).default(1),
   /** CHG-021 – số lượt thưởng khi chia sẻ ở Quảng trường, tối đa mỗi tài khoản mỗi ngày (0–1). 0 = tắt */
   SHARE_BONUS_DRAWS_PER_DAY: z.coerce.number().int().min(0).max(1).default(1),
+  /** Dải thông báo trúng quà ở chân màn Lịch (CHG-025) */
+  WINNER_TICKER_ENABLED: z.enum(["true", "false"]).default("true"),
+  /** Popup thông báo trên màn Lịch (CHG-028) */
+  ANNOUNCEMENT_POPUP_ENABLED: z.enum(["true", "false"]).default("true"),
   FAKE_NOW: z.string().optional(),
 });
 
@@ -38,6 +42,8 @@ export type Config = {
   dailyDrawLimit: number;
   /** Lượt thưởng chia sẻ / ngày (CHG-021), 0 = tắt, tối đa 1 */
   shareBonusDrawsPerDay: number;
+  winnerTickerEnabled: boolean;
+  announcementPopupEnabled: boolean;
   fakeNow: string | null;
 };
 
@@ -63,6 +69,8 @@ export function parseConfig(env: Record<string, string | undefined>): Config {
     signupOpen: e.SIGNUP_OPEN === "true",
     dailyDrawLimit: e.DAILY_DRAW_LIMIT,
     shareBonusDrawsPerDay: e.SHARE_BONUS_DRAWS_PER_DAY,
+    winnerTickerEnabled: e.WINNER_TICKER_ENABLED === "true",
+    announcementPopupEnabled: e.ANNOUNCEMENT_POPUP_ENABLED === "true",
     fakeNow: e.NODE_ENV === "production" ? null : e.FAKE_NOW?.trim() || null,
   };
 }

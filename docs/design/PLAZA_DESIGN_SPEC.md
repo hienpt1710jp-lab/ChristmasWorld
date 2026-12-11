@@ -166,7 +166,7 @@ PlazaScene · IsoProp (House, Stall, Lamp, Pine, Mailbox, Bench, GiftBox) · Ava
 - Không cần three.js: cảnh là **một SVG** dựng bằng code (≈4.8k node), camera = CSS `transform` trên phần tử `<svg>` (`will-change: transform`, re-raster sau khi đổi zoom), tuyết = Canvas 2D. Toàn bộ chạy offline trong LAN, không tải ảnh ngoài.
 - Tránh animation liên tục trong SVG (gây vẽ lại vùng lớn): đèn nhấp nháy bằng đổi class mỗi 650ms; sao trời là lớp HTML riêng (opacity composited).
 - Hiệu năng cần đo trên máy văn phòng thực tế; mục tiêu ≥ 50fps khi đi lại trên Chrome có GPU. Phương án dự phòng: tắt tiền cảnh mờ + giảm số bông tuyết.
-- Dữ liệu (gợi ý cho CR): `posts(id, content, ornament_shape, ornament_color, created_at, author_account_id)` – `author_account_id` **không bao giờ** trả ra API hay trang quản trị; chỉ dùng trong giao dịch trao thưởng. Kết quả mở quà thêm cờ `is_bonus`, ràng buộc 1 lượt thưởng / (tài khoản, ngày), idempotent.
+- Dữ liệu (PO chốt 09/12 – ẩn danh tuyệt đối; thực thi bằng CHG-026, Proposed): `posts(id UUID, content, ornament_shape, ornament_color, created_at)` – **không có cột người viết** (ẩn danh cả DB và backup); `share_bonus_claims` (người + ngày, unique; dạng rõ hay băm có khóa: Q-26.1) không gắn bài, không lưu giờ. Kết quả mở quà: `draw_no` + `is_bonus`, unique `(user_id, day, draw_no)` (CHG-022).
 - API: `GET /plaza/posts?cursor` (không có tác giả), `POST /plaza/posts` → `{post, bonusGranted, bonusClaimedToday}`, `GET /me/bonus-today`.
 
 ## 15. Câu hỏi còn mở

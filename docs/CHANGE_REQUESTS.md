@@ -33,10 +33,14 @@ Trạng thái: `Proposed` → `Approved` → `Implemented` · hoặc `Rejected` 
 
 | ID | Tiêu đề | Trạng thái | Ghi chú |
 |---|---|---|---|
-| CHG-024 | Quảng trường: người chúc được chọn giữ "Ẩn danh" hoặc nhập một tên hiển thị tự do cho từng lời chúc | **Implemented** (user xác nhận 09/12/2026; Approved 09/12/2026, phương án A + mặc định Q-24.1 → Q-24.7) | Sửa một phần D-083 / BR-034 (tài khoản vẫn không bao giờ lộ). Code + test + tài liệu trên `wish_plaza` (đã push lên `origin/wish_plaza`, chưa gộp `develop`). Xem "Kết quả triển khai" bên dưới |
+| CHG-028 | Popup thông báo hằng ngày trên màn Lịch (chức năng mới, tin vui, nhắc nhở) | **Approved** (09/12/2026) – code xong, chờ PO xác nhận | Code + test trên `winner_ticker` (`e192af6`, `afe4451`), gộp vào `develop` qua PR #2 (`winner_ticker`). Prototype `design/prototype/announcement/` |
+| CHG-027 | Giỏ quà – màn danh sách tất cả quà đã nhận | **Approved** (09/12/2026) – code xong, chờ PO xác nhận | Code + test trên `winner_ticker` (`703c90f`), gộp vào `develop` qua PR #2 (`winner_ticker`). Prototype `design/prototype/gift-basket/` |
+| CHG-026 | Ẩn danh tuyệt đối bài Quảng trường trong database và file backup (không lưu tài khoản người viết cùng bài; tách bảng lượt thưởng) | **Proposed** (09/12/2026) | Chờ user duyệt; chưa code. Thay thiết kế `posts.author_user_id` + `bonus_day` đang chạy (D-090, rủi ro C-31). Xem chi tiết bên dưới |
+| CHG-025 | Dải thông báo người trúng quà trên màn Lịch (ông già Noel + tuần lộc kéo) | **Approved** (09/12/2026) – code xong, chờ PO xác nhận | Code + test trên `winner_ticker` (`ffa0113`), gộp vào `develop` qua PR #2 (`winner_ticker`). Prototype `design/prototype/winner-ticker/` |
+| CHG-024 | Quảng trường: người chúc được chọn giữ "Ẩn danh" hoặc nhập một tên hiển thị tự do cho từng lời chúc | **Implemented** (user xác nhận 09/12/2026; Approved 09/12/2026, phương án A + mặc định Q-24.1 → Q-24.7) | Sửa một phần D-083 / BR-034 (tài khoản vẫn không bao giờ lộ). Code + test + tài liệu trên `wish_plaza` (11/12/2026 gộp `develop` vào `wish_plaza` – vào `develop` qua PR #3). Xem "Kết quả triển khai" bên dưới |
 | CHG-023 | Đồng bộ tài liệu gốc (Decision Log, Requirements, Tech, README) và phần design còn lại với bản dựng develop | **Approved** (đã triển khai, chờ xác nhận) | Xem chi tiết bên dưới. Đổi số từ CHG-020 (trùng với CHG-020 vẽ lại canvas) – commit `abc72db` vẫn ghi nhãn cũ |
-| CHG-022 | Số lượt mở quà tối đa mỗi ngày cấu hình được trong `.env` (`DAILY_DRAW_LIMIT`) | **Implemented** (user xác nhận 09/12/2026; Approved 09/12/2026) | Code + test + tài liệu trên `wish_plaza` (đã push lên `origin/wish_plaza`, chưa gộp `develop`). Xem "Kết quả triển khai" bên dưới |
-| CHG-021 | Phase 2 – Quảng trường cây thông + viết chia sẻ được +1 lượt mở quà / ngày | **Implemented** (user xác nhận 09/12/2026; Approved 09/12/2026) | Code + test + tài liệu trên `wish_plaza` (đã push lên `origin/wish_plaza`, chưa gộp `develop`). Còn mở Q-08 và rủi ro C-31 (mức ẩn danh trong DB – chưa được xác nhận chấp nhận riêng) |
+| CHG-022 | Số lượt mở quà tối đa mỗi ngày cấu hình được trong `.env` (`DAILY_DRAW_LIMIT`) | **Implemented** (user xác nhận 09/12/2026; Approved 09/12/2026) | Code + test + tài liệu trên `wish_plaza` (11/12/2026 gộp `develop` vào `wish_plaza` – vào `develop` qua PR #3). Xem "Kết quả triển khai" bên dưới |
+| CHG-021 | Phase 2 – Quảng trường cây thông + viết chia sẻ được +1 lượt mở quà / ngày | **Implemented** (user xác nhận 09/12/2026; Approved 09/12/2026) | Code + test + tài liệu trên `wish_plaza` (11/12/2026 gộp `develop` vào `wish_plaza` – vào `develop` qua PR #3). Còn mở Q-08 và rủi ro C-31 (mức ẩn danh trong DB – chưa được xác nhận chấp nhận riêng) |
 | CHG-020 | Vẽ lại canvas Design + HTML tham chiếu theo thiết kế R1.1 | **Approved** (đã triển khai 08/12, chờ xác nhận) | Trang canvas "R1.1 · CHG-020" + 22 file `screens-r1.1/*.html` |
 | CHG-019 | Đồng bộ tài liệu thiết kế UI/UX | **Approved** (đã triển khai, chờ xác nhận) | Xem chi tiết bên dưới |
 | CHG-001 → CHG-018 | Các thay đổi 01–03/12/2026 (xem `CHANGELOG.md`) | **Chờ xác nhận hồi tố** | Triển khai theo yêu cầu trực tiếp của user trước khi có quy trình này; chưa có Change Request chi tiết. Khi user xác nhận sẽ chuyển sang `Implemented`. |
@@ -73,7 +77,7 @@ Trạng thái: `Proposed` → `Approved` → `Implemented` · hoặc `Rejected` 
 - Kế hoạch kiểm thử / hoàn tác: user rà trực quan trên canvas và so với `screens-r1.1/*.png`; hoàn tác = xóa trang "R1.1" và các file `.html` mới, PNG và file cũ không bị đụng tới.
 
 ## CHG-021 – Phase 2: Quảng trường cây thông + viết chia sẻ nhận thêm lượt mở quà
-- Trạng thái: **Implemented** (user xác nhận 09/12/2026 – chat: "xác nhận"; đã Approved 09/12/2026) – code trên branch `wish_plaza` (đã push, chưa gộp `develop`) | Ngày đề xuất: 09/12/2026 | Người yêu cầu: user (PO) · phân tích & đề xuất bởi Claude (Design)
+- Trạng thái: **Implemented** (user xác nhận 09/12/2026 – chat: "xác nhận"; đã Approved 09/12/2026) – code trên branch `wish_plaza` (đã push; 11/12/2026 gộp `develop` vào `wish_plaza` – vào `develop` qua PR #3) | Ngày đề xuất: 09/12/2026 | Người yêu cầu: user (PO) · phân tích & đề xuất bởi Claude (Design)
 - Loại: BR / UI / API / DB (+ TECH nếu chọn 3D)
 - Lý do / yêu cầu (nguyên văn ý PO): viết lời chúc / điều ước / tâm sự / nội dung bất kỳ → được cộng thêm 1 lượt quay số / ngày; thêm màn "Quảng trường" có cây thông Noel, các bài chia sẻ thành vật trang trí trên và quanh cây; đồng nhất design hiện tại; nếu được thì đi lại trong quảng trường kiểu 3D.
 - Before: mỗi tài khoản mở tối đa **1 quà / ngày** (BR-010, D-032, G-04, AC-003/004; dữ liệu "mỗi (tài khoản, ngày) chỉ 1 kết quả"). Chưa có nơi viết / đọc chia sẻ công khai. R2 cũ (Cây giáng sinh góp quà vật lý, điều ước, Gửi thư, Bầu trời sao – Vòng 5 chưa trả lời) chưa làm.
@@ -128,9 +132,13 @@ Trạng thái: `Proposed` → `Approved` → `Implemented` · hoặc `Rejected` 
   2. *Bảng dữ liệu:* dòng "Ảnh hưởng – kỹ thuật" (bảng `posts` có cột ẩn danh / trạng thái ẩn / loại) đã cũ so với Q-03, Q-04 và việc bỏ chip loại; căn cứ để code là mục 9 `R1_REQUIREMENTS.md` (đã sửa).
   3. *Cờ lượt thưởng:* CR này nói cột `is_bonus` trên `daily_opens`, CHG-022 nói cột `draw_no` + unique `(user_id, day, draw_no)`. Hai thiết kế khác nhau cho cùng một bảng – cần chốt một (đề xuất: chỉ dùng `draw_no`).
   4. *Mức ẩn danh (D-083):* để chặn trùng lượt thưởng vẫn phải lưu được ai đã nhận thưởng; `server/lib/backup.ts` hiện xuất mọi bảng (`users`, `daily_opens`, …) ra JSON mỗi 03:00. Cần chốt "ẩn danh" là chỉ ở giao diện / API hay cả trong DB và file backup (nếu cả backup: không lưu người viết trong `posts`, tách bảng lượt thưởng và loại khỏi backup).
+  - **PO chốt 09/12/2026 (sau rà soát):** điểm 3 → dùng **`draw_no` + cờ `is_bonus`** trên `daily_opens`, unique `(user_id, day, draw_no)` (Design chốt kỹ thuật, khớp CHG-022); điểm 4 → **ẩn danh cả trong database và file backup** (thực thi ở **CHG-026**, Proposed): bảng `posts` không có cột người viết; bảng riêng `share_bonus_claims (user_id, day)` unique `(user_id, day)`, không lưu `post_id` và không lưu giờ nhận; `posts.id` dùng UUID ngẫu nhiên (không đánh số tăng dần) để không đối chiếu được thứ tự.
+  - **Ghi chú kỹ thuật – đối chiếu `tech/TECH_PLAN.md` (09/12/2026):**
+    - Ẩn danh cả ở log: route gửi bài **không** ghi `audit_logs` có `actor_id`, và log request (pino) của route này không ghi user id / IP (IP + giờ gửi đủ để đoán người viết trong LAN). Chống spam (nếu cần) chỉ giữ trong bộ nhớ, không lưu.
+    - Tên gọi: `TECH_PLAN.md` mục 6 dùng "Phase 2" cho Quả cầu ký ức; Quảng trường (CHG-021) cần một mục riêng trong lộ trình kỹ thuật để không trùng tên. Kế hoạch R2 "Cây giáng sinh – bảng `wishes` có `author_id`" chồng lấn với Quảng trường – **PO 09/12: giữ lại trong `TECH_PLAN.md` với ghi chú "Xem xét thay đổi spec"**, chờ Q-08 (C-30).
 
 ## CHG-022 – Số lượt mở quà tối đa mỗi ngày cấu hình được trong `.env`
-- Trạng thái: **Implemented** (user xác nhận 09/12/2026 – chat: "xác nhận"; đã Approved 09/12/2026) – code trên branch `wish_plaza` (đã push, chưa gộp `develop`) | Ngày đề xuất: 09/12/2026 | Người yêu cầu: user (PO) · phân tích: Claude (Design)
+- Trạng thái: **Implemented** (user xác nhận 09/12/2026 – chat: "xác nhận"; đã Approved 09/12/2026) – code trên branch `wish_plaza` (đã push; 11/12/2026 gộp `develop` vào `wish_plaza` – vào `develop` qua PR #3) | Ngày đề xuất: 09/12/2026 | Người yêu cầu: user (PO) · phân tích: Claude (Design)
 - Loại: BR / TECH / DB / API / UI
 - Lý do / yêu cầu (ý PO): "số lượt bốc quà tối đa trong ngày có thể set được trong file config hoặc env".
 - Before: cứng 1 lượt / tài khoản / ngày – `daily_opens` có unique index `daily_opens_user_day_uq (user_id, day)`; `gift-engine.ts` trả lại kết quả cũ khi đã mở (`alreadyOpened`); `calendar.ts` gom kết quả theo ngày (`openedMap`, `todayOpened`); `server/config.ts` chưa có biến giới hạn.
@@ -160,6 +168,13 @@ Trạng thái: `Proposed` → `Approved` → `Implemented` · hoặc `Rejected` 
   - *Kiểm thử:* `tests/multi-draw.test.ts` (13 ca: kiểm tra cấu hình, hồi quy AC-031 = R1, AC-029 giới hạn 3, bấm đúp / 2 tab / request đồng thời không vượt lượt, BR-015 / BR-016 / BR-026 qua nhiều lượt, câu trả lời theo lượt, qua 00:00 giờ VN và dung sai 10 giây, quản trị mỗi lượt một dòng) + toàn bộ 80/80 test qua.
 - Kế hoạch kiểm thử / hoàn tác: hồi quy với giới hạn 1 (phải giống hiện tại); giới hạn 2, 3; bấm đúp / 2 tab; qua 00:00 giờ VN (`FAKE_NOW`); hết kho giữa lượt; hoàn tác = đặt `DAILY_DRAW_LIMIT=1` (kết quả đã mở vẫn giữ).
 - **Rà soát khi gộp (CHG-023, 09/12/2026) – chờ PO chốt:** Q-22.2 ghi "mở bù ngày hôm trước (grace) 1 lượt như hiện tại", nhưng code **không có mở bù**: `calendar.ts` báo `MISSED` "ô … không mở bù được" (D-053); thứ duy nhất có là dung sai 10 giây quanh 00:00 (`MIDNIGHT_GRACE_MS`). Đề nghị sửa Q-22.2 thành "không mở bù; giữ dung sai 10 giây" (D-088 đã ghi chú). Số hiệu đã đổi khi gộp: FR-029 → FR-035 ⇒ FR-034 → FR-040 · BR-029 → BR-039 ⇒ BR-033 → BR-043 · AC-017 → AC-024 ⇒ AC-024 → AC-031 · UC-010 ⇒ UC-011 · D-060 → D-067 ⇒ D-081 → D-088 · C-24 → C-26 ⇒ C-28 → C-30.
+- **PO chốt 09/12/2026:** Q-22.2 → **không có mở bù** ngày hôm trước ("lỡ là mất", D-053); giữ dung sai 10 giây quanh 00:00 (`MIDNIGHT_GRACE_MS`).
+- **Ghi chú kỹ thuật – đối chiếu `tech/TECH_PLAN.md` mục 5.2 (09/12/2026):**
+  - Hiện "mở quà" idempotent theo `(user, day)`: bấm đúp trả lại đúng 1 kết quả. Với nhiều lượt, bấm đúp có thể **tiêu 2 lượt**. Client phải gửi `drawNo` muốn mở (= số lượt đã mở + 1): đã có `(user, day, drawNo)` → trả lại kết quả cũ; `drawNo` khác lượt kế tiếp → không mở thêm (bản dựng trên nhánh `wish_plaza` trả lỗi `DRAW_OUT_OF_ORDER`, PO chốt theo code 09/12/2026). Giữ khóa `users … FOR UPDATE` như cũ.
+  - **PO xác nhận 09/12/2026:** làm theo cách trên. Xem lại ngày có nhiều quà: phương án "Lật trang ‹ Quà i / n ›", quà mới nhất trước (D-096).
+  - **Đã thêm 09/12/2026:** 3 biến `DAILY_DRAW_LIMIT=1`, `SHARE_BONUS_DRAWS_PER_DAY=1`, `WINNER_TICKER_ENABLED=true` vào `.env`, `.env.example` và `tech/BUILD_GUIDE.md` mục 4 (chưa có hiệu lực tới khi code xong; config hiện bỏ qua biến lạ).
+  - Deep link thẻ quà `/?day=dd` cần thêm số lượt khi một ngày có nhiều quà (`/?day=dd&draw=n`).
+  - `.env` trên máy chạy thật của PO khác `.env` trong repo (C-27): khi triển khai phải thêm `DAILY_DRAW_LIMIT`, `SHARE_BONUS_DRAWS_PER_DAY`, `WINNER_TICKER_ENABLED` vào **cả hai**, và ghi vào `BUILD_GUIDE.md` mục 4.
 
 ## CHG-023 – Đồng bộ tài liệu gốc và phần design còn lại với bản dựng
 - Trạng thái: **Approved** (user yêu cầu trực tiếp 07/12/2026: "check lại thay đổi trong branch develop và update tài liệu, design") · Triển khai xong phần tài liệu, **chờ user xác nhận hoàn tất** trước khi chuyển `Implemented`.
@@ -181,7 +196,7 @@ Trạng thái: `Proposed` → `Approved` → `Implemented` · hoặc `Rejected` 
 - **Gộp với CHG-021 / CHG-022 (09/12/2026):** CR này lập 07/12 với nhãn CHG-020 (commit `abc72db` vẫn ghi nhãn đó) nhưng trùng số với "CHG-020 vẽ lại canvas" của bản Design → **đổi thành CHG-023** (PO duyệt đổi số CHG của bản này). Các số hiệu phần Phase 2 cũng được đánh số lại cho nối tiếp: FR-029 → FR-035 ⇒ FR-034 → FR-040 · BR-029 → BR-039 ⇒ BR-033 → BR-043 · AC-017 → AC-024 ⇒ AC-024 → AC-031 · UC-010 ⇒ UC-011 · D-060 → D-067 ⇒ D-081 → D-088 · C-24 → C-26 ⇒ C-28 → C-30.
 
 ## CHG-024 – Quảng trường: chọn "Ẩn danh" hoặc nhập tên hiển thị người chúc
-- Trạng thái: **Implemented** (user xác nhận 09/12/2026 – chat: "xác nhận"; đã Approved 09/12/2026) – code trên branch `wish_plaza` (đã push, chưa gộp `develop`) | Ngày đề xuất: 09/12/2026 | Người yêu cầu: user (PO) · phân tích: Claude
+- Trạng thái: **Implemented** (user xác nhận 09/12/2026 – chat: "xác nhận"; đã Approved 09/12/2026) – code trên branch `wish_plaza` (đã push; 11/12/2026 gộp `develop` vào `wish_plaza` – vào `develop` qua PR #3) | Ngày đề xuất: 09/12/2026 | Người yêu cầu: user (PO) · phân tích: Claude
 - Loại: BR / UI / API / DB
 - Lý do / yêu cầu (ý PO): "cho phép người dùng giữ nguyên là Ẩn danh hoặc nhập một text mới làm tên hiển thị người chúc".
 - Before (đã duyệt ở CHG-021, đã code trên `wish_plaza`): bài **luôn ẩn danh** (D-083, BR-034, AC-026). Form SCR-016 có khối cố định "Luôn ẩn danh – Không ai thấy tên bạn, kể cả Admin"; mọi nơi hiện bài đều ghi nhãn "Ẩn danh": thẻ đọc điều ước (DLG-010), thẻ xem nhanh trên cảnh, Bộ sưu tập (SCR-017), thẻ thành công, dòng mô tả Hòm thư "Viết lời chúc · luôn ẩn danh", thẻ chào, tiêu đề Bộ sưu tập "tất cả đều ẩn danh". `PostDto = {id, content, shape, color, createdAt}`; bảng `posts` không có trường tên.
@@ -215,7 +230,7 @@ Trạng thái: `Proposed` → `Approved` → `Implemented` · hoặc `Rejected` 
   - Không làm: giữ nguyên "luôn ẩn danh" (D-083).
 - Xác nhận của user: **Approved 09/12/2026** (chat: "Duyệt A, làm đi") – chọn **phương án A** và chấp nhận toàn bộ mặc định đề xuất: Q-24.1 tên tự do, không xác thực · Q-24.2 1–30 ký tự, một dòng · Q-24.3 không nhớ lựa chọn lần trước · Q-24.4 bài cũ giữ "Ẩn danh" · Q-24.5 tìm cả theo tên · Q-24.6 chỉ xem trước "Sẽ hiện: «Tên»" · Q-24.7 chấp nhận rủi ro mạo danh / tên phản cảm.
 - Kế hoạch kiểm thử / hoàn tác: test API (có tên / trống / chỉ khoảng trắng / 31 ký tự / có xuống dòng; bài cũ `signature = null`; DTO không chứa tài khoản; sao lưu có `signature` nhưng không có `author_user_id`); duyệt tay form (chọn "Ẩn danh" ↔ "Hiện tên", xem trước, mobile 375), nơi hiển thị (thẻ đọc, xem nhanh, Bộ sưu tập, thẻ thành công), tìm theo tên không dấu; hoàn tác = bỏ cột `signature` và hiển thị luôn "Ẩn danh" (migration hoàn tác thêm một bước; dữ liệu tên đã nhập sẽ mất).
-- **Kết quả triển khai (09/12/2026, branch `wish_plaza`; user xác nhận 09/12/2026 → `Implemented`; đã push lên `origin/wish_plaza` – `85f2664`; chưa gộp `develop`):**
+- **Kết quả triển khai (09/12/2026, branch `wish_plaza`; user xác nhận 09/12/2026 → `Implemented`; đã push lên `origin/wish_plaza` – `85f2664`; 11/12/2026 gộp `develop` vào `wish_plaza` – vào `develop` qua PR #3):**
   - *DB:* migration `0004_chg024_post_signature` thêm `posts.signature` (text, nullable); bài cũ = null = "Ẩn danh".
   - *API / shared:* `checkSignature` / `signatureLabel` / `SIGNATURE_MAX = 30` (`shared/plaza.ts`); `POST /api/plaza/posts` nhận `{content, signature?}` – tên sai trả `400 VALIDATION` ở `fields.signature`; `PostDto.signature`; sao lưu xuất `signature`, vẫn không xuất `author_user_id` / `bonus_day`.
   - *Web:* khối "Người chúc" ở SCR-016 (mặc định Ẩn danh mỗi lần mở, không nhớ lần trước; nháp chỉ lưu nội dung), xem trước "Sẽ hiện: «Tên»", bộ đếm `n/30`, lỗi hiện ngay khi nhập sai; tên (icon người) ở thẻ đọc, thẻ xem nhanh, Bộ sưu tập, thẻ thành công; Bộ sưu tập tìm cả theo tên; đổi chữ "luôn ẩn danh" → "mặc định ẩn danh".
@@ -223,6 +238,122 @@ Trạng thái: `Proposed` → `Approved` → `Implemented` · hoặc `Rejected` 
   - *Kiểm thử:* typecheck sạch · **85/85 test Vitest** (7 file; `plaza` 25 ca, +5) · `npm run build` qua · duyệt tay trên trình duyệt desktop + mobile 375 (mặc định Ẩn danh, chọn Hiện tên, xem trước + gộp khoảng trắng, tên 35 ký tự báo lỗi, gửi tên "Team Dev" → thẻ thành công, thẻ đọc, Bộ sưu tập, tìm "DEV" chỉ ra bài đó, bài cũ "Ẩn danh", mở lại form về mặc định Ẩn danh, không lưu tên trong localStorage). Chưa kiểm tay: thẻ xem nhanh trên mobile; hiệu năng trên máy thật (T-13).
   - *Tài liệu đã sửa:* xem `CHANGELOG.md` mục CHG-024. Prototype `christmas-plaza.html` và `screens-p2/` chưa vẽ lại (ghi lệch trong spec).
 
+## CHG-025 – Dải thông báo người trúng quà trên màn Lịch
+- Trạng thái: **Approved** (09/12/2026) – tài liệu đã cập nhật; code xong 10/12/2026 trên `winner_ticker`, đã gộp vào `develop` qua PR #2 – chờ PO xác nhận để chuyển `Implemented` | Ngày đề xuất: 09/12/2026 | Người yêu cầu: user (PO) · phân tích & thiết kế: Claude (Design)
+- Loại: BR / UI / API
+- Lý do / yêu cầu (ý PO): dải chạy trên màn Lịch, có hình ông già Noel và tuần lộc kéo, thông báo ai đã trúng quà gì. Người xem chưa bốc hoặc bốc trúng "Chúc may mắn" → "A đã trúng XYZ. Còn bạn thì sao, lại chờ may mắn đến à? (mặt cười đểu)" với A là một người trúng bất kỳ; người xem đã trúng quà → "Chúc mừng bạn đã bốc trúng XYZ nhé. Ngày mai lại bốc quà tiếp nè!". Dải ở trên hoặc dưới màn Lịch.
+- Before: chỉ Super Admin xem được ai trúng gì (SCR-011, D-022, BR-020); người tham gia chỉ thấy quà của mình.
+- After (đề xuất – chờ chốt):
+  1. Thành phần mới **GL-05 Dải thông báo trúng quà** trên SCR-004, **cố định ở chân màn hình** (PO chọn 09/12): desktop cao 42, mobile cao 40; khi có thanh tab dưới của Quảng trường (CHG-021) thì dải nằm ngay trên thanh tab; nội dung trang có khoảng đệm dưới bằng chiều cao dải để không bị che. Xe tuần lộc (con đầu mũi đỏ) kéo xe ông già Noel, xe kéo một dải băng giấy chứa câu thông báo, chạy phải → trái (~72 px/giây desktop, ~55 px/giây mobile), đổi người sau mỗi lượt chạy. Rê chuột / focus / nút tạm dừng ở cuối dải (WCAG 2.2.2). Giảm chuyển động: dải đứng yên, câu xuống tối đa 3 dòng (dải cao lên phía trên).
+  2. Câu hiển thị theo tình huống của người xem:
+     - Chưa bốc hôm nay, hoặc chỉ trúng "Chúc may mắn" / quà dự phòng: "**A** đã trúng **XYZ**. Còn bạn thì sao, lại chờ may mắn đến à? (mặt cười đểu)".
+     - Đã trúng quà hôm nay: "Chúc mừng bạn đã bốc trúng **XYZ** nhé. Ngày mai lại bốc quà tiếp nè!" (dải băng vàng; nhiều quà thì lấy quà mới nhất).
+     - Đã trúng quà nhưng còn lượt (CHG-022 / lượt thưởng CHG-021): "Chúc mừng bạn đã bốc trúng **XYZ** nhé. Hôm nay còn N lượt – bốc tiếp nè!".
+     - Hôm nay chưa ai trúng quà thật (PO bổ sung 09/12): lấy **ngẫu nhiên 1 người đã trúng ở ngày gần nhất trước đó** – "Hôm qua **A** đã trúng **XYZ**. Còn bạn thì sao, lại chờ may mắn đến à?"; nếu ngày đó không phải hôm qua thì ghi "Ngày dd/12, **A** đã trúng…"; mỗi lượt chạy đổi người.
+     - Chưa có ai trúng quà thật ở bất kỳ ngày nào: "Quà hôm nay vẫn đang chờ người may mắn đầu tiên. Bạn thử vận may chưa?".
+  3. Chọn A: ngẫu nhiên trong người trúng quà thật hôm nay; hôm nay chưa có ai thì trong người trúng ở ngày gần nhất trước đó (loại "Chúc may mắn" và quà dự phòng khi hết kho, trừ chính người xem và tài khoản đã tắt).
+  4. Chỉ hiện tên hiển thị + tên quà; không bao giờ hiện mã voucher / thẻ, đáp án, ảnh hay nội dung quà.
+  5. Ẩn trước ngày bắt đầu lịch và từ 25/12; ẩn lặng lẽ khi API lỗi. Cấu hình `WINNER_TICKER_ENABLED` (mặc định true).
+  6. "Mặt cười đểu" vẽ bằng icon SVG (Design System không dùng emoji); đổi sang emoji nếu PO muốn.
+- Câu hỏi PO (mặc định đề xuất trong ngoặc):
+  - Q-25.1 Đồng ý công khai "ai trúng quà gì" (một người ngẫu nhiên, chỉ tên + tên quà) cho mọi người – thay đổi D-022 / BR-020 vốn chỉ Super Admin xem? (đồng ý)
+  - Q-25.2 Có cho người dùng tắt hiện tên mình trên dải không? (không – môi trường nội bộ)
+  - Q-25.3 Quà loại câu đố / thử thách / câu hỏi thật lòng có được nêu tên trên dải? (có, chỉ tên quà)
+  - Q-25.4 Vị trí → **đã chốt 09/12: chân màn hình**.
+  - Q-25.5 Mặt cười: icon SVG (đề xuất) hay emoji?
+- Ảnh hưởng – tài liệu: `R1_REQUIREMENTS.md` (BR-020 + FR / BR / AC mới), `DECISION_LOG.md` (D-022 + quyết định mới), `design/SCREEN_SPECIFICATION.md` (SCR-004, GL-05), `COMPONENT_SPECIFICATION.md` (WinnerTicker), `RESPONSIVE_SPECIFICATION.md`, `DESIGN_SYSTEM.md` (motion ticker), `USER_FLOW.md`.
+- Ảnh hưởng – kỹ thuật: API mới `GET /api/ticker` → `{ mode, winner?: { name, giftTitle, day }, myGift?: { title }, drawsLeft }` (server chọn ngẫu nhiên, loại người xem; cache ngắn 30–60 giây); không đổi DB (dùng `daily_opens`, `users`, snapshot quà); cờ `WINNER_TICKER_ENABLED`.
+- Impact Analysis & rủi ro: lộ thông tin trúng quà của người khác (riêng tư – người trúng có thể không muốn); có thể gây so sánh; câu đùa "chờ may mắn" có thể bị coi là chọc – giữ giọng vui, nhẹ; thêm chuyển động liên tục trên trang chính (đã có nút dừng và chế độ giảm chuyển động).
+- Phương án thay thế: (a) chỉ hiện "Hôm nay đã có N người trúng quà" không nêu tên; (b) dải chỉ nói về quà của chính người xem.
+- Thiết kế: prototype "Dải thông báo trúng quà" (desktop + mobile, 7 tình huống) · `design/prototype/winner-ticker/index.html` (mở bằng trình duyệt).
+- Xác nhận của user: **Approved 09/12/2026** (chọn trong chat): Q-25.1 **công khai tên + tên quà**; Q-25.2 **không** cho tự tắt tên; Q-25.3 mọi loại quà trừ "Chúc may mắn" / quà dự phòng (kể cả câu đố, thử thách); Q-25.4 **chân màn hình**; Q-25.5 **icon SVG**; bổ sung: hôm nay chưa ai trúng thì lấy ngẫu nhiên người trúng ở ngày gần nhất trước đó.
+- Đã cập nhật (09/12): `R1_REQUIREMENTS.md` (BR-020, FR-041, BR-044 → BR-047, AC-034 → AC-037), `DECISION_LOG.md` (D-094, D-095, C-32), `SYSTEM_CHANGE_SPEC.md` (§3.11), `CHANGELOG.md`, `design/SCREEN_SPECIFICATION.md` (GL-05), `design/COMPONENT_SPECIFICATION.md` (§5 WinnerTicker), prototype `design/prototype/winner-ticker/`.
+- **Kế hoạch release (PO 09/12/2026):** tách CHG-025 sang branch riêng **`winner_ticker`** (từ `develop`), release **trước** CHG-021 / CHG-022 (`wish_plaza`). Khi release riêng:
+  - Mỗi ngày vẫn 1 lượt như hiện tại → không có câu "Hôm nay còn N lượt"; API vẫn trả `drawsLeft` (0 / 1) để CHG-022 dùng tiếp.
+  - Mobile chưa có thanh tab dưới → dải nằm sát đáy màn hình; khi CHG-021 vào thì dải nằm ngay trên thanh tab.
+  - Chỉ dùng `WINNER_TICKER_ENABLED`; hai biến `DAILY_DRAW_LIMIT`, `SHARE_BONUS_DRAWS_PER_DAY` chưa có tác dụng.
+  - Khi làm `wish_plaza` sau khi `winner_ticker` đã gộp vào `develop`: cập nhật dải theo nhiều lượt (D-096, BR-044 câu "còn N lượt") và vị trí trên thanh tab.
+- Kế hoạch kiểm thử / hoàn tác: chọn A không trùng người xem, không lấy "Chúc may mắn", không lấy tài khoản đã tắt; đủ 5 tình huống; ẩn trước ngày bắt đầu và từ 25/12; tắt bằng `WINNER_TICKER_ENABLED=false`.
+
+## CHG-026 – Ẩn danh tuyệt đối bài Quảng trường trong database và file backup
+- Trạng thái: **Proposed** (chưa có xác nhận thực thi của user) | Ngày đề xuất: 09/12/2026 | Người yêu cầu: user (PO) · phân tích: Claude
+- Loại: BR / DB / TECH
+- Lý do / yêu cầu (ý PO): "PO muốn ẩn danh tuyệt đối" cho bài chia sẻ ở Quảng trường: không ai – kể cả người đọc trực tiếp database hoặc file backup – truy được ai viết bài nào. Khớp chốt của PO ở CHG-021 (09/12/2026): "ẩn danh cả trong database và file backup".
+- Before (bản dựng trên nhánh `wish_plaza` – D-090, rủi ro C-31 ở nhánh đó): `posts.author_user_id` + `bonus_day` được ghi ở bài nhận lượt thưởng (bài hợp lệ đầu tiên của mỗi người mỗi ngày) để chặn trùng bằng unique một phần, `ON DELETE SET NULL`; các bài khác để NULL. API, trang quản trị, log và file sao lưu JSON không chứa người viết (backup chọn từng cột), nhưng người đọc DB trực tiếp (kể cả `data/pglite` nếu commit vào git) truy được tác giả của các bài nhận thưởng.
+- After (đề xuất):
+  1. `posts` **không có cột người viết** và không có `bonus_day`; `posts.id` là UUID ngẫu nhiên (không đánh số tăng dần).
+  2. Bảng riêng `share_bonus_claims` ghi ai đã nhận lượt thưởng ngày nào, unique theo người + ngày; **không** có `post_id`, **không** lưu giờ nhận; hai bảng không có khóa chung. Gửi bài hợp lệ đầu tiên trong ngày: một transaction chèn `share_bonus_claims` (`ON CONFLICT DO NOTHING`) – chèn được thì cộng lượt thưởng (`daily_opens.is_bonus`) – và chèn `posts`.
+  3. Route gửi bài không ghi `audit_logs` có `actor_id`; log request không ghi user id / IP; chống spam (nếu cần) chỉ giữ trong bộ nhớ.
+  4. Migration: tạo `share_bonus_claims`, chuyển dữ liệu từ `posts.author_user_id` + `bonus_day` (nếu đã có), rồi bỏ hai cột và unique một phần. Backup trước khi chạy.
+- Câu hỏi PO (mặc định đề xuất trong ngoặc):
+  - Q-26.1 `share_bonus_claims` lưu `(user_id, day)` rõ như chốt ngày 09/12, hay lưu **dấu băm có khóa** `HMAC(khóa trong .env, user_id + day)`? Ngày nào chỉ có một người gửi bài thì với dạng rõ vẫn suy ra được người viết (trong nhóm khoảng 20 người, nhiều ngày sẽ như vậy); dạng băm thì người đọc DB / backup không có `.env` không truy được. (đề xuất: băm – đúng tinh thần "tuyệt đối")
+  - Q-26.2 `share_bonus_claims` có vào file backup không? (nếu băm: có, để khôi phục không cho nhận lại lượt; nếu dạng rõ: không đưa vào cùng file với `posts`, chấp nhận khôi phục có thể cho nhận lại lượt của ngày đó)
+  - Q-26.3 Giờ gửi `posts.created_at` vẫn hiện trên bài – chấp nhận (không liên quan người viết khi đã băm)? (có)
+- Ảnh hưởng – tài liệu: `R1_REQUIREMENTS.md` (BR-034, mục 9), `DECISION_LOG.md` (D-083; ở nhánh `wish_plaza`: D-090, C-31), `SYSTEM_CHANGE_SPEC.md` (§3.9), `design/PLAZA_DESIGN_SPEC.md`, `tech/TECH_PLAN.md`. Phần mô tả mục tiêu đã sửa theo chốt PO 09/12; chưa có code.
+- Ảnh hưởng – kỹ thuật (làm trên nhánh `wish_plaza`): `server/db/schema.ts` + migration mới trong `drizzle/`, `server/modules/plaza.ts` (gửi bài, chặn trùng lượt thưởng), `server/lib/backup.ts`, `tests/`.
+- Ảnh hưởng – CHG-024 (người chúc chọn hiện tên, nhánh `wish_plaza`): **không trái** – tên hiển thị là chữ tự gõ, công khai, không gắn tài khoản; chỉ cần đảm bảo `signature` không nằm cùng dòng với tài khoản (đúng khi bỏ `author_user_id`).
+- Impact Analysis & rủi ro: mất khả năng truy người viết kể cả khi cần xử lý nội dung xấu (đã chấp nhận ở C-28 / D-084); khó gỡ lỗi hơn (không biết ai viết bài); migration đổi cấu trúc bảng có dữ liệu thật; lỗi ở chặn trùng lượt thưởng có thể cho nhận hai lần.
+- Phương án thay thế: giữ D-090 như đã dựng và chấp nhận rủi ro C-31 (người đọc DB truy được tác giả của các bài nhận thưởng).
+- Xác nhận của user: (chưa có) – hướng "ẩn danh tuyệt đối" do PO nêu; **chưa duyệt thực thi**.
+- Kế hoạch kiểm thử / hoàn tác: gửi 2 bài cùng ngày → chỉ 1 lượt thưởng; 2 tab gửi đồng thời; kiểm tra `posts` và file backup không có cột / giá trị nào truy ra người viết; không có `audit_logs` của route gửi bài; hoàn tác = `git revert` + migration ngược (dữ liệu người viết đã bỏ thì không khôi phục được).
+
+## CHG-027 – Giỏ quà: màn danh sách tất cả quà đã nhận
+- Trạng thái: **Approved** (09/12/2026) – tài liệu đã cập nhật; code xong 10/12/2026 trên `winner_ticker`, đã gộp vào `develop` qua PR #2 – chờ PO xác nhận để chuyển `Implemented` | Ngày đề xuất: 09/12/2026 | Người yêu cầu: user (PO) · phân tích & thiết kế: Claude (Design)
+- Loại: UI / API (không đổi DB)
+- Lý do / yêu cầu (ý PO): thêm chức năng "Giỏ quà" – một màn hiển thị danh sách tất cả quà tặng đã nhận; làm trên nhánh `winner_ticker` (release cùng CHG-025).
+- Before: chỉ xem lại từng quà bằng cách bấm từng ô đã mở trên Lịch (SCR-006); không có danh sách tổng.
+- After:
+  1. Màn mới **SCR-018 Giỏ quà** (route `/gifts`): header như Lịch + "Về Lịch"; minh họa giỏ mây đầy quà; tiêu đề "Giỏ quà của bạn"; số liệu "n món quà · n chờ nhận tận tay · n lời chúc may mắn".
+  2. Hai tab: **"Quà (n)"** và **"Lời chúc may mắn (n)"** – "Chúc may mắn" và quà dự phòng khi hết kho (BR-016) nằm ở **tab riêng**, không tính vào "món quà".
+  3. Lọc theo nhóm (chỉ ở tab "Quà"): Tất cả · Voucher & thẻ (voucher, thẻ điện thoại) · Quà tặng · Giải trí (chuyện hài, ảnh vui, link, bài hát) · Câu đố & thử thách (câu đố, thử thách, câu hỏi thật lòng) · Thẻ ước ("Làm theo ý mình").
+  4. Mỗi quà là một thẻ giấy kiểu gift tag, mới nhất trước: icon loại · tên loại · tiêu đề (đỏ) · 2 dòng mô tả · tem ngày "dd/12 + thứ" · **mã voucher / thẻ hiện ngay trên thẻ** (ô mã viền vàng nét đứt, chữ đơn cách) + nút "Sao chép" · chip trạng thái: "Chờ nhận tận tay" / "Đã trao" (theo "Đã trao" của Super Admin – FR-029) · "Đã trả lời" / "Chưa trả lời" · "Có trình phát" (bài hát) · "Hiếm · tối đa 1 thẻ" (thẻ ước, viền chỉ khâu vàng) · "Xem quà".
+  5. Bấm thẻ → thẻ quà như SCR-006 (GiftCard, nội dung lưu lúc trúng; mã hiện đầy đủ + "Sao chép"). Bấm "Sao chép" trên thẻ danh sách không mở thẻ.
+  6. Lối vào: nút giỏ quà trên header (cạnh nút nhạc) có huy hiệu = số món quà (ẩn khi 0); mục "Giỏ quà" trong menu tài khoản.
+  7. Trạng thái: giỏ trống ("Giỏ quà đang trống – Mở quà hôm nay để món đầu tiên rơi vào giỏ nhé!" + "Mở quà hôm nay"), lọc không có kết quả, đang tải (skeleton), lỗi tải ("Không tải được giỏ quà." + "Thử lại").
+  8. Desktop: lưới thẻ 3 cột; mobile: 1 cột, minh họa giỏ trên tiêu đề, số liệu 3 ô ngang.
+  9. Khi CHG-022 vào (nhiều lượt / ngày): mỗi lượt một thẻ, thêm chip "Lượt 2" / "Lượt thưởng".
+  10. Chỉ chủ tài khoản thấy giỏ quà của mình.
+- Câu hỏi PO – **đã trả lời 09/12/2026** (chọn trong chat):
+  - Q-27.1 "Chúc may mắn" → **tab riêng** "Lời chúc may mắn".
+  - Q-27.2 Lối vào → **nút trên header + mục trong menu tài khoản**.
+  - Q-27.3 Mã voucher → **hiện luôn trong danh sách** (khác phương án đề xuất "chỉ hiện khi mở thẻ") – rủi ro C-33.
+  - Q-27.4 Release → **cùng dải thông báo (CHG-025) trên `winner_ticker`**.
+- Số hiệu: FR-042 · BR-048 → BR-050 · AC-038 → AC-041 · D-097, D-098 · C-33 · SCR-018. (Nhánh `wish_plaza` giữ D-089 → D-093, C-31 – không trùng.)
+- Ảnh hưởng – tài liệu: `R1_REQUIREMENTS.md` (mục 4.5, 5.6, AC), `DECISION_LOG.md`, `SYSTEM_CHANGE_SPEC.md` §3.12, `design/SCREEN_SPECIFICATION.md` (SCR-018, SCR-004 header, menu tài khoản), `design/SITEMAP.md` (route `/gifts`), `design/COMPONENT_SPECIFICATION.md` §6 (GiftTagCard, BasketHero, CodeChip), `CHANGELOG.md`.
+- Ảnh hưởng – kỹ thuật: API mới `GET /api/me/gifts` → danh sách kết quả mở quà của **chính người đang đăng nhập** (không nhận tham số người dùng): `day`, `drawNo`/`isBonus` (khi có CHG-022), `type`, `title`, mô tả ngắn, `code` (nếu có), `handedOver` (quà trao tận tay), `answered` (câu đố / thử thách / câu hỏi thật lòng), `isLuck` (Chúc may mắn / quà dự phòng), `openedAt`; trả header `Cache-Control: no-store`. Mở thẻ dùng API xem lại sẵn có. **Không đổi DB.** Web: route `/gifts`, nút header + huy hiệu, mục menu.
+- Impact Analysis & rủi ro: thấp về kỹ thuật. Rủi ro chính: mã hiện ngay trong danh sách → dễ lộ khi chia sẻ / chiếu màn hình hoặc người bên cạnh nhìn thấy (C-33 – PO chấp nhận). Phải test kỹ API chỉ trả quà của chính người gọi.
+- Phương án thay thế: chỉ thêm liên kết "Xem tất cả quà" trên Lịch mở danh sách đơn giản (không minh họa, không lọc).
+- Thiết kế: prototype "Giỏ quà – Prototype" (desktop + mobile, có quà / giỏ trống, mở thẻ, sao chép mã) · `design/prototype/gift-basket/index.html`.
+- Xác nhận của user: **Approved 09/12/2026** – PO chọn phương án cho Q-27.1 → Q-27.4 trong chat (như cách duyệt CHG-025).
+- Kế hoạch kiểm thử / hoàn tác: chỉ thấy quà của mình (gọi kèm id người khác vẫn chỉ trả quà của mình; chưa đăng nhập → 401); mã đúng với quà đã trúng; "Sao chép" chép đúng mã, không mở thẻ; chip trạng thái đúng theo loại / trao / trả lời; tab "Lời chúc may mắn" không tính vào số món quà; giỏ trống; huy hiệu header. Hoàn tác = gỡ route, nút header và mục menu (không có dữ liệu cần dọn).
+
+## CHG-028 – Popup thông báo hằng ngày trên màn Lịch
+- Trạng thái: **Approved** (09/12/2026) – tài liệu đã cập nhật; code xong 10/12/2026 trên `winner_ticker`, đã gộp vào `develop` qua PR #2 – chờ PO xác nhận để chuyển `Implemented` | Ngày đề xuất: 09/12/2026 | Người yêu cầu: user (PO) · phân tích & thiết kế: Claude (Design)
+- Loại: UI / TECH / API (không đổi DB)
+- Lý do / yêu cầu (ý PO): popup hiển thị ở màn hình chính, chuyên để thông báo hằng ngày – thường là thông báo chức năng mới; bật / tắt được bằng config; design có thể đổi theo từng thông báo.
+- Before: chỉ có POP-001 (thể lệ đổi quà, nội dung cố định); không có kênh báo tin mới trong web.
+- After:
+  1. **POP-002 Popup thông báo** hiện trên SCR-004 (màn Lịch) sau khi đăng nhập và lịch tải xong (chờ 600 ms).
+  2. **Mỗi thông báo là một file code** trong web (`web/src/announcements/<id>.tsx`), khai báo: `id`, `from` → `to` (ngày VN theo giờ máy chủ), `theme`, `badge`, 1–3 trang (minh họa, nhãn nhỏ, tiêu đề, đoạn văn, gạch đầu dòng, nút chính + đích chuyển trang), tùy chọn chỉ 1 nút.
+  3. **Khung chung + biến thể:** màu `night` (navy + sao) / `festive` (đỏ sọc vàng) / `snow` (xanh băng); minh họa có sẵn (giỏ quà, xe tuần lộc, hộp quà, tờ lịch 25) hoặc ảnh riêng; nhãn "Mới" / "Tin vui" / "Nhắc nhẹ"; cố định: dây đèn trên hero, mép giấy lượn sóng, nút X (PO bỏ dòng "Thông báo này chỉ hiện một lần.")
+  4. **Mỗi thông báo hiện 1 lần với mỗi tài khoản** (trên trình duyệt đó); đóng bằng X / "Đóng" / Esc / nút chính → ghi "đã xem", không hiện lại; **không có mục xem lại**. Bấm ra ngoài không đóng.
+  5. Mỗi lượt vào chỉ hiện 1 thông báo (cái có `from` mới nhất chưa xem); không hiện khi đang có POP-001 / mở quà / thẻ quà / deep link `/?day=` / hộp thoại 25/12, và không hiện trong lượt vào web đã hiện POP-001.
+  6. Bật / tắt toàn bộ bằng `ANNOUNCEMENT_POPUP_ENABLED` (mặc định `true`) trong `.env`.
+  7. Desktop: hộp thoại 520 px giữa màn; mobile: bottom sheet, nút xếp dọc. Trong lúc mở, dải thông báo trúng quà (GL-05) tạm dừng.
+- Câu hỏi PO – **đã trả lời 09/12/2026** (chọn trong chat):
+  - Q-28.1 Nguồn nội dung → **mỗi thông báo là 1 đoạn code** (không có màn quản trị, không lưu DB).
+  - Q-28.2 Design → **khung chung + biến thể**.
+  - Q-28.3 Tần suất → **1 lần / thông báo, đóng rồi là thôi, không cần mục "Tin mới" để xem lại**.
+  - Q-28.4 Release → **cùng `winner_ticker`**; thông báo đầu tiên giới thiệu Giỏ quà + dải thông báo trúng quà.
+- Số hiệu: FR-043 · BR-051 → BR-053 · AC-042 → AC-045 · D-099, D-100 · C-34 · POP-002.
+- Ảnh hưởng – tài liệu: `R1_REQUIREMENTS.md` (mục 4.6, 5.7, AC), `DECISION_LOG.md`, `SYSTEM_CHANGE_SPEC.md` §3.13 + §6, `design/SCREEN_SPECIFICATION.md` (POP-002), `design/SITEMAP.md`, `design/COMPONENT_SPECIFICATION.md` §7, `tech/BUILD_GUIDE.md` §4, `.env.example`, `CHANGELOG.md`.
+- Ảnh hưởng – kỹ thuật: web – thư mục `web/src/announcements/` (registry + mỗi thông báo 1 file), component `AnnouncementModal` + hàm `defineAnnouncement`; "đã xem" lưu `localStorage` khóa `cw-announce-seen:<userId>` (danh sách id). Server – biến `ANNOUNCEMENT_POPUP_ENABLED` (zod, mặc định true); `GET /api/auth/me` thêm `announcementPopupEnabled`; ngày hiện tại lấy từ ngày máy chủ mà API lịch đã trả (dùng được `FAKE_NOW`). **Không đổi DB.** Đổi / thêm thông báo = sửa code + build + khởi động lại web.
+- Impact Analysis & rủi ro: thấp. "Đã xem" lưu ở trình duyệt → đổi máy / trình duyệt / xóa dữ liệu duyệt web thì thấy lại 1 lần (C-34). Thêm thông báo phải qua dev + deploy.
+- Phương án thay thế: lưu "đã xem" ở server (bảng mới, đổi DB) để mọi thiết bị đồng bộ; hoặc Super Admin soạn thông báo trên web (màn quản trị + DB).
+- Thiết kế: prototype "Popup thông báo – Prototype" (desktop + mobile, 3 biến thể, 2 trang, giảm chuyển động) · `design/prototype/announcement/index.html`.
+- Xác nhận của user: **Approved 09/12/2026** – PO chọn phương án cho Q-28.1 → Q-28.4 trong chat.
+- Kế hoạch kiểm thử / hoàn tác: AC-042 → AC-045; hiện đúng khoảng `from` → `to` theo giờ máy chủ; tắt bằng biến môi trường; không chồng với POP-001 / thẻ quà. Hoàn tác = `ANNOUNCEMENT_POPUP_ENABLED=false` hoặc gỡ component.
+
 **CHG-014** đã gỡ (đổi nhạc nền không ghi log) – số này **không dùng lại**.
 
-Số CHG kế tiếp: **CHG-027** (CHG-025 dải thông báo trúng quà và CHG-026 ẩn danh tuyệt đối đang ghi ở nhánh `develop` / `winner_ticker`, chưa gộp vào nhánh này).
+Số CHG kế tiếp: **CHG-029**.

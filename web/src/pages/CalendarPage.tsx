@@ -3,11 +3,16 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router";
 import type { CalendarDto, CalendarTileDto, DayOpensResponse, MeResponse, OpenDto, OpenResponse } from "../../../shared/api-types";
 import { ddmm, vnLongDate, vnParts, VN_OFFSET_MS } from "../../../shared/calendar";
+import { ANNOUNCEMENTS, type Announcement } from "../announcements";
+import { canShowAnnouncement, markSeen, pickAnnouncement, readSeen } from "../announcements/select";
+import { visit } from "../announcements/visit";
+import { AnnouncementModal } from "../components/announcement";
 import { CalendarTile, Countdown } from "../components/calendar";
 import { GiftCard, GiftOverlay } from "../components/gift";
 import { Icon } from "../components/icons";
 import { NightScene } from "../components/scene";
 import { AppHeader, MobileTabs, NoticePopup } from "../components/shell";
+import { WinnerTicker } from "../components/ticker";
 import { Banner, Button, cx, Dialog, IconButton, Skeleton, Spinner, useModalBehavior } from "../components/ui";
 import { api, ApiError, errorMessage } from "../lib/api";
 import { qk, useCalendar, useMe, useReducedMotion, useTick } from "../lib/queries";
@@ -39,6 +44,7 @@ function todayCta(d: CalendarDto): { label: string; canOpen: boolean } {
 export function CalendarPage() {
   const me = useMe().data!.user!;
   const noticeVersion = useMe().data!.noticeVersion;
+  const popupEnabled = useMe().data!.announcementPopupEnabled === true;
   const cal = useCalendar();
   const qc = useQueryClient();
   const toast = useToast();
@@ -49,6 +55,7 @@ export function CalendarPage() {
   const [overlay, setOverlay] = useState<Overlay | null>(null);
   const [christmasOpen, setChristmasOpen] = useState(false);
   const [notice, setNotice] = useState(false); // POP-001 tự hiện ở Root khi mở web; ở đây chỉ mở lại từ menu
+  const [announcement, setAnnouncement] = useState<Announcement | null>(null); // POP-002 (CHG-028)
   const tileRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const ctaRef = useRef<HTMLButtonElement>(null);
   useTick(1000);
@@ -98,6 +105,39 @@ export function CalendarPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data, dayParam]);
 
+  // POP-002: 600 ms sau khi lịch tải xong, nếu không có lớp phủ nào khác (BR-051, BR-052). Mọi thay đổi trong lúc chờ → tính lại.
+  const today = data?.today;
+  const giftOverlayOpen = !!overlay || dayParam > 0;
+  useEffect(() => {
+    if (!today || announcement) return;
+    const ctx = () => ({
+      enabled: popupEnabled,
+      signedIn: true,
+      calendarLoaded: true,
+      noticeShownThisVisit: visit.noticeShown || notice,
+      giftOverlayOpen,
+      christmasDialogOpen: christmasOpen,
+      deepLink: visit.deepLink,
+      alreadyShownThisVisit: visit.announcementShown,
+    });
+    if (!canShowAnnouncement(ctx())) return;
+    const t = setTimeout(() => {
+      if (!canShowAnnouncement(ctx())) return;
+      const next = pickAnnouncement(ANNOUNCEMENTS, today, readSeen(me.id));
+      if (!next) return;
+      visit.announcementShown = true;
+      setAnnouncement(next);
+    }, 600);
+    return () => clearTimeout(t);
+  }, [today, popupEnabled, notice, giftOverlayOpen, christmasOpen, announcement, me.id]);
+
+  // Mọi cách đóng đều ghi "đã xem" (BR-053); nút chính ở trang cuối có đích thì chuyển trang
+  const closeAnnouncement = (to?: string) => {
+    if (announcement) markSeen(me.id, announcement.id);
+    setAnnouncement(null);
+    if (to) nav(to);
+  };
+
   /** Ghi kết quả mở quà vào bộ nhớ đệm của lịch để ô và CTA cập nhật ngay */
   const applyOpened = (r: OpenResponse) => {
     qc.setQueryData<CalendarDto>(qk.calendar, (old) => {
@@ -126,6 +166,8 @@ export function CalendarPage() {
       };
     });
     qc.invalidateQueries({ queryKey: qk.calendar }); // đồng bộ số lượt / kho với máy chủ
+    qc.invalidateQueries({ queryKey: qk.ticker }); // GL-05: đổi sang câu chúc mừng / trêu theo quà vừa mở
+    qc.invalidateQueries({ queryKey: qk.myGifts }); // huy hiệu giỏ quà trên header
   };
 
   /** Mở 1 lượt (lượt kế tiếp của hôm nay). `more` = bấm "Mở tiếp" ngay trên thẻ quà */
@@ -345,6 +387,8 @@ export function CalendarPage() {
 
       <NoticePopup open={notice} onClose={closeNotice} />
       <MobileTabs current="calendar" />
+      <WinnerTicker paused={!!announcement} />
+      {announcement && <AnnouncementModal announcement={announcement} onClose={closeAnnouncement} />}
     </div>
   );
 }

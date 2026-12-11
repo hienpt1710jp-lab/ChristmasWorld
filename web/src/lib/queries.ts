@@ -1,6 +1,6 @@
 import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import type { CalendarDto, MeResponse, PlazaStateDto, PostsResponse } from "../../../shared/api-types";
+import type { CalendarDto, MeResponse, MyGiftsDto, PlazaStateDto, PostsResponse, TickerDto } from "../../../shared/api-types";
 import { api } from "./api";
 
 export const qk = {
@@ -9,6 +9,8 @@ export const qk = {
   gifts: ["admin", "gifts"] as const,
   plazaState: ["plaza", "state"] as const,
   plazaPosts: ["plaza", "posts"] as const,
+  ticker: ["ticker"] as const,
+  myGifts: ["my-gifts"] as const,
 };
 
 export function useMe() {
@@ -41,6 +43,27 @@ export function usePlazaPosts() {
     initialPageParam: undefined as string | undefined,
     queryFn: ({ pageParam }) => api<PostsResponse>(`/api/plaza/posts?limit=200${pageParam ? `&cursor=${encodeURIComponent(pageParam)}` : ""}`),
     getNextPageParam: (last) => last.nextCursor ?? undefined,
+  });
+}
+
+/** GL-05: mỗi lần gọi server chọn lại người trúng ngẫu nhiên; lỗi → ẩn dải, không thử lại (BR-047) */
+export function useTicker(enabled = true) {
+  return useQuery({
+    queryKey: qk.ticker,
+    queryFn: () => api<TickerDto>("/api/ticker"),
+    enabled,
+    retry: false,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+  });
+}
+
+/** SCR-018 Giỏ quà + huy hiệu trên header – luôn lấy lại khi mở màn (có mã voucher, trạng thái "Đã trao" đổi phía admin) */
+export function useMyGifts(enabled = true) {
+  return useQuery({
+    queryKey: qk.myGifts,
+    queryFn: () => api<MyGiftsDto>("/api/me/gifts"),
+    enabled,
   });
 }
 

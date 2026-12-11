@@ -26,6 +26,8 @@ export interface MeResponse {
   noticeVersion: number;
   /** false = tạm ngừng tạo tài khoản mới, chỉ người đã có tài khoản mới đăng nhập được */
   signupOpen: boolean;
+  /** CHG-028: false = không hiện popup thông báo (POP-002) trên màn Lịch */
+  announcementPopupEnabled: boolean;
 }
 
 export interface CalendarTileDto {
@@ -272,4 +274,57 @@ export interface SettingsDto {
 
 export interface MusicDto {
   tracks: { name: string; url: string }[];
+}
+
+/** Dải thông báo trúng quà (CHG-025, GL-05). `hidden` = không hiện dải (tắt bằng cấu hình, trước ngày bắt đầu lịch, từ 25/12) */
+export type TickerMode = "tease" | "won" | "empty" | "hidden";
+
+export interface TickerDto {
+  mode: TickerMode;
+  /** Ngày hiện tại theo máy chủ (YYYY-MM-DD) – để chọn "Hôm qua …" / "Ngày dd/12, …" */
+  today: string;
+  /** mode = tease: một người trúng quà thật (không phải người xem) – chỉ tên hiển thị + tên quà (BR-046) */
+  winner?: { name: string; giftTitle: string; day: string };
+  /** mode = won: quà thật mới nhất người xem trúng hôm nay */
+  myGift?: { title: string };
+  /** Số lượt mở quà còn lại hôm nay của người xem (0 / 1 khi chưa có CHG-022). Tùy chọn */
+  drawsLeft?: number;
+}
+
+/** Một quà trong Giỏ quà (CHG-027, SCR-018). Chỉ gồm nội dung lưu lúc trúng của chính người đang đăng nhập */
+export interface MyGiftItemDto {
+  /** Ngày trong tháng 12 (dd) */
+  day: number;
+  /** YYYY-MM-DD giờ VN */
+  date: string;
+  /** Khi có CHG-022 (nhiều lượt / ngày) */
+  drawNo?: number;
+  isBonus?: boolean;
+  type: GiftType;
+  title: string;
+  /** Mô tả ngắn (tối đa 200 ký tự) – không chứa đáp án */
+  summary: string;
+  /** Mã voucher / thẻ (quà trao bằng mã) */
+  code?: string;
+  /** Chỉ có ở quà trao tận tay: Super Admin đã đánh dấu "Đã trao" chưa (FR-029) */
+  handedOver?: boolean;
+  /** Chỉ có ở câu đố / thử thách / câu hỏi thật lòng: đã trả lời chưa */
+  answered?: boolean;
+  /** Bài hát phát được ngay trên web */
+  hasPlayer?: boolean;
+  /** "Chúc may mắn" hoặc quà dự phòng khi hết kho (BR-016, BR-050) */
+  isLuck: boolean;
+  openedAt: string;
+}
+
+export interface MyGiftsDto {
+  /** Ngày mới nhất trước; cùng ngày thì lượt sau trước */
+  items: MyGiftItemDto[];
+  counts: {
+    /** Số món quà (không tính "Chúc may mắn") – cũng là số trên huy hiệu ở header */
+    gifts: number;
+    /** Quà trao tận tay còn chờ nhận */
+    waiting: number;
+    luck: number;
+  };
 }

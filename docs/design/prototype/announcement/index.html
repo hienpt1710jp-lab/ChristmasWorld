@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Popup thông báo – Prototype</title>
+<meta name="claude:search" content="Design prototype of a one-time announcement popup on the Advent calendar home screen of an internal Christmas web app: shared frame with themed variants (night, festive red, snow), garland and illustration hero, multi-page feature tour, desktop modal and mobile bottom sheet, rules for showing once per announcement and an env switch.">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, short Vietnamese copy, like a friendly office notice
+   IDEA: a festive gift-tag-like card dropped over the Advent calendar, hero with a light garland
+   PICTURE: the real calendar screens (desktop + phone, with the winner strip) and the popup on top
+   COLOUR/TYPE: night navy, gold, Christmas red, cream paper; Dancing Script + Be Vietnam Pro
+   LAYOUT: title + variant switcher + status, the two device frames, then rules, variants, code shape */
+:root{color-scheme:dark;--bg:#081A33;--ink:#F2F6FA;--mut:#B9CDE6;--gold:#F2B84B;--line:rgba(207,226,239,.18)}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(90% 60% at 50% 0,#15325C,var(--bg) 70%);color:var(--ink);font:16px/1.55 'Be Vietnam Pro',system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,48px) max(4vw,16px);max-width:1640px;margin:0 auto}
+h1{font:700 clamp(34px,4vw,48px)/1.05 'Dancing Script',cursive;margin:0 0 8px;color:#FFE3A3;text-wrap:balance}
+h2{font:700 22px/1.3 'Be Vietnam Pro';margin:36px 0 10px;color:#FFE3A3}
+.lead{margin:0 0 18px;color:var(--mut);max-width:76ch}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}
+.bar button{min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid #748CAE;background:rgba(255,255,255,.04);color:var(--mut);font:600 15px 'Be Vietnam Pro';cursor:pointer}
+.bar button.on{background:var(--gold);border-color:var(--gold);color:#1B1405}
+.bar button[aria-pressed=true]{border-color:var(--gold);color:#FFE3A3}
+.bar button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.bar .sep{width:1px;height:28px;background:var(--line);margin:0 6px}
+.status{min-height:24px;margin:0 0 18px;font-size:14.5px;color:#FFE3A3}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:28px;align-items:start}
+.frame{border-radius:18px;overflow:hidden;background:#0E2747;box-shadow:0 20px 60px rgba(0,0,0,.5);border:1px solid var(--line)}
+.cap{font-size:14px;color:var(--mut);margin:0 0 8px}
+.dk{position:relative;width:100%;aspect-ratio:1440/960}
+.dk iframe{position:absolute;left:0;top:0;width:1440px;height:960px;border:0;transform-origin:0 0}
+.mb{width:390px;height:844px;border-radius:36px;overflow:hidden;border:10px solid #121b29;box-shadow:0 0 0 2px #2e3c52,0 20px 60px rgba(0,0,0,.5)}
+.mb iframe{width:100%;height:100%;border:0;display:block}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+th{color:var(--mut);font-weight:600;font-size:14px;width:220px}
+td b{color:#FFE3A3}
+pre{margin:0;padding:18px 20px;border-radius:14px;background:#06142A;border:1px solid var(--line);color:#D8E6F5;font:13.5px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;overflow:auto;white-space:pre}
+.note{font-size:14px;color:var(--mut);margin:14px 0 0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+@media(max-width:1100px){.grid,.two{grid-template-columns:minmax(0,1fr)}.mb{margin:0 auto}}
+@media(max-width:600px){.mb{transform:scale(.86);transform-origin:top center;margin-bottom:-118px}table{font-size:13.5px}th{width:120px}}
+</style>
+</head>
+<body>
+<div class="band">
+<h1>Popup thông báo trên màn Lịch</h1>
+<p class="lead">Popup hiện khi vào màn Lịch để báo tin mới – thường là chức năng mới. Mỗi thông báo chỉ hiện <b>một lần</b> với mỗi người, đóng là xong. Cả hệ thống bật / tắt bằng <code>ANNOUNCEMENT_POPUP_ENABLED</code> trong <code>.env</code>. Mỗi thông báo là một file code dùng chung một khung, chọn màu, minh họa, nhãn, số trang và nút riêng.</p>
+<div class="bar" id="bar" role="group" aria-label="Mẫu thông báo">
+<button data-a="feat" data-p="0" class="on">Phát hành đợt này · trang 1/2</button>
+<button data-a="feat" data-p="1">Phát hành đợt này · trang 2/2</button>
+<span class="sep" aria-hidden="true"></span>
+<button data-a="news" data-p="0">Mẫu biến thể: Tin vui (đỏ)</button>
+<button data-a="remind" data-p="0">Mẫu biến thể: Nhắc nhẹ (tuyết, 1 nút)</button>
+<span class="sep" aria-hidden="true"></span>
+<button id="rm" aria-pressed="false">Giảm chuyển động</button>
+</div>
+<p class="status" id="st" role="status">Đang hiện: Tính năng mới (phát hành đợt này). Thử đóng bằng X, "Đóng", Esc hoặc nút chính.</p>
+<div class="grid">
+<div><p class="cap">Desktop 1440 – hộp thoại 520 px giữa màn, nền tối mờ</p><div class="frame dk" id="dk"><iframe src="cal-1440.html" title="Màn Lịch desktop có popup thông báo" id="f1"></iframe></div></div>
+<div><p class="cap">Mobile 390 – bottom sheet, nút xếp dọc</p><div class="mb"><iframe src="cal-390.html" title="Màn Lịch mobile có popup thông báo" id="f2"></iframe></div></div>
+</div>
+
+<h2>Khi nào hiện</h2>
+<table><tbody>
+<tr><th>Điều kiện</th><td><code>ANNOUNCEMENT_POPUP_ENABLED=true</code> · đã đăng nhập, đang ở màn Lịch, dữ liệu lịch đã tải xong (chờ thêm 600 ms) · có thông báo đang trong khoảng ngày <b>from → to</b> (giờ máy chủ, VN) · tài khoản này <b>chưa xem</b> thông báo đó trên trình duyệt này</td></tr>
+<tr><th>Không hiện khi</th><td>Đang có popup / lớp phủ khác: Thể lệ đổi quà (POP-001), hiệu ứng mở quà, thẻ quà, deep link <code>/?day=</code>, hộp thoại ngày 25/12. Trong cùng một lượt vào web đã hiện POP-001 thì để lần sau</td></tr>
+<tr><th>Nhiều thông báo cùng lúc</th><td>Mỗi lượt vào chỉ hiện <b>1</b> – cái có ngày bắt đầu mới nhất. Cái còn lại hiện ở lượt vào sau nếu vẫn còn hạn</td></tr>
+<tr><th>Đóng</th><td>X · "Đóng" · Esc · nút chính (trang cuối) → ghi "đã xem", không bao giờ hiện lại; không có mục xem lại. <b>Bấm ra ngoài không đóng</b> để tránh mất thông báo vì lỡ tay. Tải lại trang khi popup đang mở thì vẫn hiện lại</td></tr>
+<tr><th>Nút chính</th><td>Chưa tới trang cuối: "Tiếp". Trang cuối: nhãn tùy thông báo; có <code>to</code> thì đóng rồi chuyển trang (vd. <code>/gifts</code>)</td></tr>
+<tr><th>Trong lúc mở</th><td>Dải thông báo trúng quà tạm dừng; nhạc nền vẫn phát; focus nằm trong popup (Tab vòng), mũi tên trái / phải để lật trang</td></tr>
+<tr><th>Ai thấy</th><td>Mọi tài khoản (kể cả Admin / Super Admin)</td></tr>
+</tbody></table>
+
+<div class="two">
+<div>
+<h2>Biến thể của khung chung</h2>
+<table><tbody>
+<tr><th>Màu chủ đề</th><td><b>night</b> navy + sao (tính năng mới) · <b>festive</b> đỏ sọc vàng (tin vui, sự kiện) · <b>snow</b> xanh băng (nhắc nhở)</td></tr>
+<tr><th>Minh họa</th><td>Có sẵn: giỏ quà, xe tuần lộc + trăng, hộp quà, tờ lịch 25. Hoặc ảnh riêng (webp ≤ 200 KB, 1040 × 424, có alt)</td></tr>
+<tr><th>Nhãn</th><td>"Mới" · "Tin vui" · "Nhắc nhẹ"</td></tr>
+<tr><th>Nội dung</th><td>Nhãn nhỏ + ngày · tiêu đề (Dancing Script) · đoạn văn · 0–4 gạch đầu dòng có icon</td></tr>
+<tr><th>Số trang</th><td>1–3, chấm trang bấm được</td></tr>
+<tr><th>Nút</th><td>Nút chính đỏ + "Đóng"; hoặc chỉ một nút chính ("Đã hiểu")</td></tr>
+<tr><th>Cố định</th><td>Dây đèn trên hero, mép giấy lượn sóng, nút X</td></tr>
+</tbody></table>
+</div>
+<div>
+<h2>Một thông báo trong code</h2>
+<pre>// web/src/announcements/2026-12-10-gio-qua.tsx   (mỗi thông báo = 1 file code)
+export default defineAnnouncement({
+  id: &#x27;2026-12-10-gio-qua&#x27;,              // không đổi sau khi phát hành – dùng để nhớ &quot;đã xem&quot;
+  from: &#x27;2026-12-10&#x27;, to: &#x27;2026-12-13&#x27;,  // ngày VN, so với giờ máy chủ (FAKE_NOW dùng được)
+  theme: &#x27;night&#x27;,                        // &#x27;night&#x27; | &#x27;festive&#x27; | &#x27;snow&#x27;
+  badge: &#x27;Mới&#x27;,                          // &#x27;Mới&#x27; | &#x27;Tin vui&#x27; | &#x27;Nhắc nhẹ&#x27;
+  pages: [                               // 1–3 trang
+    { hero: &#x27;basket&#x27;, kicker: &#x27;Tính năng mới&#x27;, title: &#x27;Giỏ quà đã mở&#x27;,
+      body: &lt;&gt;Mọi món quà bạn nhận mùa Giáng sinh này giờ nằm gọn trong một chiếc giỏ –
+              xem lại lúc nào lòng đau lúc đó, vì bạn đã trượt quá nhiều &lt;ClownFace /&gt;&lt;/&gt;,
+      primary: { label: &#x27;Tiếp&#x27; } },
+    { hero: &#x27;sleigh&#x27;, kicker: &#x27;Tính năng mới&#x27;, title: &#x27;Tuần lộc đưa tin&#x27;,
+      body: &lt;&gt;Tuần lộc đã chạy hết công suất, ông già Noel đã phát hết công lực.
+              Còn may mắn có tìm đến hay không thì phải xem nhân phẩm. &lt;ClownFace /&gt;&lt;/&gt;,
+      primary: { label: &#x27;Mở Giỏ quà&#x27;, to: &#x27;/gifts&#x27; } },
+  ],
+  // bullets: [[&#x27;key&#x27;, &#x27;…&#x27;], …]  → gạch đầu dòng có icon (tùy chọn, đợt này không dùng)
+  // dismiss: &#x27;none&#x27;  → chỉ 1 nút chính (mẫu &quot;Nhắc nhẹ&quot;)
+  // hero: { image: &#x27;/announcements/xyz.webp&#x27;, alt: &#x27;…&#x27; } → ảnh riêng thay minh họa có sẵn
+});</pre>
+</div>
+</div>
+<p class="note">Đợt release <code>winner_ticker</code> chỉ phát hành thông báo "Tính năng mới" (Giỏ quà + Tuần lộc đưa tin). Hai mẫu "Tin vui", "Nhắc nhẹ" chỉ để minh họa biến thể của khung. Ghi "đã xem" lưu ở trình duyệt theo tài khoản (không đổi DB) – mở bằng máy hoặc trình duyệt khác thì có thể thấy lại một lần.</p>
+</div>
+<script>
+{
+const f1=document.getElementById('f1'),f2=document.getElementById('f2'),dk=document.getElementById('dk'),st=document.getElementById('st'),rmB=document.getElementById('rm');
+const fit=()=>{f1.style.transform=`scale(${dk.clientWidth/1440})`};new ResizeObserver(fit).observe(dk);fit();
+const NAME={feat:'Tính năng mới (phát hành đợt này)',news:'Tin vui (mẫu)',remind:'Nhắc nhẹ (mẫu)'};
+let cur={ann:'feat',page:0},rm=false;
+const send=m=>[f1,f2].forEach(f=>{try{f.contentWindow.postMessage(m,'*')}catch(_){}});
+document.getElementById('bar').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;cur={ann:b.dataset.a,page:+b.dataset.p};document.querySelectorAll('#bar button[data-a]').forEach(x=>x.classList.toggle('on',x===b));st.textContent=`Đang hiện: ${NAME[cur.ann]}.`;send(cur)});
+rmB.onclick=()=>{rm=!rm;rmB.setAttribute('aria-pressed',rm);send({rm})};
+const HOW={x:'nút X',sec:'"Đóng"',esc:'Esc',ok:'nút chính'};
+addEventListener('message',e=>{const d=e.data||{};if(!d.annClosed||d.annClosed==='reset')return;const h=d.annClosed.startsWith('cta:')?`nút chính → chuyển tới ${d.annClosed.slice(4)}`:HOW[d.annClosed]||d.annClosed;st.textContent=`Đã đóng bằng ${h} → ghi "đã xem": lần sau vào Lịch không hiện lại. Bấm một mẫu ở trên để xem lại trong prototype.`});
+[f1,f2].forEach(f=>f.addEventListener('load',()=>setTimeout(()=>{send({tk:'tease'});send({rm});send(cur)},400)));
+}
+</script>
+</body>
+</html>
