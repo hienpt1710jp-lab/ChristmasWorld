@@ -122,7 +122,7 @@ Gửi thư / chat ẩn danh · Bầu trời sao · Cây giáng sinh (góp quà v
 | FR-006 | Đặt lại mật khẩu cho người quên mật khẩu – chỉ Super Admin | Super Admin | M | D-030, D-054 |
 | FR-007 | **Tắt / bật tài khoản (xóa mềm)** – không xóa cứng: giữ nguyên lịch sử mở quà, mã đã gán, câu trả lời; tài khoản bị tắt không đăng nhập được, mọi phiên bị xóa, tên đăng nhập vẫn bị giữ; bật lại dùng được ngay; ghi audit. Không tắt được Super Admin hoặc chính mình. (v1.0: ❌ Won't Have – D-051) | Super Admin | S | D-078 (thay D-051) |
 | FR-008 | Cấp / thu quyền Admin cho một tài khoản (không áp dụng cho tài khoản đã tắt) | Super Admin | S | D-054, D-078 |
-| FR-009 | Sửa hồ sơ (ảnh, sở thích) trong "Cài đặt tài khoản"; tên hiển thị = tên đăng nhập nên không sửa được | Participant | S | D-054, D-076 |
+| FR-009 | Sửa hồ sơ (ảnh, sở thích) trong "Cài đặt tài khoản". Tên hiển thị = tên đăng nhập; **từ CHG-029 đổi được** ở khối "Tên của bạn" (FR-044) – lần sau đăng nhập bằng tên mới | Participant | S | D-054, D-076, D-102 |
 
 ### 4.2 Màn hình Lịch
 
@@ -186,6 +186,22 @@ Gửi thư / chat ẩn danh · Bầu trời sao · Cây giáng sinh (góp quà v
 |---|---|---|---|---|
 | FR-043 | Popup thông báo (POP-002) trên màn Lịch để báo chức năng mới / tin vui / nhắc nhở: khung chung + biến thể, 1–3 trang, nút chính có thể chuyển trang; mỗi thông báo hiện 1 lần với mỗi người; bật / tắt bằng `ANNOUNCEMENT_POPUP_ENABLED` | Participant / System | S | D-099, D-100 |
 
+### 4.7 Đổi tên & lời mời Premium (CHG-029)
+
+| ID | Requirement | Actor | Ưu tiên | Nguồn |
+|---|---|---|---|---|
+| FR-044 | Người chơi đổi được tên ở SCR-007 (khối "Tên của bạn"); một tên cho cả đăng nhập và hiển thị – lần sau đăng nhập bằng tên mới | Participant | S | D-102 |
+| FR-045 | Lời mời Premium (POP-003 trang 2, DLG-011): Đồng ý = tặng 1 thẻ ước "Làm theo ý mình" vào kho quà; Không đồng ý vẫn đổi tên | Participant | S | D-103 |
+| FR-048 | Thẻ ước của thành viên: hiện tên hiện tại của người tặng ở thẻ quà và Giỏ quà, kèm câu "Danh tính thật sẽ được công bố vào ngày 25/12"; app không tự công bố | Participant / System | S | D-103 |
+| FR-049 | Lượt thưởng chia sẻ ngày 14/12 ×2; chữ "+N" theo số lượt thật ở Lịch và Quảng trường; POP-003 báo chức năng mới 12 → 24/12 | Participant / System | S | D-104, D-105 |
+
+### 4.8 Chuỗi chăm chỉ & mở bù cuối tuần (CHG-030)
+
+| ID | Requirement | Actor | Ưu tiên | Nguồn |
+|---|---|---|---|---|
+| FR-046 | Câu nhắc chuyên cần trên dải GL-05 (sau câu trúng quà, cách 200 / 140 px) và tiến độ Chuỗi chăm chỉ 14 → 24/12 trên Lịch (thẻ desktop / chip mobile, DLG-012) | Participant / System | S | D-106, D-107 |
+| FR-047 | Người đủ chuỗi mở bù quà các ngày thứ Bảy / Chủ nhật đã lỡ ngày 25/12 từ 11:11 đến 23:59, ngay trên ô lịch; thẻ quà có nhãn "Mở bù" | Participant | S | D-106, D-108 |
+
 ## 5. Business Rules
 
 ### 5.1 Tài khoản
@@ -208,7 +224,7 @@ Gửi thư / chat ẩn danh · Bầu trời sao · Cây giáng sinh (góp quà v
 |---|---|---|
 | BR-010 | Mỗi tài khoản mở tối đa **`DAILY_DRAW_LIMIT` quà / ngày (mặc định 1 – CHG-022, BR-041)**. Kết quả của từng lượt cố định: refresh, đổi trình duyệt hay đổi thiết bị vẫn thấy đúng quà đó. **Phase 2 (CHG-021):** cộng tối đa 1 lượt thưởng / ngày khi gửi bài chia sẻ hợp lệ đầu tiên trong ngày (BR-036) | D-032, D-082, D-088 |
 | BR-011 | Ngày tính theo giờ Việt Nam (UTC+7): ô mở lúc 00:00 và hết hạn lúc 23:59:59 cùng ngày | D-054 |
-| BR-012 | Chỉ mở được ô của hôm nay. Ô tương lai bị khóa. Ô đã qua mà chưa mở thành "Đã lỡ" – không có ngoại lệ, kể cả cuối tuần hay ngày máy chủ lỗi | D-033, D-045, D-053 |
+| BR-012 | Chỉ mở được ô của hôm nay. Ô tương lai bị khóa. Ô đã qua mà chưa mở thành "Đã lỡ" – không có ngoại lệ, kể cả cuối tuần hay ngày máy chủ lỗi. **Ngoại lệ duy nhất (CHG-030):** người đủ chuỗi chăm chỉ mở bù được ô thứ Bảy / Chủ nhật đã lỡ ngày 25/12 (BR-061 → BR-063) | D-033, D-045, D-053, D-106 |
 | BR-013 | Random chỉ chọn trong các quà đang hiện và còn số lượng | D-034 |
 | BR-014 | Quà giới hạn: mỗi lần có người trúng thì trừ 1; về 0 thì tự rút khỏi random | D-034 |
 | BR-015 | Thẻ "làm theo ý mình": mỗi tài khoản trúng tối đa 1 thẻ; ai đã có thẻ thì thẻ bị loại khỏi random của người đó | D-035 |
@@ -237,7 +253,7 @@ Gửi thư / chat ẩn danh · Bầu trời sao · Cây giáng sinh (góp quà v
 | BR-033 | Bài chia sẻ chỉ là văn bản, 5–300 ký tự (không tính khoảng trắng đầu / cuối); không sửa, không xóa sau khi gửi. Tên hiển thị (nếu có): bỏ khoảng trắng đầu / cuối và gộp khoảng trắng liền nhau, 1–30 ký tự Unicode, một dòng, không ký tự điều khiển; để trống = ẩn danh. **Chống nhập cho có (CHG-031):** tách nội dung thành từ (chữ / số, không dấu, chữ thường); từ bị tính là gõ bừa nếu nằm trong danh sách từ rác (`test`, `asdf`, `qwerty`, `abc`, `xyz`, `123`…; không có `tet`), có một ký tự lặp ≥ 4 lần liền, cả từ là dãy phím / chữ / số liền nhau ≥ 4 ký tự (xuôi hoặc ngược), hoặc có ≥ 4 phụ âm liền nhau. Từ gõ bừa ≥ một nửa số từ → không cho gửi, báo "🚨 Phát hiện nội dung có dấu hiệu nhập cho có. Yêu cầu thêm chút tâm huyết!". Không có từ nào (chỉ emoji / ký hiệu) vẫn được gửi. Không kiểm tra ngôn ngữ; không áp dụng cho tên người chúc | D-085, D-093, D-101 |
 | BR-034 | **Tài khoản người viết không bao giờ lộ và không được lưu cùng bài:** không ai thấy tài khoản của người viết, kể cả Super Admin; tài khoản chỉ dùng để xác thực lượt thưởng, không hiển thị và không trả ra API / trang quản trị / nhật ký / file sao lưu. PO chốt 09/12/2026 – "ẩn danh tuyệt đối": hệ thống **không lưu tài khoản người viết** của bài, kể cả trong database và file backup – việc ai đã nhận lượt thưởng ghi ở bảng riêng, không gắn với bài và không lưu giờ (thực thi bằng CHG-026, Proposed, chưa code; bản chạy hiện tại vẫn ghi tài khoản ở bài nhận lượt thưởng – D-090, C-31). Bài **mặc định ẩn danh**; chỉ khi người viết tự chọn "Hiện tên" thì tên họ **tự nhập** (text tự do, không xác thực, không gắn với tài khoản) mới hiện cho bài đó. Mỗi lần mở form mặc định "Ẩn danh" (không nhớ lựa chọn lần trước); bài cũ giữ "Ẩn danh"; không sửa / xóa tên sau khi gửi | D-083 (sửa một phần), D-093 · CHG-026 |
 | BR-035 | Không kiểm duyệt bài: không duyệt trước, không ẩn, không báo cáo | D-084 |
-| BR-036 | Bài hợp lệ đầu tiên trong ngày (giờ VN) → +1 lượt mở quà; tối đa 1 lượt thưởng / ngày; bài sau vẫn lên cây nhưng không cộng lượt; lượt thưởng hết hạn 23:59:59 cùng ngày, không cộng dồn | D-082 |
+| BR-036 | Bài hợp lệ đầu tiên trong ngày (giờ VN) → +1 lượt mở quà; tối đa 1 lượt thưởng / ngày; bài sau vẫn lên cây nhưng không cộng lượt; lượt thưởng hết hạn 23:59:59 cùng ngày, không cộng dồn. **CHG-029:** mỗi tài khoản 1 lần / ngày; ngày thuộc `SHARE_BONUS_DOUBLE_DAYS` (mặc định 14/12) được +2 (BR-068) | D-082, D-104 |
 | BR-037 | Lượt thưởng mở ở Lịch, dùng chung kho và quy tắc BR-013 → BR-017 (BR-015: vẫn tối đa 1 thẻ "làm theo ý mình" / người) | D-082 |
 | BR-038 | Hình vật trang trí do hệ thống chọn ngẫu nhiên trong 5 dạng; cây hiện tối đa 154 bài mới nhất, mọi bài đọc được trong Bộ sưu tập | D-085 |
 | BR-039 | Gửi bài được từ 01 → 24/12 (giờ VN); từ 25/12 Quảng trường chỉ xem | D-086 |
@@ -248,7 +264,7 @@ Gửi thư / chat ẩn danh · Bầu trời sao · Cây giáng sinh (góp quà v
 | ID | Rule | Nguồn |
 |---|---|---|
 | BR-041 | Số lượt cơ bản / tài khoản / ngày = `DAILY_DRAW_LIMIT` trong `.env` (số nguyên 1–10, mặc định 1); lượt thưởng chia sẻ = `SHARE_BONUS_DRAWS_PER_DAY` (0–1, mặc định 1; 0 = tắt) cộng thêm. Tổng lượt hôm nay = lượt cơ bản + lượt thưởng đã nhận. Lượt cơ bản dùng trước, lượt thưởng sau | D-088 |
-| BR-042 | Lượt không dùng hết trong ngày không cộng dồn sang ngày sau; **không có mở bù** ngày hôm trước (giữ D-053; dung sai 10 giây quanh 00:00) | D-088 |
+| BR-042 | Lượt không dùng hết trong ngày không cộng dồn sang ngày sau; **không có mở bù** ngày hôm trước (giữ D-053; dung sai 10 giây quanh 00:00). Ngoại lệ CHG-030: mở bù cuối tuần ngày 25/12 cho người đủ chuỗi (BR-061) | D-088, D-106 |
 | BR-043 | Đổi giá trị cấu hình cần khởi động lại server; chỉ áp dụng từ lúc đổi, không bù cho các ngày trước; kết quả đã mở luôn được giữ | D-088 |
 
 ### 5.5 Dải thông báo trúng quà (CHG-025)
@@ -275,6 +291,32 @@ Gửi thư / chat ẩn danh · Bầu trời sao · Cây giáng sinh (góp quà v
 | BR-051 | Hiện khi: `ANNOUNCEMENT_POPUP_ENABLED=true`, đã đăng nhập, đang ở màn Lịch và lịch đã tải xong, có thông báo trong khoảng `from` → `to` (ngày VN theo máy chủ) mà tài khoản chưa xem trên trình duyệt này. Mỗi lượt vào tối đa 1 thông báo – cái có `from` mới nhất | D-099 |
 | BR-052 | Không hiện khi đang có POP-001, hiệu ứng mở quà, thẻ quà, deep link `/?day=`, hộp thoại ngày 25/12; lượt vào web đã hiện POP-001 thì để lần sau | D-099 |
 | BR-053 | Đóng bằng X / "Đóng" / Esc / nút chính ở trang cuối → ghi "đã xem", không hiện lại và không có chỗ xem lại; bấm ra ngoài không đóng; tải lại trang khi chưa đóng thì hiện lại | D-099 |
+
+### 5.8 Đổi tên & Premium thẻ ước (CHG-029)
+
+| ID | Rule | Nguồn |
+|---|---|---|
+| BR-054 | Định dạng tên như BR-009 (NFC, 2–30 ký tự, chữ / số / khoảng trắng / `. _ -`, bắt đầu bằng chữ hoặc số) | D-102 |
+| BR-055 | Tên không trùng (không phân biệt hoa / thường) tên hiện tại của tài khoản khác. Tên vừa đổi đi không giữ chỗ – người khác dùng được ngay. Không giới hạn số lần đổi; mỗi lần ghi `audit_logs` | D-102 |
+| BR-056 | Đổi tên = đổi tên đăng nhập: lần sau đăng nhập bằng tên mới; tên cũ không đăng nhập được; phiên và mật khẩu giữ nguyên | D-102 |
+| BR-057 | Lời mời Premium không bắt buộc; mọi người đều đổi được tên dù chọn gì. Huy hiệu Premium chỉ hiện ở Cài đặt tài khoản của chính mình | D-103 |
+| BR-058 | Lựa chọn Premium một chiều: chưa trả lời → Có / Không; Không → Có; Có là cuối cùng (`PREMIUM_LOCKED`) | D-103 |
+| BR-065 | Chọn Có = thêm đúng 1 thẻ `wish` (số lượng 1, trọng số 1) gắn `giver_user_id` vào kho; mỗi tài khoản tối đa 1 thẻ (unique). Admin không sửa được loại / tiêu đề / nội dung thẻ, vẫn chỉnh trạng thái / số lượng / trọng số | D-103 |
+| BR-066 | Tên trên thẻ = tên hiện tại của người tặng (đọc lúc hiển thị); API không bao giờ gửi id / tên cũ của người tặng cho người chơi; danh tính do BTC công bố ngày 25/12. Super Admin thấy người tặng ở Kho quà / Ai trúng quà gì | D-103 |
+| BR-067 | Người tặng không trúng thẻ của chính mình; BR-015 áp cho cả thẻ của thành viên (mỗi người trúng tối đa 1 thẻ ước) | D-103 |
+| BR-068 | Lượt thưởng chia sẻ: mỗi tài khoản 1 lần / ngày (bài đầu tiên của người đó trong ngày); ngày thuộc `SHARE_BONUS_DOUBLE_DAYS` (mặc định 14/12) được gấp đôi | D-104 |
+| BR-069 | Tin 10/12 (`2026-12-10-gio-qua`) hết hạn 11/12; POP-003 (`2026-12-12-loi-chuc-doi-ten`, 12 → 24/12) chỉ báo chức năng mới, 2 trang | D-105 |
+
+### 5.9 Chuỗi chăm chỉ & mở bù cuối tuần (CHG-030)
+
+| ID | Rule | Nguồn |
+|---|---|---|
+| BR-059 | Chuỗi chăm chỉ = 9 ngày làm việc 14–18, 21–24/12 (T7 19, CN 20 không bắt buộc). Mỗi ngày ≥ 1 lượt bất kỳ (lượt cơ bản, lượt thưởng, kể cả "Chúc may mắn" / quà dự phòng), theo ngày VN của máy chủ (dung sai EC-03). Lượt mở bù không tính vào chuỗi. Trạng thái: chưa bắt đầu / đang giữ / đứt / đủ | D-106 |
+| BR-060 | Câu nhắc trên GL-05: tới hết 13/12 mọi người thấy; 14 → 24/12 chỉ người còn giữ chuỗi; người đủ chuỗi thấy câu "đã đủ chuỗi"; từ 25/12 không còn câu nhắc. Giảm chuyển động: bản ngắn, 2 dòng | D-107 |
+| BR-061 | Ngày được mở bù: mọi thứ Bảy / Chủ nhật từ ngày bắt đầu lịch đến 20/12 mà tài khoản không có lượt nào; mỗi ngày 1 lượt, kể cả khi `DAILY_DRAW_LIMIT` > 1. Ngày thường đã lỡ không được mở bù | D-106 |
+| BR-062 | Thời gian mở bù: 25/12 từ 11:11:00 (`matchingTime`) đến 23:59:59 giờ máy chủ; trước đó ô chờ "11:11", sau đó ô chưa mở bù trở lại "Đã lỡ" | D-106 |
+| BR-063 | Đủ chuỗi là chắc chắn được mở bù (không ngẫu nhiên / duyệt). Quà mở bù dùng chung kho và luật BR-013 → BR-017; lưu như lượt thường với ngày = ngày cuối tuần; mở 2 lần (2 tab) trả lại đúng quà cũ | D-106, D-108 |
+| BR-064 | `WEEKEND_MAKEUP_ENABLED=false` tắt câu nhắc, thẻ chuỗi và mở bù | D-106 |
 
 ## 6. Use Cases
 
@@ -492,6 +534,31 @@ Gửi thư / chat ẩn danh · Bầu trời sao · Cây giáng sinh (góp quà v
 | AC-044 | Hai thông báo cùng còn hạn, A chưa xem cả hai | A vào Lịch, đóng popup; vào lại lần sau | Lần 1 chỉ hiện thông báo có `from` mới nhất; lần sau hiện thông báo còn lại |
 | AC-045 | Lần đầu A mở web (POP-001 hiện), hoặc A vào bằng deep link `/?day=08` | A đóng POP-001 / thẻ quà rồi ở lại Lịch | Không có POP-002 trong lượt vào này |
 | AC-046 | A mở form SCR-016, nhập "test test" / "zakakdfs" / "aaaaaaa" (CHG-031) | Bấm "Treo lên cây" | Báo "🚨 Phát hiện nội dung có dấu hiệu nhập cho có. Yêu cầu thêm chút tâm huyết!" dưới ô nhập; không lưu; không cộng lượt. "Chúc team pass test cuối năm", "Tết vui vẻ", "🎄❤️🎄🎁⭐" vẫn gửi được |
+| AC-047 | A (tên "Minh Anh") | Đổi tên thành "Tuyết Nhi" | Header, menu hiện "Tuyết Nhi"; toast nhắc đăng nhập bằng tên mới; đăng xuất rồi đăng nhập bằng "Tuyết Nhi" được, bằng "Minh Anh" thì báo sai tên / mật khẩu; dải tuần lộc lượt sau ghi "Tuyết Nhi" |
+| AC-048 | Có tài khoản tên "Quốc Bảo" | A đổi tên thành "quốc bảo" | 409, "Tên «quốc bảo» đã có người dùng. Chọn tên khác nhé.", không lưu. A vừa đổi khỏi "Minh Anh" → B đổi thành "Minh Anh" được (không giữ chỗ) |
+| AC-049 | — | A lưu tên trống / "A" / "@@Santa" | Lỗi tương ứng dưới ô, không lưu |
+| AC-050 | A chưa trả lời | Chọn "Không đồng ý" trong POP-003, "Đổi tên ngay", đổi tên | Lưu `no`; đổi tên được; SCR-007 hiện "Thành viên thường" + "Đổi ý ›" (không có câu mô tả) |
+| AC-051 | A chọn "Đồng ý" ở máy 1 | Mở SCR-007 ở máy 2 | "Premium" + "Đã hứa tặng 1 thẻ ước vào kho quà.", không có nút; kho có đúng 1 thẻ `giver_user_id = A` |
+| AC-052 | Bất kỳ ai, đã hay chưa xem tin 10/12 | Vào Lịch từ 12/12 | POP-003 có 2 trang; tin `2026-12-10-gio-qua` không hiện ở bất kỳ lượt vào nào |
+| AC-053 | A đã tặng thẻ | Gọi `PUT /api/profile/premium {choice:"no"}` / bấm "Không đồng ý" | 409 `PREMIUM_LOCKED` / nút bị khóa; vẫn Premium. B đang "no" → chọn Đồng ý → thành Premium, thêm thẻ |
+| AC-054 | Lưu lựa chọn lỗi mạng | A đóng POP-003 | Popup đóng, ghi đã xem; SCR-007 hiện "Chưa trả lời"; không có thẻ trong kho |
+| AC-055 | 17/12, A đã bốc 14, 15, 16 | A vào Lịch | Mỗi lượt của dải: băng trúng quà → khoảng trống → băng câu chuyên cần (icon hộp quà, không emoji); thẻ chuỗi 3/9, chấm 17 nét đứt |
+| AC-056 | A không bốc ngày 16/12 | A vào Lịch 17/12 | Thẻ "Chuỗi đứt ngày 16/12…"; dải không còn câu chuyên cần |
+| AC-057 | A bốc đủ 9 ngày làm việc, lỡ 05, 06, 13, 19/12 | A vào Lịch 25/12 lúc 10:30 | 4 ô viền vàng nhãn "11:11", banner báo trước; bấm ô → toast "Mở bù lúc 11:11…" |
+| AC-058 | Như AC-057 | 11:32 A bấm ô 05/12 | OVL-001 → thẻ "Mở bù · Quà ngày 05/12"; ô 05 thành "đã mở bù"; nút "Mở bù tiếp · còn 3" |
+| AC-059 | A đã mở bù 05/12 ở tab 1 | A bấm ô 05/12 ở tab 2 | Trả đúng quà cũ, không tạo lượt mới |
+| AC-060 | Như AC-057 | A bấm ô 10/12 (thứ Năm) ngày 25/12 | Toast "Đã lỡ – chỉ thứ Bảy, Chủ nhật mới được mở bù." |
+| AC-061 | B đứt chuỗi | B vào Lịch 25/12 sau 11:11 | Không banner, không ô "Mở bù"; `POST /api/calendar/makeup` trả `MAKEUP_NOT_ELIGIBLE` |
+| AC-062 | A còn ô chưa mở bù | 26/12 A vào Lịch | Ô đó là "Đã lỡ"; API trả `MAKEUP_CLOSED` |
+| AC-063 | `WEEKEND_MAKEUP_ENABLED=false` | Bất kỳ ngày nào | Không câu nhắc, không thẻ chuỗi, không mở bù |
+| AC-064 | A ("Tuyết Nhi") đã tặng thẻ; ngày 15/12 | B bốc trúng thẻ | Thẻ quà + Giỏ quà của B: "Tuyết Nhi có thể không biến bạn thành tỷ phú, nhưng sẽ cố gắng giúp một điều ước nhỏ thành hiện thực." + chip "Danh tính: công bố 25/12" + "Danh tính thật sẽ được công bố vào ngày 25/12…"; response không chứa id / tên cũ của A |
+| AC-065 | Như trên | A đổi tên thành "Bông Tuyết" ngày 20/12 | Giỏ quà của B hiện "Bông Tuyết có thể không biến bạn thành tỷ phú, nhưng sẽ cố gắng giúp một điều ước nhỏ thành hiện thực." |
+| AC-066 | Như trên | B mở Giỏ quà ngày 25/12 (trước và sau 11:11) | Thẻ giữ nguyên, không có câu "… chính là …"; Super Admin thấy A là người tặng ở Kho quà |
+| AC-067 | A đã tặng thẻ; C đã có 1 thẻ ước | A, C bốc quà nhiều lần | Không lần nào A trúng thẻ của A; C không trúng thêm thẻ ước nào |
+| AC-068 | Ngày 14/12, B chưa nhận lượt thưởng | Lịch; B gửi 2 lời chúc | Banner "… +2 lượt mở quà (duy nhất hôm nay)"; lời chúc thứ nhất +2 lượt (`drawLimitToday` tăng 2), lời chúc thứ hai không cộng. Ngày 15/12: banner "+1 … hôm nay", thưởng +1 |
+| AC-069 | A mở 2 tab | Bấm "Đồng ý" ở cả 2 tab gần như cùng lúc | Chỉ 1 thẻ trong kho; cả 2 tab hiện Premium |
+
+AC-047 → AC-069 (CHG-029, CHG-030) có test tự động trong `tests/chg029-030.test.ts` cho phần máy chủ (đổi tên, Premium, thẻ ước, ×2 ngày 14/12, chuỗi, mở bù); AC-052 trong `tests/announcement.test.ts`. Giao diện (POP-003, khối Tên của bạn, DLG-011 / DLG-012, ô mở bù, câu nhắc trên dải) chưa duyệt tay trên trình duyệt.
 
 AC-017 → AC-019 có test liên quan trong `tests/admin.test.ts` ("FR-024 / DQ-01", "DQ-02", "FR-028 / DQ-05"); AC-001, AC-002, AC-020, AC-021 trong `tests/auth.test.ts` ("Tạm đóng tạo tài khoản mới", "Tắt tài khoản (xóa mềm)"); AC-022 trong `tests/calendar.test.ts` ("Câu đố: đáp án chỉ hiện…"); AC-023 trong `tests/admin.test.ts` ("Bài hát: tải file mp3 lên…"). Chưa có test tự động cho giao diện nút "Hoàn tác" và nút Tắt / Bật tài khoản. AC-024 → AC-028, AC-030, AC-032, AC-033 (CHG-021 / CHG-024) có test trong `tests/plaza.test.ts`; AC-029 → AC-031 (CHG-022) trong `tests/multi-draw.test.ts`. Giao diện Quảng trường (form chọn người chúc, hiển thị tên, tìm theo tên) được duyệt tay trên trình duyệt (desktop + mobile 375 px), chưa có test tự động.
 

@@ -116,6 +116,63 @@ flowchart LR
 
 `SCR-015` → "Ngắm cây" (hoặc click vật trang trí) → hover / chạm vật trang trí → `DLG-010` (‹ › đọc tiếp) · hoặc `SCR-017` Bộ sưu tập → tìm / lọc → "Xem trên cây" → camera tới vật trang trí → `DLG-010`.
 
+### UF-12 Popup chức năng mới 12/12 → đổi tên + lời mời Premium thẻ ước (CHG-029)
+
+```mermaid
+flowchart TD
+  CAL[SCR-004 Lịch] --> C{"Đủ điều kiện BR-051 / BR-052?"}
+  C -- Không --> STAY([Ở lại Lịch])
+  C -- Có --> P{"POP-003 còn hạn 12 → 24/12 và chưa xem trên trình duyệt này?"}
+  P -- Không --> STAY
+  P -- Có --> T1["POP-003 trang 1: Viết lời chúc (14/12: +2 lượt)"] --> OF["Trang 2: Đổi tên Premium · PremiumOffer"]
+  OF -- "Không đồng ý" --> NO["Lưu choice = no"]
+  OF -- "Đồng ý" --> YES["Lưu choice = yes + thêm 1 thẻ 'Làm theo ý mình' vào kho (giver_user_id)"]
+  NO --> OF
+  YES --> OF
+  OF -- "X / Đóng / Esc" --> MK["Ghi đã xem POP-003"] --> STAY
+  OF -- "Đổi tên ngay" --> MK2["Ghi đã xem POP-003"] --> PRO["SCR-007 /profile#ten-hien-thi · focus ô tên"]
+  MENU["Menu tài khoản → Cài đặt tài khoản"] --> PRO
+  PRO --> ED["Gõ tên mới · xem trước"] --> V{"Hợp lệ (BR-054) và không trùng (BR-055)?"}
+  V -- Không --> FE[Lỗi dưới ô] --> ED
+  V -- Có --> API["PATCH /api/profile/name"]
+  API -- OK --> OK["Toast · lần sau đăng nhập bằng tên mới · header, dải tuần lộc, thẻ ước đã tặng dùng tên mới"]
+  PRO -- "Thành viên thường: Đổi ý" --> D11["DLG-011: chỉ đổi được sang Đồng ý"] --> PRO
+  YES -.-> DRAW["Người khác bốc trúng thẻ (không phải người tặng; chưa có thẻ ước nào)"]
+  DRAW --> BK["SCR-005 / SCR-018: '{tên} có thể không biến bạn thành tỷ phú…' · 'Danh tính thật sẽ được công bố vào ngày 25/12'"]
+```
+
+- Chọn Có hay Không, hoặc không chọn, đều đổi tên được (BR-057). Đã Đồng ý thì không đổi lại (BR-058).
+- Một tên cho cả đăng nhập và hiển thị: đổi tên thì lần sau đăng nhập bằng tên mới, tên cũ không dùng được (BR-056).
+- Tên trên thẻ ước luôn là tên hiện tại của người tặng; danh tính thật không hiện trong app, BTC công bố ngày 25/12 (BR-066).
+
+### UF-13 Chuỗi chăm chỉ 14 → 24/12 và mở bù quà cuối tuần ngày 25/12 (CHG-030)
+
+```mermaid
+flowchart TD
+  CAL[SCR-004 Lịch] --> TK["GL-05: câu trúng quà · khoảng trống · câu chuyên cần (khi còn giữ chuỗi)"]
+  CAL --> ST["Thẻ / chip Chuỗi chăm chỉ"] -- "Bấm thẻ / nút › / chip" --> D12[DLG-012 Chuỗi chăm chỉ] --> CAL
+  CAL --> DAY{"Hôm nay là ngày làm việc 14 → 24/12?"}
+  DAY -- Có --> OPEN["Mở quà hôm nay (UF-02)"] --> PLUS["Toast 'Chuỗi chăm chỉ n/9 – giữ vững nhé!'"]
+  DAY -- "Qua ngày mà không bốc" --> BRK["Chuỗi đứt · câu nhắc biến mất · thẻ báo ngày đứt"]
+  PLUS --> FULL{"Đủ 9/9?"}
+  FULL -- Có --> DONE["24/12: câu 'Bạn đã giữ đủ chuỗi…' trên dải"]
+  DONE --> X25["25/12"]
+  X25 --> T{"Trước 11:11?"}
+  T -- Có --> W["Ô T7 / CN đã lỡ: viền vàng + '11:11' · banner báo trước"]
+  W -- "11:11" --> R["Ô 'Mở bù' + nút 'Mở bù quà cuối tuần · còn n'"]
+  T -- Không --> R
+  R --> OVL[OVL-001] --> CARD["SCR-005 thẻ quà 'Mở bù' · 'Mở bù tiếp · còn n'"]
+  CARD -- "Mở bù tiếp" --> OVL
+  CARD -- "Về lịch" --> R
+  CARD -- "Lỗi mạng" --> ERR["Thẻ lỗi + Thử lại · chưa tạo kết quả"] --> OVL
+  R -- "Hết ngày chờ" --> OK["Banner 'Đã mở bù đủ n quà cuối tuần'"]
+  R -- "Quá 23:59" --> EXP["Ô chưa mở bù trở lại 'Đã lỡ'"]
+```
+
+- Mỗi ngày cuối tuần mở bù đúng 1 lần (idempotent theo tài khoản + ngày): 2 tab / bấm 2 lần chỉ ra 1 kết quả.
+- Không đủ chuỗi: ngày 25/12 không có banner / ô mở bù; chạm ô cuối tuần đã lỡ → toast giải thích.
+````
+
 ## 7. Quan hệ giữa các màn hình
 
 | Từ | Đến | Hành động | Ghi chú |
@@ -135,5 +192,13 @@ flowchart LR
 | SCR-016 | SCR-015 → SCR-004 | Gửi thành công → thẻ thành công → "Mở quà ở Lịch Advent" | Khi vừa nhận +1 lượt |
 | SCR-015 · SCR-017 | DLG-010 | Chạm vật trang trí · "Xem trên cây" | |
 | SCR-015 | SCR-017 | Panel Địa điểm "Bộ sưu tập điều ước" · tab "Điều ước" (mobile) | |
+| SCR-004 | POP-003 | Tự hiện (BR-051 / 052) | 2 trang – CHG-029 |
+| POP-003 | SCR-007 | "Đổi tên ngay" | `/profile#ten-hien-thi`, focus ô tên |
+| SCR-007 | DLG-011 | "Xem lời mời Premium" / "Đổi ý" | CHG-029; Premium không mở được |
+| DLG-011 | SCR-007 | "Xong" · X · Esc · nền tối | PremiumStatus cập nhật |
+| SCR-018 | SCR-005 (GiftCard) | "Xem quà" trên thẻ ước của thành viên | GiverBox "Danh tính thật sẽ được công bố vào ngày 25/12" |
+| SCR-004 | DLG-012 | Thẻ chuỗi / nút › (desktop) · chip chuỗi (mobile) | CHG-030 |
+| SCR-004 | OVL-001 → SCR-005 | 25/12 sau 11:11: ô "Mở bù" · nút "Mở bù quà cuối tuần · còn n" | Chỉ người đủ chuỗi; mỗi ngày cuối tuần đã lỡ 1 lượt |
+| SCR-005 | OVL-001 | "Mở bù tiếp · còn n" | Ngày cuối tuần sớm nhất còn lại |
 
 Mọi màn đều có đường quay về Lịch; không có ngõ cụt.

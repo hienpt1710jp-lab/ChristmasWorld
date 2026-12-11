@@ -117,7 +117,7 @@ export function WinnersPage() {
   const key = ["admin", "winners", params.toString()];
   const q = useQuery({ queryKey: key, queryFn: () => api<{ winners: WinnerDto[] }>(`/api/admin/winners?${params}`) });
   // Cột "Lượt" (CHG-022) chỉ hiện khi có người mở nhiều hơn 1 lượt / ngày – còn lại giữ như R1
-  const multiDraw = !!q.data?.winners.some((w) => w.drawNo > 1 || w.isBonus);
+  const multiDraw = !!q.data?.winners.some((w) => w.drawNo > 1 || w.isBonus || w.isMakeup);
 
   const mark = async (w: WinnerDto, delivered: boolean, undo = true) => {
     try {
@@ -188,7 +188,7 @@ export function WinnersPage() {
                     <strong>{ddmm(w.day)}</strong>
                     <span className="block text-xs text-muted-600">{hhmm(new Date(w.openedAt))}</span>
                   </Td>
-                  {multiDraw && <Td className="whitespace-nowrap">{w.isBonus ? "Thưởng" : w.drawNo}</Td>}
+                  {multiDraw && <Td className="whitespace-nowrap">{w.isMakeup ? "Mở bù" : w.isBonus ? "Thưởng" : w.drawNo}</Td>}
                   <Td>
                     <span className="flex items-center gap-2">
                       <Avatar src={w.user.avatarUrl} name={w.user.displayName} size={32} />
@@ -203,6 +203,7 @@ export function WinnersPage() {
                       <GiftTypeBadge type={w.gift.type} />
                       <span className="font-semibold">{w.gift.title}</span>
                       {w.gift.fallback && <span className="text-xs text-muted-600">(kho hết)</span>}
+                      {w.gift.giverName && <span className="text-xs text-muted-600">Thành viên tặng: {w.gift.giverName}</span>}
                     </span>
                   </Td>
                   <Td>{w.delivery === "code" ? "Hiện mã" : w.delivery === "hand" ? "Trao tận tay" : "—"}</Td>

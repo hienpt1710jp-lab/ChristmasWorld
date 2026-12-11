@@ -387,6 +387,28 @@ Trạng thái: `Proposed` → `Approved` → `Implemented` · hoặc `Rejected` 
 - Xác nhận của user: **Approved 11/12/2026** – PO chọn hướng xử lý + câu thông báo, trả lời Q-31.1 → Q-31.4 trong chat ("1. không. 2. không. 3. có. 4. chấp nhận").
 - Kế hoạch kiểm thử / hoàn tác: unit test các ví dụ chặn / cho qua; test API `POST /api/plaza/posts` trả 400 + đúng câu thông báo, bài hợp lệ vẫn tạo và vẫn +1 lượt; duyệt tay SCR-016 desktop + mobile 375 (lỗi hiện dưới ô nhập, nội dung nháp không mất). Hoàn tác = bỏ bước phát hiện trong `checkPostContent`.
 
+## CHG-029 – Đổi tên, lời mời Premium tặng thẻ ước, lượt thưởng lời chúc ×2 ngày 14/12 và popup chức năng mới 12/12
+- Trạng thái: **Approved** (11/12/2026 – user gửi gói yêu cầu `christmas-world-chg029-chg030.zip` và yêu cầu code ngay; câu hỏi còn mở làm theo phương án đề xuất của handoff mục 6.2) – code xong 11/12/2026 trên branch `chg029-030` (typecheck sạch, 143/143 Vitest (11 file), build qua; chưa duyệt tay trên trình duyệt) – chờ PO xác nhận để chuyển `Implemented` | Ngày đề xuất: 11/12/2026 | Người yêu cầu: user (PO) · thiết kế: Claude (UI/UX)
+- Loại: BR / UI / API / DB (1 migration: `gifts.giver_user_id` + unique index một phần)
+- Before: tên đăng nhập = tên hiển thị, không đổi được (D-076); lượt thưởng chia sẻ +1 / ngày, chữ "lời chúc đầu tiên"; POP-002 có tin 10/12 (hạn 13/12).
+- After: (1) SCR-007 khối Tên của bạn – đổi tên (một tên cho đăng nhập và hiển thị; lần sau đăng nhập bằng tên mới), không trùng người khác; (2) POP-003 (2 trang): "Viết lời chúc, thêm lượt mở quà" + "Đổi tên – đặc quyền Premium"; Premium = tặng 1 thẻ "Làm theo ý mình" vào kho quà (bấm là lưu, không rút lại; Không đồng ý vẫn đổi tên; đổi ý một chiều qua DLG-011); thẻ ghi tên hiện tại của người tặng, Giỏ quà ghi danh tính thật được công bố ngày 25/12 (BTC công bố, không trong app); (3) ai viết lời chúc cũng được thưởng (1 lần / người / ngày), 14/12 thưởng +2, banner riêng ngày 14/12; (4) tin 10/12 rút hạn còn 11/12 – không nhắc lại.
+- Thiết kế: `docs/design/prototype/rename-premium/` · `docs/design/ui-reference/screens-rename-premium/` · `docs/design/_handoff/rename-premium.md`.
+- Câu hỏi PO: đã chốt ở handoff 6.1 (gồm Q-29.1, 29.2, 29.4, 29.6, 29.10 → 29.14, 29.18); còn theo đề xuất Q-29.3, 29.5, 29.7 → 29.9, 29.15 → 29.17 (handoff 6.2).
+- Impact & rủi ro: handoff mục 7, 8. Hoàn tác: gỡ thông báo hoặc `ANNOUNCEMENT_POPUP_ENABLED=false`; ẩn khối Tên của bạn (tên đã đổi giữ nguyên); `SHARE_BONUS_DOUBLE_DAYS=` (rỗng); ẩn thẻ ước của thành viên (`status = hidden`); cột `giver_user_id` để nguyên.
+- Số hiệu chính thức: FR-044, FR-045, FR-048, FR-049 · BR-054 → BR-058, BR-065 → BR-069 · AC-047 → AC-054, AC-064 → AC-069 (handoff đề xuất AC-046 → AC-053 / AC-063 → AC-068; AC-046 đã dùng cho CHG-031 nên dời +1) · D-102 → D-105 · C-36.
+- Triển khai: migration `drizzle/0005_chg029_member_wish.sql` (`gifts.giver_user_id` + unique index một phần); API `PATCH /api/profile/name`, `PUT /api/profile/premium`, `/api/auth/me` thêm `premiumChoice`; `SHARE_BONUS_DOUBLE_DAYS` (mặc định `14`); web: POP-003 (`web/src/announcements/2026-12-12-loi-chuc-doi-ten.tsx`), khối Tên của bạn (`components/name-card.tsx`), PremiumOffer / DLG-011 (`components/premium.tsx`), GiverBox trên thẻ quà, nhãn thẻ ước của thành viên ở Kho quà / Ai trúng quà gì; test `tests/chg029-030.test.ts`.
+
+## CHG-030 – Chuỗi chăm chỉ 14 → 24/12 và mở bù quà cuối tuần ngày 25/12
+- Trạng thái: **Approved** (11/12/2026 – user gửi gói yêu cầu `christmas-world-chg029-chg030.zip` và yêu cầu code ngay; câu hỏi còn mở làm theo phương án đề xuất của handoff mục 6.2) – code xong 11/12/2026 trên branch `chg029-030` (typecheck sạch, 143/143 Vitest (11 file), build qua; chưa duyệt tay trên trình duyệt) – chờ PO xác nhận để chuyển `Implemented` | Ngày đề xuất: 11/12/2026 | Người yêu cầu: user (PO) · thiết kế: Claude (UI/UX)
+- Loại: BR / UI / API (đề xuất không đổi schema DB)
+- Before: bỏ lỡ là mất, không mở bù (D-033, D-045, D-053, D-088; BR-012, BR-042). Dải tuần lộc chỉ có câu trúng quà.
+- After: (1) GL-05 chạy câu nhắc chuyên cần cùng lượt, sau câu trúng quà, cách một khoảng 200 / 140 px (chữ PO, 🎁 → icon SVG); (2) chuỗi chăm chỉ = bốc ≥ 1 lượt mỗi ngày làm việc 14 → 24/12, hiện ở thẻ / chip trên Lịch + DLG-012; (3) đủ chuỗi → 25/12 11:11 → 23:59 mở bù mỗi T7 / CN đã lỡ (từ ngày bắt đầu lịch đến 20/12), 1 lượt / ngày, cùng kho quà, ngay trên ô lịch; thẻ quà có nhãn "Mở bù".
+- Thiết kế: `docs/design/prototype/weekend-makeup/` · `docs/design/ui-reference/screens-weekend-makeup/` · `docs/design/_handoff/weekend-makeup.md`.
+- Câu hỏi PO: đã trả lời Q-30.1 → 30.7, 30.9, 30.13 (chat 11/12/2026); còn theo đề xuất Q-30.8, 30.10, 30.11, 30.12 (handoff mục 6.2).
+- Impact & rủi ro: handoff mục 7, 8. Hoàn tác: `WEEKEND_MAKEUP_ENABLED=false`; lượt đã mở bù giữ nguyên trong `daily_opens`.
+- Số hiệu chính thức: FR-046, FR-047 · BR-059 → BR-064 · AC-055 → AC-063 (handoff đề xuất AC-054 → AC-062, dời +1) · D-106 → D-108 · C-37.
+- Triển khai: không migration (mở bù = dòng `daily_opens` bình thường, nhận diện bằng `opened_at` ≥ ngày + 2 ngày); `shared/streak.ts`; `GET /api/calendar` thêm `streak`, `makeup`, tile `makeup`; `POST /api/calendar/makeup` (mới); `GET /api/ticker` thêm `reminder`; `isMakeup` ở thẻ quà / Giỏ quà / Ai trúng quà gì; `WEEKEND_MAKEUP_ENABLED` (mặc định `true`); web: câu nhắc trên dải GL-05, StreakCard / StreakChip / DLG-012 (`components/streak.tsx`), ô Mở bù, banner + nút mở bù, toast theo ngữ cảnh.
+
 **CHG-014** đã gỡ (đổi nhạc nền không ghi log) – số này **không dùng lại**.
 
-Số CHG kế tiếp: **CHG-032** (CHG-029, CHG-030 đang được user soạn riêng – 11/12/2026).
+Số CHG kế tiếp: **CHG-032**.

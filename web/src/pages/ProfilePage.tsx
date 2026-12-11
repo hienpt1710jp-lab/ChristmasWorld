@@ -3,10 +3,12 @@ import { useState, type FormEvent } from "react";
 import { Link } from "react-router";
 import type { MeDto, MeResponse } from "../../../shared/api-types";
 import { Icon } from "../components/icons";
+import { NameCard } from "../components/name-card";
+import { PremiumBadge } from "../components/premium";
 import { AvatarUpload, TagChipGroup } from "../components/profile-fields";
 import { Garland, NightScene } from "../components/scene";
 import { MusicToggle, ROLE_LABEL, useLogout } from "../components/shell";
-import { Avatar, Banner, Button, PasswordField, TextArea, TextField } from "../components/ui";
+import { Avatar, Banner, Button, PasswordField, TextArea } from "../components/ui";
 import { api, errorFields, errorMessage } from "../lib/api";
 import { qk, useMe } from "../lib/queries";
 import { useToast } from "../lib/toast";
@@ -41,7 +43,7 @@ export function ProfilePage() {
     setPBanner(null);
     try {
       const r = await api<{ user: MeDto }>("/api/profile", { method: "PATCH", form: fd });
-      qc.setQueryData<MeResponse>(qk.me, (old) => (old ? { ...old, user: r.user } : old));
+      qc.setQueryData<MeResponse>(qk.me, (old) => (old ? { ...old, user: { ...r.user, premiumChoice: old.user?.premiumChoice } } : old));
       setAvatar(null);
       setShowAvatar(false);
       toast("Đã lưu hồ sơ", { icon: "check" });
@@ -91,7 +93,8 @@ export function ProfilePage() {
             <Avatar src={me.avatarUrl} name={me.displayName} size={72} className="border-2 border-white" />
             <div className="min-w-0">
               <p className="truncate text-xl font-bold text-white">{me.username}</p>
-              <p className="text-[15px] text-muted-dark">
+              <p className="flex flex-wrap items-center gap-2 text-[15px] text-muted-dark">
+                {me.premiumChoice === "yes" && <PremiumBadge choice="yes" />}
                 {ROLE_LABEL[me.role]}
               </p>
               <button className="mt-1 text-sm font-semibold text-star-400 hover:underline" onClick={() => setShowAvatar((s) => !s)}>
@@ -102,7 +105,9 @@ export function ProfilePage() {
         </div>
 
         <div className="relative -mt-7 grid gap-8 rounded-t-[28px] bg-white px-5 pt-7 pb-10 md:px-10 lg:grid-cols-[1fr_340px]">
-          <form onSubmit={saveProfile} noValidate className="flex flex-col gap-5">
+          <div className="flex flex-col gap-8">
+          <NameCard me={me} />
+          <form onSubmit={saveProfile} noValidate className="flex flex-col gap-5 border-t border-[#E3EAF3] pt-6">
             <h2 className="text-lg font-bold">Thông tin cá nhân (không bắt buộc)</h2>
             {pBanner && <Banner tone="error">{pBanner}</Banner>}
             {showAvatar && (
@@ -118,13 +123,13 @@ export function ProfilePage() {
                 }}
               />
             )}
-            <TextField label="Tên đăng nhập (cũng là tên hiển thị)" value={me.username} readOnly helper="Không đổi được" />
             <TagChipGroup value={tags} onChange={setTags} error={pErrors.interestTags || undefined} />
             <TextArea label="Mô tả thêm về sở thích" value={note} onChange={(e) => setNote(e.target.value)} maxLength={200} />
             <Button type="submit" loading={savingP} loadingText="Đang lưu…">
               Lưu thay đổi
             </Button>
           </form>
+          </div>
 
           <div className="flex flex-col gap-8">
             <form onSubmit={savePassword} noValidate className="flex flex-col gap-5 border-t border-[#E3EAF3] pt-6 lg:border-0 lg:pt-0">

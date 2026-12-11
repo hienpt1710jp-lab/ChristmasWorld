@@ -96,6 +96,8 @@ export function PlazaPage() {
   const canPost = plaza?.canPost ?? false;
   const bonusOn = !!plaza?.bonusEnabled && canPost;
   const claimed = !!plaza?.bonusClaimedToday;
+  // CHG-029: số lượt thưởng hôm nay (14/12 = 2)
+  const amt = plaza?.bonusAmount ?? 1;
   const pages = postsQ.data?.pages;
   const all = useMemo(() => {
     const seen = new Set<string>();
@@ -428,8 +430,8 @@ export function PlazaPage() {
       desc: !bonusOn
         ? "Gửi lời chúc, điều ước hay tâm sự — mặc định ẩn danh, hoặc ghi tên bạn muốn."
         : claimed
-          ? "Bạn đã nhận +1 lượt hôm nay. Vẫn có thể gửi thêm lời chúc — không cộng thêm lượt."
-          : "Gửi lời chúc, điều ước hay tâm sự — mặc định ẩn danh, hoặc ghi tên bạn muốn. Lời chúc đầu tiên hôm nay được +1 lượt mở quà.",
+          ? `Bạn đã nhận +${amt} lượt hôm nay. Vẫn có thể gửi thêm lời chúc — không cộng thêm lượt.`
+          : `Gửi lời chúc, điều ước hay tâm sự — mặc định ẩn danh, hoặc ghi tên bạn muốn. Viết lời chúc hôm nay để nhận +${amt} lượt mở quà${amt > 1 ? " (duy nhất hôm nay)" : ""}.`,
       secondary: { label: "Để sau", run: () => setDismissed("mail") },
       primary: { label: "Viết lời chúc", run: openShare },
     };
@@ -523,12 +525,12 @@ export function PlazaPage() {
           {showChip && (
             <button
               className={`chip${claimed ? " done" : ""}`}
-              data-s={claimed ? "Đã nhận" : "+1"}
-              aria-label={claimed ? "Đã nhận lượt thưởng chia sẻ hôm nay" : "Chia sẻ một lời chúc để nhận thêm 1 lượt mở quà hôm nay"}
-              onClick={() => (claimed ? toast("Bạn đã nhận +1 lượt hôm nay. Ngày mai chia sẻ tiếp để nhận lượt mới nhé.", { icon: "gift" }) : openShare())}
+              data-s={claimed ? "Đã nhận" : `+${amt}`}
+              aria-label={claimed ? "Đã nhận lượt thưởng chia sẻ hôm nay" : `Chia sẻ một lời chúc để nhận thêm ${amt} lượt mở quà hôm nay`}
+              onClick={() => (claimed ? toast(`Bạn đã nhận +${amt} lượt hôm nay. Ngày mai chia sẻ tiếp để nhận lượt mới nhé.`, { icon: "gift" }) : openShare())}
             >
               <PIcon name="gift" />
-              <span>{claimed ? "Đã nhận +1 lượt hôm nay" : "Chia sẻ để nhận +1 lượt"}</span>
+              <span>{claimed ? `Đã nhận +${amt} lượt hôm nay` : `Chia sẻ để nhận +${amt} lượt`}</span>
             </button>
           )}
           <MusicToggle size={40} />
@@ -552,7 +554,7 @@ export function PlazaPage() {
       <PlacesPanel count={shown} near={near} canPost={canPost} onGo={goTo} onCollection={openColl} />
       {!qtHidden && <QuickRow near={near} onGo={goTo} />}
       {prompt && <PromptCard spec={prompt} />}
-      {hint && <HintCard mode={hint} bonus={bonusOn} onOk={hideHint} />}
+      {hint && <HintCard mode={hint} bonus={bonusOn} amount={amt} onOk={hideHint} />}
       {shown === 0 && !overlay && !focusUi && !prompt && ready && <EmptyCard canPost={canPost} bonus={bonusOn} onWrite={openShare} />}
 
       {hovPost && !isM && (
@@ -573,8 +575,8 @@ export function PlazaPage() {
       )}
       {tagPost && <WishTag tagRef={tagRef} post={tagPost} index={order.indexOf(tag)} total={order.length} onPrev={() => stepTag(-1)} onNext={() => stepTag(1)} onClose={closeTag} />}
 
-      {share && plaza && <ShareLetter bonus={bonusOn} claimed={claimed} today={plaza.today} isM={isM} onClose={() => setShare(false)} onSend={onSend} />}
-      {succ && <SuccessCard post={succ.post} bonusOn={bonusOn} got={succ.got} onStay={hideSucc} onGo={() => (hideSucc(), succ.got && bonusOn ? toCalendar() : openShare())} />}
+      {share && plaza && <ShareLetter bonus={bonusOn} amount={amt} claimed={claimed} today={plaza.today} isM={isM} onClose={() => setShare(false)} onSend={onSend} />}
+      {succ && <SuccessCard post={succ.post} amount={amt} bonusOn={bonusOn} got={succ.got} onStay={hideSucc} onGo={() => (hideSucc(), succ.got && bonusOn ? toCalendar() : openShare())} />}
       {coll && (
         <Collection
           posts={all}

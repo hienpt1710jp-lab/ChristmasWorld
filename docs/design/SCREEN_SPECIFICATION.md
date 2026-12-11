@@ -64,6 +64,7 @@ Màn này **đã bị bỏ**: hồ sơ không còn bắt buộc (kể cả Super
 | GiftCard | Badge loại + "Quà ngày dd/mm" · tiêu đề (display, đỏ) · thân theo loại (12 biến thể – gồm **Quà tặng** mới; câu đố có đáp án; bài hát có trình phát – `COMPONENT_SPECIFICATION.md`) · "Về lịch" |
 | Hành động | Đóng (X, "Về lịch", Esc, vuốt xuống mobile) → SCR-004, focus về ô vừa bấm · "Lưu câu trả lời" → toast "Đã lưu câu trả lời" · "Sao chép" → toast "Đã sao chép mã" · "Mở link" → tab mới · bài hát tải lên / URL âm thanh → nút phát ngay trong thẻ (nhạc nền tự tạm dừng) · "Nghe bài hát" (URL ngoài) → tab mới |
 | Trạng thái | Đang mở (OVL-001) · Lỗi: banner "Không mở được quà. Quà chưa được tạo, bạn có thể thử lại." + "Thử lại" · Kho hết → thẻ "Chúc may mắn lần sau!" (BR-016) |
+| Thẻ ước của thành viên (CHG-029) | GiftCard biến thể `wish` (viền vàng khâu, sao 56, badge "Hiếm · mỗi người tối đa 1 thẻ") khi quà có `giver`: tiêu đề 'Thẻ "Làm theo ý mình"' · nội dung "**{tên hiện tại của người tặng}** có thể không biến bạn thành tỷ phú, nhưng sẽ cố gắng giúp một điều ước nhỏ thành hiện thực." (tên đỏ đậm) · thêm **GiverBox** dưới badge: icon phong thư trên tròn navy + "Người tặng thẻ: **{tên}**" + "Danh tính thật sẽ được công bố vào ngày 25/12. Đoán thử xem là ai?" (nền trắng viền `--star-600`). Không đổi theo giờ – app không tự công bố danh tính (BTC công bố, Q-29.13). **Web (≥ 768): thẻ / modal của thẻ ước thành viên rộng 560** (thay 520 / 480) để câu vừa 2 dòng với tên ≤ 12 ký tự (`text-wrap: balance`); mobile giữ full width. Ảnh `screens-rename-premium/SCR-018-*-mo` |
 
 ## SCR-006 · Xem lại quà
 
@@ -83,6 +84,22 @@ Màn này **đã bị bỏ**: hồ sơ không còn bắt buộc (kể cả Super
 | Layout | Header Đêm: quay lại Lịch, **"Cài đặt tài khoản"**, avatar 72 + tên + vai trò + "Đổi ảnh" · Sheet: **"Thông tin cá nhân (không bắt buộc)"** (Tên đăng nhập – cũng là tên hiển thị, chỉ đọc, "Không đổi được" · Sở thích "(tối đa 5, không bắt buộc)" + bộ đếm "n/5" · Mô tả · "Lưu thay đổi") · **"Đặt lại mật khẩu"** (hiện tại, mới, nhập lại, "Lưu mật khẩu mới") · "Đăng xuất". **Bỏ** ô "Tên hiển thị" |
 | Tương tác | Hai phần lưu độc lập. Rời trang khi có thay đổi chưa lưu → DLG-007 (P). Ảnh và sở thích không bắt buộc |
 | Trạng thái | "Đã lưu hồ sơ" · "Mật khẩu hiện tại không đúng." · "Đã đổi mật khẩu" · lỗi ảnh như trước (JPG/PNG ≤ 5 MB) |
+
+### SCR-007 · Bổ sung: đổi tên + trạng thái Premium (CHG-029)
+
+| Mục | Spec |
+|---|---|
+| Requirement | FR-044, FR-045 · BR-054 → BR-058, BR-065 · Should |
+| Prototype / ảnh | `prototype/rename-premium/profile.html` · `ui-reference/screens-rename-premium/SCR-007-1440*.png`, `SCR-007-390*.png` |
+| Thay đổi so với bảng trên | **Thêm** khối "Tên của bạn" đứng đầu sheet (trên "Thông tin cá nhân"). **Bỏ** ô chỉ đọc "Tên đăng nhập (cũng là tên hiển thị)" + "Không đổi được" trong "Thông tin cá nhân" – nay sửa được ở khối mới. Header: dòng tên = tên hiện tại; dưới tên: huy hiệu **Premium** (chỉ khi đã tặng thẻ ước) + vai trò |
+| Layout – khối Tên của bạn | Tiêu đề h2 **"Tên của bạn"** + nhãn vàng **"Mới"** (sao 4 cánh; bỏ sau 24/12). TextField nhãn **"Tên đăng nhập & tên hiển thị"**, bộ đếm `n/30`, `maxlength=30`, `autocomplete=username`; helper **"2–30 ký tự: chữ có dấu, số, khoảng trắng và . _ - · Đổi tên thì lần sau đăng nhập bằng tên mới nhé."** **NamePreview** – "Trên dải tuần lộc khi bạn trúng quà, mọi người sẽ thấy:" + dải mini "**{tên}** đã trúng **Voucher cà phê**" (cập nhật theo phím). **PremiumStatus** – hàng nền `--snow-50` bo 14. Nút phụ **"Lưu tên mới"** |
+| Layout – breakpoint | < 768: 1 cột. 768 – 1279: thẻ 720, 1 cột. ≥ 1280: thẻ 960, 2 cột `1fr 340` – cột trái: Tên của bạn → Thông tin cá nhân; cột phải: Đặt lại mật khẩu → Đăng xuất |
+| Nội dung chữ – PremiumStatus | **Premium** (đã tặng thẻ ước): huy hiệu vàng "Premium" · "Đã hứa tặng 1 thẻ ước vào kho quà." · **không có nút** (không rút lại được). **Thành viên thường** (đã chọn Không đồng ý): huy hiệu "Thành viên thường" · nút link **"Đổi ý ›"** (`aria-label` "Đổi ý – xem lại lời mời Premium") – không có câu mô tả. **Chưa trả lời**: huy hiệu viền "Chưa trả lời" · "Lời mời Premium đang chờ bạn." · link "Xem lời mời Premium ›" |
+| Kiểm tra (client + server, cùng quy tắc) | Như BR-009 (tên đăng nhập): chuẩn hóa NFC, gộp khoảng trắng, bỏ khoảng trắng đầu / cuối. Trống → **"Hãy nhập tên."** · < 2 ký tự → **"Tên cần ít nhất 2 ký tự."** · sai ký tự / bắt đầu bằng dấu → **"Tên 2–30 ký tự, bắt đầu bằng chữ hoặc số; chỉ dùng chữ, số, khoảng trắng và . _ -"** · giống hệt tên hiện tại → **"Tên mới đang giống tên hiện tại."** · trùng (không phân biệt hoa / thường) tên hiện tại của tài khoản khác → **"Tên «{tên}» đã có người dùng. Chọn tên khác nhé."** (409). Lỗi dưới ô (icon + chữ `--error-700`, viền đỏ, `aria-invalid`), focus về ô |
+| Lưu | "Lưu tên mới" → "Đang lưu…" + spinner, ô chỉ đọc → toast **"Đã đổi tên thành «{tên}» – lần sau đăng nhập bằng tên này nhé."**, header + avatar chữ tắt + menu cập nhật ngay; thẻ ước đã tặng (nếu có) hiện tên mới ở mọi nơi. Phiên đăng nhập giữ nguyên. Lỗi mạng / 5xx: Banner error đầu khối **"Chưa lưu được tên mới. Kiểm tra kết nối rồi thử lại nhé – tên cũ vẫn giữ nguyên."** + "Thử lại" |
+| Trạng thái | Bình thường · Đang sửa (xem trước, bộ đếm) · **Đang tải**: skeleton · Đang lưu · Đã lưu (toast) · 5 lỗi kiểm tra · Lỗi mạng · Tên dài 30 ký tự · **Vào từ POP-003** |
+| Lối vào / ra | Menu tài khoản → "Cài đặt tài khoản" · POP-003 "Đổi tên ngay" → `/profile#ten-hien-thi`: cuộn tới khối, focus ô tên + bôi đen sẵn, viền vàng sáng 1 lần 1,8 s (giảm chuyển động: viền tĩnh). PremiumStatus → DLG-011. Rời trang khi tên đã sửa chưa lưu → DLG-007 |
+| a11y | Khối là `section` có `aria-labelledby` + `tabindex=-1` (đích neo). Bộ đếm `aria-hidden`. NamePreview `role=img`. PremiumStatus `aria-live=polite` + `tabindex=-1` (DLG-011 đóng sau khi tặng thẻ → nút đã mở hộp thoại không còn → focus về dòng này) |
 
 ## SCR-008 · Kho quà online
 
@@ -183,6 +200,28 @@ Màn này **đã bị bỏ**: hồ sơ không còn bắt buộc (kể cả Super
 | a11y | `role="dialog" aria-modal="true"`, `aria-labelledby` tiêu đề, `aria-describedby` đoạn văn; mở → focus vào hộp thoại (đọc tiêu đề), Tab vòng trong popup; đóng → focus về chỗ cũ; nhiều trang: `aria-label` "Trang i / n" |
 | Thông báo đầu tiên (đợt `winner_ticker` – chỉ phát hành thông báo này) | `2026-12-10-gio-qua` · night · nhãn "Mới" · 2 trang, **không có gạch đầu dòng**. Trang 1 – minh họa giỏ quà · "TÍNH NĂNG MỚI · 10/12" · tiêu đề **"Giỏ quà đã mở"** · đoạn: "Mọi món quà bạn nhận mùa Giáng sinh này giờ nằm gọn trong một chiếc giỏ – xem lại lúc nào lòng đau lúc đó, vì bạn đã trượt quá nhiều" + **icon mặt hề** (SVG 26 px: mặt kem, tóc xù đỏ / xanh, mũi đỏ, mũ chóp vàng; `aria-label` "mặt hề") · nút "Tiếp ›". Trang 2 – minh họa xe tuần lộc + trăng · tiêu đề **"Tuần lộc đưa tin"** · đoạn: "Tuần lộc đã chạy hết công suất, ông già Noel đã phát hết công lực. Còn may mắn có tìm đến hay không thì phải xem nhân phẩm." + **icon mặt hề** · nút "Mở Giỏ quà ›" → `/gifts`. Mẫu "Tin vui" / "Nhắc nhẹ" trong prototype chỉ minh họa biến thể, không phát hành |
 
+## POP-003 · Popup chức năng mới 12/12: Lời chúc + Đổi tên Premium (CHG-029)
+
+| Mục | Spec |
+|---|---|
+| Mục đích | Báo 2 chức năng: viết lời chúc ở Quảng trường để có thêm lượt mở quà (CHG-021 / 022 – đã có; 14/12 ×2) và đổi tên kèm lời mời Premium tặng thẻ ước (CHG-029) |
+| Requirement | FR-043 (giữ), FR-045, FR-049 · BR-051 → BR-053 (giữ), BR-057, BR-058, BR-065, BR-068, BR-069 · Should |
+| Prototype / ảnh | `prototype/rename-premium/index.html` (+ `cal-1440.html`, `cal-390.html`, `?day=14`) · `ui-reference/screens-rename-premium/POP-003-*.png` |
+| Khung | Đúng khung POP-002: theme **night**, nhãn **"Mới"**, dây đèn, mép giấy, nút X, chấm trang, "Đóng" + nút chính đỏ. Desktop hộp 520; mobile bottom sheet. **2 trang cho mọi người** |
+| Thông báo | id **`2026-12-12-loi-chuc-doi-ten`** · `from 2026-12-12` → `to 2026-12-24` (Q-29.7) |
+| Tin 10/12 | Sửa `web/src/announcements/2026-12-10-gio-qua.tsx`: `to: "2026-12-13"` → **`"2026-12-11"`**. Từ 12/12 tin này hết hạn → không hiện cho ai, kể cả người chưa xem (BR-069) |
+| Khi nào hiện | Như BR-051, BR-052 (đã đăng nhập, ở SCR-004, lịch tải xong + 600 ms, nhường POP-001 / OVL-001 / thẻ quà / deep link / DLG-003, tối đa 1 thông báo / lượt vào) |
+| Trang 1 "Viết lời chúc" | Minh họa **hòm thư** đỏ phủ tuyết nhận lá thư viền thư hàng không + vé vàng "**+1**" (ngày 14/12: "**+2**"). Nhãn "TÍNH NĂNG MỚI · 12/12". Tiêu đề **"Viết lời chúc, thêm lượt mở quà"**. Đoạn – ngày thường: "Cây thông Quảng trường đang chờ treo lời chúc của bạn. Ông già Noel sẽ thưởng thêm cho bạn 1 lượt mở quà mỗi ngày." · ngày 14/12: "Cây thông Quảng trường đang chờ treo lời chúc của bạn. Ông già Noel sẽ thưởng thêm cho bạn 1 lượt mở quà mỗi ngày – duy nhất hôm nay 14/12 được **+2 lượt**." Gạch đầu dòng (chỉ 1): [star] "Mặc định ẩn danh – muốn thì ký tên". **Bỏ** 2 dòng cũ "+1 lượt bốc cho lời chúc đầu tiên mỗi ngày…" và "Lượt thưởng dùng trước 23:59…". Nút "Tiếp ›" |
+| Trang 2 "Đổi tên Premium" | Minh họa **thẻ tên** + huy hiệu Premium + bút chì đỏ. Tiêu đề **"Đổi tên – đặc quyền Premium"** (36 / 32). Đoạn: "Chán cái tên cũ? Thành viên Premium được đổi tên ngay trong Cài đặt tài khoản." Khối **PremiumOffer** (xem dưới). Nút chính **"Đổi tên ngay ›"** → `/profile#ten-hien-thi` |
+| PremiumOffer – chữ | Con dấu sao · "ĐIỀU KIỆN LÊN PREMIUM" · "Tặng hệ thống **1 thẻ ước** vào kho quà. Ai bốc trúng thẻ, bạn sẽ làm **1 điều bất kỳ** người đó yêu cầu." · dòng phụ "Thẻ ghi tên hiện tại của bạn – danh tính thật được công bố ngày 25/12." · "Bạn đồng ý chứ?" · **"Đồng ý"** / **"Không đồng ý"** · vùng kết quả. **Không có ghi chú** dưới 2 nút |
+| PremiumOffer – hành vi | **Không bắt buộc** chọn (Q-29.3). **"Không đồng ý"** → lưu ngay (`PUT /api/profile/premium {choice:"no"}`) → "**Đã ghi nhận.** Không sao, hệ thống rộng lượng lắm: bạn vẫn đổi tên được như thường." **"Đồng ý"** → lưu ngay, **không hỏi lại** (`{choice:"yes"}`, thêm thẻ vào kho) → spinner "Đang cất thẻ ước vào kho…" → icon sao + "**Đã ký!** Chào thành viên Premium. Thẻ ước ghi tên **{tên hiển thị}** đã vào kho quà. Muốn giữ bí mật tới 25/12 thì đổi tên ngay nhé." → nút "Không đồng ý" **khóa** (`disabled`, viền `#AFC1D7`, chữ `#6F87A8`). Lỗi: "Chưa cất được thẻ ước vào kho." / "Chưa lưu được lựa chọn." + **"Thử lại"** + "Không sao – bạn vẫn đổi tên được như thường." – không chặn đóng popup. Đã có lựa chọn ở server (máy khác) → mở popup thấy sẵn |
+| Hành động | Như POP-002: "Tiếp", chấm trang, ← →; X / "Đóng" / Esc / nút chính trang cuối → đóng. Bấm nền tối không đóng |
+| Ghi "đã xem" | Mọi cách đóng ghi `2026-12-12-loi-chuc-doi-ten` (chỉ id này) |
+| Trong lúc mở | Như POP-002: GL-05 tạm dừng, nhạc giữ, trang dưới không cuộn |
+| Chuyển động | Như POP-002. Giảm chuyển động: chỉ hiện dần, spinner quay chậm |
+| a11y | Như POP-002. PremiumOffer: 2 nút `aria-pressed` trong `role=group` nhãn "Bạn đồng ý chứ?"; kết quả trong `role=status aria-live=polite`; sau khi lưu focus ở nút đã chọn. Nút khóa là `disabled` (Tab bỏ qua). ← → không lật trang khi focus ở PremiumOffer |
+| Không hiện | `ANNOUNCEMENT_POPUP_ENABLED=false` · ngoài 12 → 24/12 · đã xem trên trình duyệt này. Lời mời Premium vẫn trả lời được ở SCR-007 → DLG-011 |
+
 ## GL-04 · Nhạc nền + nút bật / tắt (mới – DQ-08)
 
 | Mục | Spec |
@@ -206,7 +245,8 @@ Nguồn chuẩn: prototype `prototype/christmas-plaza.html` (16 trạng thái, d
 | Mục | Spec |
 |---|---|
 | Điều hướng | Desktop: tab ở header **"Lịch Advent" · "Quảng trường"** (pill, tab đang chọn nền vàng). Mobile: thanh tab dưới **"Lịch Advent" · "Quảng trường" · "Điều ước"** |
-| Banner | Khi hôm nay chưa nhận lượt thưởng (01 → 24/12): "Viết một lời chúc ở Quảng trường để nhận +1 lượt mở quà hôm nay" + nút "Đến Quảng trường" |
+| Banner | Khi hôm nay chưa nhận lượt thưởng (01 → 24/12): "Viết một lời chúc ở Quảng trường để nhận +1 lượt mở quà hôm nay" + nút "Đến Quảng trường". **Ngày 14/12 (CHG-029):** "Viết một lời chúc ở Quảng trường để nhận **+2 lượt** mở quà (duy nhất hôm nay)" – cụm "+2 lượt" đậm. Ảnh `screens-rename-premium/SCR-004-*-loi-chuc-14-12` |
+| Lượt thưởng ×2 (14/12) | Nhận thưởng ngày 14/12 → +2 lượt; CTA theo CHG-022 ("Mở thêm 1 quà · lượt thưởng" khi chỉ còn lượt thưởng – lặp 2 lần) |
 | Lượt thưởng | Đã nhận, chưa dùng: CTA "Mở thêm 1 quà · lượt thưởng" → OVL-001 → SCR-005 (thẻ ghi "Lượt thưởng"). Đã dùng: ô hôm nay hiện 2 quà khi xem lại |
 | Requirement | FR-036, FR-039, BR-036, BR-037 |
 
@@ -223,6 +263,38 @@ Nguồn chuẩn: prototype `prototype/christmas-plaza.html` (16 trạng thái, d
 | Hết lượt | Gọi mở khi đã hết: toast "Hôm nay bạn đã mở hết lượt. Hẹn gặp lại ngày mai!" (mã `DAILY_LIMIT_REACHED`), làm mới trạng thái ô |
 | SCR-011 Ai trúng quà gì | Thêm cột "Lượt" (1, 2, …, "Thưởng"); mỗi lượt một dòng |
 | Requirement | FR-039, FR-040, BR-010, BR-036, BR-041 → BR-043, AC-029 → AC-031 |
+
+## SCR-004 · Bổ sung: Chuỗi chăm chỉ & mở bù cuối tuần (CHG-030)
+
+| Mục | Spec |
+|---|---|
+| Requirement | FR-046, FR-047 · BR-059 → BR-064 · ngoại lệ có điều kiện của BR-012 / BR-042 (D-033, D-053) |
+| Prototype / ảnh | `prototype/weekend-makeup/index.html` · `screens-weekend-makeup/SCR-004-*.png` |
+| Quy tắc chuỗi | Ngày bắt buộc: **14, 15, 16, 17, 18, 21, 22, 23, 24/12** (thứ Hai → thứ Sáu). Mỗi ngày ≥ 1 lượt bất kỳ (lượt cơ bản, lượt thưởng Quảng trường, kể cả "Chúc may mắn" / quà dự phòng). Theo ngày giờ máy chủ, có dung sai 10 giây sau 00:00 (EC-03). T7 19, CN 20 không bắt buộc. Trạng thái: **chưa bắt đầu** (trước 14/12) · **đang giữ** · **đứt** (một ngày bắt buộc đã qua mà không có lượt) · **đủ** (9/9) |
+| Ngày được mở bù | Mỗi **thứ Bảy, Chủ nhật** từ ngày bắt đầu lịch (SCR-013) đến 20/12 mà tài khoản **không có lượt nào**. Mỗi ngày **1 lượt**, kể cả khi `DAILY_DRAW_LIMIT` > 1. Ngày thường đã lỡ không được mở bù |
+| Thời gian mở bù | **25/12 11:11:00 → 23:59:59** (giờ máy chủ – cùng mốc ghép quà, `matchingTime`). Sau đó ô chưa mở bù trở lại "Đã lỡ" |
+| Thẻ "Chuỗi chăm chỉ" – desktop (≥ 1280: cột trái, giữa nút CTA và chú thích) | Thẻ nền trắng 6%, viền vàng 32%, bo 16, đệm 12 / 16. Hàng đầu: vòng vàng 30 (icon lịch có dấu tick) · **"Chuỗi chăm chỉ"** 16/700 + dòng nhỏ "Ngày làm việc 14 → 24/12" · số **"n/9"** vàng 20/700. Hàng chấm: 9 chấm 28 kèm số ngày 12 px, giữa 18 và 21 là ô "T7·CN" xám (không bắt buộc). Chấm: **đã bốc** = nền vàng + tick · **hôm nay chưa bốc** = viền vàng nét đứt, số ngày vàng · **bỏ lỡ** = nền đỏ `--red-500` + dấu × trắng · **chưa đến** = viền trắng 35%. Câu trạng thái 13,5 `--muted-dark` (mục "Nội dung chữ"). **Không có link chữ** (bỏ "Xem cách mở bù" theo góp ý PO 11/12): mở DLG-012 bằng nút tròn 36 (nền trắng 8%, mũi tên › vàng, `aria-label` "Xem chi tiết Chuỗi chăm chỉ") ở cuối hàng đầu, cạnh "n/9"; bấm chuột / chạm vào bất kỳ đâu trên thẻ cũng mở (hover: nền trắng 10%). Hiện từ khi phát hành tới hết 24/12; 25/12 thay bằng banner mở bù |
+| Chip – mobile (< 1280 khi cột trái gộp; < 720 bắt buộc) | Nằm cuối dòng "Event đổi quà 25/12" (căn phải): pill cao 30 (vùng bấm 44), viền vàng 50%: 9 chấm mini 6 px (cùng màu trạng thái, khe giữa 18 và 21) + chữ "n/9" / "Từ 14/12" / "Đứt chuỗi" + mũi tên → DLG-012. Đủ chuỗi: nền vàng chữ #1B1405. 25/12 (đủ chuỗi, có ngày lỡ): chip vàng "Mở bù 11:11" / "Mở bù · còn n" / "Đã mở bù" |
+| Nội dung chữ – câu trạng thái | Chưa bắt đầu: "Bắt đầu từ thứ Hai **14/12**: mỗi ngày làm việc bốc ít nhất 1 lượt." · Đang giữ, hôm nay chưa bốc: "Hôm nay chưa bốc – giữ chuỗi bằng 1 lượt trước **23:59** nhé." · Đang giữ, đã bốc: "Giữ chuỗi tốt lắm! Hẹn thứ … **dd/12**." (thứ Sáu 18: "Hẹn thứ hai **21/12** – thứ Bảy, Chủ nhật không bắt buộc.") · Đứt: "Chuỗi đứt ngày **dd/12** – lần này không mở bù được. Quà mỗi ngày vẫn chờ bạn!" · Đủ: "Đủ 9/9! Đúng **11:11 ngày 25/12** mở bù **n** quà cuối tuần đã lỡ (…)." / không lỡ ngày nào: "Đủ 9/9! Bạn không lỡ cuối tuần nào – siêng quá!" |
+| Toast khi bốc | Sau khi đóng thẻ quà của lượt đầu tiên trong một ngày bắt buộc (chuỗi chưa đứt): "Chuỗi chăm chỉ **n/9** – giữ vững nhé!"; lượt làm đủ 9/9: "Đủ chuỗi chăm chỉ 9/9! Hẹn 11:11 ngày 25/12 mở bù quà cuối tuần." |
+| Ô lịch ngày 25/12 (người đủ chuỗi) | Ô cuối tuần đã lỡ: **trước 11:11** – nền "đã lỡ" + viền vàng nét đứt mờ bên trong + huy hiệu đồng hồ góc phải trên + nhãn **"11:11"** (pill navy viền vàng) lấn mép dưới; bấm → toast "Mở bù lúc 11:11 hôm nay – quay lại nhé!". **Sau 11:11** – nền `--noel-700`, viền vàng nét đứt bên trong, vòng vàng 2 px ngoài + quầng thở 2,4 s (giảm chuyển động: đứng yên), số trắng, icon hộp quà vàng góc phải dưới, nhãn đỏ **"Mở bù"** lấn mép dưới (như "Hôm nay"); bấm → OVL-001 → thẻ quà mở bù. **Đã mở bù** – như ô "đã mở" (nền `--snow-50`, số đỏ, icon loại quà) + huy hiệu sao vàng viền trắng góc phải trên |
+| Banner (trên lưới, 25/12, người đủ chuỗi) | Trước 11:11 – tone `info`, icon đồng hồ: "**Bạn giữ đủ chuỗi chăm chỉ!** Đúng 11:11 hôm nay mở bù n quà cuối tuần đã lỡ (05, 06, 13, 19/12)." · Sau 11:11 còn quà – tone `warn`, icon hộp quà: "**Đến giờ mở bù rồi!** Còn n quà cuối tuần – bấm ô viền vàng hoặc nút "Mở bù", trước 23:59 hôm nay." · Đã mở hết – tone `success`: "**Đã mở bù đủ n quà cuối tuần.** Giáng sinh an lành!" · Đủ chuỗi nhưng không lỡ ngày nào – `success`, icon sao: "**Siêng quá!** Bạn giữ đủ chuỗi và không lỡ ngày cuối tuần nào – không có quà cần mở bù." Người không đủ chuỗi: **không có banner** (Q-30.8) |
+| CTA (vị trí nút "Mở quà hôm nay") | 25/12 sau 11:11, còn ngày chờ: nút vàng **"Mở bù quà cuối tuần · còn n"** → mở ngày sớm nhất còn lại. Trước 11:11 / đã mở hết / không đủ chuỗi: không có nút |
+| Chú thích | Desktop thêm dòng "Viền vàng – cuối tuần được mở bù" (ô mẫu navy viền vàng nét đứt) khi còn ô mở bù; mobile: "Ô viền vàng: cuối tuần được mở bù · Ô tối: ngày đã qua" |
+| Ô đã lỡ – toast (thay câu DLG-002 cũ theo ngữ cảnh) | Trước 25/12, cuối tuần, chuỗi chưa đứt: "Đã lỡ – giữ chuỗi chăm chỉ 14 → 24/12 để mở bù ô dd/12 vào ngày 25/12." · 25/12, cuối tuần, không đủ chuỗi: "Đã lỡ – ô dd/12 không mở bù được: chưa đủ chuỗi chăm chỉ 14 → 24/12." · 25/12, ngày thường, người đủ chuỗi: "Đã lỡ – chỉ thứ Bảy, Chủ nhật mới được mở bù." · Còn lại: giữ "Đã lỡ – ô dd/12 không mở bù được" |
+| Trạng thái màn | Đang tải: skeleton lưới + skeleton thẻ chuỗi · Lỗi tải lịch: Banner "Không tải được lịch." như cũ (thẻ chuỗi ẩn) · Từ 26/12 (phase `ended`): không còn ô mở bù; banner kết thúc mùa như cũ |
+| Trợ năng | Thẻ chuỗi `section` có nhãn; danh sách chấm là `ol` "Các ngày làm việc 14 → 24/12", mỗi chấm có `aria-label` "T5 17/12: hôm nay, chưa bốc" / "đã bốc" / "không bốc – đứt chuỗi"; trạng thái không chỉ bằng màu (tick, ×, nét đứt). Ô lịch `aria-label`: "05/12, Thứ Bảy đã lỡ, mở bù lúc 11:11" · "05/12, Thứ Bảy, mở bù được – mở quà" · "05/12, đã mở bù, quà tặng". Chip mobile `aria-haspopup=dialog` |
+
+### SCR-005 / SCR-006 · Thẻ quà mở bù (CHG-030)
+
+| Mục | Spec |
+|---|---|
+| Ảnh | `screens-weekend-makeup/SCR-005-*.png` |
+| Khác thẻ thường | Hàng đầu: badge loại quà · **badge "Mở bù"** (nền #FFF8E4, viền vàng `--star-600` 70%, chữ #7A5410, sao 4 cánh) · bên phải "Quà ngày dd/12" (ngày cuối tuần, không phải 25/12). Dòng phụ 13,5 `--muted-600`: "Thứ Bảy 05/12 · mở bù lúc hh:mm ngày 25/12 nhờ chuỗi chăm chỉ". Thân thẻ theo loại như cũ |
+| Chân thẻ | Còn ngày chờ: nút chính **"Mở bù tiếp · còn n ›"** (đi thẳng OVL-001 ngày kế tiếp) + "Về lịch". Hết: chỉ "Về lịch" (nút chính). Xem lại (SCR-006 từ ô đã mở bù / Giỏ quà): không có "Mở bù tiếp" |
+| Lỗi | Thẻ "Chưa mở được" + Banner error "Không mở được quà mở bù. Quà chưa được tạo, bạn có thể thử lại." + "Thử lại" / "Về lịch" (như SCR-005) |
+| Đóng | Về Lịch, focus về ô vừa mở bù (nay là "đã mở bù") |
+| Câu trả lời | Câu đố / thử thách / thật lòng trúng khi mở bù vẫn trả lời được đến hết 25/12 (BR-023) – nhắc thêm dòng "Trả lời trước 23:59 hôm nay" dưới ô trả lời khi ngày hiện tại là 25/12 |
 
 ## SCR-015 · Quảng trường Giáng sinh (mới)
 
@@ -290,6 +362,21 @@ Nguồn chuẩn: prototype `prototype/christmas-plaza.html` (16 trạng thái, d
 | Trợ năng | `role=region` "Thông báo quà hôm nay"; phần chạy `aria-hidden`, câu hiện tại đọc qua đoạn ẩn; không dùng `aria-live` |
 | Ẩn | Trước ngày bắt đầu lịch, từ 25/12, `WINNER_TICKER_ENABLED=false`, lỗi tải dữ liệu (không báo lỗi) |
 
+### GL-05 · Bổ sung: câu nhắc chuyên cần (CHG-030)
+
+| Mục | Spec |
+|---|---|
+| Requirement | FR-046 · BR-059, BR-060 |
+| Prototype / ảnh | `prototype/weekend-makeup/` (nút "Dải: câu chuyên cần") · `screens-weekend-makeup/GL-05-*.png` |
+| Thứ tự chạy (PO chốt Q-30.2) | **Một lượt chạy = một "đoàn"**: xe tuần lộc → băng câu trúng quà → vệt sao (như cũ) → **khoảng trống 200 px (desktop) / 140 px (mobile)** → băng câu chuyên cần → vệt sao. Cả đoàn chạy phải → trái cùng tốc độ (72 / 55 px/giây); hết lượt mới gọi lại API đổi người trúng rồi chạy đoàn mới. Không có câu chuyên cần (đứt chuỗi, từ 25/12) → đoàn chỉ có băng trúng quà như hiện tại |
+| Câu – chuỗi (đến 24/12) | "Chăm chỉ bốc thăm mỗi ngày làm việc từ **14/12 đến 24/12**, hệ thống sẽ cân nhắc trao cho bạn cơ hội **mở bù những món quà cuối tuần** đã lỡ hẹn. Đi làm có thể lười, nhưng săn quà thì đừng nhé!" + **icon hộp quà** (SVG 20 px: hộp đỏ, nắp #E0464B, nơ vàng; `aria-label` "hộp quà") thay emoji 🎁. Cụm ngày đỏ `--red-700` 700; cụm "mở bù…" xanh `--noel-700` 700 · Chữ "mỗi ngày làm việc" thay "mỗi ngày" trong câu PO (PO chốt Q-30.13) |
+| Câu – đủ chuỗi (24/12, sau khi người xem đã bốc) | "Bạn đã giữ đủ chuỗi chăm chỉ **14/12 → 24/12**! Đúng **11:11 ngày 25/12** quay lại mở bù quà cuối tuần đã lỡ nhé." + icon hộp quà |
+| Hình | Dải băng giấy cùng khuôn RibbonText (cao 28, đuôi én 11), nền **xanh băng** gradient #EAF3FA → #CFE2EF, chữ `--ink-900` (khác băng kem của tin trúng quà và băng vàng chúc mừng). Xe tuần lộc chỉ kéo ở đầu đoàn; băng câu nhắc không có dây nối – khoảng trống là chủ ý để hai tin tách bạch |
+| Ai thấy | Tới hết 13/12: mọi người (khi dải đang hiện). 14 → 24/12: người **còn giữ chuỗi** (chưa có ngày bắt buộc nào bị bỏ). **Đứt chuỗi → không hiện nữa** (chỉ còn câu trúng quà). Từ 25/12 dải ẩn như BR-047 |
+| Giảm chuyển động | Dải không chạy: **2 dòng xếp chồng** – dòng 1 câu trúng quà (như cũ, tối đa 3 dòng chữ), dòng 2 câu nhắc **bản ngắn**: "Bốc thăm đủ các ngày làm việc **14 → 24/12** để có cơ hội **mở bù quà cuối tuần** đã lỡ." / đủ chuỗi: "Đủ chuỗi chăm chỉ! **11:11 ngày 25/12** mở bù quà cuối tuần đã lỡ." Dải cao lên theo nội dung; trang có đệm dưới tương ứng |
+| Trợ năng | Đoạn ẩn `tk-sr` đọc cả hai câu của lượt đang chạy (câu trúng quà rồi câu nhắc; văn bản thuần, "hộp quà" đọc từ `aria-label` icon); chế độ tĩnh cũng đọc cả 2 câu. Tạm dừng / rê chuột / focus như cũ |
+| Tắt | `WINNER_TICKER_ENABLED=false` (tắt cả dải) hoặc `WEEKEND_MAKEUP_ENABLED=false` (chỉ bỏ câu nhắc) |
+
 ## SCR-018 · Giỏ quà (mới – CHG-027)
 
 | Mục | Spec |
@@ -309,6 +396,31 @@ Nguồn chuẩn: prototype `prototype/christmas-plaza.html` (16 trạng thái, d
 | Trạng thái | Đang tải: skeleton 6 thẻ · Lỗi: "Không tải được giỏ quà." + "Thử lại" · Giỏ trống: giỏ rỗng + "Giỏ quà đang trống" + "Mở quà hôm nay để món đầu tiên rơi vào giỏ nhé!" + nút "Mở quà hôm nay" (→ SCR-004) · Lọc không có kết quả: "Chưa có quà loại này." + "Xem tất cả" |
 | Quyền | Chỉ chủ tài khoản (BR-048). Admin / SA cũng chỉ thấy giỏ của chính mình |
 | Trợ năng | Thẻ là `button` có `aria-label` "{loại}: {tiêu đề}, ngày dd/12"; tab dùng `role=tablist`; số liệu đọc thành câu |
+| Thẻ ước của thành viên (CHG-029) | GiftTagCard kiểu "Thẻ ước" (nền vàng nhạt, viền nét đứt vàng). Tên loại "Thẻ làm theo ý mình" · tiêu đề 'Thẻ "Làm theo ý mình"' · mô tả "**{tên hiện tại của người tặng}** có thể không biến bạn thành tỷ phú, nhưng sẽ cố gắng giúp một điều ước nhỏ thành hiện thực." (tối đa 2 dòng, cắt "…" như mọi thẻ) · chân thẻ: chip vàng (`#FFE9AE`, chữ #1B1405, icon ổ khóa) **"Danh tính: công bố 25/12"** · "Xem quà" → GiftCard như SCR-005. Nằm trong nhóm lọc "Thẻ ước". Prototype `prototype/rename-premium/basket.html` · ảnh `screens-rename-premium/SCR-018-*` |
+
+## DLG-011 · Lời mời Premium (CHG-029)
+
+| Mục | Spec |
+|---|---|
+| Mục đích | Trả lời lời mời Premium ngoài popup (popup đã đóng, chưa chọn, đổi ý Không → Đồng ý, popup bị tắt) |
+| Requirement | FR-045 · BR-057, BR-058, BR-065 |
+| Prototype / ảnh | `prototype/rename-premium/profile.html` · `ui-reference/screens-rename-premium/DLG-011-*.png` |
+| Mở từ | SCR-007 → PremiumStatus: "Xem lời mời Premium ›" (chưa trả lời) hoặc **"Đổi ý ›"** (thành viên thường). Premium không có lối mở |
+| Dạng | Dialog chuẩn: < 768 bottom sheet có tay nắm, bo trên 28; ≥ 768 dialog giữa màn, tối đa 480, bo 24 |
+| Nội dung | Huy hiệu Premium · **"Lời mời Premium"** · "Thành viên Premium được đổi tên. Đọc kỹ điều kiện rồi hãy chọn nhé." · **PremiumOffer** (giống POP-003, không có ghi chú) · nút chính **"Xong"** |
+| Hành vi | Mở → nút đã lưu được chọn sẵn. Bấm là lưu ngay. Đồng ý → thêm thẻ vào kho (`source: "profile"`) → PremiumStatus + huy hiệu header đổi ngay, nút "Không đồng ý" khóa, hộp thoại vẫn mở. Đóng: X, "Xong", Esc, bấm nền tối → focus về nút đã mở; nếu nút đó đã biến mất (vừa thành Premium) → focus về PremiumStatus |
+| Trạng thái | Chưa trả lời · Không đồng ý · Đang cất thẻ · Đã tặng (khóa) · Lỗi lưu (+ "Thử lại") |
+| a11y | `role=dialog aria-modal aria-labelledby aria-describedby`; focus vào hộp thoại khi mở, Tab vòng (bỏ qua nút khóa) |
+
+## DLG-012 · Chuỗi chăm chỉ (CHG-030)
+
+| Mục | Spec |
+|---|---|
+| Mở từ | SCR-004: nút › trên thẻ chuỗi hoặc bấm vào thẻ (desktop) · chip chuỗi (mobile) |
+| Dạng | Dialog chuẩn: < 768 bottom sheet có tay nắm; ≥ 768 dialog 480 giữa màn. Dải GL-05 tạm dừng khi mở |
+| Nội dung | Đầu: huy hiệu tròn vàng 48 (icon lịch tick) · tiêu đề Dancing Script đỏ **"Chuỗi chăm chỉ"** · mô tả "Mỗi ngày làm việc từ 14/12 đến 24/12, bốc ít nhất 1 lượt. Giữ đủ chuỗi để mở bù quà thứ Bảy, Chủ nhật đã lỡ vào ngày 25/12." · nút đóng 44. **Tiến độ**: khối navy bo 16 – "Tiến độ" + "n/9" + hàng chấm (như thẻ) + câu trạng thái (không có đuôi "Cuối tuần đã lỡ: …"). **"Cuối tuần đã lỡ – chờ mở bù"**: chip giấy vàng nhạt "Thứ Bảy 05/12"… (đã mở bù: chip xanh lá "… · đã mở bù"); không có: "Bạn chưa lỡ ngày cuối tuần nào." + ghi chú thời gian chỉ ngày 25/12 ("Đang mở bù: tới 23:59 hôm nay." / "Mở bù lúc 11:11 hôm nay, tới 23:59." / "Chuỗi chưa đủ nên lần này không mở bù được."); trước 25/12 không có ghi chú (bỏ câu "Giữ đủ chuỗi → đúng 11:11…" theo góp ý PO 11/12). (Bỏ danh sách 3 luật "Lượt nào cũng tính…", "Thứ Bảy 19 và Chủ nhật 20…", "Quà mở bù lấy từ kho chung…" theo góp ý PO 11/12 – luật vẫn áp dụng, chỉ không ghi trong hộp thoại.) Chân: nút chính **"Đã hiểu"** |
+| Đóng | X, "Đã hiểu", Esc, bấm nền tối; focus trả về link / chip |
+| a11y | `role=dialog aria-modal aria-labelledby aria-describedby`; Tab vòng trong hộp thoại |
 
 ## Dialog & overlay
 
@@ -321,6 +433,8 @@ Nguồn chuẩn: prototype `prototype/christmas-plaza.html` (16 trạng thái, d
 | OVL-001 | Overlay | Hộp quà rung → nắp bật → thẻ trồi; "Chạm để bỏ qua" | WF-SCR-005 |
 | DLG-004 / 005 / 009 | Dialog | Xem SCR-012 (DLG-009 Tắt / bật tài khoản – mới) | `screens/UI-SCR-012-DLG004` · `screens-r1.1/UI-DLG-009-*` |
 | DLG-006 / 007 / 008 | Dialog | Xác nhận đổi ngày · rời trang chưa lưu (còn dùng ở SCR-007, SCR-009) · xóa quà | WF-SCR-013 / 002 / 008 |
+| DLG-011 | Bottom sheet → dialog 480 | "Lời mời Premium" · PremiumOffer (bấm là lưu; Đồng ý = tặng thẻ ước, không rút lại) · "Xong" (CHG-029) | `screens-rename-premium/DLG-011-*` |
+| DLG-012 | Bottom sheet → dialog 480 | "Chuỗi chăm chỉ" · tiến độ 9 ngày · cuối tuần chờ mở bù · "Đã hiểu" (CHG-030) | `screens-weekend-makeup/DLG-012-*` |
 
 ## Ghi chú bản dựng (CHG-023, 07/12/2026)
 

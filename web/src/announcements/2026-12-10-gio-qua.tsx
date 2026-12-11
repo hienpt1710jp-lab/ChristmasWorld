@@ -5,7 +5,8 @@ import { defineAnnouncement } from "./define";
 export default defineAnnouncement({
   id: "2026-12-10-gio-qua",
   from: "2026-12-10",
-  to: "2026-12-13",
+  // CHG-029 (BR-069): rút hạn còn 11/12 – từ 12/12 không hiện cho ai nữa, POP-003 chỉ báo chức năng mới
+  to: "2026-12-11",
   theme: "night",
   badge: "Mới",
   pages: [

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { MEMBER_WISH_REVEAL } from "../../../shared/names";
 import type { OpenDto } from "../../../shared/api-types";
 import { ddmm, hhmm, vnParts } from "../../../shared/calendar";
 import { GIFT_TYPE_META, isPlayableAudio, type GiftType } from "../../../shared/gift-types";
@@ -54,8 +55,9 @@ export function CodeBox({ code }: { code: string }) {
 export { isPlayableAudio };
 
 /** Nhãn lượt trên thẻ quà (CHG-022): "Lượt i / N" hoặc "Lượt thưởng"; null khi ngày đó chỉ có 1 quà (như R1) */
-export function drawLabel(open: Pick<OpenDto, "drawNo" | "isBonus" | "drawsTotal">): string | null {
+export function drawLabel(open: Pick<OpenDto, "drawNo" | "isBonus" | "drawsTotal" | "isMakeup">): string | null {
   if (open.drawsTotal <= 1) return null;
+  if (open.isMakeup) return "Mở bù";
   return open.isBonus ? "Lượt thưởng" : `Lượt ${open.drawNo} / ${open.drawsTotal}`;
 }
 
@@ -162,6 +164,7 @@ export function GiftCard({
       className={cx(
         "relative flex flex-col gap-4 rounded-card bg-white p-5 shadow-card md:p-6",
         isWish && "stitch border-[3px] border-star-400",
+        isWish && g.giver && "md:w-[560px] md:max-w-full",
       )}
       aria-labelledby={`gift-title-${open.day}`}
     >
@@ -169,16 +172,28 @@ export function GiftCard({
         <GiftTypeBadge type={g.type} />
         <span className="flex flex-col items-end gap-1 text-sm font-medium text-muted-600">
           Quà ngày {ddmm(open.date)}
-          {label && (
-            <Badge icon={open.isBonus ? "sparkle" : undefined} className={open.isBonus ? "bg-[#FFF1D2] text-[#7A5410]" : "bg-chip text-noel-700"}>
-              {label}
-            </Badge>
+          {open.isMakeup ? (
+            <span className="mk-badge">
+              <Icon name="sparkle" className="size-[15px]" />
+              Mở bù
+            </span>
+          ) : (
+            label && (
+              <Badge icon={open.isBonus ? "sparkle" : undefined} className={open.isBonus ? "bg-[#FFF1D2] text-[#7A5410]" : "bg-chip text-noel-700"}>
+                {label}
+              </Badge>
+            )
           )}
         </span>
       </header>
       <h2 id={`gift-title-${open.day}`} className="font-display text-[32px] leading-[1.1] font-bold break-words text-red-500 md:text-[36px]">
         {g.title || meta.label}
       </h2>
+      {open.isMakeup && (
+        <p className="-mt-2 text-[13.5px] text-muted-600">
+          {makeupLine(open.date, open.openedAt)}
+        </p>
+      )}
 
       {g.type === "joke" && <p className="text-[17px] leading-7 whitespace-pre-line text-ink-900">{g.content}</p>}
 
@@ -261,7 +276,9 @@ export function GiftCard({
         </div>
       )}
 
-      {isWish && (
+      {isWish && g.giver && <GiverBox name={g.giver.name} content={g.content} />}
+
+      {isWish && !g.giver && (
         <div className="flex flex-col items-center gap-3 py-2 text-center">
           <Icon name="star" className="size-14 text-star-400" />
           <p className="text-[17px] leading-7 whitespace-pre-line text-ink-900">{g.content}</p>
@@ -300,6 +317,34 @@ export function GiftCard({
         </Button>
       )}
     </article>
+  );
+}
+
+/** CHG-030: "Thứ Bảy 05/12 · mở bù lúc hh:mm ngày 25/12 nhờ chuỗi chăm chỉ" */
+function makeupLine(date: string, openedAt: string) {
+  const wd = ["Chủ nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"][new Date(`${date}T00:00:00Z`).getUTCDay()];
+  const p = vnParts(new Date(openedAt));
+  return `${wd} ${ddmm(date)} · mở bù lúc ${String(p.hour).padStart(2, "0")}:${String(p.minute).padStart(2, "0")} ngày 25/12 nhờ chuỗi chăm chỉ`;
+}
+
+/** CHG-029: thẻ ước của thành viên – lời hứa + người tặng (tên hiện tại) + hẹn công bố danh tính 25/12 */
+function GiverBox({ name, content }: { name: string; content: string }) {
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="flex flex-col items-center gap-2 py-1 text-center">
+        <Icon name="star" className="size-12 text-star-400" />
+        <p className="text-[17px] leading-7 whitespace-pre-line text-ink-900">{content}</p>
+      </div>
+      <div className="rounded-2xl border-2 border-dashed border-star-400 bg-[#FFF8E6] p-4">
+        <p className="flex items-center gap-2 text-[15px] text-ink-900">
+          <Icon name="user" className="size-5 shrink-0 text-[#7A5410]" />
+          <span>
+            Người tặng thẻ: <b className="break-words">{name}</b>
+          </span>
+        </p>
+        <p className="mt-1.5 text-sm leading-6 text-muted-600">{MEMBER_WISH_REVEAL}</p>
+      </div>
+    </div>
   );
 }
 

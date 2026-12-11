@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chuỗi chăm chỉ &amp; mở bù quà cuối tuần – Prototype (đề xuất)</title>
+<meta name="claude:search" content="Design proposal prototype for an internal Christmas advent calendar web app: a reminder sentence on the reindeer winner ticker, a diligence streak (draw at least once every working day from 14 to 24 December) and on 25 December after 11:11 unlocking the weekend days a user missed so they can open those gifts late.">
+<link rel="stylesheet" href="fonts.css">
+<style>
+/* Trang trình bày – cùng phong cách prototype winner-ticker / announcement. Chạy offline. */
+:root{color-scheme:dark;--bg:#081A33;--ink:#F2F6FA;--mut:#B9CDE6;--gold:#F2B84B;--line:rgba(207,226,239,.18)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:radial-gradient(90% 60% at 50% 0,#15325C,var(--bg) 70%) fixed;color:var(--ink);font:16px/1.55 'Be Vietnam Pro',system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,48px) max(4vw,16px);max-width:1640px;margin:0 auto}
+h1{font:700 clamp(34px,4vw,48px)/1.05 'Dancing Script',cursive;margin:0 0 8px;color:#FFE3A3;text-wrap:balance}
+h2{font:700 24px/1.3 'Be Vietnam Pro';margin:44px 0 6px;color:#FFE3A3}
+h3{font:700 17px/1.3 'Be Vietnam Pro';margin:26px 0 8px;color:#FFE3A3}
+.lead{margin:0 0 14px;color:var(--mut);max-width:86ch}
+.lead b{color:var(--ink)}
+.tag{display:inline-flex;align-items:center;height:28px;padding:0 12px;border-radius:999px;background:rgba(242,184,75,.14);border:1px solid rgba(242,184,75,.5);color:#FFE3A3;font-size:13px;font-weight:700;letter-spacing:.04em}
+.codes{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}
+.codes span{display:inline-flex;align-items:center;height:28px;padding:0 10px;border-radius:8px;background:rgba(255,255,255,.06);border:1px solid var(--line);font-size:13.5px;color:var(--mut)}
+.codes b{color:var(--ink);margin-right:6px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}
+.bar .lbl{font-size:13px;font-weight:600;color:var(--mut);min-width:128px}
+.bar button{min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid #748CAE;background:rgba(255,255,255,.04);color:var(--mut);font:600 14.5px 'Be Vietnam Pro';cursor:pointer}
+.bar button.on{background:var(--gold);border-color:var(--gold);color:#1B1405}
+.bar button[aria-pressed=true]{border-color:var(--gold);color:#FFE3A3}
+.bar button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.bar .sep{width:1px;height:28px;background:var(--line);margin:0 4px}
+.status{min-height:24px;margin:4px 0 18px;font-size:14.5px;color:#FFE3A3}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:28px;align-items:start}
+.frame{border-radius:18px;overflow:hidden;background:#0E2747;box-shadow:0 20px 60px rgba(0,0,0,.5);border:1px solid var(--line)}
+.cap{font-size:14px;color:var(--mut);margin:0 0 8px}
+.dk{position:relative;width:100%;aspect-ratio:1440/960}
+.dk iframe{position:absolute;left:0;top:0;width:1440px;height:960px;border:0;transform-origin:0 0}
+.mb{width:390px;height:844px;border-radius:36px;overflow:hidden;border:10px solid #121b29;box-shadow:0 0 0 2px #2e3c52,0 20px 60px rgba(0,0,0,.5);box-sizing:content-box}
+.mb iframe{width:390px;height:844px;border:0;display:block}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+th{color:var(--mut);font-weight:600;font-size:14px;width:220px}
+td b{color:#FFE3A3}
+code{font:13.5px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#D8E6F5;background:rgba(255,255,255,.06);padding:1px 5px;border-radius:5px}
+.note{font-size:14px;color:var(--mut);margin:14px 0 0}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;max-width:520px;font-size:13px;margin:8px 0 0}
+.cal div{padding:6px 6px;border-radius:8px;background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--mut);min-height:38px}
+.cal .h{background:none;border:0;font-weight:700;color:#FFE3A3;min-height:0}
+.cal .req{background:rgba(242,184,75,.16);border-color:rgba(242,184,75,.5);color:var(--ink)}
+.cal .wk{background:rgba(30,74,140,.35);border-style:dashed;border-color:#F2B84B;color:var(--ink)}
+.cal .x{opacity:.4}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13.5px;color:var(--mut);margin:8px 0 0}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px}
+ol.qs{margin:8px 0 0;padding-left:22px;display:grid;gap:8px;color:var(--mut)}
+ol.qs b{color:var(--ink)}
+ol.qs em{font-style:normal;color:#FFE3A3}
+@media(max-width:1100px){.grid{grid-template-columns:minmax(0,1fr)}.mb{margin:0 auto}}
+@media(max-width:600px){.mb{transform:scale(.86);transform-origin:top center;margin-bottom:-118px}table{font-size:13.5px}th{width:110px}}
+</style>
+</head>
+<body>
+<div class="band">
+<p><span class="tag">ĐỀ XUẤT · CHG-030 · Proposed – PO đã trả lời các câu hỏi chính ngày 11/12, chưa duyệt CR</span></p>
+<h1>Chuỗi chăm chỉ &amp; mở bù quà cuối tuần</h1>
+<p class="lead">Dải tuần lộc (GL-05) chạy thêm <b>câu nhắc chuyên cần</b> sau câu trúng quà, <b>cách một khoảng</b> trong cùng lượt chạy. Ai bốc ít nhất 1 lượt <b>mỗi ngày làm việc 14 → 24/12</b> thì <b>ngày 25/12 từ 11:11 đến 23:59</b> được mở bù các ô <b>thứ Bảy, Chủ nhật đã lỡ</b> – ngay trên ô lịch của ngày đó. Màn Lịch có thêm thẻ <b>Chuỗi chăm chỉ</b> (desktop) / chip (mobile) và hộp thoại <b>DLG-012</b> giải thích cách tính.</p>
+<div class="codes"><span><b>GL-05</b>câu chuyên cần</span><span><b>SCR-004</b>thẻ chuỗi · ô mở bù · banner 25/12</span><span><b>SCR-005</b>thẻ quà mở bù</span><span><b>DLG-012</b>Chuỗi chăm chỉ</span><span><b>UF-13</b>luồng mở bù</span></div>
+<p class="note">Không cấp số mới cho màn / popup / overlay / thành phần toàn cục (SCR-019, POP-004, OVL-002, GL-06 vẫn để trống). Đặc tả: <code>docs/design/_handoff/weekend-makeup.md</code>. Dữ liệu giả, tài khoản mẫu "Minh Anh", lịch bắt đầu 03/12.</p>
+
+<h3>Ngày tính chuỗi và ngày được mở bù (tháng 12/2026)</h3>
+<div class="cal" aria-label="Lịch tháng 12 năm 2026">
+<div class="h">T2</div><div class="h">T3</div><div class="h">T4</div><div class="h">T5</div><div class="h">T6</div><div class="h">T7</div><div class="h">CN</div>
+<div class="x"></div><div class="x">1</div><div class="x">2</div><div>3</div><div>4</div><div class="wk">5</div><div class="wk">6</div>
+<div>7</div><div>8</div><div>9</div><div>10</div><div>11</div><div class="wk">12</div><div class="wk">13</div>
+<div class="req">14</div><div class="req">15</div><div class="req">16</div><div class="req">17</div><div class="req">18</div><div class="wk">19</div><div class="wk">20</div>
+<div class="req">21</div><div class="req">22</div><div class="req">23</div><div class="req">24</div><div>25 · 11:11</div><div class="x"></div><div class="x"></div>
+</div>
+<div class="legend"><span><i style="background:rgba(242,184,75,.4)"></i>Ngày phải bốc (9 ngày làm việc)</span><span><i style="background:rgba(30,74,140,.6);outline:1px dashed #F2B84B"></i>Thứ Bảy / Chủ nhật – mở bù được nếu đã lỡ</span><span><i style="background:rgba(255,255,255,.08)"></i>01–02: trước ngày bắt đầu lịch (không có quà)</span></div>
+
+<h2>Màn Lịch theo từng ngày</h2>
+<div class="bar" role="group" aria-label="Ngày và tình huống">
+<span class="lbl">Trước 25/12</span>
+<button data-sc="pre">12/12 · chưa bắt đầu chuỗi</button>
+<button data-sc="keep" class="on">17/12 · đang giữ, chưa bốc</button>
+<button data-sc="keepDone">17/12 · đã bốc hôm nay</button>
+<button data-sc="broken">18/12 · đứt chuỗi</button>
+<button data-sc="complete">24/12 · đủ 9/9</button>
+<button data-sc="loading">Đang tải</button>
+</div>
+<div class="bar" role="group" aria-label="Ngày 25/12">
+<span class="lbl">Ngày 25/12</span>
+<button data-sc="wait">10:30 · chờ 11:11</button>
+<button data-sc="open">11:32 · mở bù được</button>
+<button data-sc="done">14:05 · đã mở bù hết</button>
+<button data-sc="notEligible">Không đủ chuỗi</button>
+<button data-sc="noMissed">Đủ chuỗi, không lỡ cuối tuần</button>
+</div>
+<div class="bar" role="group" aria-label="Thao tác">
+<span class="lbl">Thao tác</span>
+<button data-act="tkw">Dải: câu trúng quà</button>
+<button data-act="tkr">Dải: câu chuyên cần</button>
+<button data-act="dlg">Mở DLG-012</button>
+<button data-act="open">Mở bù 1 quà</button>
+<button data-act="err">Mở bù – lỗi mạng</button>
+<span class="sep" aria-hidden="true"></span>
+<button id="rm" aria-pressed="false">Giảm chuyển động</button>
+</div>
+<p class="status" id="st" role="status">Đang hiện: 17/12 – đang giữ chuỗi.</p>
+<div class="grid">
+<div><p class="cap">Desktop 1440 – thẻ "Chuỗi chăm chỉ" ở cột trái, banner 25/12 trên lưới lịch</p><div class="frame dk" id="dk"><iframe src="cal-1440.html" title="Màn Lịch desktop – chuỗi chăm chỉ và mở bù" id="f1"></iframe></div></div>
+<div><p class="cap">Mobile 390 – chip chuỗi cạnh "Event đổi quà"; thanh tab 64 px, dải tuần lộc ngay trên</p><div class="mb"><iframe src="cal-390.html" title="Màn Lịch mobile – chuỗi chăm chỉ và mở bù" id="f2"></iframe></div></div>
+</div>
+<p class="note">Thử trực tiếp trong khung: bấm "Mở quà hôm nay" để cộng chuỗi; bấm ô viền vàng ngày 25/12 để mở bù; bấm ô đã lỡ để xem câu nhắc; rê chuột lên dải để dừng.</p>
+
+<h3>Quy tắc đề xuất</h3>
+<table><tbody>
+<tr><th>Câu trên dải tuần lộc</th><td>Câu PO, sửa "mỗi ngày" → "mỗi ngày làm việc" (PO chốt Q-30.13) và thay emoji 🎁 bằng icon SVG hộp quà: "Chăm chỉ bốc thăm mỗi ngày làm việc từ <b>14/12 đến 24/12</b>, hệ thống sẽ cân nhắc trao cho bạn cơ hội mở bù những món quà cuối tuần đã lỡ hẹn. Đi làm có thể lười, nhưng săn quà thì đừng nhé!" · dải băng xanh băng · <b>cùng lượt chạy</b> với câu trúng quà: băng trúng quà → vệt sao → <b>khoảng trống 200 px (mobile 140 px)</b> → băng câu nhắc. Hết lượt mới đổi người trúng (gọi lại API)</td></tr>
+<tr><th>Ai thấy câu nhắc</th><td>Tới 13/12: mọi người. 14 → 24/12: người còn giữ chuỗi. Đứt chuỗi: không hiện nữa. 24/12 sau khi đủ 9/9: câu "Bạn đã giữ đủ chuỗi chăm chỉ 14/12 → 24/12! Đúng 11:11 ngày 25/12 quay lại mở bù quà cuối tuần đã lỡ nhé." Từ 25/12 dải ẩn như hiện tại</td></tr>
+<tr><th>Giảm chuyển động</th><td>Dải không chạy: 2 dòng xếp chồng – câu trúng quà + câu nhắc bản ngắn "Bốc thăm đủ các ngày làm việc 14 → 24/12 để có cơ hội mở bù quà cuối tuần đã lỡ."</td></tr>
+<tr><th>Chuỗi chăm chỉ</th><td>9 ngày làm việc <b>14–18, 21–24/12</b>, mỗi ngày ≥ 1 lượt bất kỳ (lượt thường, lượt thưởng, kể cả "Chúc may mắn"). T7 19 / CN 20 không bắt buộc. Tính theo ngày giờ máy chủ, áp dụng cửa sổ 10 giây sau 00:00 (EC-03)</td></tr>
+<tr><th>Được mở bù</th><td>Mỗi <b>thứ Bảy, Chủ nhật</b> từ ngày bắt đầu lịch đến 20/12 mà tài khoản <b>không có lượt nào</b>; mỗi ngày <b>1 lượt</b>. Ngày thường đã lỡ (vd. 10/12) không được mở bù</td></tr>
+<tr><th>Khi nào</th><td><b>25/12 từ 11:11 đến 23:59</b> (cùng giờ ghép quà). Trước 11:11: ô viền vàng mờ + nhãn "11:11", banner báo trước. Sau 23:59: ô chưa mở bù trở lại "Đã lỡ"</td></tr>
+<tr><th>Mở bù</th><td>Bấm ô "Mở bù" hoặc nút "Mở bù quà cuối tuần · còn n" → hiệu ứng mở hộp (OVL-001) → thẻ quà có nhãn "Mở bù" + "Quà ngày dd/12"; nút "Mở bù tiếp · còn n". Cùng kho và quy tắc bốc như quà mỗi ngày (BR-013 → BR-017); kết quả cố định; ô ngày đó thành "đã mở" có sao vàng</td></tr>
+<tr><th>Không đủ chuỗi</th><td>Không banner. Bấm ô cuối tuần đã lỡ ngày 25/12 → toast "Đã lỡ – ô 05/12 không mở bù được: chưa đủ chuỗi chăm chỉ 14 → 24/12."</td></tr>
+</tbody></table>
+
+<h2>PO đã trả lời (11/12/2026)</h2>
+<ol class="qs">
+<li><b>Có tính thứ Bảy 19, Chủ nhật 20?</b> <em>Không</em> – chuỗi gồm 9 ngày làm việc.</li>
+<li><b>Câu nhắc chạy trên dải, sau câu trúng quà?</b> <em>Đúng, nhưng cách ra một khoảng</em> – cùng lượt, cách 200 / 140 px.</li>
+<li><b>Hiện tiến độ chuỗi?</b> <em>Có</em> – thẻ / chip + DLG-012.</li>
+<li><b>Đủ chuỗi có chắc được mở bù?</b> <em>Chắc chắn</em>.</li>
+<li><b>BTC bổ sung kho quà trước 25/12?</b> <em>Có</em> – mở bù dùng chung kho.</li>
+<li><b>Chốt thêm (11/12, tối):</b> <em>mở bù mọi T7/CN đã lỡ từ ngày bắt đầu lịch đến 20/12, mỗi ngày 1 lượt · hạn 25/12 11:11 → 23:59 · từ 14/12 câu nhắc chỉ cho người còn giữ chuỗi · câu nhắc sửa thành "mỗi ngày làm việc"</em>.</li>
+<li><b>Góp ý chữ (vòng 2):</b> <em>đã sửa</em> – thẻ chuỗi bỏ "Cuối tuần đã lỡ…" và link "Xem cách mở bù" (mở DLG-012 bằng nút › / bấm vào thẻ); DLG-012 đổi câu mô tả thành "Giữ đủ chuỗi để mở bù quà thứ Bảy, Chủ nhật đã lỡ vào ngày 25/12", bỏ "Cuối tuần đã lỡ…" trong khối Tiến độ, bỏ 3 luật và câu "Giữ đủ chuỗi → đúng 11:11…".</li>
+</ol>
+<p class="note">Còn theo phương án đề xuất (câu nhỏ): người không đủ chuỗi chỉ có toast, 🎁 → icon, câu ngắn khi giảm chuyển động – xem <code>_handoff/weekend-makeup.md</code> mục 6.2.</p>
+<p class="note">Tên người, quà, mã và số liệu là dữ liệu giả. Prototype chạy offline: font trong <code>./fonts</code> (OFL), không gọi CDN.</p>
+</div>
+<script>
+{
+const $=s=>document.querySelector(s),F=[$('#f1'),$('#f2')];
+const fit=()=>{const d=$('#dk');$('#f1').style.transform=`scale(${d.clientWidth/1440})`};new ResizeObserver(fit).observe(document.body);fit();
+const post=m=>F.forEach(f=>{try{f.contentWindow.postMessage({wm:m},'*')}catch(_){}});
+const NAME={pre:'12/12 – trước chuỗi',keep:'17/12 – đang giữ chuỗi, hôm nay chưa bốc',keepDone:'17/12 – đã bốc hôm nay',broken:'18/12 – đứt chuỗi ngày 16/12',complete:'24/12 – đủ 9/9',loading:'đang tải',wait:'25/12 10:30 – chờ 11:11',open:'25/12 11:32 – mở bù được',done:'25/12 – đã mở bù hết',notEligible:'25/12 – không đủ chuỗi',noMissed:'25/12 – đủ chuỗi, không lỡ cuối tuần'};
+let cur='keep',rm=false;
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.sc){cur=b.dataset.sc;document.querySelectorAll('[data-sc]').forEach(x=>x.classList.toggle('on',x===b));post({sc:cur});$('#st').textContent=`Đang hiện: ${NAME[cur]}.`}
+ const a=b.dataset.act;
+ if(a==='tkw')post({tk:'w',freeze:true});
+ if(a==='tkr')post({tk:'r',freeze:true});
+ if(a==='dlg')post({dlg:true});
+ if(a==='open'||a==='err'){if(!['open'].includes(cur)){cur='open';document.querySelectorAll('[data-sc]').forEach(x=>x.classList.toggle('on',x.dataset.sc==='open'));post({sc:'open'})}setTimeout(()=>post({open:true,err:a==='err'}),150)}
+});
+$('#rm').onclick=()=>{rm=!rm;$('#rm').setAttribute('aria-pressed',rm);post({rm})};
+addEventListener('message',e=>{const d=(e.data||{}).wm;if(!d||e.source!==F[0].contentWindow)return;
+ const parts=[`${d.day}/12 ${d.time}`];
+ if(d.day<=24)parts.push(d.status==='upcoming'?'chuỗi chưa bắt đầu':d.status==='broken'?'chuỗi đã đứt':`chuỗi ${d.done}/9`);
+ else parts.push(d.mk?`mở bù: còn ${d.left}/${d.missed}${d.mk==='wait'?' (chờ 11:11)':''}`:d.status==='complete'?'đủ chuỗi':'không đủ chuỗi – không mở bù');
+ if(d.dlg)parts.push('DLG-012 đang mở');if(d.card)parts.push('thẻ quà mở bù đang mở');
+ $('#st').textContent='Khung desktop: '+parts.join(' · ')+'.'});
+F.forEach(f=>f.addEventListener('load',()=>setTimeout(()=>post({sc:cur}),300)));
+}
+</script>
+</body>
+</html>

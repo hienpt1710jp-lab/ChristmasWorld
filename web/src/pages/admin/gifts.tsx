@@ -174,6 +174,7 @@ export function GiftsPage() {
                     </Td>
                     <Td className="max-w-[280px] font-semibold">
                       <span className="line-clamp-2">{g.title}</span>
+                      {g.memberWish && <MemberWishTag name={g.giverName} />}
                       {g.delivery && <span className="block text-xs font-normal text-muted-600">{g.delivery === "code" ? "Hiện mã trên web" : "Trao tận tay"}</span>}
                     </Td>
                     <Td className="whitespace-nowrap tabular-nums">{qty(g)}</Td>
@@ -201,6 +202,7 @@ export function GiftsPage() {
                     <StatusBadge s={g.effectiveStatus} />
                   </div>
                   <p className="font-bold">{g.title}</p>
+                  {g.memberWish && <MemberWishTag name={g.giverName} />}
                   <p className="text-sm text-muted-600">
                     Đã phát / còn lại: {qty(g)} · trọng số {g.weight}
                     {g.estimatedPercent != null && ` · ≈ ${g.estimatedPercent}%`}
@@ -295,6 +297,8 @@ export function GiftFormPage() {
 
   const meta = GIFT_TYPE_META[f.type];
   const issued = detail.data?.issuedCount ?? 0;
+  // CHG-029: thẻ ước do thành viên tặng – không sửa loại / tiêu đề / nội dung (BR-057)
+  const memberWish = !!detail.data?.memberWish;
   const codeMode = meta.hasDelivery && f.delivery === "code";
   const existingCodes = detail.data?.codes ?? [];
   const parsed = useMemo(() => parseCodeList(f.newCodes), [f.newCodes]);
@@ -450,6 +454,11 @@ export function GiftFormPage() {
       <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
         <Card className="flex flex-col gap-5 p-5 md:p-7">
           {banner && <Banner tone="error">{banner}</Banner>}
+          {memberWish && (
+            <Banner tone="info">
+              Thẻ ước do thành viên{detail.data?.giverName ? <> <b>{detail.data.giverName}</b></> : ""} tặng khi lên Premium. Nội dung tự sinh theo tên hiện tại của người tặng – không sửa được loại, tiêu đề, nội dung; vẫn chỉnh được trạng thái, số lượng, trọng số.
+            </Banner>
+          )}
           {issued > 0 && (
             <Banner tone="info">
               Đã có {issued} người trúng quà này. Người trúng giữ nội dung lúc trúng – thay đổi chỉ áp dụng cho các lần mở sau (BR-019). Không đổi được loại quà và cách trao.
@@ -459,7 +468,7 @@ export function GiftFormPage() {
             <SelectField
               label="Loại quà"
               value={f.type}
-              disabled={issued > 0}
+              disabled={issued > 0 || memberWish}
               onChange={(e) => changeType(e.target.value as GiftType)}
               options={GIFT_TYPES.map((t) => ({ value: t, label: GIFT_TYPE_META[t].label }))}
               error={errors.type}
@@ -474,7 +483,7 @@ export function GiftFormPage() {
               ]}
             />
           </div>
-          <TextField label="Tiêu đề (hiển thị trên thẻ quà)" value={f.title} onChange={(e) => set("title", e.target.value)} error={errors.title} maxLength={80} />
+          <TextField label="Tiêu đề (hiển thị trên thẻ quà)" value={f.title} readOnly={memberWish} onChange={(e) => set("title", e.target.value)} error={errors.title} maxLength={80} />
           {(meta.requires === "url" || f.type === "link" || f.type === "song") && (
             <TextField
               label={f.type === "song" ? "URL bài hát (hoặc tải file nhạc bên dưới)" : "URL"}
@@ -510,7 +519,7 @@ export function GiftFormPage() {
               {errors.imagePath ? <p className="text-sm font-medium text-error-700">{errors.imagePath}</p> : <p className="text-sm text-muted-600">JPG, PNG, WebP hoặc GIF, tối đa 5 MB.</p>}
             </div>
           )}
-          <TextArea label={meta.contentLabel} value={f.content} onChange={(e) => set("content", e.target.value)} error={errors.content} maxLength={2000} />
+          {!memberWish && <TextArea label={meta.contentLabel} value={f.content} onChange={(e) => set("content", e.target.value)} error={errors.content} maxLength={2000} />}
           {f.type === "riddle" && (
             <TextArea label="Đáp án (chỉ hiện cho người chơi sau khi họ trả lời)" value={f.solution} onChange={(e) => set("solution", e.target.value)} error={errors.solution} maxLength={500} />
           )}
@@ -608,5 +617,14 @@ export function GiftFormPage() {
         </Button>
       </div>
     </form>
+  );
+}
+
+/** CHG-029: nhãn thẻ ước của thành viên (tên người tặng chỉ Super Admin thấy) */
+function MemberWishTag({ name }: { name?: string }) {
+  return (
+    <Badge icon="user" className="mt-1 bg-[#FFF1D2] text-[#7A5410]">
+      {name ? `Thành viên tặng · ${name}` : "Thành viên tặng"}
+    </Badge>
   );
 }

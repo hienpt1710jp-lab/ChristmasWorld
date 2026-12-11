@@ -44,7 +44,9 @@ export const settings = pgTable("settings", {
   updatedBy: uuid("updated_by"),
 });
 
-export const gifts = pgTable("gifts", {
+export const gifts = pgTable(
+  "gifts",
+  {
   id: uuid("id").primaryKey().defaultRandom(),
   type: text("type").notNull(),
   title: text("title").notNull(),
@@ -60,9 +62,13 @@ export const gifts = pgTable("gifts", {
   weight: integer("weight").notNull().default(1),
   status: text("status", { enum: ["visible", "hidden"] }).notNull().default("visible"),
   createdBy: uuid("created_by").references(() => users.id, { onDelete: "set null" }),
+  /** CHG-029: thẻ ước của thành viên – người tặng (Premium). Mỗi tài khoản tối đa 1 thẻ (BR-065). Không bao giờ ra DTO người chơi (BR-066) */
+  giverUserId: uuid("giver_user_id").references(() => users.id, { onDelete: "set null" }),
   createdAt: ts("created_at").notNull().defaultNow(),
   updatedAt: ts("updated_at").notNull().defaultNow(),
-});
+  },
+  (t) => [uniqueIndex("gifts_giver_uq").on(t.giverUserId).where(sql`${t.giverUserId} is not null`)],
+);
 
 export const giftCodes = pgTable(
   "gift_codes",
