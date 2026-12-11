@@ -49,6 +49,10 @@
 - Giỏ quà – danh sách mọi quà đã nhận: FR-042, BR-048 → BR-050, AC-038 → AC-041 (D-097, D-098, C-33).
 - Popup thông báo trên màn Lịch: FR-043, BR-051 → BR-053, AC-042 → AC-045 (D-099, D-100, C-34).
 
+**Thay đổi CHG-031 (11/12/2026)** – đã duyệt, đã code, chờ PO xác nhận
+
+- Chặn lời chúc "nhập cho có" trên Quảng trường: BR-033 bổ sung, thêm AC-046 (D-101, C-35).
+
 ---
 
 ## 1. Mục tiêu Release 1
@@ -230,7 +234,7 @@ Gửi thư / chat ẩn danh · Bầu trời sao · Cây giáng sinh (góp quà v
 
 | ID | Rule | Nguồn |
 |---|---|---|
-| BR-033 | Bài chia sẻ chỉ là văn bản, 5–300 ký tự (không tính khoảng trắng đầu / cuối); không sửa, không xóa sau khi gửi. Tên hiển thị (nếu có): bỏ khoảng trắng đầu / cuối và gộp khoảng trắng liền nhau, 1–30 ký tự Unicode, một dòng, không ký tự điều khiển; để trống = ẩn danh | D-085, D-093 |
+| BR-033 | Bài chia sẻ chỉ là văn bản, 5–300 ký tự (không tính khoảng trắng đầu / cuối); không sửa, không xóa sau khi gửi. Tên hiển thị (nếu có): bỏ khoảng trắng đầu / cuối và gộp khoảng trắng liền nhau, 1–30 ký tự Unicode, một dòng, không ký tự điều khiển; để trống = ẩn danh. **Chống nhập cho có (CHG-031):** tách nội dung thành từ (chữ / số, không dấu, chữ thường); từ bị tính là gõ bừa nếu nằm trong danh sách từ rác (`test`, `asdf`, `qwerty`, `abc`, `xyz`, `123`…; không có `tet`), có một ký tự lặp ≥ 4 lần liền, cả từ là dãy phím / chữ / số liền nhau ≥ 4 ký tự (xuôi hoặc ngược), hoặc có ≥ 4 phụ âm liền nhau. Từ gõ bừa ≥ một nửa số từ → không cho gửi, báo "🚨 Phát hiện nội dung có dấu hiệu nhập cho có. Yêu cầu thêm chút tâm huyết!". Không có từ nào (chỉ emoji / ký hiệu) vẫn được gửi. Không kiểm tra ngôn ngữ; không áp dụng cho tên người chúc | D-085, D-093, D-101 |
 | BR-034 | **Tài khoản người viết không bao giờ lộ và không được lưu cùng bài:** không ai thấy tài khoản của người viết, kể cả Super Admin; tài khoản chỉ dùng để xác thực lượt thưởng, không hiển thị và không trả ra API / trang quản trị / nhật ký / file sao lưu. PO chốt 09/12/2026 – "ẩn danh tuyệt đối": hệ thống **không lưu tài khoản người viết** của bài, kể cả trong database và file backup – việc ai đã nhận lượt thưởng ghi ở bảng riêng, không gắn với bài và không lưu giờ (thực thi bằng CHG-026, Proposed, chưa code; bản chạy hiện tại vẫn ghi tài khoản ở bài nhận lượt thưởng – D-090, C-31). Bài **mặc định ẩn danh**; chỉ khi người viết tự chọn "Hiện tên" thì tên họ **tự nhập** (text tự do, không xác thực, không gắn với tài khoản) mới hiện cho bài đó. Mỗi lần mở form mặc định "Ẩn danh" (không nhớ lựa chọn lần trước); bài cũ giữ "Ẩn danh"; không sửa / xóa tên sau khi gửi | D-083 (sửa một phần), D-093 · CHG-026 |
 | BR-035 | Không kiểm duyệt bài: không duyệt trước, không ẩn, không báo cáo | D-084 |
 | BR-036 | Bài hợp lệ đầu tiên trong ngày (giờ VN) → +1 lượt mở quà; tối đa 1 lượt thưởng / ngày; bài sau vẫn lên cây nhưng không cộng lượt; lượt thưởng hết hạn 23:59:59 cùng ngày, không cộng dồn | D-082 |
@@ -487,6 +491,7 @@ Gửi thư / chat ẩn danh · Bầu trời sao · Cây giáng sinh (góp quà v
 | AC-043 | `ANNOUNCEMENT_POPUP_ENABLED=false` | A vào Lịch trong khoảng ngày của thông báo | Không có popup |
 | AC-044 | Hai thông báo cùng còn hạn, A chưa xem cả hai | A vào Lịch, đóng popup; vào lại lần sau | Lần 1 chỉ hiện thông báo có `from` mới nhất; lần sau hiện thông báo còn lại |
 | AC-045 | Lần đầu A mở web (POP-001 hiện), hoặc A vào bằng deep link `/?day=08` | A đóng POP-001 / thẻ quà rồi ở lại Lịch | Không có POP-002 trong lượt vào này |
+| AC-046 | A mở form SCR-016, nhập "test test" / "zakakdfs" / "aaaaaaa" (CHG-031) | Bấm "Treo lên cây" | Báo "🚨 Phát hiện nội dung có dấu hiệu nhập cho có. Yêu cầu thêm chút tâm huyết!" dưới ô nhập; không lưu; không cộng lượt. "Chúc team pass test cuối năm", "Tết vui vẻ", "🎄❤️🎄🎁⭐" vẫn gửi được |
 
 AC-017 → AC-019 có test liên quan trong `tests/admin.test.ts` ("FR-024 / DQ-01", "DQ-02", "FR-028 / DQ-05"); AC-001, AC-002, AC-020, AC-021 trong `tests/auth.test.ts` ("Tạm đóng tạo tài khoản mới", "Tắt tài khoản (xóa mềm)"); AC-022 trong `tests/calendar.test.ts` ("Câu đố: đáp án chỉ hiện…"); AC-023 trong `tests/admin.test.ts` ("Bài hát: tải file mp3 lên…"). Chưa có test tự động cho giao diện nút "Hoàn tác" và nút Tắt / Bật tài khoản. AC-024 → AC-028, AC-030, AC-032, AC-033 (CHG-021 / CHG-024) có test trong `tests/plaza.test.ts`; AC-029 → AC-031 (CHG-022) trong `tests/multi-draw.test.ts`. Giao diện Quảng trường (form chọn người chúc, hiển thị tên, tìm theo tên) được duyệt tay trên trình duyệt (desktop + mobile 375 px), chưa có test tự động.
 

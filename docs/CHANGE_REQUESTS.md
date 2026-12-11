@@ -33,6 +33,7 @@ Trạng thái: `Proposed` → `Approved` → `Implemented` · hoặc `Rejected` 
 
 | ID | Tiêu đề | Trạng thái | Ghi chú |
 |---|---|---|---|
+| CHG-031 | Quảng trường: chặn lời chúc "nhập cho có" (test, asdf, zakakdfs, aaaa…) | **Approved** (11/12/2026) – code xong, chờ PO xác nhận | Code + test + tài liệu trên `wish_plaza` (chưa commit). Chỉ kiểm tra theo mẫu ký tự, không kiểm tra tiếng Việt. Xem chi tiết bên dưới |
 | CHG-028 | Popup thông báo hằng ngày trên màn Lịch (chức năng mới, tin vui, nhắc nhở) | **Approved** (09/12/2026) – code xong, chờ PO xác nhận | Code + test trên `winner_ticker` (`e192af6`, `afe4451`), gộp vào `develop` qua PR #2 (`winner_ticker`). Prototype `design/prototype/announcement/` |
 | CHG-027 | Giỏ quà – màn danh sách tất cả quà đã nhận | **Approved** (09/12/2026) – code xong, chờ PO xác nhận | Code + test trên `winner_ticker` (`703c90f`), gộp vào `develop` qua PR #2 (`winner_ticker`). Prototype `design/prototype/gift-basket/` |
 | CHG-026 | Ẩn danh tuyệt đối bài Quảng trường trong database và file backup (không lưu tài khoản người viết cùng bài; tách bảng lượt thưởng) | **Proposed** (09/12/2026) | Chờ user duyệt; chưa code. Thay thiết kế `posts.author_user_id` + `bonus_day` đang chạy (D-090, rủi ro C-31). Xem chi tiết bên dưới |
@@ -354,6 +355,38 @@ Trạng thái: `Proposed` → `Approved` → `Implemented` · hoặc `Rejected` 
 - Xác nhận của user: **Approved 09/12/2026** – PO chọn phương án cho Q-28.1 → Q-28.4 trong chat.
 - Kế hoạch kiểm thử / hoàn tác: AC-042 → AC-045; hiện đúng khoảng `from` → `to` theo giờ máy chủ; tắt bằng biến môi trường; không chồng với POP-001 / thẻ quà. Hoàn tác = `ANNOUNCEMENT_POPUP_ENABLED=false` hoặc gỡ component.
 
+## CHG-031 – Quảng trường: chặn lời chúc "nhập cho có"
+- Trạng thái: **Approved** (11/12/2026) – code xong 11/12/2026 trên `wish_plaza` (typecheck sạch, 130/130 Vitest, build qua; chưa duyệt tay trên trình duyệt) – chờ PO xác nhận để chuyển `Implemented` | Ngày đề xuất: 11/12/2026 | Người yêu cầu: user (PO) · phân tích: Claude
+- Loại: BR / UI (không đổi DB, không đổi hình dạng API)
+- Lý do / yêu cầu (ý PO): không cho người dùng gửi lời chúc gõ bừa kiểu "test", "zakakdfs". Chọn phương án **lọc tự động khi gửi**; **không** kiểm tra có phải tiếng Việt hay không; **không** làm chặn bài trùng, không đổi cách cộng lượt thưởng, không làm báo cáo / ẩn bài. Thông báo lỗi do PO chốt: "🚨 Phát hiện nội dung có dấu hiệu nhập cho có. Yêu cầu thêm chút tâm huyết!"
+- Before: `checkPostContent` (`shared/plaza.ts`) chỉ kiểm tra độ dài 5–300 ký tự (BR-033) → "test test", "zakakdfs", "aaaaaaa", "12345" đều treo được lên cây (và vẫn được +1 lượt nếu là bài đầu tiên trong ngày).
+- After (đề xuất):
+  1. Sau khi qua kiểm tra độ dài như cũ, nội dung được tách thành **từ** (chuỗi chữ / số liền nhau; chữ thường, bỏ dấu chỉ để so khớp). Một từ là **"nhập cho có"** nếu thuộc một trong các dấu hiệu:
+     - (a) nằm trong **danh sách từ rác** cố định: `test`, `tests`, `testing`, `asd`, `asdf`, `qwe`, `qwer`, `qwert`, `qwerty`, `zxc`, `zxcv`, `abc`, `abcd`, `xyz`, `abcxyz`, `123`, `1234`, `12345`, `123456`, `aaa`, `xxx`;
+     - (b) có **một ký tự lặp từ 4 lần liền** trở lên (`aaaa`, `hhhhh`, `1111`);
+     - (c) **cả từ là dãy liền nhau từ 4 ký tự** (xuôi hoặc ngược) trên một hàng bàn phím (`qwertyuiop`, `asdfghjkl`, `zxcvbnm`, `1234567890`) hoặc theo bảng chữ cái (`abcde`, `hjkl`, `lkjh`, `56789`);
+     - (d) có **từ 4 phụ âm liền nhau** trở lên (sau khi bỏ dấu; `y` tính là nguyên âm) – bắt kiểu gõ bừa như `zakakdfs` (`kdfs`), `sdfgh`, `hjkl`. Đây là mẫu ký tự chung, **không** phải kiểm tra tiếng Việt.
+  2. **Chặn gửi** khi số từ "nhập cho có" **≥ một nửa** tổng số từ. Nội dung không có từ nào (chỉ emoji / ký hiệu, vd "🎄❤️🎄") vẫn được gửi (Q-31.2). Một từ lẻ trong câu dài (vd "Chúc team pass test cuối năm") vẫn được gửi.
+  3. Thông báo lỗi (web hiện ngay dưới ô nhập khi bấm gửi; server trả `400 VALIDATION`, `fields.content`): **"🚨 Phát hiện nội dung có dấu hiệu nhập cho có. Yêu cầu thêm chút tâm huyết!"** – các lỗi độ dài giữ nguyên thông báo cũ.
+  4. Chỉ áp dụng cho **nội dung lời chúc**; ô tên người chúc (CHG-024) giữ quy tắc cũ. Bài đã đăng không bị ảnh hưởng. Danh sách và ngưỡng nằm trong code (`shared/plaza.ts`), đổi = sửa code + deploy.
+  - *Không có `tet` trong danh sách – "Tết" bỏ dấu cũng thành `tet` (Q-31.3).*
+- Ví dụ: bị chặn – `test`, `test test test`, `zakakdfs`, `asdfgh`, `aaaaaaa`, `12345`, `abc xyz`, `hjkl ok`. Được gửi – `Chúc mọi người Giáng sinh vui vẻ`, `Merry Christmas`, `Chúc team pass test cuối năm`, `Năm 2026 thật nhiều sức khỏe`, `hihi chúc vui nha`, `Tết vui vẻ`, `🎄❤️🎄🎁⭐`.
+- Câu hỏi PO – **đã trả lời 11/12/2026** (→ câu trả lời):
+  - Q-31.1 Áp dụng thêm cho ô tên người chúc? → **Không** – tên tự do theo CHG-024
+  - Q-31.2 Bài chỉ có emoji / ký hiệu, không có chữ (vd "🎄❤️🎄") có chặn không? → **Không** – vẫn gửi được
+  - Q-31.3 Bỏ `tet` khỏi danh sách từ rác để không chặn nhầm "Tết"? → **Có**
+  - Q-31.4 Thông báo lỗi có emoji 🚨 – ngoại lệ so với quy ước không dùng emoji trong giao diện? (Có – PO chỉ định nguyên văn) → **Chấp nhận**
+- Ảnh hưởng – tài liệu: `R1_REQUIREMENTS.md` (BR-033 thêm quy tắc chống nhập cho có; thêm AC mới), `DECISION_LOG.md` (quyết định mới: lọc theo mẫu ký tự, không kiểm tra ngôn ngữ, không chặn trùng; rủi ro chặn nhầm / lọt lưới), `design/SCREEN_SPECIFICATION.md` + `design/PLAZA_DESIGN_SPEC.md` (SCR-016 – trạng thái lỗi mới), `SYSTEM_CHANGE_SPEC.md` §3.9, `tech/TECH_PLAN.md` (§5.8 dòng kiểm tra nội dung), `CHANGELOG.md`.
+- Ảnh hưởng – chức năng / màn hình: SCR-016 (form viết lời chúc – thêm một lỗi khi gửi). Không đổi màn khác.
+- Ảnh hưởng – kỹ thuật: `shared/plaza.ts` (`checkPostContent` + hàm phát hiện, danh sách từ, hằng thông báo) – dùng chung cho web (`web/src/plaza/parts.tsx`) và server (`server/modules/plaza.ts`) nên không phải sửa 2 nơi; `tests/plaza.test.ts` (ca chặn / cho qua như phần Ví dụ). Không migration, không đổi DTO / route. Khối lượng ≈ 0,5 ngày.
+- Impact Analysis & rủi ro:
+  - **Chặn nhầm:** câu ngắn có nhiều từ viết tắt / tiếng lóng (vd "kkkk vui ghê" = 1/3 từ rác → vẫn qua; "kkkk hihi" = 1/2 → bị chặn). Giảm bằng ngưỡng "≥ một nửa" và thông báo mời viết thêm.
+  - **Lọt lưới:** câu đúng chính tả nhưng vô nghĩa ("con mèo cái bàn") vẫn qua – không có bộ lọc nào chặn hết khi không kiểm duyệt (D-084).
+  - Không đổi lượt thưởng, kho quà, ẩn danh (BR-034 / D-090), giới hạn độ dài.
+- Phương án: **A (đề xuất, theo PO)** – như After. Thay thế (PO đã loại 11/12/2026): kiểm tra âm tiết tiếng Việt, chặn bài trùng, chỉ cộng lượt thưởng khi bài đạt, báo cáo / ẩn bài.
+- Xác nhận của user: **Approved 11/12/2026** – PO chọn hướng xử lý + câu thông báo, trả lời Q-31.1 → Q-31.4 trong chat ("1. không. 2. không. 3. có. 4. chấp nhận").
+- Kế hoạch kiểm thử / hoàn tác: unit test các ví dụ chặn / cho qua; test API `POST /api/plaza/posts` trả 400 + đúng câu thông báo, bài hợp lệ vẫn tạo và vẫn +1 lượt; duyệt tay SCR-016 desktop + mobile 375 (lỗi hiện dưới ô nhập, nội dung nháp không mất). Hoàn tác = bỏ bước phát hiện trong `checkPostContent`.
+
 **CHG-014** đã gỡ (đổi nhạc nền không ghi log) – số này **không dùng lại**.
 
-Số CHG kế tiếp: **CHG-029**.
+Số CHG kế tiếp: **CHG-032** (CHG-029, CHG-030 đang được user soạn riêng – 11/12/2026).

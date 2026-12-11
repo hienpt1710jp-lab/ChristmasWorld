@@ -88,7 +88,7 @@ christmas-world/
 │  ├─ tags.ts              17 tag (Phụ lục A)
 │  ├─ gift-types.ts        12 loại quà (D-020, D-079) + quy tắc trường bắt buộc
 │  ├─ calendar.ts          Ngày VN, trạng thái ô, đếm ngược, pha Quảng trường (`plazaPhase`)
-│  ├─ plaza.ts             Hằng số + kiểm tra nội dung bài (5–300 ký tự) + `slotOfIndex` (CHG-021)
+│  ├─ plaza.ts             Hằng số + kiểm tra nội dung bài (5–300 ký tự, chống nhập cho có – CHG-031) + `slotOfIndex` (CHG-021)
 │  └─ api-types.ts         Kiểu dữ liệu trả về của API
 ├─ web/                    Frontend (Vite root)
 │  ├─ index.html
@@ -195,7 +195,7 @@ Ràng buộc `UNIQUE (user_id, day, draw_no)` là lưới an toàn cuối cùng.
 
 **Server** (`server/modules/plaza.ts`, `shared/plaza.ts`):
 - `GET /api/plaza/state` → `{serverNow, today, phase (before | open | readonly), canPost, bonusEnabled, bonusClaimedToday, bonusAvailable}`; `GET /api/plaza/posts?cursor=` → `{posts[], nextCursor, total}` mới nhất trước (phân trang con trỏ theo `(created_at, id)`); `POST /api/plaza/posts` `{content, signature?}` → `{post, bonusGranted, bonusClaimedToday}` (`signature` tùy chọn, CHG-024). Chỉ cần đăng nhập, không có vai trò đặc biệt, **không có API sửa / xóa / ẩn bài** (D-084, D-085).
-- Nội dung: bỏ khoảng trắng đầu / cuối, 5–300 ký tự Unicode (`checkPostContent`, lỗi `VALIDATION` kèm thông báo thân thiện). Dạng (5) và màu (0–3) vật trang trí do server chọn bằng `crypto.randomInt` (BR-038).
+- Nội dung: bỏ khoảng trắng đầu / cuối, 5–300 ký tự Unicode, không phải nội dung "nhập cho có" (CHG-031: `isLowEffortContent` – từ rác, ký tự lặp ≥ 4, dãy phím / chữ liền ≥ 4, ≥ 4 phụ âm liền; chặn khi ≥ một nửa số từ) (`checkPostContent`, lỗi `VALIDATION` kèm thông báo thân thiện; dùng chung web + server). Dạng (5) và màu (0–3) vật trang trí do server chọn bằng `crypto.randomInt` (BR-038).
 - Tên người chúc (CHG-024, D-093): `checkSignature` (`shared/plaza.ts`, dùng chung web + server) – bỏ khoảng trắng đầu / cuối, tab → khoảng trắng, gộp khoảng trắng liền nhau, tối đa `SIGNATURE_MAX = 30` ký tự Unicode (emoji tính 1), không xuống dòng / ký tự điều khiển / U+2028 / U+2029; trống hoặc `null` → `signature = null` (ẩn danh). Sai → `400 VALIDATION` với `fields.signature` (kèm thông báo thân thiện). Zod chỉ chặn thô: chuỗi ≤ 200 ký tự hoặc null / bỏ trống. Client cũ không gửi `signature` vẫn được (= ẩn danh).
 - Cửa sổ giờ VN: trước 01/12 `403 PLAZA_CLOSED`; 01 → 24/12 gửi được; từ 25/12 `403 PLAZA_READONLY` (đọc vẫn được). Mọi so sánh ngày qua `lib/clock` (`FAKE_NOW` để test).
 - Lượt thưởng: trong cùng transaction với việc chèn bài, khóa dòng `users`; nếu chưa có bài nào của người này với `bonus_day` = hôm nay (giờ VN) và `SHARE_BONUS_DRAWS_PER_DAY > 0` thì bài này mang `author_user_id` + `bonus_day` và tính +1 lượt (5.2); bài khác không gắn tài khoản. Unique một phần `(author_user_id, bonus_day)` là lưới an toàn: 2 tab gửi cùng lúc chỉ +1. Lượt thưởng được cấp theo ngày VN, không phụ thuộc đã mở quà hay trạng thái Lịch.

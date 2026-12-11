@@ -13,6 +13,10 @@
 - **Bỏ nút nổi "Viết lời chúc"** (FAB). Lối vào form còn lại: Hòm thư Giáng sinh (đi tới hoặc chọn trong panel Địa điểm / chip đi nhanh), chip thưởng trên header (khi chưa nhận), nút "Viết điều ước" trong Prompt của cây, thẻ trạng thái rỗng, nút "Viết thêm lời chúc" trên thẻ thành công.
 - Bộ sưu tập (trước đây vào qua Ghế ký ức) nay vào bằng mục **Bộ sưu tập điều ước** trong panel Địa điểm (desktop) và tab **Điều ước** (mobile).
 
+## 0b. Cập nhật 11/12/2026 (PO – CHG-031)
+
+- Form SCR-016 có thêm lỗi khi gửi nội dung "nhập cho có" (test, asdf, zakakdfs, aaaa…): "🚨 Phát hiện nội dung có dấu hiệu nhập cho có. Yêu cầu thêm chút tâm huyết!" – hiện ở cùng chỗ và cùng kiểu với lỗi độ dài (viền đỏ, focus ô chữ). Quy tắc chi tiết: BR-033 / D-101. Prototype không vẽ lại.
+
 ## 1. Quyết định đã chốt (PO, 09/12/2026)
 
 | # | Nội dung | Quyết định |

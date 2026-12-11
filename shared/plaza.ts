@@ -71,8 +71,46 @@ export const slotOfIndex = (index: number, total: number, capacity: number = TRE
 
 export type PostCheck = { ok: true; value: string } | { ok: false; message: string };
 
+// ---- CHG-031: chặn lời chúc "nhập cho có" – chỉ dò theo mẫu ký tự, không kiểm tra ngôn ngữ ----
+
+/** Thông báo do PO chốt nguyên văn (Q-31.4: chấp nhận emoji) */
+export const LOW_EFFORT_MESSAGE = "🚨 Phát hiện nội dung có dấu hiệu nhập cho có. Yêu cầu thêm chút tâm huyết!";
+
+/** Từ rác cố định (đã bỏ dấu, chữ thường). Không có `tet` vì "Tết" bỏ dấu cũng thành `tet` (Q-31.3). */
+const JUNK_WORDS = new Set([
+  "test", "tests", "testing", "asd", "asdf", "qwe", "qwer", "qwert", "qwerty", "zxc", "zxcv",
+  "abc", "abcd", "xyz", "abcxyz", "123", "1234", "12345", "123456", "aaa", "xxx",
+]);
+/** Hàng phím / bảng chữ / dãy số: cả từ là một đoạn liền ≥ 4 ký tự (xuôi hoặc ngược) = gõ bừa */
+const KEY_RUNS = ["qwertyuiop", "asdfghjkl", "zxcvbnm", "1234567890", "abcdefghijklmnopqrstuvwxyz"];
+const KEY_RUNS_BOTH = [...KEY_RUNS, ...KEY_RUNS.map((r) => [...r].reverse().join(""))];
+const RUN_MIN = 4;
+
+/** Chữ thường, bỏ dấu tiếng Việt, đ → d; tách thành các từ gồm chữ a–z / số */
+export function wordsForCheck(text: string): string[] {
+  const plain = text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/đ/g, "d");
+  return plain.split(/[^a-z0-9]+/).filter(Boolean);
+}
+
+/** Một từ có dấu hiệu gõ cho có (CHG-031 quy tắc a–d) */
+export function isLowEffortWord(w: string): boolean {
+  if (JUNK_WORDS.has(w)) return true; // (a)
+  if (/(.)\1{3}/.test(w)) return true; // (b) một ký tự lặp ≥ 4 lần liền
+  if (w.length >= RUN_MIN && KEY_RUNS_BOTH.some((r) => r.includes(w))) return true; // (c)
+  if (/[bcdfghjklmnpqrstvwxz]{4}/.test(w)) return true; // (d) ≥ 4 phụ âm liền nhau (y tính là nguyên âm)
+  return false;
+}
+
+/** Chặn khi số từ "nhập cho có" ≥ một nửa tổng số từ; không có từ nào (chỉ emoji / ký hiệu) thì cho qua (Q-31.2) */
+export function isLowEffortContent(text: string): boolean {
+  const words = wordsForCheck(text);
+  if (words.length === 0) return false;
+  const junk = words.filter(isLowEffortWord).length;
+  return junk * 2 >= words.length;
+}
+
 /**
- * BR-033: văn bản 5–300 ký tự, không tính khoảng trắng đầu / cuối.
+ * BR-033: văn bản 5–300 ký tự, không tính khoảng trắng đầu / cuối; không phải nội dung "nhập cho có" (CHG-031).
  * Thông báo lỗi thân thiện theo SCR-016.
  */
 export function checkPostContent(raw: string): PostCheck {
@@ -81,5 +119,6 @@ export function checkPostContent(raw: string): PostCheck {
   if (n === 0) return { ok: false, message: "Hãy viết vài chữ trước khi treo lên cây nhé." };
   if (n < POST_MIN) return { ok: false, message: `Viết thêm một chút nhé — tối thiểu ${POST_MIN} ký tự.` };
   if (n > POST_MAX) return { ok: false, message: `Dài quá rồi — tối đa ${POST_MAX} ký tự (đang có ${n}). Rút gọn một chút nhé.` };
+  if (isLowEffortContent(value)) return { ok: false, message: LOW_EFFORT_MESSAGE };
   return { ok: true, value };
 }

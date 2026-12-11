@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { posts } from "../server/db/schema";
 import { setNow } from "../server/lib/clock";
 import { runBackup } from "../server/lib/backup";
-import { checkPostContent, checkSignature, SIGNATURE_MAX, signatureLabel } from "../shared/plaza";
+import { checkPostContent, checkSignature, LOW_EFFORT_MESSAGE, SIGNATURE_MAX, signatureLabel } from "../shared/plaza";
 import { createGift, createTestApp, createUser, openToday, setStart, setVnTime, type TestCtx } from "./helpers";
 
 let ctx: TestCtx;
@@ -280,16 +280,48 @@ describe("AC-027 – độ dài 5–300 ký tự (BR-033)", () => {
   it("biên 5 và 300 hợp lệ, 301 không; không tính khoảng trắng đầu / cuối; emoji tính 1 ký tự", async () => {
     await boot();
     const a = await createUser(ctx);
-    expect((await sendPost(a.cookie, "abcde")).statusCode).toBe(200);
-    expect((await sendPost(a.cookie, "x".repeat(300))).statusCode).toBe(200);
-    expect((await sendPost(a.cookie, "x".repeat(301))).statusCode).toBe(400);
+    expect((await sendPost(a.cookie, "Chúc!")).statusCode).toBe(200); // CHG-031: nội dung thật, không phải "abcde"
+    expect((await sendPost(a.cookie, "xa".repeat(150))).statusCode).toBe(200);
+    expect((await sendPost(a.cookie, "xa".repeat(150) + "x")).statusCode).toBe(400);
     expect((await sendPost(a.cookie, "  abcd  ")).statusCode).toBe(400); // còn 4 ký tự sau khi trim
-    const padded = await sendPost(a.cookie, "   abcde   \n");
-    expect(padded.json().post.content).toBe("abcde"); // lưu đã trim
+    const padded = await sendPost(a.cookie, "   Chúc!   \n");
+    expect(padded.json().post.content).toBe("Chúc!"); // lưu đã trim
     expect((await sendPost(a.cookie, "🎄".repeat(300))).statusCode).toBe(200);
     expect((await sendPost(a.cookie, "🎄".repeat(301))).statusCode).toBe(400);
     expect((await sendPost(a.cookie, "Chúc mừng Giáng sinh\r\nvà năm mới")).json().post.content).toBe("Chúc mừng Giáng sinh\nvà năm mới");
-    expect(checkPostContent("a\u0000bcde")).toEqual({ ok: true, value: "abcde" });
+    expect(checkPostContent("vui\u0000 vẻ")).toEqual({ ok: true, value: "vui vẻ" });
+  });
+});
+
+describe("CHG-031 – chặn lời chúc nhập cho có", () => {
+  it("chặn kiểu gõ bừa / từ rác, cho qua lời chúc thật (không kiểm tra tiếng Việt)", () => {
+    const blocked = ["tests", "test test test", "Testing", "zakakdfs", "asdfgh", "qwerty", "aaaaaaa", "12345", "abc xyz", "hjkl ok", "kkkk hihi", "lkjhg"]; // ≥ 5 ký tự để qua kiểm tra độ dài trước
+    for (const s of blocked) expect(checkPostContent(s), s).toEqual({ ok: false, message: LOW_EFFORT_MESSAGE });
+    const allowed = [
+      "Chúc mọi người Giáng sinh vui vẻ",
+      "Merry Christmas",
+      "Chúc team pass test cuối năm", // 1 từ rác / 6 từ
+      "Năm 2026 thật nhiều sức khỏe",
+      "Tết vui vẻ", // "tet" không nằm trong danh sách (Q-31.3)
+      "kkkk vui ghê", // 1 / 3 < một nửa
+      "Nghiêng nghiêng nghênh ngang",
+      "🎄❤️🎄🎁⭐", // chỉ emoji vẫn được gửi (Q-31.2)
+    ];
+    for (const s of allowed) expect(checkPostContent(s).ok, s).toBe(true);
+    expect(LOW_EFFORT_MESSAGE).toBe("🚨 Phát hiện nội dung có dấu hiệu nhập cho có. Yêu cầu thêm chút tâm huyết!");
+  });
+
+  it("API trả 400 VALIDATION đúng câu thông báo, không tạo bài, không cộng lượt", async () => {
+    await boot();
+    const a = await createUser(ctx);
+    const r = await sendPost(a.cookie, "zakakdfs");
+    expect(r.statusCode).toBe(400);
+    expect(r.json().error).toMatchObject({ code: "VALIDATION", message: LOW_EFFORT_MESSAGE, fields: { content: LOW_EFFORT_MESSAGE } });
+    expect((await listPosts(a.cookie)).json().total).toBe(0);
+    expect(await state(a.cookie)).toMatchObject({ bonusClaimedToday: false, bonusAvailable: true });
+    const ok = await sendPost(a.cookie, "Chúc team pass test cuối năm");
+    expect(ok.statusCode).toBe(200);
+    expect(ok.json().bonusGranted).toBe(true);
   });
 });
 

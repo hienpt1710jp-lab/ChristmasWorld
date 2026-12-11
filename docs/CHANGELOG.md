@@ -5,7 +5,7 @@ Nhật ký mọi thay đổi **kể từ sau khi khởi tạo dự án** (bản 
 - Mỗi thay đổi có Change ID duy nhất `CHG-XXX`.
 - **Ghi nhận hồi tố:** CHG-001 → CHG-017 được triển khai trực tiếp theo yêu cầu của user trong chat (01–03/12/2026) trước khi quy trình Change Management có hiệu lực, nên chưa có Change Request riêng. Trạng thái trong `CHANGE_REQUESTS.md` là *Chờ xác nhận hồi tố* cho đến khi user xác nhận.
 - Ngày ghi theo ngày làm việc trong phiên (01–03/12/2026); không ghi giờ.
-- Kiểm thử sau thay đổi gần nhất (11/12/2026, gộp `develop` vào `wish_plaza` cho PR #3 – có đủ CHG-021 / 022 / 024 / 025 / 027 / 028): typecheck sạch, **128/128** test Vitest qua (10 file), `npm run build` qua.
+- Kiểm thử sau thay đổi gần nhất (11/12/2026, CHG-031 trên `wish_plaza`): typecheck sạch, **130/130** test Vitest qua (10 file), `npm run build` qua.
 - **Gộp nhánh 11/12/2026 (OPS, không đổi BR / thiết kế):** màn Lịch dùng thẻ quà nhiều lượt của CHG-022 (lật trang, "Mở tiếp") kèm dải GL-05, popup POP-002 và làm mới huy hiệu Giỏ quà sau khi mở quà; `GiftModal` dùng chung ở `components/gift.tsx` vẫn phục vụ Giỏ quà (1 quà / thẻ). Màn hình < 720px: dải GL-05 nằm ngay trên thanh tab dưới của Quảng trường (đúng CHG-025 mục After 1).
 
 Loại: **BR** Business Requirement/Rule · **UI** UI/UX · **TECH** Technical · **DB** Database · **API** · **DATA** dữ liệu vận hành · **OPS** vận hành.
@@ -188,3 +188,10 @@ Loại: **BR** Business Requirement/Rule · **UI** UI/UX · **TECH** Technical �
 | `R1_REQUIREMENTS.md`, `DECISION_LOG.md` (D-093, D-083), `SYSTEM_CHANGE_SPEC.md`, `design/SCREEN_SPECIFICATION.md`, `PLAZA_DESIGN_SPEC.md`, `COMPONENT_SPECIFICATION.md`, `tech/TECH_PLAN.md`, `tech/PROGRESS.md` | Tên người chúc ("Ẩn danh" hoặc tự nhập) | CHG-024 | **Đã cập nhật 09/12** (branch `wish_plaza`); prototype + `screens-p2/` chưa vẽ lại |
 
 CHG-021 / CHG-022 / CHG-024: user đã xác nhận 09/12/2026 → `Implemented` (D-089 → D-093 → Confirmed). Còn chờ user xác nhận: CHG-023 → `Implemented`; hồi tố CHG-001 → CHG-019; rủi ro C-28, C-31 và Q-08. (C-27 đã chốt giữ nguyên ngày 09/12/2026 – D-080.)
+
+## CHG-031 – Quảng trường: chặn lời chúc "nhập cho có" (BR/UI) · 11/12
+- **Trạng thái:** Approved 11/12/2026, đã code trên `wish_plaza` – chờ PO xác nhận để chuyển `Implemented`.
+- **Before:** lời chúc chỉ bị kiểm tra độ dài 5–300 → "test test", "zakakdfs", "aaaaaaa" vẫn treo lên cây.
+- **After:** `checkPostContent` chặn nội dung có ≥ một nửa số từ là gõ bừa (danh sách từ rác, ký tự lặp ≥ 4, dãy phím / chữ / số liền ≥ 4, ≥ 4 phụ âm liền), báo "🚨 Phát hiện nội dung có dấu hiệu nhập cho có. Yêu cầu thêm chút tâm huyết!" ở web (dưới ô nhập) và API (`400 VALIDATION`, `fields.content`). Không kiểm tra tiếng Việt; chỉ emoji vẫn gửi được; tên người chúc không đổi; không đổi DB / lượt thưởng.
+- **Ảnh hưởng:** `shared/plaza.ts`, `tests/plaza.test.ts` (2 ca mới; ca biên độ dài đổi nội dung mẫu từ "abcde" / "xxx…" sang nội dung thật); tài liệu BR-033, AC-046, D-101, C-35, SCR-016, `PLAZA_DESIGN_SPEC.md`, `SYSTEM_CHANGE_SPEC.md` §3.9, `TECH_PLAN.md`.
+- **Kiểm thử:** typecheck sạch · 130/130 Vitest · build qua. Chưa duyệt tay trên trình duyệt (cần tài khoản để vào Quảng trường).
