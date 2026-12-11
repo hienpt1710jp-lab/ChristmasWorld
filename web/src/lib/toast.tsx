@@ -32,7 +32,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     <ToastCtx.Provider value={show}>
       {children}
       <div
-        className="pointer-events-none fixed inset-x-0 bottom-24 z-[100] flex flex-col items-center gap-2 px-4 lg:inset-x-auto lg:right-8 lg:bottom-8 lg:items-end"
+        className="pointer-events-none fixed inset-x-0 bottom-24 z-[100] flex flex-col items-center gap-2 px-4 lg:inset-x-auto lg:right-8 lg:bottom-16 lg:items-end"
         role="status"
         aria-live="polite"
       >

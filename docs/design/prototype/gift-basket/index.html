@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Giỏ quà – Prototype</title>
+<meta name="claude:search" content="Design prototype of a 'gift basket' screen for an Advent calendar web app: one page listing every gift the signed-in person has received, grouped by day, with filters by gift type, status chips and a tap-to-open gift card. Night navy Christmas styling with a wicker basket illustration; switch between desktop and phone frame and an empty state.">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Dancing+Script:wght@700&family=Caveat+Brush&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, proud, a little playful – "look at everything you've collected"
+   IDEA: a wicker Christmas basket that holds every gift tag you won this Advent
+   PICTURE: basket full of presents above a wall of paper gift tags grouped by day
+   COLOUR/TYPE: night navy, gold, Christmas red, cream paper; Dancing Script + Be Vietnam Pro (+ Caveat Brush day numbers)
+   LAYOUT: app header, basket hero with totals, filter chips, day-grouped grid of gift tags; phone = one column */
+:root{color-scheme:dark;--night:#0E2747;--deep:#081A33;--gold:#F2B84B;--goldD:#B9862A;--red:#D7353B;--red7:#A8242A;--ink:#14274A;--muted:#4A5B78;--mutedD:#B9CDE6;--paper:#FBF4E4;--line:rgba(207,226,239,.18)}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+[hidden]{display:none!important}
+body{background:#030A16;color:#F2F6FA;font:16px/1.5 'Be Vietnam Pro',system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.app{position:relative;min-height:100vh;background:radial-gradient(120% 60% at 50% 0,#1A3B68,var(--night) 55%,var(--deep));overflow:hidden}
+body.fm .app{width:390px;min-height:844px;height:844px;margin:24px auto;border-radius:40px;overflow-y:auto;box-shadow:0 0 0 10px #121b29,0 0 0 12px #2e3c52,0 30px 80px rgba(0,0,0,.6)}
+.lights{position:absolute;left:0;right:0;top:0;height:22px}
+.wrap{max-width:1200px;margin:0 auto;padding:0 max(4vw,16px) 56px}
+body.fm .wrap{padding:0 16px 40px}
+header{display:flex;align-items:center;gap:12px;height:80px;padding-top:14px}
+.logo{font:700 30px/1 'Dancing Script',cursive;color:#fff;white-space:nowrap;margin-right:auto}
+.hb{position:relative;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;border:1.5px solid rgba(207,226,239,.3);background:rgba(255,255,255,.06);color:#fff}
+.hb.on{border-color:var(--gold);color:var(--gold);background:rgba(242,184,75,.12)}
+.hb .bd{position:absolute;top:-4px;right:-6px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--red);color:#fff;font-size:13px;font-weight:700;display:grid;place-items:center;border:2px solid var(--night)}
+.me{display:flex;align-items:center;gap:8px;height:46px;padding:0 14px 0 4px;border-radius:23px;border:1.5px solid rgba(207,226,239,.3);font-weight:600;font-size:15px}
+.me b{width:36px;height:36px;border-radius:50%;background:var(--red);display:grid;place-items:center;font-size:13px}
+body.fm .me span,body.fm .me svg{display:none}body.fm .me{padding:0 4px}
+.back{display:inline-flex;align-items:center;gap:6px;min-height:44px;color:var(--mutedD);font-weight:600;font-size:15px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) 300px;align-items:center;gap:24px;margin:4px 0 18px}
+body.fm .hero{grid-template-columns:1fr;gap:0;text-align:center}
+h1{font:700 clamp(40px,5vw,56px)/1.05 'Dancing Script',cursive;margin:0 0 8px;color:#FFE3A3}
+body.fm h1{font-size:40px}
+.sub{margin:0 0 16px;color:var(--mutedD);max-width:52ch}
+body.fm .sub{margin-inline:auto;font-size:15px}
+.stats{display:flex;flex-wrap:wrap;gap:10px}
+body.fm .stats{justify-content:center;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+body.fm .st{padding:8px 6px}body.fm .st b{font-size:28px}body.fm .st span{font-size:12.5px;line-height:1.25;display:block}
+.st{padding:10px 16px;border-radius:16px;background:rgba(8,24,48,.7);border:1px solid var(--line)}
+.st b{display:block;font:400 34px/1 'Caveat Brush',cursive;color:var(--gold)}.st span{font-size:13.5px;color:var(--mutedD)}
+.basket{width:100%;max-width:300px;justify-self:end}
+body.fm .basket{max-width:220px;margin:6px auto -6px;order:-1}
+.tabs{display:flex;gap:6px;padding:4px;border-radius:16px;background:rgba(255,255,255,.06);border:1px solid var(--line);width:max-content;max-width:100%;margin-bottom:12px}
+.tabs button{min-height:42px;padding:0 16px;border-radius:12px;font-weight:600;font-size:15px;color:var(--mutedD);white-space:nowrap}
+.tabs button.on{background:var(--gold);color:#1B1405}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 14px;scrollbar-width:none}
+.chips button{flex:none;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid #748CAE;color:var(--mutedD);font-size:14px;font-weight:600}
+.chips button.on{border-color:var(--gold);background:rgba(242,184,75,.15);color:#fff}
+.day{display:flex;align-items:baseline;gap:10px;margin:18px 0 10px;color:var(--mutedD);font-size:14.5px;font-weight:600}
+.day b{font:400 30px/1 'Caveat Brush',cursive;color:#fff}
+.day::after{content:"";flex:1;height:1px;background:var(--line)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin-top:6px}
+body.fm .grid{grid-template-columns:1fr}
+.tag{position:relative;display:grid;grid-template-columns:52px 1fr;gap:4px 14px;align-items:start;width:100%;text-align:left;padding:16px 16px 14px 18px;border-radius:8px 16px 16px 8px;background:var(--paper);color:var(--ink);box-shadow:0 10px 24px rgba(0,0,0,.28);transition:transform .15s}
+.tag:hover{transform:translateY(-3px)}
+.tag::before{content:"";position:absolute;left:-6px;top:50%;width:12px;height:12px;margin-top:-6px;border-radius:50%;background:var(--night);box-shadow:inset 0 0 0 2px var(--goldD)}
+.tag.wish{background:linear-gradient(#FFF8E4,#F8EBC8);outline:2px dashed var(--gold);outline-offset:-7px}
+.tag.luck{background:#E9EEF5}
+.ti{grid-row:span 3;width:52px;height:52px;border-radius:14px;display:grid;place-items:center;background:#0E2747;color:var(--gold)}
+.ti svg.i{width:26px;height:26px}
+.tt{font-size:12.5px;font-weight:700;color:var(--muted);letter-spacing:.01em}
+.tn{font-size:17px;font-weight:700;line-height:1.3;color:var(--red7);padding-right:58px}
+.tt{padding-right:58px}
+.stp{position:absolute;right:14px;top:10px;text-align:right;font-size:13px;font-weight:700;color:var(--muted);line-height:1}
+.stp b{font:400 34px/1 'Caveat Brush',cursive;color:var(--red)}
+.stp i{display:block;font-style:normal;font-weight:500;font-size:12.5px;margin-top:2px}
+.tag.luck .stp b{color:var(--muted)}
+.tag.luck .tn{color:var(--ink)}
+.ts{font-size:14px;color:var(--muted);line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tf{grid-column:1/-1;display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;padding-top:8px;border-top:1.5px dashed #D8C9A6}
+.cp{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 10px;border-radius:13px;font-size:13px;font-weight:600;background:#EFE3C8;color:var(--ink)}
+.cp.ok{background:#DDF1E3;color:#1E6B3A}.cp.wait{background:#FCE7C3;color:#7A4E0B}.cp.red{background:#F8DADA;color:var(--red7)}
+.tf .op{margin-left:auto;font-size:14px;font-weight:700;color:var(--red7)}
+.cd{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px;border-radius:8px;border:1.5px dashed var(--goldD);background:#FFF8E4;font:700 14px/1 ui-monospace,monospace;letter-spacing:.06em;color:var(--ink);user-select:all}
+.cpy{display:inline-grid;place-items:center;min-height:32px;padding:0 8px;border-radius:8px;font-size:13.5px;font-weight:700;color:var(--noel,#1E4A8C);text-decoration:underline}
+.empty{display:grid;justify-items:center;text-align:center;gap:10px;padding:36px 16px 20px;color:var(--mutedD)}
+.empty b{font-size:19px;color:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:999px;font-weight:700;background:var(--gold);color:#1B1405;box-shadow:0 4px 0 var(--goldD)}
+.note{margin-top:26px;font-size:13.5px;color:#93A6C2}
+.scrim{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:20px;background:rgba(3,10,24,.72)}
+body.fm .scrim{position:absolute}
+.card{width:min(460px,100%);border-radius:22px;padding:22px;background:var(--paper);color:var(--ink);box-shadow:0 30px 70px rgba(0,0,0,.55);position:relative}
+.card .x{position:absolute;right:10px;top:10px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--muted)}
+.card .bdg{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 12px;border-radius:14px;background:#0E2747;color:var(--gold);font-size:13px;font-weight:700}
+.card h2{font:700 32px/1.1 'Dancing Script',cursive;color:var(--red7);margin:12px 0 8px}
+.card p{margin:0 0 12px;font-size:16px}
+.code{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:12px;border:2px dashed var(--goldD);background:#FFF8E4;font:700 20px/1 ui-monospace,monospace;letter-spacing:.08em}
+.code button{font:600 14px 'Be Vietnam Pro';color:var(--red7);min-height:40px;padding:0 6px}
+.meta{font-size:13.5px;color:var(--muted)}
+.proto{position:fixed;z-index:30;right:12px;bottom:12px;display:flex;gap:6px;padding:6px;border-radius:14px;background:#fff;color:#1d2433;box-shadow:0 8px 24px rgba(0,0,0,.4);font-size:13px}
+.proto button{min-height:36px;padding:0 10px;border-radius:9px;font-weight:600}
+.proto button.on{background:#14274A;color:#fff}
+.proto span{align-self:center;padding:0 4px;color:#5b6478}
+@media(max-width:700px){.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.st{padding:8px 6px}.st b{font-size:28px}.st span{font-size:12.5px;line-height:1.25;display:block}.hero{grid-template-columns:1fr;text-align:center}.basket{max-width:220px;margin:0 auto;order:-1}.stats{justify-content:center}.sub{margin-inline:auto}.me span,.me svg{display:none}.me{padding:0 4px}.proto span{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+<svg class="lights" id="lights" aria-hidden="true"></svg>
+<div class="wrap">
+<header>
+<div class="logo">Christmas World</div>
+<button class="hb on" id="hbk" aria-label="Giỏ quà – 6 món" aria-current="page"><i data-ic="basket"></i><span class="bd" id="hbd">6</span></button>
+<button class="hb" aria-label="Tắt nhạc nền"><i data-ic="music"></i></button>
+<button class="me" aria-label="Tài khoản"><b>MA</b><span>Minh Anh</span><i data-ic="down"></i></button>
+</header>
+<a class="back" href="#" id="back"><i data-ic="left"></i>Về Lịch</a>
+<section class="hero">
+<div>
+<h1>Giỏ quà của bạn</h1>
+<p class="sub">Tất cả quà bạn đã nhận mùa Giáng sinh này, mới nhất ở trên. Bấm vào một món để xem lại.</p>
+<div class="stats" id="stats"></div>
+</div>
+<svg class="basket" viewBox="0 0 300 230" role="img" aria-label="Giỏ mây đầy quà">
+<defs><linearGradient id="wk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C08A55"/><stop offset="1" stop-color="#7A5234"/></linearGradient><radialGradient id="gl"><stop offset="0" stop-color="#FFE7A8" stop-opacity=".55"/><stop offset="1" stop-color="#FFE7A8" stop-opacity="0"/></radialGradient></defs>
+<ellipse cx="150" cy="118" rx="150" ry="110" fill="url(#gl)"/>
+<path d="M58 112 C58 22 242 22 242 112" fill="none" stroke="#8A5A3B" stroke-width="12" stroke-linecap="round"/><path d="M58 112 C58 22 242 22 242 112" fill="none" stroke="#C08A55" stroke-width="5" stroke-linecap="round" stroke-dasharray="10 8"/>
+<g><rect x="76" y="70" width="58" height="52" rx="4" fill="#D7353B"/><rect x="101" y="70" width="8" height="52" fill="#F2B84B"/><path d="M105 70c-10-14-26-10-20 0M105 70c10-14 26-10 20 0" stroke="#F2B84B" stroke-width="5" fill="none"/></g>
+<g><rect x="128" y="54" width="52" height="68" rx="4" fill="#1F7A4F"/><rect x="128" y="80" width="52" height="8" fill="#FFFDF7"/><path d="M154 54c-8-12-22-8-16 0M154 54c8-12 22-8 16 0" stroke="#FFFDF7" stroke-width="4.5" fill="none"/></g>
+<g><rect x="174" y="76" width="50" height="46" rx="4" fill="#F2B84B"/><rect x="195" y="76" width="7" height="46" fill="#D7353B"/><rect x="174" y="95" width="50" height="7" fill="#D7353B"/></g>
+<path d="M226 60 v-26 a10 10 0 0 1 20 0" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M226 60 v-26 a10 10 0 0 1 20 0" fill="none" stroke="#D7353B" stroke-width="7" stroke-linecap="round" stroke-dasharray="6 6"/>
+<path d="M40 112h220l-22 98a12 12 0 0 1-12 9H74a12 12 0 0 1-12-9z" fill="url(#wk)"/>
+<g stroke="#5E3B28" stroke-width="2" opacity=".55"><path d="M48 136h204M54 160h192M60 184h180"/><path d="M80 112l10 106M110 112l5 106M140 112l2 106M170 112l-2 106M200 112l-5 106M230 112l-10 106"/></g>
+<rect x="30" y="102" width="240" height="20" rx="10" fill="#9A6A45"/><rect x="30" y="102" width="240" height="7" rx="3.5" fill="#C08A55"/>
+<path d="M150 118c-22 0-30 22-8 22s8-18 8-22c0 4 14 22 8 22s-30-22-8-22z" fill="#D7353B" transform="translate(0,4)"/><circle cx="150" cy="124" r="6" fill="#A8242A"/>
+<g fill="#FFE7A8"><path d="M44 52l2.4-6 2.4 6 6 2.4-6 2.4-2.4 6-2.4-6-6-2.4z"/><path d="M262 40l2-5 2 5 5 2-5 2-2 5-2-5-5-2z"/><circle cx="270" cy="80" r="2"/><circle cx="30" cy="84" r="2.4"/></g>
+</svg>
+</section>
+<div class="tabs" role="tablist" aria-label="Loại"><button role="tab" class="on" data-t="gift" aria-selected="true" id="tGift">Quà (6)</button><button role="tab" data-t="luck" aria-selected="false" id="tLuck">Lời chúc may mắn (2)</button></div>
+<div class="chips" id="chips" role="group" aria-label="Lọc theo loại quà"></div>
+<div id="list"></div>
+<p class="note">Nội dung mẫu cho prototype. Mã voucher / thẻ hiện ngay trên thẻ trong danh sách (PO chọn 09/12) – chỉ chủ tài khoản thấy.</p>
+</div>
+</div>
+<div class="scrim" id="scrim" hidden><div class="card" role="dialog" aria-modal="true" aria-labelledby="cT" id="card"></div></div>
+<div class="proto" aria-label="Điều khiển prototype"><span>Prototype</span><button data-f="d" class="on">Desktop</button><button data-f="m">Mobile</button><button data-e="0" class="on">Có quà</button><button data-e="1">Giỏ trống</button></div>
+<script>
+{
+const IC={basket:'M3 10h18l-2 10H5zM7 10l3-6M17 10l-3-6M9 14v3M12 14v3M15 14v3',music:'M9 17.5V6l10-2v11.5M9 17.5a2.5 2.5 0 1 1-5 0a2.5 2.5 0 0 1 5 0zM19 15.5a2.5 2.5 0 1 1-5 0a2.5 2.5 0 0 1 5 0z',down:'M6 9l6 6 6-6',left:'M15 5l-7 7 7 7',x:'M6.5 6.5l11 11M17.5 6.5l-11 11',ticket:'M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4zM10 7v10',gift:'M4 10.5h16V20H4zM3 7h18v3.5H3zM12 7v13M12 7C10 3 6.5 4 7.5 7M12 7c2-4 5.5-3 4.5 0',song:'M9 17.5V6l10-2v11.5M9 17.5a2.5 2.5 0 1 1-5 0a2.5 2.5 0 0 1 5 0zM19 15.5a2.5 2.5 0 1 1-5 0a2.5 2.5 0 0 1 5 0z',quiz:'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18zM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6M12 17h.01',star:'M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9l-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z',smile:'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18zM8.5 14.5s1.3 2 3.5 2 3.5-2 3.5-2M9 9.5h.01M15 9.5h.01',clover:'M12 12c-3-5-8-3-6 1M12 12c5-3 3-8-1-6M12 12c3 5 8 3 6-1M12 12c-5 3-3 8 1 6M12 12l4 9',check:'M5 12.5l4.2 4.2L19 7',clock:'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18zM12 7v5l3 2',key:'M14 10a4 4 0 1 1-8 0a4 4 0 0 1 8 0zM13 12l7 7M17 16l2-2'};
+const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[n]}"/></svg>`;
+document.querySelectorAll('i[data-ic]').forEach(e=>e.outerHTML=ic(e.dataset.ic));
+const L=document.getElementById('lights');{let s='',c=['#FFF1C9','#F2B84B','#FF6B70','#BFE3FF'];for(let i=0;i<60;i++){const x=i*40+20;s+=`<circle cx="${x}" cy="12" r="7" fill="${c[i%4]}" opacity=".25"/><rect x="${x-3}" y="7" width="6" height="9" rx="3" fill="${c[i%4]}"/>`}L.innerHTML=`<path d="${Array.from({length:61},(_,i)=>(i?'Q':'M')+(i?`${i*40-20},16 ${i*40},4`:'0,4')).join(' ')}" fill="none" stroke="#2A3B55" stroke-width="1.5"/>`+s}
+const G=[
+{day:8,dow:'Thứ Ba',g:'voucher',type:'Voucher',icon:'ticket',title:'Voucher Highlands 50.000đ',sub:'Dùng tại mọi cửa hàng Highlands đến 31/01/2027.',chips:[],code:'HLC-7Q2K-91XB'},
+{day:7,dow:'Thứ Hai',g:'fun',type:'Bài hát',icon:'song',title:'Last Christmas',sub:'Nghe ngay trên web – bản nhạc ban tổ chức chọn cho bạn.',chips:[['Có trình phát','','song']]},
+{day:6,dow:'Chủ Nhật',g:'challenge',type:'Câu đố',icon:'quiz',title:'Câu đố tuần lộc',sub:'Con tuần lộc nào của ông già Noel có mũi đỏ?',chips:[['Đã trả lời','ok','check']]},
+{day:5,dow:'Thứ Bảy',g:'present',type:'Quà tặng',icon:'gift',title:'Một ly trà sữa size L',sub:'Ban tổ chức sẽ mang tới tận bàn bạn trong tuần này.',chips:[['Chờ nhận tận tay','wait','clock']]},
+{day:3,dow:'Thứ Năm',g:'wish',type:'Thẻ làm theo ý mình',icon:'star',title:'Một điều ước nhỏ',sub:'Bạn được chọn một việc nhỏ, ban tổ chức giúp bạn thực hiện.',chips:[['Hiếm · tối đa 1 thẻ','red','star']],wish:1},
+{day:2,dow:'Thứ Tư',g:'voucher',type:'Thẻ điện thoại',icon:'ticket',title:'Thẻ điện thoại 50.000đ',sub:'Nhận tận tay từ ban tổ chức.',chips:[['Đã trao','ok','check']]},
+{day:4,dow:'Thứ Sáu',g:'luck',type:'Chúc may mắn',icon:'clover',title:'Chúc may mắn lần sau!',sub:'Ngày mai biết đâu là quà xịn…',chips:[],luck:1},
+{day:1,dow:'Thứ Ba',g:'luck',type:'Chúc may mắn',icon:'clover',title:'Chúc may mắn lần sau!',sub:'Tuần lộc đang chạy tới, kiên nhẫn chút nha.',chips:[],luck:1}];
+const CH=[['all','Tất cả'],['voucher','Voucher & thẻ'],['present','Quà tặng'],['fun','Giải trí'],['challenge','Câu đố & thử thách'],['wish','Thẻ ước']];
+let tab='gift',flt='all',empty=false;
+const st=document.getElementById('stats'),chips=document.getElementById('chips'),list=document.getElementById('list');
+chips.innerHTML=CH.map(([k,v])=>`<button data-c="${k}"${k==='all'?' class="on"':''}>${v}</button>`).join('');
+function render(){const gifts=G.filter(x=>!x.luck),luck=G.filter(x=>x.luck);
+ const hbd=document.getElementById('hbd'),hbk=document.getElementById('hbk');hbd.textContent=gifts.length;hbd.hidden=empty;hbk.setAttribute('aria-label',empty?'Giỏ quà':`Giỏ quà – ${gifts.length} món`);
+ st.innerHTML=empty?'<div class="st"><b>0</b><span>món quà</span></div>':`<div class="st"><b>${gifts.length}</b><span>món quà</span></div><div class="st"><b>${gifts.filter(g=>g.chips.some(c=>c[1]==='wait')).length}</b><span>chờ nhận tận tay</span></div><div class="st"><b>${luck.length}</b><span>lời chúc may mắn</span></div>`;
+ chips.hidden=tab==='luck'||empty;
+ let rows=(tab==='luck'?luck:gifts).filter(g=>tab==='luck'||flt==='all'||g.g===flt).sort((a,b)=>b.day-a.day);
+ if(empty){list.innerHTML=`<div class="empty"><svg width="120" height="92" viewBox="40 100 220 120" aria-hidden="true"><path d="M40 112h220l-22 98a12 12 0 0 1-12 9H74a12 12 0 0 1-12-9z" fill="#7A5234" opacity=".7"/><rect x="30" y="102" width="240" height="20" rx="10" fill="#9A6A45"/></svg><b>Giỏ quà đang trống</b><span>Mở quà hôm nay để món đầu tiên rơi vào giỏ nhé!</span><a class="btn" href="#">Mở quà hôm nay</a></div>`;return}
+ if(!rows.length){list.innerHTML='<div class="empty"><b>Chưa có quà loại này</b><span>Thử chọn "Tất cả".</span></div>';return}
+ let html='<div class="grid">';for(const g of rows){
+  html+=`<button class="tag${g.wish?' wish':''}${g.luck?' luck':''}" data-d="${g.day}" aria-label="${g.type}: ${g.title}, ngày ${String(g.day).padStart(2,'0')}/12"><span class="stp" aria-hidden="true"><b>${String(g.day).padStart(2,'0')}</b>/12<i>${g.dow}</i></span><span class="ti">${ic(g.icon)}</span><span class="tt">${g.type}</span><span class="tn">${g.title}</span><span class="ts">${g.sub}</span><span class="tf">${g.code?`<span class="cd">${ic('key').replace('class="i"','class="i" style="width:15px;height:15px"')}${g.code}</span><span class="cpy" role="button" tabindex="0" data-copy="${g.code}">Sao chép</span>`:''}${g.chips.map(([t,c,i])=>`<span class="cp ${c}">${ic(i).replace('class="i"','class="i" style="width:15px;height:15px"')}${t}</span>`).join('')}<span class="op">Xem quà</span></span></button>`}
+ list.innerHTML=html+'</div>'}
+function openCard(d){const g=G.find(x=>x.day===d);const c=document.getElementById('card');
+ c.innerHTML=`<button class="x" id="cx" aria-label="Đóng">${ic('x')}</button><span class="bdg">${ic(g.icon).replace('class="i"','class="i" style="width:16px;height:16px"')}${g.type}</span><h2 id="cT">${g.title}</h2><p>${g.sub}</p>${g.code?`<div class="code"><span>${g.code}</span><button id="cp2" data-copy="${g.code}">Sao chép</button></div>`:''}<p class="meta" style="margin-top:12px">Quà ngày ${String(g.day).padStart(2,'0')}/12 · mở lúc 08:${10+g.day}</p>`;
+ const s=document.getElementById('scrim');s.hidden=false;document.getElementById('cx').focus();
+ document.getElementById('cx').onclick=()=>{s.hidden=true}}
+const copy=el=>{const v=el.dataset.copy;(navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(()=>{el.textContent='Đã chép'},()=>{el.textContent='Chép thủ công'});setTimeout(()=>{el.textContent='Sao chép'},1800)};
+document.addEventListener('click',e=>{const c=e.target.closest('[data-copy]');if(c){e.stopPropagation();copy(c);return}const t=e.target.closest('.tag');if(t)openCard(+t.dataset.d)},true);
+list.addEventListener('keydown',e=>{const c=e.target.closest('[data-copy]');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();e.stopPropagation();copy(c)}});
+document.getElementById('scrim').addEventListener('click',e=>{if(e.target.id==='scrim')e.currentTarget.hidden=true});
+addEventListener('keydown',e=>{if(e.key==='Escape')document.getElementById('scrim').hidden=true});
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;document.querySelectorAll('.tabs button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-selected',x===b)});render()});
+chips.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;flt=b.dataset.c;chips.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));render()});
+document.querySelector('.proto').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.f){document.body.classList.toggle('fm',b.dataset.f==='m');document.querySelectorAll('[data-f]').forEach(x=>x.classList.toggle('on',x===b))}if(b.dataset.e){empty=b.dataset.e==='1';document.querySelectorAll('[data-e]').forEach(x=>x.classList.toggle('on',x===b));render()}});
+document.getElementById('back').onclick=e=>e.preventDefault();
+render();
+}
+</script>
+</body>
+</html>

@@ -26,7 +26,12 @@ function useAfterLogin() {
   const nav = useNavigate();
   const [params] = useSearchParams();
   return (user: MeDto, welcome?: boolean) => {
-    qc.setQueryData<MeResponse>(qk.me, (old) => ({ user, noticeVersion: old?.noticeVersion ?? 1, signupOpen: old?.signupOpen ?? true }));
+    qc.setQueryData<MeResponse>(qk.me, (old) => ({
+      user,
+      noticeVersion: old?.noticeVersion ?? 1,
+      signupOpen: old?.signupOpen ?? true,
+      announcementPopupEnabled: old?.announcementPopupEnabled ?? false,
+    }));
     qc.removeQueries({ queryKey: qk.calendar });
     const next = params.get("next");
     nav(next && next.startsWith("/") && !next.startsWith("//") ? next : "/", { replace: true, state: welcome ? { welcome: user.displayName } : undefined });

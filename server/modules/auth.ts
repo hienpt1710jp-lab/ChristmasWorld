@@ -15,7 +15,12 @@ export async function authRoutes(app: FastifyInstance) {
   const { db, config } = app;
 
   app.get("/api/auth/me", async (req): Promise<MeResponse> => {
-    return { user: req.user ? toMeDto(req.user) : null, noticeVersion: NOTICE_VERSION, signupOpen: config.signupOpen };
+    return {
+      user: req.user ? toMeDto(req.user) : null,
+      noticeVersion: NOTICE_VERSION,
+      signupOpen: config.signupOpen,
+      announcementPopupEnabled: config.announcementPopupEnabled,
+    };
   });
 
   app.get("/api/auth/username-available", async (req) => {

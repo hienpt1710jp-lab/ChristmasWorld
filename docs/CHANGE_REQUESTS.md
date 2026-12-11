@@ -33,6 +33,8 @@ Trạng thái: `Proposed` → `Approved` → `Implemented` · hoặc `Rejected` 
 
 | ID | Tiêu đề | Trạng thái | Ghi chú |
 |---|---|---|---|
+| CHG-028 | Popup thông báo hằng ngày trên màn Lịch (chức năng mới, tin vui, nhắc nhở) | **Approved** (09/12/2026) | Tài liệu đã cập nhật; code chưa triển khai – làm cùng CHG-025 / 027 trên branch `winner_ticker`. Prototype `design/prototype/announcement/` |
+| CHG-027 | Giỏ quà – màn danh sách tất cả quà đã nhận | **Approved** (09/12/2026) | Tài liệu đã cập nhật; code chưa triển khai – làm cùng CHG-025 trên branch `winner_ticker`. Prototype `design/prototype/gift-basket/` |
 | CHG-026 | Ẩn danh tuyệt đối bài Quảng trường trong database và file backup (không lưu tài khoản người viết cùng bài; tách bảng lượt thưởng) | **Proposed** (09/12/2026) | Chờ user duyệt; chưa code. Thay thiết kế `posts.author_user_id` + `bonus_day` đang dựng trên nhánh `wish_plaza` (D-090, C-31 ở nhánh đó). Xem chi tiết bên dưới |
 | CHG-025 | Dải thông báo người trúng quà trên màn Lịch (ông già Noel + tuần lộc kéo) | **Approved** (09/12/2026) | Tài liệu đã cập nhật; code chưa triển khai – branch riêng `winner_ticker`, release trước CHG-021 / 022. Prototype `design/prototype/winner-ticker/` |
 | CHG-024 | Quảng trường: người chúc chọn giữ "Ẩn danh" hoặc nhập tên hiển thị tự do cho từng lời chúc | **Implemented** (PO xác nhận 09/12/2026) | Số dành riêng cho nhánh `wish_plaza` – nội dung ở `CHANGE_REQUESTS.md` của nhánh đó, chưa gộp vào `develop` |
@@ -240,6 +242,63 @@ Trạng thái: `Proposed` → `Approved` → `Implemented` · hoặc `Rejected` 
 - Xác nhận của user: (chưa có) – hướng "ẩn danh tuyệt đối" do PO nêu; **chưa duyệt thực thi**.
 - Kế hoạch kiểm thử / hoàn tác: gửi 2 bài cùng ngày → chỉ 1 lượt thưởng; 2 tab gửi đồng thời; kiểm tra `posts` và file backup không có cột / giá trị nào truy ra người viết; không có `audit_logs` của route gửi bài; hoàn tác = `git revert` + migration ngược (dữ liệu người viết đã bỏ thì không khôi phục được).
 
+## CHG-027 – Giỏ quà: màn danh sách tất cả quà đã nhận
+- Trạng thái: **Approved** (09/12/2026) – tài liệu đã cập nhật, code chưa triển khai | Ngày đề xuất: 09/12/2026 | Người yêu cầu: user (PO) · phân tích & thiết kế: Claude (Design)
+- Loại: UI / API (không đổi DB)
+- Lý do / yêu cầu (ý PO): thêm chức năng "Giỏ quà" – một màn hiển thị danh sách tất cả quà tặng đã nhận; làm trên nhánh `winner_ticker` (release cùng CHG-025).
+- Before: chỉ xem lại từng quà bằng cách bấm từng ô đã mở trên Lịch (SCR-006); không có danh sách tổng.
+- After:
+  1. Màn mới **SCR-018 Giỏ quà** (route `/gifts`): header như Lịch + "Về Lịch"; minh họa giỏ mây đầy quà; tiêu đề "Giỏ quà của bạn"; số liệu "n món quà · n chờ nhận tận tay · n lời chúc may mắn".
+  2. Hai tab: **"Quà (n)"** và **"Lời chúc may mắn (n)"** – "Chúc may mắn" và quà dự phòng khi hết kho (BR-016) nằm ở **tab riêng**, không tính vào "món quà".
+  3. Lọc theo nhóm (chỉ ở tab "Quà"): Tất cả · Voucher & thẻ (voucher, thẻ điện thoại) · Quà tặng · Giải trí (chuyện hài, ảnh vui, link, bài hát) · Câu đố & thử thách (câu đố, thử thách, câu hỏi thật lòng) · Thẻ ước ("Làm theo ý mình").
+  4. Mỗi quà là một thẻ giấy kiểu gift tag, mới nhất trước: icon loại · tên loại · tiêu đề (đỏ) · 2 dòng mô tả · tem ngày "dd/12 + thứ" · **mã voucher / thẻ hiện ngay trên thẻ** (ô mã viền vàng nét đứt, chữ đơn cách) + nút "Sao chép" · chip trạng thái: "Chờ nhận tận tay" / "Đã trao" (theo "Đã trao" của Super Admin – FR-029) · "Đã trả lời" / "Chưa trả lời" · "Có trình phát" (bài hát) · "Hiếm · tối đa 1 thẻ" (thẻ ước, viền chỉ khâu vàng) · "Xem quà".
+  5. Bấm thẻ → thẻ quà như SCR-006 (GiftCard, nội dung lưu lúc trúng; mã hiện đầy đủ + "Sao chép"). Bấm "Sao chép" trên thẻ danh sách không mở thẻ.
+  6. Lối vào: nút giỏ quà trên header (cạnh nút nhạc) có huy hiệu = số món quà (ẩn khi 0); mục "Giỏ quà" trong menu tài khoản.
+  7. Trạng thái: giỏ trống ("Giỏ quà đang trống – Mở quà hôm nay để món đầu tiên rơi vào giỏ nhé!" + "Mở quà hôm nay"), lọc không có kết quả, đang tải (skeleton), lỗi tải ("Không tải được giỏ quà." + "Thử lại").
+  8. Desktop: lưới thẻ 3 cột; mobile: 1 cột, minh họa giỏ trên tiêu đề, số liệu 3 ô ngang.
+  9. Khi CHG-022 vào (nhiều lượt / ngày): mỗi lượt một thẻ, thêm chip "Lượt 2" / "Lượt thưởng".
+  10. Chỉ chủ tài khoản thấy giỏ quà của mình.
+- Câu hỏi PO – **đã trả lời 09/12/2026** (chọn trong chat):
+  - Q-27.1 "Chúc may mắn" → **tab riêng** "Lời chúc may mắn".
+  - Q-27.2 Lối vào → **nút trên header + mục trong menu tài khoản**.
+  - Q-27.3 Mã voucher → **hiện luôn trong danh sách** (khác phương án đề xuất "chỉ hiện khi mở thẻ") – rủi ro C-33.
+  - Q-27.4 Release → **cùng dải thông báo (CHG-025) trên `winner_ticker`**.
+- Số hiệu: FR-042 · BR-048 → BR-050 · AC-038 → AC-041 · D-097, D-098 · C-33 · SCR-018. (Nhánh `wish_plaza` giữ D-089 → D-093, C-31 – không trùng.)
+- Ảnh hưởng – tài liệu: `R1_REQUIREMENTS.md` (mục 4.5, 5.6, AC), `DECISION_LOG.md`, `SYSTEM_CHANGE_SPEC.md` §3.12, `design/SCREEN_SPECIFICATION.md` (SCR-018, SCR-004 header, menu tài khoản), `design/SITEMAP.md` (route `/gifts`), `design/COMPONENT_SPECIFICATION.md` §6 (GiftTagCard, BasketHero, CodeChip), `CHANGELOG.md`.
+- Ảnh hưởng – kỹ thuật: API mới `GET /api/me/gifts` → danh sách kết quả mở quà của **chính người đang đăng nhập** (không nhận tham số người dùng): `day`, `drawNo`/`isBonus` (khi có CHG-022), `type`, `title`, mô tả ngắn, `code` (nếu có), `handedOver` (quà trao tận tay), `answered` (câu đố / thử thách / câu hỏi thật lòng), `isLuck` (Chúc may mắn / quà dự phòng), `openedAt`; trả header `Cache-Control: no-store`. Mở thẻ dùng API xem lại sẵn có. **Không đổi DB.** Web: route `/gifts`, nút header + huy hiệu, mục menu.
+- Impact Analysis & rủi ro: thấp về kỹ thuật. Rủi ro chính: mã hiện ngay trong danh sách → dễ lộ khi chia sẻ / chiếu màn hình hoặc người bên cạnh nhìn thấy (C-33 – PO chấp nhận). Phải test kỹ API chỉ trả quà của chính người gọi.
+- Phương án thay thế: chỉ thêm liên kết "Xem tất cả quà" trên Lịch mở danh sách đơn giản (không minh họa, không lọc).
+- Thiết kế: prototype "Giỏ quà – Prototype" (desktop + mobile, có quà / giỏ trống, mở thẻ, sao chép mã) · `design/prototype/gift-basket/index.html`.
+- Xác nhận của user: **Approved 09/12/2026** – PO chọn phương án cho Q-27.1 → Q-27.4 trong chat (như cách duyệt CHG-025).
+- Kế hoạch kiểm thử / hoàn tác: chỉ thấy quà của mình (gọi kèm id người khác vẫn chỉ trả quà của mình; chưa đăng nhập → 401); mã đúng với quà đã trúng; "Sao chép" chép đúng mã, không mở thẻ; chip trạng thái đúng theo loại / trao / trả lời; tab "Lời chúc may mắn" không tính vào số món quà; giỏ trống; huy hiệu header. Hoàn tác = gỡ route, nút header và mục menu (không có dữ liệu cần dọn).
+
+## CHG-028 – Popup thông báo hằng ngày trên màn Lịch
+- Trạng thái: **Approved** (09/12/2026) – tài liệu đã cập nhật, code chưa triển khai | Ngày đề xuất: 09/12/2026 | Người yêu cầu: user (PO) · phân tích & thiết kế: Claude (Design)
+- Loại: UI / TECH / API (không đổi DB)
+- Lý do / yêu cầu (ý PO): popup hiển thị ở màn hình chính, chuyên để thông báo hằng ngày – thường là thông báo chức năng mới; bật / tắt được bằng config; design có thể đổi theo từng thông báo.
+- Before: chỉ có POP-001 (thể lệ đổi quà, nội dung cố định); không có kênh báo tin mới trong web.
+- After:
+  1. **POP-002 Popup thông báo** hiện trên SCR-004 (màn Lịch) sau khi đăng nhập và lịch tải xong (chờ 600 ms).
+  2. **Mỗi thông báo là một file code** trong web (`web/src/announcements/<id>.tsx`), khai báo: `id`, `from` → `to` (ngày VN theo giờ máy chủ), `theme`, `badge`, 1–3 trang (minh họa, nhãn nhỏ, tiêu đề, đoạn văn, gạch đầu dòng, nút chính + đích chuyển trang), tùy chọn chỉ 1 nút.
+  3. **Khung chung + biến thể:** màu `night` (navy + sao) / `festive` (đỏ sọc vàng) / `snow` (xanh băng); minh họa có sẵn (giỏ quà, xe tuần lộc, hộp quà, tờ lịch 25) hoặc ảnh riêng; nhãn "Mới" / "Tin vui" / "Nhắc nhẹ"; cố định: dây đèn trên hero, mép giấy lượn sóng, nút X (PO bỏ dòng "Thông báo này chỉ hiện một lần.")
+  4. **Mỗi thông báo hiện 1 lần với mỗi tài khoản** (trên trình duyệt đó); đóng bằng X / "Đóng" / Esc / nút chính → ghi "đã xem", không hiện lại; **không có mục xem lại**. Bấm ra ngoài không đóng.
+  5. Mỗi lượt vào chỉ hiện 1 thông báo (cái có `from` mới nhất chưa xem); không hiện khi đang có POP-001 / mở quà / thẻ quà / deep link `/?day=` / hộp thoại 25/12, và không hiện trong lượt vào web đã hiện POP-001.
+  6. Bật / tắt toàn bộ bằng `ANNOUNCEMENT_POPUP_ENABLED` (mặc định `true`) trong `.env`.
+  7. Desktop: hộp thoại 520 px giữa màn; mobile: bottom sheet, nút xếp dọc. Trong lúc mở, dải thông báo trúng quà (GL-05) tạm dừng.
+- Câu hỏi PO – **đã trả lời 09/12/2026** (chọn trong chat):
+  - Q-28.1 Nguồn nội dung → **mỗi thông báo là 1 đoạn code** (không có màn quản trị, không lưu DB).
+  - Q-28.2 Design → **khung chung + biến thể**.
+  - Q-28.3 Tần suất → **1 lần / thông báo, đóng rồi là thôi, không cần mục "Tin mới" để xem lại**.
+  - Q-28.4 Release → **cùng `winner_ticker`**; thông báo đầu tiên giới thiệu Giỏ quà + dải thông báo trúng quà.
+- Số hiệu: FR-043 · BR-051 → BR-053 · AC-042 → AC-045 · D-099, D-100 · C-34 · POP-002.
+- Ảnh hưởng – tài liệu: `R1_REQUIREMENTS.md` (mục 4.6, 5.7, AC), `DECISION_LOG.md`, `SYSTEM_CHANGE_SPEC.md` §3.13 + §6, `design/SCREEN_SPECIFICATION.md` (POP-002), `design/SITEMAP.md`, `design/COMPONENT_SPECIFICATION.md` §7, `tech/BUILD_GUIDE.md` §4, `.env.example`, `CHANGELOG.md`.
+- Ảnh hưởng – kỹ thuật: web – thư mục `web/src/announcements/` (registry + mỗi thông báo 1 file), component `AnnouncementModal` + hàm `defineAnnouncement`; "đã xem" lưu `localStorage` khóa `cw-announce-seen:<userId>` (danh sách id). Server – biến `ANNOUNCEMENT_POPUP_ENABLED` (zod, mặc định true); `GET /api/auth/me` thêm `announcementPopupEnabled`; ngày hiện tại lấy từ ngày máy chủ mà API lịch đã trả (dùng được `FAKE_NOW`). **Không đổi DB.** Đổi / thêm thông báo = sửa code + build + khởi động lại web.
+- Impact Analysis & rủi ro: thấp. "Đã xem" lưu ở trình duyệt → đổi máy / trình duyệt / xóa dữ liệu duyệt web thì thấy lại 1 lần (C-34). Thêm thông báo phải qua dev + deploy.
+- Phương án thay thế: lưu "đã xem" ở server (bảng mới, đổi DB) để mọi thiết bị đồng bộ; hoặc Super Admin soạn thông báo trên web (màn quản trị + DB).
+- Thiết kế: prototype "Popup thông báo – Prototype" (desktop + mobile, 3 biến thể, 2 trang, giảm chuyển động) · `design/prototype/announcement/index.html`.
+- Xác nhận của user: **Approved 09/12/2026** – PO chọn phương án cho Q-28.1 → Q-28.4 trong chat.
+- Kế hoạch kiểm thử / hoàn tác: AC-042 → AC-045; hiện đúng khoảng `from` → `to` theo giờ máy chủ; tắt bằng biến môi trường; không chồng với POP-001 / thẻ quà. Hoàn tác = `ANNOUNCEMENT_POPUP_ENABLED=false` hoặc gỡ component.
+
 **CHG-014** đã gỡ (đổi nhạc nền không ghi log) – số này **không dùng lại**.
 
-Số CHG kế tiếp: **CHG-027**.
+Số CHG kế tiếp: **CHG-029**.

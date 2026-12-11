@@ -3,27 +3,25 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router";
 import type { CalendarDto, CalendarTileDto, MeDto, MeResponse, OpenDto, OpenResponse } from "../../../shared/api-types";
 import { ddmm, vnLongDate, vnParts, VN_OFFSET_MS } from "../../../shared/calendar";
+import { ANNOUNCEMENTS, type Announcement } from "../announcements";
+import { canShowAnnouncement, markSeen, pickAnnouncement, readSeen } from "../announcements/select";
+import { visit } from "../announcements/visit";
+import { AnnouncementModal } from "../components/announcement";
 import { CalendarTile, Countdown } from "../components/calendar";
-import { GiftCard, GiftOverlay } from "../components/gift";
+import { GiftModal, type GiftViewState } from "../components/gift";
 import { Icon } from "../components/icons";
 import { NightScene } from "../components/scene";
 import { AppHeader, NoticePopup } from "../components/shell";
-import { Banner, Button, cx, Dialog, IconButton, Skeleton, Spinner, useModalBehavior } from "../components/ui";
+import { WinnerTicker } from "../components/ticker";
+import { Banner, Button, cx, Dialog, Skeleton } from "../components/ui";
 import { api, errorMessage } from "../lib/api";
 import { qk, useCalendar, useMe, useReducedMotion, useTick } from "../lib/queries";
 import { useToast } from "../lib/toast";
 
-type Overlay = {
-  day: number;
-  animating: boolean;
-  data: OpenDto | null;
-  error: string | null;
-  loading: boolean;
-};
-
 export function CalendarPage() {
   const me = useMe().data!.user!;
   const noticeVersion = useMe().data!.noticeVersion;
+  const popupEnabled = useMe().data!.announcementPopupEnabled === true;
   const cal = useCalendar();
   const qc = useQueryClient();
   const toast = useToast();
@@ -31,9 +29,10 @@ export function CalendarPage() {
   const location = useLocation();
   const nav = useNavigate();
   const [params, setParams] = useSearchParams();
-  const [overlay, setOverlay] = useState<Overlay | null>(null);
+  const [overlay, setOverlay] = useState<GiftViewState | null>(null);
   const [christmasOpen, setChristmasOpen] = useState(false);
   const [notice, setNotice] = useState(false); // POP-001 tự hiện ở Root khi mở web; ở đây chỉ mở lại từ menu
+  const [announcement, setAnnouncement] = useState<Announcement | null>(null); // POP-002 (CHG-028)
   const tileRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const ctaRef = useRef<HTMLButtonElement>(null);
   useTick(1000);
@@ -83,6 +82,39 @@ export function CalendarPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data, dayParam]);
 
+  // POP-002: 600 ms sau khi lịch tải xong, nếu không có lớp phủ nào khác (BR-051, BR-052). Mọi thay đổi trong lúc chờ → tính lại.
+  const today = data?.today;
+  const giftOverlayOpen = !!overlay || dayParam > 0;
+  useEffect(() => {
+    if (!today || announcement) return;
+    const ctx = () => ({
+      enabled: popupEnabled,
+      signedIn: true,
+      calendarLoaded: true,
+      noticeShownThisVisit: visit.noticeShown || notice,
+      giftOverlayOpen,
+      christmasDialogOpen: christmasOpen,
+      deepLink: visit.deepLink,
+      alreadyShownThisVisit: visit.announcementShown,
+    });
+    if (!canShowAnnouncement(ctx())) return;
+    const t = setTimeout(() => {
+      if (!canShowAnnouncement(ctx())) return;
+      const next = pickAnnouncement(ANNOUNCEMENTS, today, readSeen(me.id));
+      if (!next) return;
+      visit.announcementShown = true;
+      setAnnouncement(next);
+    }, 600);
+    return () => clearTimeout(t);
+  }, [today, popupEnabled, notice, giftOverlayOpen, christmasOpen, announcement, me.id]);
+
+  // Mọi cách đóng đều ghi "đã xem" (BR-053); nút chính ở trang cuối có đích thì chuyển trang
+  const closeAnnouncement = (to?: string) => {
+    if (announcement) markSeen(me.id, announcement.id);
+    setAnnouncement(null);
+    if (to) nav(to);
+  };
+
   const openToday = async (day: number) => {
     setOverlay({ day, animating: !reduced, data: null, error: null, loading: true });
     try {
@@ -99,6 +131,8 @@ export function CalendarPage() {
           : old,
       );
       if (me.role !== "participant") qc.invalidateQueries({ queryKey: qk.calendar });
+      qc.invalidateQueries({ queryKey: qk.ticker }); // GL-05: đổi sang câu chúc mừng / trêu theo quà vừa mở
+      qc.invalidateQueries({ queryKey: qk.myGifts }); // huy hiệu giỏ quà trên header
     } catch (e) {
       setOverlay((o) => (o ? { ...o, loading: false, animating: false, error: errorMessage(e) } : o));
     }
@@ -250,6 +284,8 @@ export function CalendarPage() {
       </Dialog>
 
       <NoticePopup open={notice} onClose={closeNotice} />
+      <WinnerTicker paused={!!announcement} />
+      {announcement && <AnnouncementModal announcement={announcement} onClose={closeAnnouncement} />}
     </div>
   );
 }
@@ -282,75 +318,3 @@ function Legend({ className }: { className?: string }) {
     </ul>
   );
 }
-
-/** SCR-005 / SCR-006 – overlay toàn màn (mobile) / modal 520 (desktop) */
-function GiftModal({
-  overlay,
-  onClose,
-  onRetry,
-  onUpdate,
-  onAnimDone,
-  reduced,
-}: {
-  overlay: Overlay | null;
-  onClose: () => void;
-  onRetry: () => void;
-  onUpdate: (o: OpenDto) => void;
-  onAnimDone: () => void;
-  reduced: boolean;
-}) {
-  const ref = useRef<HTMLDivElement>(null);
-  useModalBehavior(!!overlay, ref, onClose);
-  if (!overlay) return null;
-  const showAnim = overlay.animating;
-  return (
-    <div className="fixed inset-0 z-[70] flex items-stretch justify-center md:items-center md:p-6">
-      <div className="anim-fade absolute inset-0 bg-night-900 md:bg-[rgba(14,39,71,.78)]" onClick={onClose} aria-hidden />
-      <div
-        ref={ref}
-        role="dialog"
-        aria-modal="true"
-        aria-label={`Quà ngày ${String(overlay.day).padStart(2, "0")}/12`}
-        className="on-dark relative isolate flex w-full flex-col overflow-y-auto px-4 pt-16 pb-8 md:max-h-[90dvh] md:w-[520px] md:rounded-card md:px-0 md:pt-0 md:pb-0"
-      >
-        <div className="md:hidden">
-          <NightScene ground={false} className="fixed" />
-        </div>
-        <IconButton icon="close" label="Đóng" surface="dark" onClick={onClose} className="fixed top-4 right-4 z-10 bg-white/10 md:absolute md:top-3 md:right-3 md:bg-black/20" />
-        {showAnim ? (
-          <GiftOverlay reducedMotion={reduced} onDone={onAnimDone} />
-        ) : overlay.loading ? (
-          <div className="flex min-h-[320px] items-center justify-center rounded-card md:bg-white">
-            <Spinner className="size-10 text-star-400 md:text-noel-700" />
-          </div>
-        ) : overlay.error ? (
-          <div className="flex flex-col gap-4 rounded-card bg-white p-6">
-            <Banner tone="error" action={{ label: "Thử lại", onClick: onRetry }}>
-              Không mở được quà. Quà chưa được tạo, bạn có thể thử lại.
-              <span className="mt-1 block text-sm opacity-80">{overlay.error}</span>
-            </Banner>
-            <Button variant="ghost" size="md" onClick={onClose}>
-              Về lịch
-            </Button>
-          </div>
-        ) : overlay.data ? (
-          <div className="anim-rise">
-            {!overlay.animating && overlay.data && <OpenedMeta open={overlay.data} />}
-            <GiftCard open={overlay.data} onClose={onClose} onUpdate={onUpdate} />
-          </div>
-        ) : null}
-      </div>
-    </div>
-  );
-}
-
-function OpenedMeta({ open }: { open: OpenDto }) {
-  const d = new Date(open.openedAt);
-  const p = vnParts(d);
-  return (
-    <p className="mb-3 text-center text-sm text-muted-dark md:hidden">
-      Quà ngày {ddmm(open.date)} · mở lúc {String(p.hour).padStart(2, "0")}:{String(p.minute).padStart(2, "0")}
-    </p>
-  );
-}
-

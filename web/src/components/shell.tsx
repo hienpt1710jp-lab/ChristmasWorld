@@ -5,6 +5,7 @@ import type { MeDto } from "../../../shared/api-types";
 import { api } from "../lib/api";
 import { useMusic } from "../lib/music";
 import { useMediaQuery } from "../lib/queries";
+import { BasketButton } from "./basket";
 import { Icon, type IconName } from "./icons";
 import { Garland, Logo } from "./scene";
 import { Avatar, Button, cx, Dialog, useModalBehavior } from "./ui";
@@ -94,6 +95,7 @@ export function AccountMenu({
   }, [open, desktop]);
 
   const items: { icon: IconName; label: string; to?: string; onClick?: () => void; badge?: string }[] = [
+    { icon: "basket", label: "Giỏ quà", to: "/gifts" }, // CHG-027: đứng đầu menu
     { icon: "user", label: "Cài đặt tài khoản", to: "/profile" },
     ...(isAdmin ? [{ icon: "box" as IconName, label: "Quản trị", to: "/admin/gifts", badge: stockEmpty ? "Kho hết" : undefined }] : []),
     ...(onShowNotice ? [{ icon: "gift" as IconName, label: "Thể lệ đổi quà", onClick: onShowNotice }] : []),
@@ -180,7 +182,7 @@ export function AccountMenu({
   );
 }
 
-/** AppHeader khu người tham gia: logo + nhạc + avatar */
+/** AppHeader khu người tham gia: logo + giỏ quà + nhạc + avatar */
 export function AppHeader({ me, stockEmpty, onShowNotice }: { me: MeDto; stockEmpty?: boolean; onShowNotice?: () => void }) {
   return (
     <header className="on-dark relative z-20 mx-auto flex w-full max-w-[1200px] items-center justify-between gap-3 px-5 pt-6 md:px-8 xl:px-0">
@@ -188,6 +190,7 @@ export function AppHeader({ me, stockEmpty, onShowNotice }: { me: MeDto; stockEm
         <Logo className="text-[34px] md:text-[40px]" />
       </Link>
       <div className="flex items-center gap-2 md:gap-3">
+        <BasketButton />
         <MusicToggle />
         <AccountMenu me={me} stockEmpty={stockEmpty} onShowNotice={onShowNotice} />
       </div>

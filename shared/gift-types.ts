@@ -73,3 +73,20 @@ export function parseCodeList(text: string): { codes: string[]; duplicates: numb
   }
   return { codes: [...seen], duplicates };
 }
+
+/** Link trỏ thẳng tới file nhạc (đã tải lên hoặc URL .mp3/.ogg/...) → phát ngay trên web */
+export function isPlayableAudio(url: string): boolean {
+  return url.startsWith("/uploads/songs/") || /\.(mp3|ogg|m4a|wav|aac)(\?.*)?$/i.test(url);
+}
+
+export type BasketGroup = "all" | "voucher" | "present" | "fun" | "challenge" | "wish";
+
+/** Nhóm lọc trong Giỏ quà (SCR-018): "Chúc may mắn" / quà dự phòng nằm ở tab riêng nên không thuộc nhóm nào */
+export const BASKET_GROUPS: { key: BasketGroup; label: string; types: GiftType[] | null }[] = [
+  { key: "all", label: "Tất cả", types: null },
+  { key: "voucher", label: "Voucher & thẻ", types: ["voucher", "phone_card"] },
+  { key: "present", label: "Quà tặng", types: ["present"] },
+  { key: "fun", label: "Giải trí", types: ["joke", "meme", "link", "song"] },
+  { key: "challenge", label: "Câu đố & thử thách", types: ["riddle", "challenge", "truth"] },
+  { key: "wish", label: "Thẻ ước", types: ["wish"] },
+];

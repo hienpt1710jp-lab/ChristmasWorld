@@ -1,8 +1,9 @@
 import "./styles/app.css";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { StrictMode, useState, type ReactNode } from "react";
+import { StrictMode, useEffect, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { createBrowserRouter, Navigate, Outlet, RouterProvider, useLocation } from "react-router";
+import { visit } from "./announcements/visit";
 import { NightScene } from "./components/scene";
 import { NoticePopup } from "./components/shell";
 import { Spinner } from "./components/ui";
@@ -17,6 +18,7 @@ import { AnswersPage, SettingsPage, UsersPage, WinnersPage } from "./pages/admin
 import { LoginPage } from "./pages/auth";
 import { CalendarPage } from "./pages/CalendarPage";
 import { ErrorPage } from "./pages/ErrorPage";
+import { GiftBasketPage } from "./pages/GiftBasketPage";
 import { ProfilePage } from "./pages/ProfilePage";
 
 const queryClient = new QueryClient({
@@ -61,9 +63,17 @@ function Root() {
   return (
     <>
       <Outlet />
-      <NoticePopup open={showNotice} onClose={closeNotice} />
+      <NoticeGate open={showNotice} onClose={closeNotice} />
     </>
   );
+}
+
+/** POP-001 + ghi nhận "lượt vào này đã hiện POP-001" để POP-002 nhường (BR-052) */
+function NoticeGate({ open, onClose }: { open: boolean; onClose: () => void }) {
+  useEffect(() => {
+    if (open) visit.noticeShown = true;
+  }, [open]);
+  return <NoticePopup open={open} onClose={onClose} />;
 }
 
 const NOTICE_KEY = "cw-notice-seen";
@@ -120,6 +130,7 @@ const router = createBrowserRouter([
         element: <RequireUser />,
         children: [
           { path: "/", element: <CalendarPage /> },
+          { path: "/gifts", element: <GiftBasketPage /> },
           { path: "/profile", element: <ProfilePage /> },
           {
             path: "/admin",

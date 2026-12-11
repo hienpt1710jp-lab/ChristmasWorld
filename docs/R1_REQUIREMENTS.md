@@ -2,12 +2,12 @@
 
 | | |
 |---|---|
-| Phiên bản | **1.3 – Finalized**, cập nhật theo bản dựng, các quyết định thiết kế và CHG-001 → CHG-019 (CHG-023, v1.2) · thêm Phase 2 CHG-021 / CHG-022 (v1.3, đã duyệt, chưa code) |
+| Phiên bản | **1.3 – Finalized**, cập nhật theo bản dựng, các quyết định thiết kế và CHG-001 → CHG-019 (CHG-023, v1.2) · thêm Phase 2 CHG-021 / CHG-022 (v1.3, đã duyệt, chưa code) · thêm CHG-025 dải thông báo, CHG-027 Giỏ quà, CHG-028 popup thông báo (v1.4, đã duyệt, chưa code) |
 | Ngày | 09/12/2026 (v1.2: 07/12/2026 · v1.0: 30/11/2026) |
 | Phạm vi | Tài khoản · Màn hình Lịch · Admin quản lý quà online |
 | Go-live | Sớm nhất có thể, **trễ nhất 06/12/2026** (D-026) |
 | Trạng thái | Finalized · đã code xong 01/12/2026 – xem Phụ lục C |
-| Decision Log | [`DECISION_LOG.md`](DECISION_LOG.md) (D-001 → D-088) · Change Request: [`CHANGE_REQUESTS.md`](CHANGE_REQUESTS.md) · Đặc tả sau thay đổi: [`SYSTEM_CHANGE_SPEC.md`](SYSTEM_CHANGE_SPEC.md) |
+| Decision Log | [`DECISION_LOG.md`](DECISION_LOG.md) (D-001 → D-100; D-089 → D-093 ở nhánh `wish_plaza`) · Change Request: [`CHANGE_REQUESTS.md`](CHANGE_REQUESTS.md) · Đặc tả sau thay đổi: [`SYSTEM_CHANGE_SPEC.md`](SYSTEM_CHANGE_SPEC.md) |
 
 **Cách đọc:** cột *Nguồn* là mã quyết định trong Decision Log (D-054 = mục BA đề xuất đã được bạn duyệt). *Ưu tiên*: **M** = Must (bắt buộc có ngày go-live) · **S** = Should (được ra muộn vài ngày sau go-live nếu thiếu thời gian) · ❌ = Won't Have.
 
@@ -39,6 +39,12 @@
 
 - Quảng trường Giáng sinh + lượt thưởng chia sẻ (mục 4.4, 5.3, UC-011); số lượt mở quà mỗi ngày cấu hình bằng `DAILY_DRAW_LIMIT` (mục 5.4); BR-010, BR-018 sửa.
 - Số hiệu mới sau khi gộp với CHG-023: FR-034 → FR-040 · BR-033 → BR-043 · UC-011 · AC-024 → AC-031 · D-081 → D-088 · C-28 → C-30 (trước đó bản Design dùng FR-029…, BR-029…, AC-017…, UC-010, D-060…, C-24… – trùng với phần đã push).
+
+**Thay đổi so với v1.3 (CHG-025 / CHG-027 / CHG-028, 09/12/2026)** – đã duyệt, **chưa có code**, làm trên branch `winner_ticker`
+
+- Dải thông báo trúng quà ở chân màn Lịch: FR-041, BR-044 → BR-047, AC-034 → AC-037; BR-020 có ngoại lệ (D-094, D-095).
+- Giỏ quà – danh sách mọi quà đã nhận: FR-042, BR-048 → BR-050, AC-038 → AC-041 (D-097, D-098, C-33).
+- Popup thông báo trên màn Lịch: FR-043, BR-051 → BR-053, AC-042 → AC-045 (D-099, D-100, C-34).
 
 ---
 
@@ -161,6 +167,18 @@ Gửi thư / chat ẩn danh · Bầu trời sao · Cây giáng sinh (góp quà v
 | FR-040 | Lịch và thẻ quà hiển thị số lượt còn lại trong ngày, cho "Mở tiếp" khi còn lượt; ngày có nhiều quà xem lại được từng quà. Khi `DAILY_DRAW_LIMIT = 1` và chưa có lượt thưởng, giao diện giữ như R1 | Participant | M | D-088 |
 | FR-041 | Dải thông báo trúng quà ở chân màn Lịch (GL-05): xe tuần lộc kéo dải băng chạy ngang, câu theo tình huống của người xem, nút tạm dừng | Participant | S | D-094, D-095 |
 
+### 4.5 Giỏ quà (CHG-027)
+
+| ID | Requirement | Actor | Ưu tiên | Nguồn |
+|---|---|---|---|---|
+| FR-042 | Màn Giỏ quà (SCR-018, `/gifts`): danh sách mọi quà mình đã nhận, mới nhất trước; tab "Quà" / "Lời chúc may mắn"; lọc theo nhóm loại; mã voucher / thẻ hiện trên thẻ kèm "Sao chép"; bấm thẻ xem lại quà (SCR-006). Lối vào: nút giỏ quà trên header (huy hiệu số món quà) và mục "Giỏ quà" trong menu tài khoản | Participant | S | D-097, D-098 |
+
+### 4.6 Popup thông báo (CHG-028)
+
+| ID | Requirement | Actor | Ưu tiên | Nguồn |
+|---|---|---|---|---|
+| FR-043 | Popup thông báo (POP-002) trên màn Lịch để báo chức năng mới / tin vui / nhắc nhở: khung chung + biến thể, 1–3 trang, nút chính có thể chuyển trang; mỗi thông báo hiện 1 lần với mỗi người; bật / tắt bằng `ANNOUNCEMENT_POPUP_ENABLED` | Participant / System | S | D-099, D-100 |
+
 ## 5. Business Rules
 
 ### 5.1 Tài khoản
@@ -234,6 +252,22 @@ Gửi thư / chat ẩn danh · Bầu trời sao · Cây giáng sinh (góp quà v
 | BR-045 | A chọn ngẫu nhiên trong người trúng quà thật hôm nay; hôm nay chưa có ai → trong người trúng ở ngày gần nhất trước đó ("Hôm qua A…" / "Ngày dd/12, A…"); chưa có ai → "Quà hôm nay vẫn đang chờ người may mắn đầu tiên. Bạn thử vận may chưa?". Không chọn chính người xem, không chọn tài khoản đã tắt; đổi người sau mỗi lượt chạy | D-094 |
 | BR-046 | Dải chỉ hiện tên hiển thị + tên quà; không bao giờ hiện mã voucher / thẻ, đáp án, ảnh hay nội dung quà; không có tùy chọn tự tắt tên | D-095 |
 | BR-047 | Dải ẩn trước ngày bắt đầu lịch, từ 25/12, khi `WINNER_TICKER_ENABLED=false` và khi không tải được dữ liệu (không báo lỗi) | D-094 |
+
+### 5.6 Giỏ quà (CHG-027)
+
+| ID | Rule | Nguồn |
+|---|---|---|
+| BR-048 | Giỏ quà chỉ hiện quà của chính tài khoản đang đăng nhập; không có cách xem giỏ quà của người khác qua màn này (kể cả Admin / Super Admin – họ dùng SCR-011) | D-097 |
+| BR-049 | Mã voucher / thẻ hiện ngay trên thẻ trong danh sách, kèm "Sao chép"; nội dung và mã là bản lưu lúc trúng (BR-019) | D-098 |
+| BR-050 | "Chúc may mắn" và quà dự phòng khi hết kho (BR-016) nằm ở tab "Lời chúc may mắn", không tính vào số món quà và huy hiệu header. Thứ tự: ngày mới nhất trước, cùng ngày thì lượt sau trước. Chip trạng thái: quà trao tận tay "Chờ nhận tận tay" / "Đã trao" (FR-029); câu đố / thử thách / câu hỏi thật lòng "Đã trả lời" / "Chưa trả lời" | D-097 |
+
+### 5.7 Popup thông báo (CHG-028)
+
+| ID | Rule | Nguồn |
+|---|---|---|
+| BR-051 | Hiện khi: `ANNOUNCEMENT_POPUP_ENABLED=true`, đã đăng nhập, đang ở màn Lịch và lịch đã tải xong, có thông báo trong khoảng `from` → `to` (ngày VN theo máy chủ) mà tài khoản chưa xem trên trình duyệt này. Mỗi lượt vào tối đa 1 thông báo – cái có `from` mới nhất | D-099 |
+| BR-052 | Không hiện khi đang có POP-001, hiệu ứng mở quà, thẻ quà, deep link `/?day=`, hộp thoại ngày 25/12; lượt vào web đã hiện POP-001 thì để lần sau | D-099 |
+| BR-053 | Đóng bằng X / "Đóng" / Esc / nút chính ở trang cuối → ghi "đã xem", không hiện lại và không có chỗ xem lại; bấm ra ngoài không đóng; tải lại trang khi chưa đóng thì hiện lại | D-099 |
 
 ## 6. Use Cases
 
@@ -440,6 +474,14 @@ Gửi thư / chat ẩn danh · Bầu trời sao · Cây giáng sinh (góp quà v
 | AC-035 | A vừa trúng "Thẻ làm theo ý mình" | A về Lịch | Dải vàng "Chúc mừng bạn đã bốc trúng Thẻ làm theo ý mình nhé. Ngày mai lại bốc quà tiếp nè!" |
 | AC-036 | Hôm nay chưa ai trúng quà thật; hôm qua C trúng quà | A mở Lịch | Dải nêu "Hôm qua C đã trúng …"; không bao giờ nêu chính A, tài khoản đã tắt hay quà "Chúc may mắn" |
 | AC-037 | Ngày 25/12 hoặc `WINNER_TICKER_ENABLED=false` | Mở Lịch | Không có dải |
+| AC-038 | A đã mở 6 quà, B đã mở 3 quà | A mở Giỏ quà (kể cả gọi API kèm id của B) | Chỉ thấy đúng 6 quà của A, mới nhất trước; không bao giờ thấy quà của B |
+| AC-039 | A trúng "Voucher Highlands 50.000đ" có mã | A mở Giỏ quà | Thẻ hiện mã và nút "Sao chép"; bấm → chép đúng mã, thẻ không mở; mở thẻ thấy cùng mã |
+| AC-040 | A trúng "Chúc may mắn" ngày 04/12 | A mở Giỏ quà | Không có ở tab "Quà"; có ở tab "Lời chúc may mắn (1)"; không tính vào số món quà / huy hiệu |
+| AC-041 | A chưa mở quà nào | A mở Giỏ quà | "Giỏ quà đang trống…" + nút "Mở quà hôm nay" về Lịch; nút giỏ trên header không có huy hiệu |
+| AC-042 | Thông báo "Giỏ quà" (10 → 13/12), A chưa xem | A vào Lịch ngày 11/12, bấm "Đóng", rồi tải lại trang | Popup hiện 1 lần; sau khi đóng không hiện lại |
+| AC-043 | `ANNOUNCEMENT_POPUP_ENABLED=false` | A vào Lịch trong khoảng ngày của thông báo | Không có popup |
+| AC-044 | Hai thông báo cùng còn hạn, A chưa xem cả hai | A vào Lịch, đóng popup; vào lại lần sau | Lần 1 chỉ hiện thông báo có `from` mới nhất; lần sau hiện thông báo còn lại |
+| AC-045 | Lần đầu A mở web (POP-001 hiện), hoặc A vào bằng deep link `/?day=08` | A đóng POP-001 / thẻ quà rồi ở lại Lịch | Không có POP-002 trong lượt vào này |
 
 AC-017 → AC-019 có test liên quan trong `tests/admin.test.ts` ("FR-024 / DQ-01", "DQ-02", "FR-028 / DQ-05"); AC-001, AC-002, AC-020, AC-021 trong `tests/auth.test.ts` ("Tạm đóng tạo tài khoản mới", "Tắt tài khoản (xóa mềm)"); AC-022 trong `tests/calendar.test.ts` ("Câu đố: đáp án chỉ hiện…"); AC-023 trong `tests/admin.test.ts` ("Bài hát: tải file mp3 lên…"). Chưa có test tự động cho giao diện nút "Hoàn tác" và nút Tắt / Bật tài khoản. AC-024 → AC-031 (CHG-021 / CHG-022) chưa có code và chưa có test.
 
@@ -463,6 +505,7 @@ Must = bắt buộc có ngày go-live · Should = được ra muộn vài ngày 
 | Should | FR-027 | Xem câu trả lời | Câu trả lời vẫn được lưu từ ngày go-live |
 | Should | FR-007, FR-033 | Tắt / bật tài khoản, đóng / mở tạo tài khoản | Thêm sau bàn giao theo yêu cầu PO (CHG-015, CHG-016) |
 | Should | FR-029 → FR-032 | "Đã trao", đếm ngược 11:11, popup thể lệ, nhạc nền | Bổ sung từ thiết kế (mục 4.4) |
+| Should | FR-041, FR-042, FR-043 | Dải thông báo trúng quà, Giỏ quà, popup thông báo | CHG-025, CHG-027, CHG-028 – branch `winner_ticker`, release trước Phase 2 |
 | Should | DATA-01 | Nhật ký quản trị | Thao tác trước khi có nhật ký sẽ không được ghi lại. Chỉ lưu, không có màn xem ở R1 (D-063) |
 | ❌ | FR-025 | Đánh dấu ngày nghỉ | D-045 |
 

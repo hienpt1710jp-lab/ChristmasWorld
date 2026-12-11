@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import type { OpenDto } from "../../../shared/api-types";
-import { ddmm, hhmm } from "../../../shared/calendar";
-import { GIFT_TYPE_META, type GiftType } from "../../../shared/gift-types";
+import { ddmm, hhmm, vnParts } from "../../../shared/calendar";
+import { GIFT_TYPE_META, isPlayableAudio, type GiftType } from "../../../shared/gift-types";
 import { api, errorMessage } from "../lib/api";
+import { copyText, selectNodeText } from "../lib/clipboard";
 import { useMusic } from "../lib/music";
 import { useToast } from "../lib/toast";
 import { GIFT_ICON, Icon } from "./icons";
-import { Badge, Banner, Button, cx } from "./ui";
+import { NightScene } from "./scene";
+import { Badge, Banner, Button, cx, IconButton, Spinner, useModalBehavior } from "./ui";
 
 export function GiftTypeBadge({ type, className }: { type: GiftType; className?: string }) {
   return (
@@ -22,29 +24,10 @@ export function CodeBox({ code }: { code: string }) {
   const ref = useRef<HTMLSpanElement>(null);
   const copy = async () => {
     try {
-      if (navigator.clipboard && window.isSecureContext) {
-        await navigator.clipboard.writeText(code);
-      } else {
-        // Trang chạy http trong LAN (không phải secure context) → dùng cách cũ
-        const ta = document.createElement("textarea");
-        ta.value = code;
-        ta.style.position = "fixed";
-        ta.style.opacity = "0";
-        document.body.appendChild(ta);
-        ta.select();
-        const ok = document.execCommand("copy");
-        ta.remove();
-        if (!ok) throw new Error("copy failed");
-      }
+      await copyText(code);
       toast("Đã sao chép mã", { icon: "check" });
     } catch {
-      const range = document.createRange();
-      if (ref.current) {
-        range.selectNodeContents(ref.current);
-        const sel = window.getSelection();
-        sel?.removeAllRanges();
-        sel?.addRange(range);
-      }
+      selectNodeText(ref.current);
       toast("Không sao chép tự động được – mã đã được chọn sẵn", { icon: "info" });
     }
   };
@@ -67,10 +50,8 @@ export function CodeBox({ code }: { code: string }) {
   );
 }
 
-/** Link trỏ thẳng tới file nhạc (đã tải lên hoặc URL .mp3/.ogg/...) → phát ngay trên web */
-export function isPlayableAudio(url: string): boolean {
-  return url.startsWith("/uploads/songs/") || /\.(mp3|ogg|m4a|wav|aac)(\?.*)?$/i.test(url);
-}
+// isPlayableAudio dùng chung với server (Giỏ quà) → shared/gift-types.ts
+export { isPlayableAudio };
 
 /** AnswerField – chưa trả lời / đã lưu / đã khóa (BR-023) */
 export function AnswerField({ open, onSaved }: { open: OpenDto; onSaved: (o: OpenDto) => void }) {
@@ -146,10 +127,13 @@ export function GiftCard({
   onClose,
   onUpdate,
   preview,
+  closeLabel = "Về lịch",
 }: {
   open: OpenDto;
   onClose?: () => void;
   onUpdate?: (o: OpenDto) => void;
+  /** Chữ trên nút đóng cuối thẻ (Lịch: "Về lịch", Giỏ quà: "Đóng") */
+  closeLabel?: string;
   /** Xem trước trong form admin: không có hành động thật */
   preview?: boolean;
 }) {
@@ -286,7 +270,7 @@ export function GiftCard({
 
       {onClose && (
         <Button variant="ghost" size="md" onClick={onClose} className="self-center">
-          Về lịch
+          {closeLabel}
         </Button>
       )}
     </article>
@@ -327,3 +311,86 @@ export function GiftOverlay({ onDone, reducedMotion }: { onDone: () => void; red
     </button>
   );
 }
+
+/** Trạng thái lớp phủ xem / mở quà (SCR-005, SCR-006) – dùng ở Lịch và Giỏ quà */
+export type GiftViewState = {
+  day: number;
+  animating: boolean;
+  data: OpenDto | null;
+  error: string | null;
+  loading: boolean;
+};
+
+/** SCR-005 / SCR-006 – overlay toàn màn (mobile) / modal 520 (desktop) */
+export function GiftModal({
+  overlay,
+  onClose,
+  onRetry,
+  onUpdate,
+  onAnimDone,
+  reduced,
+  closeLabel,
+}: {
+  overlay: GiftViewState | null;
+  onClose: () => void;
+  onRetry: () => void;
+  onUpdate: (o: OpenDto) => void;
+  onAnimDone: () => void;
+  reduced: boolean;
+  closeLabel?: string;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  useModalBehavior(!!overlay, ref, onClose);
+  if (!overlay) return null;
+  const showAnim = overlay.animating;
+  return (
+    <div className="fixed inset-0 z-[70] flex items-stretch justify-center md:items-center md:p-6">
+      <div className="anim-fade absolute inset-0 bg-night-900 md:bg-[rgba(14,39,71,.78)]" onClick={onClose} aria-hidden />
+      <div
+        ref={ref}
+        role="dialog"
+        aria-modal="true"
+        aria-label={`Quà ngày ${String(overlay.day).padStart(2, "0")}/12`}
+        className="on-dark relative isolate flex w-full flex-col overflow-y-auto px-4 pt-16 pb-8 md:max-h-[90dvh] md:w-[520px] md:rounded-card md:px-0 md:pt-0 md:pb-0"
+      >
+        <div className="md:hidden">
+          <NightScene ground={false} className="fixed" />
+        </div>
+        <IconButton icon="close" label="Đóng" surface="dark" onClick={onClose} className="fixed top-4 right-4 z-10 bg-white/10 md:absolute md:top-3 md:right-3 md:bg-black/20" />
+        {showAnim ? (
+          <GiftOverlay reducedMotion={reduced} onDone={onAnimDone} />
+        ) : overlay.loading ? (
+          <div className="flex min-h-[320px] items-center justify-center rounded-card md:bg-white">
+            <Spinner className="size-10 text-star-400 md:text-noel-700" />
+          </div>
+        ) : overlay.error ? (
+          <div className="flex flex-col gap-4 rounded-card bg-white p-6">
+            <Banner tone="error" action={{ label: "Thử lại", onClick: onRetry }}>
+              Không mở được quà. Quà chưa được tạo, bạn có thể thử lại.
+              <span className="mt-1 block text-sm opacity-80">{overlay.error}</span>
+            </Banner>
+            <Button variant="ghost" size="md" onClick={onClose}>
+              {closeLabel ?? "Về lịch"}
+            </Button>
+          </div>
+        ) : overlay.data ? (
+          <div className="anim-rise">
+            {!overlay.animating && overlay.data && <OpenedMeta open={overlay.data} />}
+            <GiftCard open={overlay.data} onClose={onClose} onUpdate={onUpdate} closeLabel={closeLabel} />
+          </div>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+function OpenedMeta({ open }: { open: OpenDto }) {
+  const d = new Date(open.openedAt);
+  const p = vnParts(d);
+  return (
+    <p className="mb-3 text-center text-sm text-muted-dark md:hidden">
+      Quà ngày {ddmm(open.date)} · mở lúc {String(p.hour).padStart(2, "0")}:{String(p.minute).padStart(2, "0")}
+    </p>
+  );
+}
+

@@ -16,11 +16,13 @@ Christmas World (web LAN)
 │   GL-04 Nhạc nền + nút bật / tắt: mọi màn; ẩn khi chưa có file trong data/music
 ├── Người tham gia – mọi tài khoản
 │   ├── SCR-004 Lịch  [Home]
+│   │   ├── POP-002 Popup thông báo – 1 lần / thông báo  [S – CHG-028]
 │   │   ├── SCR-005 Mở quà / Thẻ quà  (OVL-001 hiệu ứng mở hộp)
 │   │   ├── SCR-006 Xem lại quà  [M – DQ-06]
 │   │   ├── DLG-002 Thông báo ô: Chưa đến / Đã lỡ
 │   │   └── DLG-003 Ngày Giáng sinh (25/12)
 │   ├── SCR-007 Cài đặt tài khoản: hồ sơ tùy chọn · đặt lại mật khẩu  [S]
+│   ├── SCR-018 Giỏ quà – mọi quà đã nhận  [S – CHG-027] (mở thẻ = SCR-006)
 │   └── SCR-015 Quảng trường Giáng sinh  [Phase 2 – CHG-021]
 │       ├── SCR-016 Chia sẻ Giáng sinh của bạn (lá thư)
 │       ├── DLG-010 Đọc điều ước (thẻ treo)
@@ -57,6 +59,7 @@ Bản trực quan: trang **2.1 Discovery** trên canvas Design.
 | `/login` | SCR-001 (đăng nhập + tạo tài khoản). `/register` và `/onboarding` **không còn** |
 | `/` | SCR-004 (SCR-005 / SCR-006 mở dạng overlay, có thể deep link `/?day=08`) |
 | `/profile` | SCR-007 (Cài đặt tài khoản) |
+| `/gifts` | SCR-018 Giỏ quà (CHG-027 – chưa code); lối vào: nút giỏ quà trên header + mục menu tài khoản |
 | `/plaza` | SCR-015 (SCR-016 / DLG-010 / SCR-017 mở dạng overlay; deep link `/plaza?wish=<id>` – P) |
 | `/admin/gifts` · `/admin/gifts/new` · `/admin/gifts/:id` | SCR-008 · SCR-009 |
 | `/admin/answers` · `/admin/winners` · `/admin/users` · `/admin/settings` | SCR-010 · SCR-011 · SCR-012 · SCR-013 |
@@ -67,4 +70,6 @@ Bản trực quan: trang **2.1 Discovery** trên canvas Design.
 - DLG-008 Xác nhận xóa quà dưới SCR-008 (DQ-02).
 - SCR-011 có cột / bộ lọc "Đã trao" (DQ-01).
 - Menu avatar (UI-Menu) là bottom sheet trên mobile, dropdown trên desktop.
+- CHG-028: thêm POP-002 Popup thông báo trên SCR-004 (không có route riêng, không có mục xem lại).
+- CHG-027: thêm SCR-018 Giỏ quà (`/gifts`), nút giỏ quà trên header và mục "Giỏ quà" đầu menu avatar.
 - Khu Quản trị dưới 1280 px dùng thanh trên + drawer (không dùng "tab ngang" ở bảng 5.1) – CHG-023.

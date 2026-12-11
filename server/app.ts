@@ -17,7 +17,9 @@ import { adminOtherRoutes } from "./modules/admin-other";
 import { authRoutes } from "./modules/auth";
 import { calendarRoutes } from "./modules/calendar";
 import { musicRoutes } from "./modules/music";
+import { myGiftRoutes } from "./modules/my-gifts";
 import { profileRoutes } from "./modules/profile";
+import { tickerRoutes } from "./modules/ticker";
 
 declare module "fastify" {
   interface FastifyInstance {
@@ -111,6 +113,8 @@ export async function buildApp(opts: BuildAppOptions): Promise<FastifyInstance> 
   await app.register(authRoutes);
   await app.register(profileRoutes);
   await app.register(calendarRoutes);
+  await app.register(tickerRoutes);
+  await app.register(myGiftRoutes);
   await app.register(adminGiftRoutes);
   await app.register(adminOtherRoutes);
   await app.register(musicRoutes);
