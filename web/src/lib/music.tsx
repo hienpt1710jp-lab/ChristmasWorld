@@ -29,7 +29,8 @@ function fade(audio: HTMLAudioElement, to: number, ms: number, done?: () => void
   const from = audio.volume;
   const start = performance.now();
   const step = (t: number) => {
-    const k = Math.min(1, (t - start) / ms);
+    // t là mốc đầu khung hình, có thể sớm hơn start vài ms → không chặn dưới thì âm lượng âm, ném lỗi và fade chết ở 0
+    const k = Math.max(0, Math.min(1, (t - start) / ms));
     audio.volume = from + (to - from) * k;
     if (k < 1) requestAnimationFrame(step);
     else done?.();

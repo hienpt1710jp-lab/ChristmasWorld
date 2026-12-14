@@ -732,10 +732,10 @@ export class PlazaEngine {
 
   private fitLabels() {
     this.root.querySelectorAll<SVGGElement>(".lbl").forEach((g) => {
-      const t = g.querySelector<SVGTextElement>(".pt");
-      const pb = g.querySelector(".pb");
-      const pc = g.querySelector(".pc");
-      const pg = g.querySelector(".pg");
+      const t = g.querySelector<SVGTextElement>(".ltx");
+      const pb = g.querySelector(".lbg");
+      const pc = g.querySelector(".ldot");
+      const pg = g.querySelector(".lic");
       if (!t || !pb || !pc || !pg) return;
       const W = t.getComputedTextLength() + 52;
       pb.setAttribute("x", String(-W / 2));
