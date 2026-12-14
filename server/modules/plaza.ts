@@ -99,7 +99,7 @@ export async function plazaRoutes(app: FastifyInstance) {
     const phase = plazaPhase(today, year);
     if (phase === "before") throw new HttpError(403, "PLAZA_CLOSED", "Quảng trường chưa mở – hẹn bạn từ ngày 01/12.");
     if (phase === "readonly") {
-      throw new HttpError(403, "PLAZA_READONLY", "Quảng trường mở để ngắm – cảm ơn mọi điều ước mùa này.");
+      throw new HttpError(403, "PLAZA_READONLY", "Quảng trường mở để ngắm – cảm ơn mọi lời chúc mùa này.");
     }
     const check = checkPostContent(body.content);
     if (!check.ok) throw badRequest(check.message, { content: check.message }, "VALIDATION");

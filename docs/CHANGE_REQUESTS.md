@@ -409,6 +409,36 @@ Trạng thái: `Proposed` → `Approved` → `Implemented` · hoặc `Rejected` 
 - Số hiệu chính thức: FR-046, FR-047 · BR-059 → BR-064 · AC-055 → AC-063 (handoff đề xuất AC-054 → AC-062, dời +1) · D-106 → D-108 · C-37.
 - Triển khai: không migration (mở bù = dòng `daily_opens` bình thường, nhận diện bằng `opened_at` ≥ ngày + 2 ngày); `shared/streak.ts`; `GET /api/calendar` thêm `streak`, `makeup`, tile `makeup`; `POST /api/calendar/makeup` (mới); `GET /api/ticker` thêm `reminder`; `isMakeup` ở thẻ quà / Giỏ quà / Ai trúng quà gì; `WEEKEND_MAKEUP_ENABLED` (mặc định `true`); web: câu nhắc trên dải GL-05, StreakCard / StreakChip / DLG-012 (`components/streak.tsx`), ô Mở bù, banner + nút mở bù, toast theo ngữ cảnh.
 
+## CHG-032 – Dải thông báo: gộp mọi câu vào một dải, lặp liên tục, tuần lộc luôn kéo chạy
+- Trạng thái: **Rejected** (14/12/2026 – user quyết định không sửa dải thông báo; không code, dải giữ nguyên) | Ngày đề xuất: 14/12/2026 | Người yêu cầu: user (PO)
+- Loại: UI/UX (không đổi BR về nội dung, API, DB)
+- Yêu cầu (nguyên ý): các thông báo nằm trên **cùng một dải**, không tách ra; giữa hai câu cách một khoảng đủ rộng; lặp lại (câu 1 … câu 2 … câu 1 …); tuần lộc kéo dải chạy như trước.
+- Before:
+  - Có chuyển động: một "đoàn" = xe tuần lộc → băng tin trúng quà → khoảng trống 200 / 140 px → băng câu chuyên cần (băng riêng, màu xanh băng). Đoàn chạy hết mới gọi lại API và chạy đoàn mới.
+  - Giảm chuyển động (Windows tắt hiệu ứng): dải đứng yên, **2 hàng** xếp chồng (tin trúng quà · câu chuyên cần bản ngắn), tuần lộc không chạy. Máy đang dùng để xem có tắt hiệu ứng (kiểm tra 14/12) nên hiện bản này.
+- After (đề xuất):
+  1. **Một dải băng liền** chứa tất cả câu đang có, cách nhau 200 px (desktop) / 140 px (mobile); xe tuần lộc kéo ở đầu dải. Một nền chung (kem; chúc mừng thì cả dải vàng), câu chuyên cần giữ màu nhấn ở chữ.
+  2. **Lặp liên tục:** các vòng (xe + dải) nối đuôi nhau cách đúng một khoảng trên, chân màn không lúc nào trống. Hết một vòng thì lấy người trúng mới cho vòng sau (giữ BR-045 "đổi người sau mỗi lượt chạy"). Chỉ có một câu (đứt chuỗi) thì lặp một câu đó.
+  3. **Chạy cả khi máy tắt hiệu ứng chuyển động**; giữ nút tạm dừng, dừng khi rê chuột / focus và khi popup đang mở. Bỏ chế độ tĩnh 2 hàng.
+  4. Câu chuyên cần dùng **bản ngắn** đúng ví dụ user đưa (bản dài của PO ở CHG-030 không còn hiện trên dải).
+- Ảnh hưởng: `web/src/components/ticker.tsx`, `web/src/styles/app.css` (`.tk-*`); tài liệu FR-041 / BR-060 (`R1_REQUIREMENTS.md`), `SCREEN_SPECIFICATION.md` GL-05 (cả bổ sung CHG-030), `COMPONENT_SPECIFICATION.md` (WinnerTicker), `DECISION_LOG.md` (điều chỉnh D-107 + quyết định mới). Prototype `winner-ticker` / `weekend-makeup` không cập nhật.
+- Impact & rủi ro:
+  - Bỏ qua thiết lập "giảm chuyển động" cho riêng dải này: người nhạy cảm với chuyển động vẫn thấy chữ chạy, chỉ dừng được bằng nút / rê chuột (vẫn đạt WCAG 2.2.2 nhờ nút dừng).
+  - Chữ chạy liên tục dễ gây chú ý hơn trên màn Lịch; câu dài trên mobile đọc chậm (55 px/giây).
+- Phương án thay thế: giữ bản tĩnh cho máy tắt hiệu ứng, chỉ gộp 2 hàng thành một đoạn (máy hiện tại vẫn không thấy tuần lộc chạy).
+- Xác nhận của user: **không làm** (14/12/2026, chat: "không cần sửa dải thông báo").
+- Kế hoạch kiểm thử / hoàn tác: duyệt trên trình duyệt desktop 1440 + mobile 390, có và không bật giảm chuyển động (chạy, lặp, tạm dừng, popup mở); typecheck + Vitest. Hoàn tác = revert commit; tắt hẳn dải bằng `WINNER_TICKER_ENABLED=false`.
+
+## CHG-033 – Quảng trường: đổi chữ "điều ước" thành "lời chúc"
+- Trạng thái: **Implemented** (14/12/2026 – user yêu cầu trực tiếp trong chat, chỉ định từng câu; duyệt và cho đẩy code cùng ngày) | Người yêu cầu: user (PO)
+- Loại: UI/UX (chữ hiển thị; kèm 1 thông điệp lỗi của API). Không đổi BR, DB, mã lỗi.
+- Before: chữ trên Quảng trường dùng cả "điều ước" lẫn "lời chúc".
+- After: mọi chữ "điều ước" trên Quảng trường (kể cả tab mobile "Điều ước" → "Lời chúc", bộ sưu tập, chế độ ngắm cây, thẻ trống, thông báo từ 25/12) đổi thành "lời chúc". Riêng "Đang treo điều ước lên cây…" → "Đang treo lên cây…".
+- Giữ nguyên theo yêu cầu (3 câu mời viết): "Gửi lời chúc, điều ước hay tâm sự — …" (prompt Hòm thư) · "Một lời chúc, một điều ước, một tâm sự nhỏ — …" (câu dẫn lá thư) · "Viết một lời chúc, một điều ước, một tâm sự nhỏ…" (gợi ý trong ô nhập).
+- Ngoài phạm vi: câu trên thẻ ước của thành viên ("…giúp một điều ước nhỏ thành hiện thực", `shared/names.ts`), "điều ước" của R2 (ghép quà), chú thích trong code.
+- Ảnh hưởng: `web/src/plaza/parts.tsx`, `web/src/pages/PlazaPage.tsx`, `web/src/components/shell.tsx`, `server/modules/plaza.ts`, `tests/plaza.test.ts`; tài liệu `SCREEN_SPECIFICATION.md` (SCR-015 → 017, DLG-010), `PLAZA_DESIGN_SPEC.md`, `SITEMAP.md`, `USER_FLOW.md`, `COMPONENT_SPECIFICATION.md`, `R1_REQUIREMENTS.md` (FR-038), `DECISION_LOG.md` (D-109).
+- Impact & rủi ro: chỉ đổi chữ; các chuỗi mới ngắn hơn hoặc bằng nên không ảnh hưởng bố cục. Hoàn tác = revert.
+
 **CHG-014** đã gỡ (đổi nhạc nền không ghi log) – số này **không dùng lại**.
 
-Số CHG kế tiếp: **CHG-032**.
+Số CHG kế tiếp: **CHG-034**.

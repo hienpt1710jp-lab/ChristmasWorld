@@ -213,12 +213,12 @@ export function HeaderTabs({ current }: { current: "calendar" | "plaza" }) {
   );
 }
 
-/** Mobile (< 720px): thanh tab dưới – "Điều ước" mở thẳng Bộ sưu tập ở Quảng trường */
+/** Mobile (< 720px): thanh tab dưới – "Lời chúc" mở thẳng Bộ sưu tập ở Quảng trường */
 export function MobileTabs({ current }: { current: "calendar" | "plaza" }) {
   const items: { to: string; label: string; icon: IconName; on: boolean }[] = [
     { to: "/", label: "Lịch Advent", icon: "calendar", on: current === "calendar" },
     { to: "/plaza", label: "Quảng trường", icon: "tree", on: current === "plaza" },
-    { to: "/plaza?collection=1", label: "Điều ước", icon: "star-line", on: false },
+    { to: "/plaza?collection=1", label: "Lời chúc", icon: "star-line", on: false },
   ];
   return (
     <nav

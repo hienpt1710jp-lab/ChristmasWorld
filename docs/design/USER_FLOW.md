@@ -112,7 +112,7 @@ flowchart LR
 - Đã nhận trước đó: "đã nhận lượt thưởng hôm nay" → "Viết thêm lời chúc" hoặc "Ở lại ngắm cây".
 - Lỗi kiểm tra: báo ngay dưới ô chữ, không gửi. Lỗi mạng: giữ nội dung, "Thử lại".
 
-### UF-11 Đọc điều ước (mới – CHG-021)
+### UF-11 Đọc lời chúc (mới – CHG-021)
 
 `SCR-015` → "Ngắm cây" (hoặc click vật trang trí) → hover / chạm vật trang trí → `DLG-010` (‹ › đọc tiếp) · hoặc `SCR-017` Bộ sưu tập → tìm / lọc → "Xem trên cây" → camera tới vật trang trí → `DLG-010`.
 
@@ -188,10 +188,10 @@ flowchart TD
 | SCR-012 | DLG-004 · DLG-005 · DLG-009 | Đặt lại mật khẩu · Cấp / thu quyền · Tắt / bật tài khoản | |
 | SCR-014 | SCR-004 hoặc SCR-001 | "Về trang chính" | P |
 | SCR-004 ↔ SCR-015 | — | Tab "Lịch Advent" / "Quảng trường"; banner chia sẻ | CHG-021 |
-| SCR-015 | SCR-016 | Hòm thư · chip "+1 lượt" · Prompt cây "Viết điều ước" · thẻ cây trống | Không có nút nổi riêng (D-087) |
+| SCR-015 | SCR-016 | Hòm thư · chip "+1 lượt" · Prompt cây "Viết lời chúc" · thẻ cây trống | Không có nút nổi riêng (D-087) |
 | SCR-016 | SCR-015 → SCR-004 | Gửi thành công → thẻ thành công → "Mở quà ở Lịch Advent" | Khi vừa nhận +1 lượt |
 | SCR-015 · SCR-017 | DLG-010 | Chạm vật trang trí · "Xem trên cây" | |
-| SCR-015 | SCR-017 | Panel Địa điểm "Bộ sưu tập điều ước" · tab "Điều ước" (mobile) | |
+| SCR-015 | SCR-017 | Panel Địa điểm "Bộ sưu tập lời chúc" · tab "Lời chúc" (mobile) | |
 | SCR-004 | POP-003 | Tự hiện (BR-051 / 052) | 2 trang – CHG-029 |
 | POP-003 | SCR-007 | "Đổi tên ngay" | `/profile#ten-hien-thi`, focus ô tên |
 | SCR-007 | DLG-011 | "Xem lời mời Premium" / "Đổi ý" | CHG-029; Premium không mở được |

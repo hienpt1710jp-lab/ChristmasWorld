@@ -384,7 +384,7 @@ describe("BR-039 – cửa sổ gửi bài 01 → 24/12 (giờ VN)", () => {
     setNow("2026-12-25T00:00:01+07:00");
     const ro = await sendPost(a.cookie, "Muộn mất rồi, không gửi được nữa");
     expect(ro.statusCode).toBe(403);
-    expect(ro.json().error).toMatchObject({ code: "PLAZA_READONLY", message: "Quảng trường mở để ngắm – cảm ơn mọi điều ước mùa này." });
+    expect(ro.json().error).toMatchObject({ code: "PLAZA_READONLY", message: "Quảng trường mở để ngắm – cảm ơn mọi lời chúc mùa này." });
     expect(await state(a.cookie)).toMatchObject({ phase: "readonly", canPost: false, bonusAvailable: false });
     const list = await listPosts(a.cookie); // vẫn xem được
     expect(list.statusCode).toBe(200);

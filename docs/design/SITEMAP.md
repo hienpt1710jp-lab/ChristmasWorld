@@ -28,8 +28,8 @@ Christmas World (web LAN)
 │   ├── SCR-018 Giỏ quà – mọi quà đã nhận  [S – CHG-027] (mở thẻ = SCR-006)
 │   └── SCR-015 Quảng trường Giáng sinh  [Phase 2 – CHG-021]
 │       ├── SCR-016 Chia sẻ Giáng sinh của bạn (lá thư)
-│       ├── DLG-010 Đọc điều ước (thẻ treo)
-│       └── SCR-017 Bộ sưu tập điều ước
+│       ├── DLG-010 Đọc lời chúc (thẻ treo)
+│       └── SCR-017 Bộ sưu tập lời chúc
 ├── Quản trị – Admin + Super Admin
 │   ├── SCR-008 Kho quà  [trang đầu khu Quản trị]
 │   │   ├── SCR-009 Thêm / sửa quà
@@ -53,7 +53,7 @@ Bản trực quan: trang **2.1 Discovery** trên canvas Design.
 | Người tham gia | Thanh trên cùng: logo + avatar; avatar mở bottom sheet (Cài đặt tài khoản · Quản trị · Thể lệ đổi quà · Đăng xuất). R1 chỉ có 1 khu vực nên **không dùng bottom tab bar**; khi R2 thêm Cây giáng sinh / Thư sẽ chuyển thành tab bar 3 mục | Như điện thoại, menu dạng dropdown | Header ngang, menu avatar dạng dropdown; chừa chỗ cho mục điều hướng R2 |
 | Quản trị | Thanh trên + nút mở drawer điều hướng; bảng chuyển thành danh sách thẻ | Drawer hoặc tab ngang | Sidebar trái cố định + nội dung; "← Về Lịch" ở đầu sidebar |
 
-**Phase 2 (CHG-021):** thêm tab **Quảng trường** – desktop: tab ở header ("Lịch Advent" · "Quảng trường"); mobile: thanh tab dưới ("Lịch Advent" · "Quảng trường" · "Điều ước").
+**Phase 2 (CHG-021):** thêm tab **Quảng trường** – desktop: tab ở header ("Lịch Advent" · "Quảng trường"); mobile: thanh tab dưới ("Lịch Advent" · "Quảng trường" · "Lời chúc").
 
 ### 5.2 Route (đã dựng đúng như bảng này)
 

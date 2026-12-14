@@ -21,6 +21,7 @@ Loại: **BR** Business Requirement/Rule · **UI** UI/UX · **TECH** Technical �
 - **Before:** phải bấm nút mới phát; bấm lần đầu bị tắt ngay.
 - **After:** thử tự phát khi mở web; nếu trình duyệt chặn thì phát ở lần chạm/click/phím đầu tiên; nút bật/tắt bắt đầu phát nếu đang bật mà chưa phát.
 - **Ảnh hưởng:** `web/src/lib/music.tsx`; GL-04 trong tài liệu design.
+- **Sửa lỗi 14/12:** hiệu ứng tăng âm lượng thỉnh thoảng tính ra số âm (mốc khung hình sớm hơn mốc bắt đầu vài ms) → `IndexSizeError`, âm lượng đứng ở 0 nên nhạc không nghe thấy. Chặn hệ số trong khoảng 0 → 1.
 
 ## CHG-003 – Kho quà "Chúc may mắn" 142 câu + lệnh seed (DATA/TECH) · 01–02/12
 - **Before:** kho quà chưa có các câu "Chúc may mắn" do ban tổ chức soạn.
@@ -202,6 +203,7 @@ CHG-021 / CHG-022 / CHG-024: user đã xác nhận 09/12/2026 → `Implemented` 
 - **After:** SCR-007 khối "Tên của bạn" đổi tên (đăng nhập bằng tên mới, chặn trùng); POP-003 2 trang (Lời chúc thêm lượt · Đổi tên – đặc quyền Premium) 12 → 24/12, tin 10/12 hết hạn 11/12; lời mời Premium: Đồng ý = 1 thẻ ước "Làm theo ý mình" vào kho, thẻ hiện tên hiện tại của người tặng + "Danh tính thật sẽ được công bố vào ngày 25/12", người tặng không trúng thẻ của mình; 14/12 thưởng +2, chữ "+N" theo số lượt thật.
 - **Ảnh hưởng:** migration `drizzle/0005_chg029_member_wish.sql` (`gifts.giver_user_id`, unique một phần); `server/config.ts` (`SHARE_BONUS_DOUBLE_DAYS`), `server/modules/{profile,member-wish,gift-engine,plaza,calendar,auth,my-gifts,admin-gifts,admin-other,validation}.ts`; `shared/{names,api-types}.ts`; web: `announcements/2026-12-12-loi-chuc-doi-ten.tsx` (+ `define.tsx`, `2026-12-10-gio-qua.tsx`), `components/{premium,name-card,illustrations-premium,announcement,gift,basket}.tsx`, `pages/{ProfilePage,CalendarPage,PlazaPage}.tsx`, `plaza/parts.tsx`, `pages/admin/{gifts,others}.tsx`, `styles/app.css`; tài liệu: CHANGE_REQUESTS, R1_REQUIREMENTS (FR-044, 045, 048, 049, BR-054 → 058, 065 → 069, AC-047 → 054, 064 → 069), DECISION_LOG (D-102 → D-105, C-36), SYSTEM_CHANGE_SPEC §3.14, design (SCR-007, POP-003, DLG-011, SCR-004 / 005 / 018, UF-12, component §8, responsive §2.1, sitemap), `.env.example`, BUILD_GUIDE; gói thiết kế `docs/design/{_handoff/rename-premium.md, prototype/rename-premium, ui-reference/screens-rename-premium}`.
 - **Kiểm thử:** typecheck sạch · 143/143 Vitest (thêm `tests/chg029-030.test.ts`) · build qua. Chưa duyệt tay trên trình duyệt.
+- **Sửa lỗi 14/12:** class huy hiệu `.pb` (Premium) trùng tên với nền nhãn địa điểm ở Quảng trường, ép chiều cao 34 → 24 px nên icon và chữ của "Cây thông chung", "Hòm thư Giáng sinh" lệch xuống đáy. Đổi tên class của nhãn (`lbg`, `ldot`, `lic`, `ltx`).
 
 ## CHG-030 – Chuỗi chăm chỉ 14 → 24/12 và mở bù quà cuối tuần ngày 25/12 (BR/UI/API) · 11/12
 - **Trạng thái:** Approved 11/12/2026, đã code trên `chg029-030` – chờ PO xác nhận để chuyển `Implemented`.
@@ -209,3 +211,10 @@ CHG-021 / CHG-022 / CHG-024: user đã xác nhận 09/12/2026 → `Implemented` 
 - **After:** dải GL-05 thêm câu nhắc chuyên cần (sau câu trúng quà, cách 200 / 140 px, icon hộp quà); thẻ / chip Chuỗi chăm chỉ + DLG-012 trên Lịch; người đủ 9 ngày làm việc 14–18, 21–24/12 mở bù mọi T7 / CN đã lỡ (từ ngày bắt đầu lịch đến 20/12) ngày 25/12 từ 11:11 đến 23:59, ngay trên ô lịch (ô "11:11" → "Mở bù" → "đã mở bù"), banner + nút "Mở bù quà cuối tuần · còn n", thẻ quà nhãn "Mở bù"; toast "Đã lỡ" theo ngữ cảnh và toast tiến độ chuỗi.
 - **Ảnh hưởng:** không migration; `shared/streak.ts` (mới); `server/config.ts` (`WEEKEND_MAKEUP_ENABLED`), `server/modules/{calendar,ticker,gift-engine,my-gifts,admin-other}.ts`; `POST /api/calendar/makeup` (mới); web: `components/{streak,ticker,calendar,gift,basket}.tsx`, `pages/CalendarPage.tsx`, `pages/admin/others.tsx`, `styles/app.css`; tài liệu: R1_REQUIREMENTS (FR-046, 047, BR-059 → 064, BR-012 / 042 ngoại lệ, AC-055 → 063), DECISION_LOG (D-106 → D-108, C-37), SYSTEM_CHANGE_SPEC §3.15, design (GL-05, SCR-004, SCR-005 / 006, DLG-012, UF-13, component §9, responsive §2.2), `.env.example`, BUILD_GUIDE; gói thiết kế `docs/design/{_handoff/weekend-makeup.md, prototype/weekend-makeup, ui-reference/screens-weekend-makeup}`.
 - **Kiểm thử:** như CHG-029 (cùng lượt test). Chưa duyệt tay trên trình duyệt.
+
+## CHG-033 – Quảng trường: đổi chữ "điều ước" thành "lời chúc" (UI) · 14/12
+- **Trạng thái:** Implemented 14/12/2026 (user duyệt), trên `wish_plaza`.
+- **Before:** Quảng trường dùng cả "điều ước" lẫn "lời chúc".
+- **After:** đổi hết sang "lời chúc" (tab mobile thành "Lời chúc"); màn tải ghi "Đang treo lên cây…". Giữ "điều ước" ở 3 câu mời viết.
+- **Ảnh hưởng:** chỉ chữ; 1 thông điệp lỗi API (`PLAZA_READONLY`) và test tương ứng; tài liệu thiết kế Quảng trường, FR-038, D-109.
+- **Kiểm thử:** typecheck sạch, Vitest 143/143, `vite build` OK.

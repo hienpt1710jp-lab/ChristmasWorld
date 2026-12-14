@@ -169,7 +169,7 @@ Gửi thư / chat ẩn danh · Bầu trời sao · Cây giáng sinh (góp quà v
 | FR-035 | Gửi bài chia sẻ (lời chúc, điều ước, tâm sự, nội dung bất kỳ) ở Hòm thư; bài hoá thành vật trang trí trên cây với hoạt ảnh bay lên cây; người chúc chọn "Ẩn danh" (mặc định) hoặc nhập tên hiển thị cho bài đó | Participant | M | D-081, D-085, D-093 |
 | FR-036 | Gửi bài hợp lệ đầu tiên trong ngày được +1 lượt mở quà; trạng thái thưởng hiện ở chip header, trong form và thẻ thành công | Participant / System | M | D-082 |
 | FR-037 | Chạm vật trang trí để đọc bài (tên người chúc hoặc nhãn "Ẩn danh", ngày giờ, xem bài trước / sau) | Participant | M | D-083, D-093 |
-| FR-038 | Bộ sưu tập điều ước: danh sách mới nhất / ngẫu nhiên, tìm theo nội dung **và tên người chúc** (không dấu vẫn khớp), lọc theo dạng vật trang trí, "Xem trên cây" | Participant | S | D-085, D-093 |
+| FR-038 | Bộ sưu tập lời chúc: danh sách mới nhất / ngẫu nhiên, tìm theo nội dung **và tên người chúc** (không dấu vẫn khớp), lọc theo dạng vật trang trí, "Xem trên cây" | Participant | S | D-085, D-093 |
 | FR-039 | Lịch cho mở thêm 1 quà bằng lượt thưởng trong ngày và hiển thị lượt thưởng còn lại | Participant | M | D-082 |
 | FR-040 | Lịch và thẻ quà hiển thị số lượt còn lại trong ngày, cho "Mở tiếp" khi còn lượt; ngày có nhiều quà xem lại được từng quà. Khi `DAILY_DRAW_LIMIT = 1` và chưa có lượt thưởng, giao diện giữ như R1 | Participant | M | D-088 |
 | FR-041 | Dải thông báo trúng quà ở chân màn Lịch (GL-05): xe tuần lộc kéo dải băng chạy ngang, câu theo tình huống của người xem, nút tạm dừng | Participant | S | D-094, D-095 |

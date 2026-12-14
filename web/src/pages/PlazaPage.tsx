@@ -176,7 +176,7 @@ export function PlazaPage() {
   const openShare = () => {
     if (share) return;
     if (!canPost) {
-      toast(phase === "before" ? "Quảng trường chưa mở – hẹn bạn từ ngày 01/12." : "Quảng trường mở để ngắm – cảm ơn mọi điều ước mùa này.", { icon: "info" });
+      toast(phase === "before" ? "Quảng trường chưa mở – hẹn bạn từ ngày 01/12." : "Quảng trường mở để ngắm – cảm ơn mọi lời chúc mùa này.", { icon: "info" });
       return;
     }
     hideHint();
@@ -291,7 +291,7 @@ export function PlazaPage() {
     return () => clearTimeout(t);
   }, [ready, loading, engine, phase, reduced]);
 
-  // Từ tab "Điều ước" của Lịch (mobile): /plaza?collection=1
+  // Từ tab "Lời chúc" của Lịch (mobile): /plaza?collection=1
   useEffect(() => {
     if (loading || params.get("collection") !== "1") return;
     setParams({}, { replace: true });
@@ -339,7 +339,7 @@ export function PlazaPage() {
   };
   useLayoutEffect(follow);
 
-  // ---- gửi bài + điều ước bay lên cây ----
+  // ---- gửi bài + lời chúc bay lên cây ----
   const flight = async (r: CreatePostResponse, slot: number, rect: { x: number; y: number }) => {
     const e = engineRef.current;
     const root = rootRef.current;
@@ -414,12 +414,12 @@ export function PlazaPage() {
     const overlay = share || coll || !!succ || !!hint || loading;
     if (!near || overlay || focus || tag >= 0 || sel >= 0 || dismissed === near) return null;
     if (near === "tree") {
-      const desc = shown ? `${shown} điều ước đang lấp lánh trên cây. Đến gần để đọc từng điều ước.` : canPost ? "Cây thông đang chờ điều ước đầu tiên. Hãy là người treo món trang trí đầu tiên!" : "Mùa này chưa có điều ước nào trên cây.";
+      const desc = shown ? `${shown} lời chúc đang lấp lánh trên cây. Đến gần để đọc từng lời chúc.` : canPost ? "Cây thông đang chờ lời chúc đầu tiên. Hãy là người treo món trang trí đầu tiên!" : "Mùa này chưa có lời chúc nào trên cây.";
       return {
         icon: "tree",
         title: "Cây thông chung",
         desc,
-        secondary: canPost ? { label: "Viết điều ước", run: openShare } : { label: "Bộ sưu tập", run: openColl },
+        secondary: canPost ? { label: "Viết lời chúc", run: openShare } : { label: "Bộ sưu tập", run: openColl },
         primary: { label: "Ngắm cây", run: () => engineRef.current?.setFocus(true) },
       };
     }
@@ -499,7 +499,7 @@ export function PlazaPage() {
         id="world"
         viewBox="-1500 -600 3000 2100"
         role="img"
-        aria-label="Quảng trường Giáng sinh: cây thông lớn ở giữa và Hòm thư Giáng sinh. Có thể dùng danh sách Địa điểm và Bộ sưu tập điều ước thay cho thao tác trên cảnh."
+        aria-label="Quảng trường Giáng sinh: cây thông lớn ở giữa và Hòm thư Giáng sinh. Có thể dùng danh sách Địa điểm và Bộ sưu tập lời chúc thay cho thao tác trên cảnh."
         dangerouslySetInnerHTML={{ __html: markup.world }}
       />
       <canvas id="snow" aria-hidden="true" />
@@ -542,7 +542,7 @@ export function PlazaPage() {
         <div className="fbar">
           <PIcon name="eye" />
           <span>
-            <b>Cây thông chung</b> · <span>{shown}</span> điều ước · nhấn vào một vật trang trí để đọc
+            <b>Cây thông chung</b> · <span>{shown}</span> lời chúc · nhấn vào một vật trang trí để đọc
           </span>
           <button className="btn sm ghost" onClick={() => engine?.setFocus(false)}>
             <PIcon name="exit" />
@@ -559,7 +559,7 @@ export function PlazaPage() {
 
       {hovPost && !isM && (
         <div className="tip" ref={tipRef}>
-          Đọc điều ước
+          Đọc lời chúc
         </div>
       )}
       {selPost && mini && !tagPost && (
@@ -569,7 +569,7 @@ export function PlazaPage() {
           </span>
           <p>{selPost.content}</p>
           <button className="btn sm red" onClick={() => openTag(sel)}>
-            Đọc điều ước
+            Đọc lời chúc
           </button>
         </div>
       )}

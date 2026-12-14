@@ -73,9 +73,9 @@ Chi tiết hình học, camera, timing: `PLAZA_DESIGN_SPEC.md`. Nguồn chuẩn:
 | **IsoProp** | House (tường + cửa sổ ấm + mái tuyết + dây đèn), Stall, Lamp, Pine, Mailbox, Bench, GiftBox, Snowman. Đèn nhấp nháy theo 3 nhóm, đổi nhóm mỗi 650 ms |
 | **Avatar** | Nhân vật mũ Noel, khăn đỏ, áo xanh noel; bóng; nhún + vung chân khi đi; quay mặt theo hướng; nhãn "Bạn" kích thước cố định |
 | **LocationLabel** | Pill navy 92% + viền vàng, icon tròn vàng + tên 14/700; kích thước cố định khi zoom; hover / đến gần: phóng 1.08 |
-| **PlacesPanel / QuickTravelChips** | Desktop: card 268 (tiêu đề + số điều ước, dòng địa điểm 54 px, gợi ý phím). Mobile: chip 40 px cuộn ngang trên thanh tab; chip đang ở gần nền vàng |
+| **PlacesPanel / QuickTravelChips** | Desktop: card 268 (tiêu đề + số lời chúc, dòng địa điểm 54 px, gợi ý phím). Mobile: chip 40 px cuộn ngang trên thanh tab; chip đang ở gần nền vàng |
 | **ProximityPrompt** | Card navy viền vàng 45%, icon 52 vàng, tiêu đề 18/700, mô tả 14.5, 2 nút (ghost + gold), gợi ý phím "E" (desktop) |
-| **FocusBar** | Pill trên cùng giữa: icon mắt vàng · "Cây thông chung · n điều ước · nhấn vào một vật trang trí để đọc" · "Rời cây" |
+| **FocusBar** | Pill trên cùng giữa: icon mắt vàng · "Cây thông chung · n lời chúc · nhấn vào một vật trang trí để đọc" · "Rời cây" |
 | **Ornament** | 5 dạng ~16 px: quả châu (đỏ / vàng / xanh băng / bạc), ngôi sao vàng, **tất Giáng sinh đỏ cổ trắng có nhánh nhựa ruồi**, chuông vàng nơ đỏ, lá thư dấu sáp. Trạng thái: default · hover (1.5×, quầng) · selected (1.65×, vòng sáng lan, vật khác mờ 42%) · new (quầng nhấp nháy) · pop (0 → 1, 700 ms) |
 | **GiftTag (DLG-010)** | Giấy kem #FBF4E4, cắt góc trái (hoặc phải khi lật), lỗ xỏ viền vàng, dây vàng 2.2 px nối vật trang trí; mobile: bottom sheet bo 20 |
 | **ShareLetter (SCR-016)** | Viền sọc hàng không 12 px, giấy kem, tem + dấu bưu điện, tiêu đề Dancing Script 40 đỏ 700, textarea dòng kẻ 32 px, khối **Người chúc** (CHG-024: hai lựa chọn radio "Ẩn danh" / "Hiện tên" nền #EFE3C8, lựa chọn đang chọn viền noel 2 px; ô nhập tên cao ≥ 46 px, chữ 16 px; dòng xem trước + bộ đếm `n/30`), nút chính đỏ |

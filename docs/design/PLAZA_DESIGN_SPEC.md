@@ -10,8 +10,8 @@
 - **Ghế ký ức, Góc quà, quầy Ca cao nóng: giữ nguyên hình, bỏ chức năng** – ẩn chồng thư trên ghế, bỏ nhãn "Ghế ký ức" / "Góc quà" và chữ "Ca cao nóng" trên biển quầy; không click, không Prompt, không có trong panel Địa điểm. Vẫn là vật cản khi đi lại. Bật lại bằng cờ `OFF` trong prototype.
 - **Cột chỉ đường: tạm ẩn hẳn** (cờ `HIDE`).
 - **Trái tim → Tất Giáng sinh**: tất đỏ, cổ trắng, có nhánh nhựa ruồi (bỏ mẫu tất kem vì nhìn mờ trên cây).
-- **Bỏ nút nổi "Viết lời chúc"** (FAB). Lối vào form còn lại: Hòm thư Giáng sinh (đi tới hoặc chọn trong panel Địa điểm / chip đi nhanh), chip thưởng trên header (khi chưa nhận), nút "Viết điều ước" trong Prompt của cây, thẻ trạng thái rỗng, nút "Viết thêm lời chúc" trên thẻ thành công.
-- Bộ sưu tập (trước đây vào qua Ghế ký ức) nay vào bằng mục **Bộ sưu tập điều ước** trong panel Địa điểm (desktop) và tab **Điều ước** (mobile).
+- **Bỏ nút nổi "Viết lời chúc"** (FAB). Lối vào form còn lại: Hòm thư Giáng sinh (đi tới hoặc chọn trong panel Địa điểm / chip đi nhanh), chip thưởng trên header (khi chưa nhận), nút "Viết lời chúc" trong Prompt của cây, thẻ trạng thái rỗng, nút "Viết thêm lời chúc" trên thẻ thành công.
+- Bộ sưu tập (trước đây vào qua Ghế ký ức) nay vào bằng mục **Bộ sưu tập lời chúc** trong panel Địa điểm (desktop) và tab **Lời chúc** (mobile).
 
 ## 0b. Cập nhật 11/12/2026 (PO – CHG-031)
 
@@ -57,7 +57,7 @@ Ai viết lời chúc cũng được thưởng (1 lần / người / ngày), ng�
 | Chọn hiện tên hoặc ẩn danh; popup hiện "sender display name" | ~~Bỏ lựa chọn tên; form khối "Luôn ẩn danh"~~ (CHG-021). **Khôi phục ở CHG-024:** form có khối **"Người chúc"** (Ẩn danh mặc định / Hiện tên + ô nhập, xem trước "Sẽ hiện: «Tên»") + "Tìm hiểu thêm"; popup ghi tên người chúc hoặc **Ẩn danh**. Tên do người viết tự nhập – **không lấy từ tài khoản** |
 | Trạng thái private / rejected / reported, nút báo cáo | Không thiết kế (theo P-03). Mọi bài hợp lệ đều công khai (ẩn danh hoặc kèm tên tự chọn) |
 | Stack Laravel + Inertia | Repo thực tế: React + Vite (web) · Node/TypeScript API · Drizzle + PostgreSQL. Thiết kế chỉ dùng SVG, CSS transform và Canvas 2D – không phụ thuộc framework |
-| Microcopy tiếng Anh ("SHARE YOUR CHRISTMAS"…) | Giữ UI tiếng Việt theo NFR-006: "Chia sẻ Giáng sinh của bạn", "Bộ sưu tập điều ước"… |
+| Microcopy tiếng Anh ("SHARE YOUR CHRISTMAS"…) | Giữ UI tiếng Việt theo NFR-006: "Chia sẻ Giáng sinh của bạn", "Bộ sưu tập lời chúc"… |
 | 2 ảnh tham chiếu (lịch + làng Giáng sinh) | Không nhận được ảnh làng; dùng nhận diện A3 "Đêm Advent" hiện có + mô tả trong brief |
 | Phân loại nội dung → vật trang trí (lời chúc = quả châu…) | Vì user không chọn loại, hình vật trang trí là ngẫu nhiên (D-P3); bộ 5 hình vẫn giữ từ vựng của brief |
 
@@ -65,10 +65,10 @@ Ai viết lời chúc cũng được thưởng (1 lần / người / ngày), ng�
 
 | ID (đề xuất) | Tên | Ghi chú |
 |---|---|---|
-| SCR-015 | Quảng trường Giáng sinh | Tab mới cạnh "Lịch Advent". Desktop: tab ở header. Mobile: thanh tab dưới **Lịch Advent · Quảng trường · Điều ước** |
+| SCR-015 | Quảng trường Giáng sinh | Tab mới cạnh "Lịch Advent". Desktop: tab ở header. Mobile: thanh tab dưới **Lịch Advent · Quảng trường · Lời chúc** |
 | SCR-016 | Chia sẻ Giáng sinh của bạn (Letter) | Modal trên desktop, toàn màn hình trên mobile |
-| DLG-010 | Đọc điều ước (Gift tag) | Thẻ treo cạnh vật trang trí (desktop) / bottom sheet (mobile) |
-| SCR-017 | Bộ sưu tập điều ước | Side panel 430px (desktop) / sheet toàn chiều cao (mobile) – cách đọc thay thế, truy cập bằng bàn phím |
+| DLG-010 | Đọc lời chúc (Gift tag) | Thẻ treo cạnh vật trang trí (desktop) / bottom sheet (mobile) |
+| SCR-017 | Bộ sưu tập lời chúc | Side panel 430px (desktop) / sheet toàn chiều cao (mobile) – cách đọc thay thế, truy cập bằng bàn phím |
 | – | Banner trên SCR-004 Lịch | "Viết một lời chúc ở Quảng trường để nhận +1 lượt mở quà hôm nay" (khi chưa nhận). Lịch vẫn là nơi mở quà – không có hệ thống bốc thăm thứ hai |
 
 ## 5. Cảnh 2.5D
@@ -124,7 +124,7 @@ Click vào địa điểm (nhãn hoặc vật) = đi tới điểm đứng rồi
 - 5 dạng (ngẫu nhiên): **Quả châu** (đỏ / vàng / xanh băng / bạc), **Ngôi sao** vàng, **Tất Giáng sinh** (đỏ, cổ trắng), **Chuông** vàng nơ đỏ, **Lá thư** nhỏ dấu sáp đỏ. Kích thước ~16px ở zoom 1, vùng chạm r = 13px (+ Bộ sưu tập là cách thay thế).
 - Slot sinh theo hình tầng lá, xáo trộn cố định để cây đầy đều ở mọi mức. Bài mới nhận slot kế tiếp.
 - Mức cây: **Trống** (vẫn có dây đèn, ruy băng đỏ, ngôi sao, vòng đèn dưới đất) · **Ít** (8) · **Vừa** (36) · **Đầy** (≥150, tràn sang cây nhỏ).
-- **Hover** (desktop): phóng 1.5×, quầng vàng, nhãn "Đọc điều ước". **Chọn**: phóng 1.65×, vòng sáng lan, các vật khác mờ 42%. Mobile: chạm 1 = chọn + thẻ xem trước 2 dòng; chạm 2 / "Đọc điều ước" = mở thẻ.
+- **Hover** (desktop): phóng 1.5×, quầng vàng, nhãn "Đọc lời chúc". **Chọn**: phóng 1.65×, vòng sáng lan, các vật khác mờ 42%. Mobile: chạm 1 = chọn + thẻ xem trước 2 dòng; chạm 2 / "Đọc lời chúc" = mở thẻ.
 - **Thẻ đọc (Gift tag)**: giấy kem, lỗ xỏ + dây vàng nối về vật trang trí, icon vật trang trí, tên người chúc (icon người) hoặc "Ẩn danh" (icon mặt nạ), loại vật · ngày giờ, nội dung 17px, nút ‹ › duyệt (mới nhất trước), đóng bằng ×, Esc hoặc chạm ra ngoài.
 
 ## 9. Chia sẻ & lượt thưởng
@@ -134,7 +134,7 @@ Click vào địa điểm (nhãn hoặc vật) = đi tới điểm đứng rồi
 | Trạng thái | Hiển thị |
 |---|---|
 | A – chưa nhận hôm nay | Chip header viền vàng + chấm đỏ "Chia sẻ để nhận +1 lượt"; dòng thưởng "Lời chúc đầu tiên hôm nay: +1 lượt mở quà" |
-| B – vừa nhận | Thẻ thành công: "Điều ước đã lên cây!" + vé vàng **+1 lượt mở quà hôm nay** · "Mở quà ở Lịch Advent" / "Ở lại ngắm cây" |
+| B – vừa nhận | Thẻ thành công: "Lời chúc đã lên cây!" + vé vàng **+1 lượt mở quà hôm nay** · "Mở quà ở Lịch Advent" / "Ở lại ngắm cây" |
 | C – đã nhận trước đó | Chip "Đã nhận +1 lượt hôm nay"; form ghi "vẫn gửi tiếp được, không cộng thêm lượt"; thẻ thành công không có vé |
 | D – không hợp lệ | Viền đỏ + lỗi thân thiện: trống / < 5 ký tự / > 300 ký tự (có số ký tự hiện tại). Tên: > 30 ký tự hoặc có xuống dòng → lỗi dưới ô tên (hiện ngay khi nhập) |
 | Lỗi gửi | Nút trở lại, thông báo "Chưa gửi được — lời chúc của bạn vẫn còn nguyên ở đây", nội dung giữ nguyên |
@@ -150,21 +150,21 @@ Click vào địa điểm (nhãn hoặc vật) = đi tới điểm đứng rồi
 | +2150 | Vật trang trí "pop" (0 → 1, 700ms), 16 tia + vòng sáng lan (900ms), quầng nhấp nháy cho tới khi chọn vật khác |
 | +2600 | Thẻ thành công (B hoặc C) |
 
-## 10. Bộ sưu tập điều ước
+## 10. Bộ sưu tập lời chúc
 
-Tiêu đề script, "36 điều ước" (CHG-024 bỏ "tất cả đều ẩn danh"), ô tìm "Tìm điều ước hoặc tên…" (không dấu vẫn khớp; tìm cả nội dung và tên người chúc), Mới nhất / Ngẫu nhiên, chip lọc theo dạng vật trang trí, thẻ giấy (icon, nội dung, "{tên hoặc Ẩn danh} · ngày giờ", **Xem trên cây** → đóng panel, camera tới vật trang trí, mở thẻ đọc). Trạng thái rỗng và không có kết quả có lời nhắn riêng.
+Tiêu đề script, "36 lời chúc" (CHG-024 bỏ "tất cả đều ẩn danh"), ô tìm "Tìm lời chúc hoặc tên…" (không dấu vẫn khớp; tìm cả nội dung và tên người chúc), Mới nhất / Ngẫu nhiên, chip lọc theo dạng vật trang trí, thẻ giấy (icon, nội dung, "{tên hoặc Ẩn danh} · ngày giờ", **Xem trên cây** → đóng panel, camera tới vật trang trí, mở thẻ đọc). Trạng thái rỗng và không có kết quả có lời nhắn riêng.
 
 ## 11. 16 trạng thái trong prototype
 
 | # | Trạng thái | # | Trạng thái |
 |---|---|---|---|
 | 1 | Lần đầu vào (lời chào + hướng dẫn điều khiển) | 9 | Vật trang trí mới bay lên cây (chạy tự động) |
-| 2 | Cây đầy điều ước (150) | 10 | Rê chuột lên vật trang trí |
+| 2 | Cây đầy lời chúc (150) | 10 | Rê chuột lên vật trang trí |
 | 3 | Dạo bước desktop (đường đi + đích) | 11 | Đã chọn vật trang trí (thẻ xem trước) |
 | 4 | Dạo bước mobile (D-pad, chip đi nhanh) | 12 | Popup đọc lời chúc |
-| 5 | Đến gần cây thông (Prompt) | 13 | Bộ sưu tập điều ước |
+| 5 | Đến gần cây thông (Prompt) | 13 | Bộ sưu tập lời chúc |
 | 6 | Form chia sẻ | 14 | Đã nhận thưởng hôm nay (C) |
-| 7 | Ẩn danh – giải thích quyền riêng tư (bản cũ "luôn ẩn danh"; bản chạy: khối Người chúc, CHG-024) | 15 | Quảng trường chưa có điều ước |
+| 7 | Ẩn danh – giải thích quyền riêng tư (bản cũ "luôn ẩn danh"; bản chạy: khối Người chúc, CHG-024) | 15 | Quảng trường chưa có lời chúc |
 | 8 | Gửi thành công (+1 lượt) | 16 | Đang tải → lỗi tải ("Thử lại", "Về Lịch Advent", mã lỗi) |
 
 ## 12. Component mới

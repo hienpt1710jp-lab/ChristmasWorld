@@ -72,7 +72,7 @@ export function HintCard({ mode, bonus, amount = 1, onOk }: { mode: "welcome" | 
   return (
     <div ref={ref} className="hint card" role="dialog" aria-labelledby="hintT">
       <h2 id="hintT">{mode === "welcome" ? "Chào mừng tới Quảng trường Giáng sinh" : mode === "readonly" ? "Mùa Giáng sinh đã khép lại" : "Quảng trường chưa mở cửa"}</h2>
-      {mode === "readonly" && <p>Quảng trường mở để ngắm – cảm ơn mọi điều ước mùa này.</p>}
+      {mode === "readonly" && <p>Quảng trường mở để ngắm – cảm ơn mọi lời chúc mùa này.</p>}
       {mode === "before" && <p>Quảng trường mở từ ngày 01/12 – hẹn bạn nhé. Bạn vẫn đi dạo ngắm cây được.</p>}
       <p className="d-only">
         Nhấn vào mặt đất để dạo bước, hoặc dùng <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> / phím mũi tên. Nhấn vào cây thông, hòm thư… để tương tác.
@@ -104,13 +104,13 @@ export function EmptyCard({ canPost, bonus, onWrite }: { canPost: boolean; bonus
         <PIcon name="spark" />
       </div>
       <div>
-        <b>Cây thông đang chờ điều ước đầu tiên</b>
-        <p>{canPost ? `Hãy là người đầu tiên treo một điều ước lên cây${bonus ? " — và nhận thêm 1 lượt mở quà hôm nay" : ""}.` : "Mùa này chưa có điều ước nào được treo lên cây."}</p>
+        <b>Cây thông đang chờ lời chúc đầu tiên</b>
+        <p>{canPost ? `Hãy là người đầu tiên treo một lời chúc lên cây${bonus ? " — và nhận thêm 1 lượt mở quà hôm nay" : ""}.` : "Mùa này chưa có lời chúc nào được treo lên cây."}</p>
       </div>
       {canPost && (
         <button className="btn sm gold" onClick={onWrite}>
           <PIcon name="pen" />
-          Viết điều ước đầu tiên
+          Viết lời chúc đầu tiên
         </button>
       )}
     </div>
@@ -123,7 +123,7 @@ export function PlacesPanel({ count, near, canPost, onGo, onCollection }: { coun
     <aside className="places card" aria-label="Địa điểm trong quảng trường">
       <div className="ph">
         <b>Quảng trường Giáng sinh</b>
-        <span>{count} điều ước đang lấp lánh</span>
+        <span>{count} lời chúc đang lấp lánh</span>
       </div>
       <button className={`pl${near === "tree" ? " near" : ""}`} onClick={() => onGo("tree")}>
         <span className="pi">
@@ -131,7 +131,7 @@ export function PlacesPanel({ count, near, canPost, onGo, onCollection }: { coun
         </span>
         <span>
           <b>Cây thông chung</b>
-          <span>Ngắm và đọc điều ước</span>
+          <span>Ngắm và đọc lời chúc</span>
         </span>
       </button>
       <button className={`pl${near === "mail" ? " near" : ""}`} onClick={() => onGo("mail")}>
@@ -148,8 +148,8 @@ export function PlacesPanel({ count, near, canPost, onGo, onCollection }: { coun
           <PIcon name="star" />
         </span>
         <span>
-          <b>Bộ sưu tập điều ước</b>
-          <span>Đọc mọi điều ước</span>
+          <b>Bộ sưu tập lời chúc</b>
+          <span>Đọc mọi lời chúc</span>
         </span>
       </button>
       <div className="keys">
@@ -234,7 +234,7 @@ export function TabBar({ onCalendar, onCollection }: { onCalendar: () => void; o
       </button>
       <button onClick={onCollection}>
         <PIcon name="star" />
-        Điều ước
+        Lời chúc
       </button>
     </nav>
   );
@@ -531,7 +531,7 @@ export function SuccessCard({
       <div className="sc-o">
         <OrnIcon shape={post.shape} color={post.color} px={60} />
       </div>
-      <h3>Điều ước đã lên cây!</h3>
+      <h3>Lời chúc đã lên cây!</h3>
       <p>
         Lời chúc của bạn vừa hoá thành <b>{SHAPE_NOUN[post.shape]}</b> trên Cây thông chung — mọi người sẽ thấy nó, {post.signature ? <>với tên <b>{post.signature}</b>.</> : "ẩn danh."}
       </p>
@@ -562,7 +562,7 @@ export function SuccessCard({
   );
 }
 
-// ---------- Thẻ đọc điều ước (DLG-010) ----------
+// ---------- Thẻ đọc lời chúc (DLG-010) ----------
 export const WishTag = ({
   post,
   index,
@@ -600,13 +600,13 @@ export const WishTag = ({
     </div>
     <p className="tg-t">{post.content}</p>
     <div className="tg-n">
-      <button onClick={onPrev} aria-label="Điều ước trước">
+      <button onClick={onPrev} aria-label="Lời chúc trước">
         <PIcon name="chevL" />
       </button>
       <span>
         {index + 1} / {total}
       </span>
-      <button onClick={onNext} aria-label="Điều ước tiếp theo">
+      <button onClick={onNext} aria-label="Lời chúc tiếp theo">
         <PIcon name="chevR" />
       </button>
     </div>
@@ -682,9 +682,9 @@ export function Collection({
     <aside className="coll" ref={ref} aria-labelledby="collH">
       <div className="cl-h">
         <div>
-          <h2 id="collH">Bộ sưu tập điều ước</h2>
+          <h2 id="collH">Bộ sưu tập lời chúc</h2>
           <p>
-            <b>{total}</b> điều ước
+            <b>{total}</b> lời chúc
           </p>
         </div>
         <button className="x" onClick={onClose} aria-label="Đóng bộ sưu tập">
@@ -694,8 +694,8 @@ export function Collection({
       <div className="cl-t">
         <label className="srch">
           <PIcon name="search" />
-          <span className="sr">Tìm điều ước hoặc tên người chúc</span>
-          <input type="search" placeholder="Tìm điều ước hoặc tên…"autoComplete="off" value={q} onChange={(e) => setQ(e.target.value)} />
+          <span className="sr">Tìm lời chúc hoặc tên người chúc</span>
+          <input type="search" placeholder="Tìm lời chúc hoặc tên…"autoComplete="off" value={q} onChange={(e) => setQ(e.target.value)} />
         </label>
         <div className="seg">
           <button className={sort === "new" ? "on" : ""} onClick={() => setSort("new")}>
@@ -730,19 +730,19 @@ export function Collection({
               <path d="M0,-44 14,-24H7L20,-6H10L24,14H-24L-10,-6H-20L-7,-24H-14Z" fill="#1F7A4F" />
               <rect x="-4" y="14" width="8" height="10" fill="#6E4A31" />
             </svg>
-            <b>Chưa có điều ước nào</b>
+            <b>Chưa có lời chúc nào</b>
             Khi có người gửi lời chúc, nó sẽ xuất hiện ở đây.
             <br />
             {canPost && (
               <button className="btn sm gold" style={{ marginTop: 16 } as CSSProperties} onClick={onWrite}>
                 <PIcon name="pen" />
-                Viết điều ước đầu tiên
+                Viết lời chúc đầu tiên
               </button>
             )}
           </li>
         ) : list.length === 0 && !(filtering && hasMore) ? (
           <li className="cl-e">
-            <b>Không tìm thấy điều ước phù hợp</b>
+            <b>Không tìm thấy lời chúc phù hợp</b>
             Thử từ khoá khác hoặc bỏ bộ lọc nhé.
           </li>
         ) : (
@@ -764,7 +764,7 @@ export function Collection({
         {hasMore && !filtering && (
           <li className="cl-e">
             <button className="btn sm ghost" disabled={loadingMore} onClick={loadMore}>
-              {loadingMore ? "Đang tải…" : "Xem thêm điều ước cũ hơn"}
+              {loadingMore ? "Đang tải…" : "Xem thêm lời chúc cũ hơn"}
             </button>
           </li>
         )}
@@ -775,7 +775,7 @@ export function Collection({
 
 // ---------- Đang tải / lỗi ----------
 export function LoadingScreen({ pct }: { pct: number }) {
-  const text = pct < 45 ? "Đang thắp đèn quảng trường…" : pct < 85 ? "Đang treo điều ước lên cây…" : "Sắp xong rồi…";
+  const text = pct < 45 ? "Đang thắp đèn quảng trường…" : pct < 85 ? "Đang treo lên cây…" : "Sắp xong rồi…";
   return (
     <div className="load">
       <div className="ld">
@@ -807,7 +807,7 @@ export function ErrorScreen({ onRetry, onCalendar }: { onRetry: () => void; onCa
           <ellipse cx="40" cy="98" rx="26" ry="5" fill="#000" opacity=".25" />
         </svg>
         <h2>Quảng trường chưa sáng đèn</h2>
-        <p>Không tải được dữ liệu quảng trường. Kiểm tra kết nối mạng nội bộ rồi thử lại nhé — điều ước của mọi người vẫn an toàn.</p>
+        <p>Không tải được dữ liệu quảng trường. Kiểm tra kết nối mạng nội bộ rồi thử lại nhé — lời chúc của mọi người vẫn an toàn.</p>
         <div className="acts">
           <button className="btn ghost" onClick={onCalendar}>
             Về Lịch Advent
