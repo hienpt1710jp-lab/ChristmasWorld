@@ -2,8 +2,11 @@
 // Cổng từ phần JS cảnh của docs/design/prototype/christmas-plaza.html. Engine chỉ chạm DOM của cảnh (SVG, canvas);
 // mọi thẻ / hộp thoại là React và nói chuyện với engine qua `EngineHandlers`.
 import { flat, H, lightsSvg, ornSVG, P, pts, r1, sceneData, snowClumps, T, tierPath } from "./scene";
+import { nearSword, SWORD_SPOT } from "./swordSecret";
 
 export type LocId = "tree" | "mail";
+/** Đích đi tới có tương tác. `sword` (CHG-034) không thuộc LocId nên không có nhãn, prompt hay mục trong danh sách Địa điểm */
+export type Goal = LocId | "sword";
 export type Pt = [number, number];
 
 interface SceneLoc {
@@ -15,15 +18,15 @@ interface SceneLoc {
   r: number;
 }
 
-export type Tap = { kind: "orn"; slot: number } | { kind: "loc"; id: LocId } | { kind: "ground"; x: number; y: number };
+export type Tap = { kind: "orn"; slot: number } | { kind: "loc"; id: LocId } | { kind: "sword" } | { kind: "ground"; x: number; y: number };
 
 export interface EngineHandlers {
   /** Bố cục đổi (kích thước, mobile < 720px) */
   onLayout(info: { vw: number; vh: number; isM: boolean }): void;
   /** Nhân vật tới gần / rời một địa điểm */
   onNear(id: LocId | null): void;
-  /** Đi tới đích là một địa điểm → mở tương tác (cây: ngắm, hòm thư: viết) */
-  onArrive(id: LocId): void;
+  /** Đi tới đích có tương tác → mở (cây: ngắm, hòm thư: viết, đá cắm kiếm: popup) */
+  onArrive(id: Goal): void;
   /** Camera vừa đổi → React cập nhật vị trí thẻ treo / gợi ý bám theo vật trang trí */
   onCamera(): void;
   /** Chạm / bấm vào cảnh (đã loại trừ kéo > 10px) */
@@ -81,7 +84,7 @@ const OBS = [
   ...LAMPS.map(([x, y]) => ({ x, y, r: 0.28 })),
   ...PINES.map(([x, y]) => ({ x, y, r: 0.75 })),
 ];
-function walkable(x: number, y: number, pad = 0.28): boolean {
+export function walkable(x: number, y: number, pad = 0.28): boolean {
   if (x < 2.55 || y < 2.55 || x > 19.45 || y > 19.45) return false;
   for (const o of OBS) {
     const dx = x - o.x;
@@ -190,7 +193,7 @@ export class PlazaEngine {
   private z0 = 0.85;
   private camT: { x: number; y: number; z: number } | null = null;
   private cam = { x: 0, y: 300, z: 0.85 };
-  private av = { x: 14.6, y: 14.6, path: [] as Pt[], goal: null as LocId | null, face: 1, walk: 0, moving: false, wasM: false, fp: 0, lfx: 14.6, lfy: 14.6, mx: 0, my: 0 };
+  private av = { x: 14.6, y: 14.6, path: [] as Pt[], goal: null as Goal | null, face: 1, walk: 0, moving: false, wasM: false, fp: 0, lfx: 14.6, lfy: 14.6, mx: 0, my: 0 };
   private keys = new Set<string>();
   private blocked = false;
   private near: LocId | null = null;
@@ -464,7 +467,7 @@ export class PlazaEngine {
   }
 
   // ---------- đi lại ----------
-  walkTo(x: number, y: number, loc: LocId | null = null) {
+  walkTo(x: number, y: number, loc: Goal | null = null) {
     const p = astar(this.av.x, this.av.y, x, y);
     if (!p || !p.length) {
       this.av.path = [];
@@ -491,6 +494,21 @@ export class PlazaEngine {
     this.av.path = [];
     this.av.goal = null;
     this.pathG.innerHTML = "";
+  }
+
+  /** Nhân vật đang đứng cạnh tảng đá cắm kiếm */
+  isNearSword() {
+    return nearSword(this.av.x, this.av.y);
+  }
+
+  /** Bấm / chạm vào tảng đá: đứng cạnh thì mở ngay, ở xa thì đi tới rồi mở */
+  goToSword() {
+    this.setFocus(false);
+    this.camT = null;
+    if (this.isNearSword()) {
+      this.stopWalking();
+      this.h().onArrive("sword");
+    } else this.walkTo(SWORD_SPOT[0], SWORD_SPOT[1], "sword");
   }
 
   private drawAv() {
@@ -678,6 +696,7 @@ export class PlazaEngine {
       const t = e.target as Element;
       const o = t.closest(".orn") as HTMLElement | null;
       if (o) return this.h().onTap({ kind: "orn", slot: Number(o.dataset.i) });
+      if (t.closest("#swordG")) return this.h().onTap({ kind: "sword" });
       const l = t.closest("[data-loc]") as HTMLElement | null;
       if (l && (l.dataset.loc === "tree" || l.dataset.loc === "mail")) return this.h().onTap({ kind: "loc", id: l.dataset.loc });
       const [x, y] = this.toWorld(e);
@@ -686,7 +705,7 @@ export class PlazaEngine {
     on(w, "pointermove", (e) => {
       if (e.pointerType !== "mouse") return;
       const t = e.target as Element;
-      if (t.closest(".orn,[data-loc]") || this.focus) {
+      if (t.closest(".orn,[data-loc],#swordG") || this.focus) {
         this.cursor.innerHTML = "";
         return;
       }

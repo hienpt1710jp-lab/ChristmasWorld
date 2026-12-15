@@ -6,6 +6,7 @@ import { vnParts } from "../../../shared/calendar";
 import { checkPostContent, checkSignature, ORNAMENT_SHAPES, POST_MAX, postLength, SHAPE_LABEL, SHAPE_NOUN, SIGNATURE_MAX, signatureLabel, type OrnamentShape } from "../../../shared/plaza";
 import { useModalBehavior } from "../components/ui";
 import { IC, ornSVG } from "./scene";
+import { SWORD_LINK_URL, swordCta, swordTileSvg } from "./swordSecret";
 
 const ICONS = IC as Record<string, string>;
 const iconPath = (n: string) => ICONS[n] ?? "";
@@ -770,6 +771,69 @@ export function Collection({
         )}
       </ul>
     </aside>
+  );
+}
+
+// ---------- DLG-013 Tính năng ẩn "Kiếm băng trong đá" (CHG-034) ----------
+export function SwordSecretDialog({ isM, onClose }: { isM: boolean; onClose: () => void }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useModalBehavior(true, ref, onClose);
+  const tile = useMemo(() => swordTileSvg(), []);
+  // Chạm vào đá mở popup ngay ở pointerup, `click` đi sau có thể rơi trúng popup vừa hiện (cảm ứng)
+  // → chỉ nhận click khi lần nhấn cũng bắt đầu bên trong popup; bàn phím (detail = 0) luôn nhận.
+  const pressed = useRef<EventTarget | null>(null);
+  return (
+    <div
+      className="scrim swp-scrim"
+      ref={ref}
+      onPointerDown={(e) => (pressed.current = e.target)}
+      onClickCapture={(e) => {
+        if (e.detail > 0 && !pressed.current) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      }}
+      onClick={(e) => e.target === e.currentTarget && pressed.current === e.currentTarget && onClose()}
+    >
+      {/* Focus vào cả thẻ (không phải nút ✕) để mở bằng chuột không hiện viền focus; Tab đi ✕ → ô kiếm → Để sau */}
+      <div
+        className="swp card"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="swpT"
+        aria-describedby="swpD"
+        tabIndex={-1}
+        data-autofocus
+        onKeyDown={(e) => {
+          if (e.key !== "Tab" || !e.shiftKey || e.target !== e.currentTarget) return;
+          e.preventDefault();
+          e.currentTarget.querySelector<HTMLElement>(".swp-later")?.focus();
+        }}
+      >
+        <button type="button" className="x" onClick={onClose} aria-label="Đóng">
+          <PIcon name="x" />
+        </button>
+        <span className="swp-chip">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <rect x="4" y="11" width="16" height="10" rx="2.5" />
+            <path d="M8 11V7.5a4 4 0 0 1 7.6-1.7" />
+            <circle cx="12" cy="16" r="1.2" fill="currentColor" />
+          </svg>
+          Tính năng ẩn
+        </span>
+        <h2 id="swpT">Chúc mừng bạn!</h2>
+        <p id="swpD">
+          <span className="swp-l1">
+            Bạn đã mở khóa <b>tính năng ẩn</b> của Quảng trường.
+          </span>
+          <span className="swp-cta">{swordCta(isM)}</span>
+        </p>
+        <a className="swp-tile" href={SWORD_LINK_URL} target="_blank" rel="noopener noreferrer" aria-label="Thanh kiếm băng – mở liên kết trong tab mới" dangerouslySetInnerHTML={{ __html: tile }} />
+        <button type="button" className="btn sm ghost swp-later" onClick={onClose}>
+          Để sau
+        </button>
+      </div>
+    </div>
   );
 }
 

@@ -10,7 +10,7 @@ import { MusicToggle, AccountMenu } from "../components/shell";
 import { ApiError, api } from "../lib/api";
 import { qk, useMe, usePlazaPosts, usePlazaState, useReducedMotion } from "../lib/queries";
 import { useToast } from "../lib/toast";
-import { PlazaEngine, SLOT_COUNT, slotHost, type EngineHandlers, type LocId, type OrnItem, type Tap } from "../plaza/engine";
+import { PlazaEngine, SLOT_COUNT, slotHost, type EngineHandlers, type Goal, type LocId, type OrnItem, type Tap } from "../plaza/engine";
 import { burst, flyOrb, makeOrb, sleep } from "../plaza/fx";
 import {
   Collection,
@@ -27,12 +27,14 @@ import {
   QuickRow,
   ShareLetter,
   SuccessCard,
+  SwordSecretDialog,
   TabBar,
   WishTag,
   type PromptSpec,
   type SendResult,
 } from "../plaza/parts";
 import { sceneMarkup } from "../plaza/scene";
+import { opensSwordByKey } from "../plaza/swordSecret";
 import "../plaza/plaza.css";
 
 const HINT_KEY = "cw-plaza-welcomed";
@@ -67,6 +69,7 @@ interface Live {
   deselect: () => void;
   hideSucc: () => void;
   hideHint: () => void;
+  openSword: () => void;
 }
 
 export function PlazaPage() {
@@ -127,6 +130,7 @@ export function PlazaPage() {
   const [coll, setColl] = useState(false);
   const [share, setShare] = useState(false);
   const [succ, setSucc] = useState<{ post: PostDto; got: boolean } | null>(null);
+  const [sword, setSword] = useState(false); // CHG-034: popup tính năng ẩn – không lưu trạng thái, lần nào bấm cũng mở
   const [hint, setHint] = useState<Hint>(null);
   const [padOn, setPadOn] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -191,8 +195,18 @@ export function PlazaPage() {
     setDismissed(null);
     engineRef.current?.goTo(id);
   };
-  const act = (id: LocId) => {
-    if (id === "tree") engineRef.current?.setFocus(true);
+  const openSword = () => {
+    if (share || coll || loading) return; // đang đi tới đá thì người dùng đã mở lớp khác
+    closeTag();
+    deselect();
+    hideHint();
+    hideSucc();
+    engineRef.current?.stopWalking();
+    setSword(true);
+  };
+  const act = (id: Goal) => {
+    if (id === "sword") openSword();
+    else if (id === "tree") engineRef.current?.setFocus(true);
     else openShare();
   };
   const toCalendar = () => nav("/");
@@ -227,6 +241,14 @@ export function PlazaPage() {
       if (t.kind === "orn") {
         if (isM && sel !== t.slot && tag < 0) select(t.slot, true);
         else openTag(t.slot);
+        return;
+      }
+      if (t.kind === "sword") {
+        closeTag();
+        deselect();
+        hideSucc();
+        setDismissed(null);
+        e.goToSword();
         return;
       }
       if (tag >= 0 || sel >= 0) {
@@ -265,7 +287,7 @@ export function PlazaPage() {
     popRef.current = -1;
   }, [engine, items]);
 
-  useEffect(() => engine?.setBlocked(share || coll || loading), [engine, share, coll, loading]);
+  useEffect(() => engine?.setBlocked(share || coll || loading || sword), [engine, share, coll, loading, sword]);
   useEffect(() => {
     rootRef.current?.classList.toggle("dim", sel >= 0);
   }, [sel]);
@@ -411,7 +433,7 @@ export function PlazaPage() {
 
   // ---- gợi ý khi đến gần địa điểm ----
   const prompt = ((): PromptSpec | null => {
-    const overlay = share || coll || !!succ || !!hint || loading;
+    const overlay = share || coll || !!succ || !!hint || loading || sword;
     if (!near || overlay || focus || tag >= 0 || sel >= 0 || dismissed === near) return null;
     if (near === "tree") {
       const desc = shown ? `${shown} lời chúc đang lấp lánh trên cây. Đến gần để đọc từng lời chúc.` : canPost ? "Cây thông đang chờ lời chúc đầu tiên. Hãy là người treo món trang trí đầu tiên!" : "Mùa này chưa có lời chúc nào trên cây.";
@@ -438,7 +460,8 @@ export function PlazaPage() {
   })();
 
   // ---- bàn phím: Esc, E ----
-  live.current = { tag, sel, succ: !!succ, hint: !!hint, focus, prompt, blocked: loading || share || coll, closeTag, deselect, hideSucc, hideHint };
+  // (khi popup tính năng ẩn mở, Esc và Tab do useModalBehavior trong SwordSecretDialog xử lý)
+  live.current = { tag, sel, succ: !!succ, hint: !!hint, focus, prompt, blocked: loading || share || coll || sword, closeTag, deselect, hideSucc, hideHint, openSword };
   useEffect(() => {
     const onKey = (ev: KeyboardEvent) => {
       const s = live.current;
@@ -452,6 +475,12 @@ export function PlazaPage() {
       }
       const tg = (ev.target as HTMLElement | null)?.tagName;
       if (tg === "TEXTAREA" || tg === "INPUT" || s.blocked || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+      const key = { code: ev.code, key: ev.key, repeat: ev.repeat, onBody: ev.target === document.body };
+      if (opensSwordByKey(key, { near: !!engineRef.current?.isNearSword(), prompt: !!s.prompt })) {
+        ev.preventDefault();
+        s.openSword();
+        return;
+      }
       if (ev.code === "KeyE" && s.prompt) {
         ev.preventDefault();
         s.prompt.primary.run();
@@ -462,7 +491,7 @@ export function PlazaPage() {
   }, []);
 
   // ---- hiển thị ----
-  const overlay = share || coll || !!succ || !!hint || loading;
+  const overlay = share || coll || !!succ || !!hint || loading || sword;
   const focusUi = focus && !loading;
   const qtHidden = isM && (coll || tag >= 0 || !!succ);
   const tagPost = tag >= 0 ? slotPost.get(tag) : undefined;
@@ -591,6 +620,8 @@ export function PlazaPage() {
           onWrite={openShare}
         />
       )}
+
+      {sword && <SwordSecretDialog isM={isM} onClose={() => setSword(false)} />}
 
       {!qtHidden && <PadToggle on={padOn} onClick={() => setPadOn((v) => !v)} />}
       <Pad shown={padOn && isM && !qtHidden && !share} press={(k, on) => engine?.pad(k, on)} />

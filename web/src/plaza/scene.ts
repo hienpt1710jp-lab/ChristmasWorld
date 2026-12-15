@@ -5,6 +5,8 @@
  * nên không kiểm tra kiểu (// @ts-nocheck) để giữ nguyên mã gốc dễ đối chiếu với prototype. Giao diện công khai được khai báo kiểu ở cuối file.
  * Không chạm DOM ở mức module → import được cả trong test (Node).
  */
+import { SWORD_AT, SWORD_SCALE, swordStone } from "./swordSecret";
+
 const T=48,H=24,P=(x,y,z=0)=>[(x-y)*T,(x+y)*H-z];
 const r1=n=>Math.round(n*10)/10;
 const pts=a=>a.map(p=>r1(p[0])+','+r1(p[1])).join(' ');
@@ -55,7 +57,8 @@ const rg=['','',''];for(let i=0;i<30;i++){const a=i/30*Math.PI*2,x=10+2.85*Math.
 s+=`<g class="tw0">${rg[0]}</g><g class="tw1">${rg[1]}</g><g class="tw2">${rg[2]}</g>`;
 const pool=(x,y,rx,ry,o=1)=>{const[a,b]=P(x,y);return`<ellipse cx="${r1(a)}" cy="${r1(b)}" rx="${rx}" ry="${ry}" fill="url(#gPool)" opacity="${o}"/>`};
 s+=pool(10,10,600,300,.95)+LAMPS.map(([x,y])=>pool(x,y,150,75)).join('')+(HIDE.gift?'':pool(12.6,5.6,200,100))+(HIDE.cocoa?'':pool(5.6,12.6,200,100))+pool(14.3,9.2,110,55,.7)+(HIDE.bench?'':pool(9.6,14.8,130,65,.8));
-for(let x=3.5;x<22;x+=2.8)s+=pool(x,2.4,90,30,.55)+pool(2.4,x,90,30,.55);
+/* CHG-034: bỏ vũng sáng cửa sổ (x≈17,5) trước nhà xanh lá đã bỏ */
+for(let x=3.5;x<22;x+=2.8)s+=(Math.abs(x-17.5)<.5?'':pool(x,2.4,90,30,.55))+pool(2.4,x,90,30,.55);
 groundOut=s})();
 /* ---------- props ---------- */
 const PROPS=[];const add=(d,svg,attr='')=>PROPS.push({d,svg:`<g${attr}>${svg}</g>`});
@@ -104,7 +107,8 @@ function house(u0,u1,h,rh,wall,swap,roof='#3A2430'){const v0=.25,v1=2.05,vm=1.15
  for(let u=u0,k=0;u<=u1+.01;u+=.24,k++){const fr=(u-u0)/(u1-u0),[a,b]=Q(u,v1+ov,h-15+5*Math.abs(Math.sin(fr*Math.PI*3)));L[k%3]+=bulb(a,b,BULB[k%4],6)}
  return s+`<path d="${ic}" fill="#DDEBF6" opacity=".85"/><g class="tw0">${L[0]}</g><g class="tw1">${L[1]}</g><g class="tw2">${L[2]}</g>`}
 (()=>{seed=33;const A=[[2.6,5.2,150,62,'#41557D'],[5.5,7.9,118,56,'#6E3B43'],[8.2,11,178,70,'#2F5E6E'],[11.3,13.6,128,58,'#5A4565'],[13.9,16.6,160,66,'#6A4A3A'],[16.9,19.2,124,56,'#3F6A5A'],[19.5,22.2,150,62,'#4D5F8A']],B=[[2.6,5,136,58,'#6A4A3A'],[5.3,8.1,170,68,'#41557D'],[8.4,10.8,120,56,'#5A4565'],[11.1,13.9,156,64,'#6E3B43'],[14.2,16.6,130,58,'#2F5E6E'],[16.9,19.4,166,66,'#4D5F8A'],[19.7,22.3,140,60,'#3F6A5A']];
- A.forEach((a,i)=>add(-50+i*2,house(...a,false)));B.forEach((b,i)=>add(-50+i*2+1,house(...b,true)));
+ /* CHG-034: bỏ nhà xanh lá ở góc phải dãy A. Vẫn gọi house() để chuỗi ngẫu nhiên – cửa sổ sáng / tối của các nhà khác – giữ nguyên */
+ A.forEach((a,i)=>{const h=house(...a,false);if(a[4]!=='#3F6A5A')add(-50+i*2,h)});B.forEach((b,i)=>add(-50+i*2+1,house(...b,true)));
  const tw=(x0,x1,h,rh)=>{const v0=.25,v1=2.1,c=(x0+x1)/2;let s=poly([P(x1,v0,0),P(x1,v1,0),P(x1,v1,h),P(x1,v0,h)],'#2C3D60')+poly([P(x0,v1,0),P(x1,v1,0),P(x1,v1,h),P(x0,v1,h)],'#3D5079');
   s+=poly([P(c-.25,v1,h-90),P(c+.25,v1,h-90),P(c+.25,v1,h-40),P(c-.25,v1,h-40)],'url(#gWin)',' stroke="#17243F" stroke-width="2.5"');const[a,b]=P(c,v1,h-20);s+=`<ellipse cx="${r1(a)}" cy="${r1(b)}" rx="17" ry="19" fill="#F6EED7" stroke="#C9A35A" stroke-width="3"/><path d="M${r1(a)},${r1(b)}v-11M${r1(a)},${r1(b)}l8,4" stroke="#17243F" stroke-width="2" stroke-linecap="round"/>`;
   const ap=P(c,(v0+v1)/2,h+rh);s+=poly([P(x0-.12,v1+.12,h),P(x1+.12,v1+.12,h),ap],'url(#gRoof)')+poly([P(x1+.12,v0-.12,h),P(x1+.12,v1+.12,h),ap],'#B8C9DC')+`<g transform="translate(${r1(ap[0])},${r1(ap[1]-14)})"><circle r="26" fill="url(#gHalo)"/><path d="${starPath(11,4.6)}" fill="url(#gGold)"/></g>`;
@@ -154,6 +158,8 @@ const signpost=()=>{const b=(y,r,tx,dir)=>{const w=tx.length*7.6+22;return`<g tr
 if(!HIDE.sign)add(15+17.2,at(15,17.2,signpost()));
 const snowman=()=>shadow(26,10)+`<circle cy="-22" r="23" fill="url(#gBall)"/><circle cy="-56" r="17" fill="url(#gBall)"/><circle cy="-82" r="13" fill="url(#gBall)"/><path d="M-12,-66q12,8 24,0l1,6q-12,8 -26,0z" fill="#D7353B"/><path d="M8,-62l5,16 5,-2 -4,-15z" fill="#A8242A"/><circle cx="-4.5" cy="-85" r="1.8" fill="#14274A"/><circle cx="4.5" cy="-85" r="1.8" fill="#14274A"/><path d="M0,-81l12,3 -12,2z" fill="#F08A2C"/><circle cy="-52" r="2" fill="#14274A"/><circle cy="-44" r="2" fill="#14274A"/><circle cy="-30" r="2" fill="#14274A"/><path d="M-16,-58l-22,-12M-30,-66l-4,-8M16,-58l20,-14M30,-68l2,-8" stroke="#5A3723" stroke-width="2.6" stroke-linecap="round"/><rect x="-11" y="-104" width="22" height="16" rx="2" fill="#14274A"/><rect x="-16" y="-92" width="32" height="5" rx="2" fill="#14274A"/><rect x="-11" y="-96" width="22" height="4" fill="#D7353B"/>`;
 add(12.4+16.3,at(12.4,16.3,snowman()));
+/* CHG-034: tảng đá cắm kiếm băng trên khoảng đất của nhà đã bỏ. Không data-loc → không nhãn, không prompt */
+add(SWORD_AT[0]+SWORD_AT[1],at(SWORD_AT[0],SWORD_AT[1],`<g transform="scale(${SWORD_SCALE})">${swordStone()}</g>`),' id="swordG"');
 [[11.9,10.9,.24,.22,30,'#D7353B'],[11.2,11.85,.28,.26,24,'#1E4A8C','#FFFDF7'],[12.3,11.7,.18,.18,40,'#F2B84B','#D7353B'],[10.25,12.05,.2,.2,22,'#1F7A4F'],[8.4,11.6,.22,.2,26,'#C83B66','#F2B84B']].forEach(g=>{add(g[0]+g[1],shadow(0,0,0)+gbox(...g))});
 const fence=(x0,y0,x1,y1)=>{let s='';const p=(x,y,z)=>P(x,y,z);s+=line([p(x0,y0,12),p(x1,y1,12)],'#5A3723',3)+line([p(x0,y0,23),p(x1,y1,23)],'#6B4430',3.4)+line([p(x0,y0,25.5),p(x1,y1,25.5)],'#F1F6FB',2.4);for(const[x,y]of[[x1,y1]]){const[a,b]=p(x,y,0);s+=`<rect x="${r1(a-3)}" y="${r1(b-32)}" width="6" height="32" fill="#4A2E22"/><ellipse cx="${r1(a)}" cy="${r1(b-32)}" rx="4.5" ry="2.4" fill="#F1F6FB"/>`}return s};
 for(let y=2.6;y<18.4;y+=.95)add(19.9+y+.5,fence(19.9,y,19.9,y+.95));for(let x=2.6;x<18.4;x+=.95)add(x+19.9+.5,fence(x,19.9,x+.95,19.9));

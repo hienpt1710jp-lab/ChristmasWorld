@@ -29,7 +29,8 @@ Christmas World (web LAN)
 │   └── SCR-015 Quảng trường Giáng sinh  [Phase 2 – CHG-021]
 │       ├── SCR-016 Chia sẻ Giáng sinh của bạn (lá thư)
 │       ├── DLG-010 Đọc lời chúc (thẻ treo)
-│       └── SCR-017 Bộ sưu tập lời chúc
+│       ├── SCR-017 Bộ sưu tập lời chúc
+│       └── DLG-013 Kiếm băng trong đá (tính năng ẩn, không có lối vào hiển thị)  [S – CHG-034]
 ├── Quản trị – Admin + Super Admin
 │   ├── SCR-008 Kho quà  [trang đầu khu Quản trị]
 │   │   ├── SCR-009 Thêm / sửa quà
@@ -78,3 +79,4 @@ Bản trực quan: trang **2.1 Discovery** trên canvas Design.
 - Khu Quản trị dưới 1280 px dùng thanh trên + drawer (không dùng "tab ngang" ở bảng 5.1) – CHG-023.
 - CHG-029: SCR-007 thêm khối Tên của bạn (neo `#ten-hien-thi`) và DLG-011 Lời mời Premium; POP-003 trên SCR-004 (không route riêng); thẻ ước của thành viên hiện trong SCR-005 / SCR-018 (không màn mới). Không cấp SCR-019 / GL-06 / OVL-002.
 - CHG-030: SCR-004 thêm thẻ / chip Chuỗi chăm chỉ, ô Mở bù ngày 25/12, banner + nút mở bù và DLG-012; GL-05 thêm câu nhắc chuyên cần. Không route mới, không API route màn mới (chỉ `POST /api/calendar/makeup`).
+- CHG-034: SCR-015 thêm DLG-013 (tính năng ẩn, mở từ tảng đá cắm kiếm trên cảnh). Không route mới.

@@ -5,7 +5,7 @@ Nhật ký mọi thay đổi **kể từ sau khi khởi tạo dự án** (bản 
 - Mỗi thay đổi có Change ID duy nhất `CHG-XXX`.
 - **Ghi nhận hồi tố:** CHG-001 → CHG-017 được triển khai trực tiếp theo yêu cầu của user trong chat (01–03/12/2026) trước khi quy trình Change Management có hiệu lực, nên chưa có Change Request riêng. Trạng thái trong `CHANGE_REQUESTS.md` là *Chờ xác nhận hồi tố* cho đến khi user xác nhận.
 - Ngày ghi theo ngày làm việc trong phiên (01–03/12/2026); không ghi giờ.
-- Kiểm thử sau thay đổi gần nhất (11/12/2026, CHG-029 + CHG-030 trên `chg029-030`): typecheck sạch, **143/143** test Vitest qua (11 file), `npm run build` qua.
+- Kiểm thử sau thay đổi gần nhất (15/12/2026, CHG-034 trên `doomsday`): typecheck sạch, **151/151** test Vitest qua (12 file), `vite build` qua.
 - **Gộp nhánh 11/12/2026 (OPS, không đổi BR / thiết kế):** màn Lịch dùng thẻ quà nhiều lượt của CHG-022 (lật trang, "Mở tiếp") kèm dải GL-05, popup POP-002 và làm mới huy hiệu Giỏ quà sau khi mở quà; `GiftModal` dùng chung ở `components/gift.tsx` vẫn phục vụ Giỏ quà (1 quà / thẻ). Màn hình < 720px: dải GL-05 nằm ngay trên thanh tab dưới của Quảng trường (đúng CHG-025 mục After 1).
 
 Loại: **BR** Business Requirement/Rule · **UI** UI/UX · **TECH** Technical · **DB** Database · **API** · **DATA** dữ liệu vận hành · **OPS** vận hành.
@@ -218,3 +218,11 @@ CHG-021 / CHG-022 / CHG-024: user đã xác nhận 09/12/2026 → `Implemented` 
 - **After:** đổi hết sang "lời chúc" (tab mobile thành "Lời chúc"); màn tải ghi "Đang treo lên cây…". Giữ "điều ước" ở 3 câu mời viết.
 - **Ảnh hưởng:** chỉ chữ; 1 thông điệp lỗi API (`PLAZA_READONLY`) và test tương ứng; tài liệu thiết kế Quảng trường, FR-038, D-109.
 - **Kiểm thử:** typecheck sạch, Vitest 143/143, `vite build` OK.
+
+## CHG-034 – Quảng trường: tính năng ẩn "Kiếm băng trong đá" (UI) · 15/12
+- **Trạng thái:** Implemented 15/12/2026 (phương án A, user cho đẩy code), trên `doomsday`.
+- **Before:** góc phải dãy nhà sau có nhà xanh lá; không có tính năng ẩn.
+- **After:** thay nhà bằng tảng đá cắm kiếm băng, không nhãn / gợi ý; rê chuột sáng viền vàng; bấm / chạm (hoặc E / Enter khi đứng cạnh) → popup "Chúc mừng bạn!" có hoạt hoạ rút – chém kiếm, bấm vào ô hoạt hoạ mở link ở tab mới (tạm `https://www.youtube.com/`); mobile ghi "Chạm để rút kiếm.".
+- **Đổi link:** sửa `SWORD_LINK_URL` trong `web/src/plaza/swordSecret.ts` (bản build phải build lại).
+- **Ảnh hưởng:** `web/src/plaza/swordSecret.ts` (mới), `plaza/{scene,engine}.ts`, `plaza/parts.tsx`, `plaza/plaza.css`, `pages/PlazaPage.tsx`, `tests/plaza-sword.test.ts` (mới); tài liệu: CHANGE_REQUESTS, DECISION_LOG (D-110), design (PLAZA_DESIGN_SPEC §0d, SCR-015, DLG-013, sitemap, component §10, UF-14); gói thiết kế `docs/design/{_handoff/plaza-kiem-bang.md, prototype/plaza-kiem-bang, ui-reference/screens-plaza-kiem-bang}`. Không đổi API, DB, BR.
+- **Kiểm thử:** typecheck sạch · 151/151 Vitest · `vite build` OK · xem thử trên trình duyệt 1440 × 900, 390, 360 (đi tới / mở ngay, E / Enter, Tab, Esc, bấm nền, giảm chuyển động, console không lỗi). Chưa thử trên điện thoại thật; chưa mở hẳn trang YouTube (chỉ kiểm link và việc bấm không bị chặn).

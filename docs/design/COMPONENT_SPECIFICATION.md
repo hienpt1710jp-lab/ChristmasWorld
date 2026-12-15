@@ -147,3 +147,10 @@ Chi tiết hình học, camera, timing: `PLAZA_DESIGN_SPEC.md`. Nguồn chuẩn:
 | **MakeupBadge** (GiftCard, SCR-018) | Pill 28, nền #FFF8E4, viền trong 1,5 `--star-600` 70%, chữ 13/700 #7A5410, sao 15 |
 | **StreakDialog (DLG-012)** | Dialog chuẩn; đầu lưới 48 + 1fr + 44 (huy hiệu vàng radial #FFF0C4 → `--star-400`, viền `--star-600`); khối tiến độ nền `--night-900` bo 16 chứa StreakDots; chip ngày cuối tuần cao 32 (chờ: nền #FFF8E4 viền vàng, icon hộp quà `--star-600`; đã mở bù: nền #E6F4EA chữ `--success-700`, icon tick); danh sách luật ô icon 24 nền `--chip` |
 | **GiftIcon** | SVG 24: thân #D7353B, nắp #E0464B, dải + nơ `--star-400`. Dùng thay emoji 🎁 ở GL-05 |
+
+## 10. Tính năng ẩn Quảng trường (CHG-034)
+
+| Component | Spec |
+|---|---|
+| **SwordStone** (trong cảnh, `plaza/swordSecret.ts`) | SVG ≈ 1 ô: tảng đá nhiều mặt cắt phủ tuyết + kiếm băng, đốm lấp lánh `tw1` / `tw2`. Không `data-loc` (không nhãn). Hover: cùng filter viền vàng với điểm tương tác |
+| **SwordSecretDialog (DLG-013)** | Props: `isM`, `onClose`. Thẻ tối riêng của Quảng trường (không dùng `Dialog` chung vì nó là bottom sheet nền trắng trên mobile), dùng `useModalBehavior`. Click chỉ được nhận khi lần nhấn bắt đầu trong popup (chạm vào đá thì popup hiện ngay dưới ngón tay). Link: hằng `SWORD_LINK_URL` – đổi = sửa 1 dòng, bản build phải build lại |

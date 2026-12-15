@@ -30,6 +30,15 @@ Ai viết lời chúc cũng được thưởng (1 lần / người / ngày), ng�
 | SCR-015 chip header | "Chia sẻ để nhận +1 lượt" / "Đã nhận +1 lượt hôm nay" (`data-s` "+1") | Giữ | "Chia sẻ để nhận +2 lượt" / "Đã nhận +2 lượt hôm nay" (`data-s` "+2"); `aria-label` "… thêm 2 lượt mở quà hôm nay" |
 | SCR-015 toast khi bấm chip đã nhận | "Bạn đã nhận +1 lượt hôm nay. …" | Giữ | "Bạn đã nhận +2 lượt hôm nay. …" |
 
+## 0d. Cập nhật 15/12/2026 (PO – CHG-034): tính năng ẩn "Kiếm băng trong đá"
+
+- Bỏ nhà xanh lá ở góc phải dãy nhà phía sau (và vũng sáng cửa sổ trước nhà; các nhà khác giữ nguyên). Thay bằng **tảng đá cắm kiếm băng** ở ô (17,4; 1,9), thu 0,85, ngoài vùng đi lại (không thêm vật cản). Chỉ dùng màu sẵn có.
+- **Không nhãn, pill, prompt hay gợi ý phím.** Rê chuột mới thấy viền sáng vàng + con trỏ bàn tay (ẩn ô con trỏ trên mặt đất).
+- Bấm / chạm: nhân vật đi tới (17,4; 2,75) rồi mở DLG-013; đứng cách tâm đá ≤ 1,6 ô thì mở ngay. Bàn phím: đứng cạnh đá, không có prompt địa điểm, focus ở trang → E / Enter.
+- Lần nào cũng mở, không lưu trạng thái "đã mở khóa".
+- Camera mặc định 1440 × 900: đá sát mép phải, thấy trọn kiếm. Điện thoại và cửa sổ hẹp phải đi về góc trên bên phải mới thấy.
+- Prototype `prototype/plaza-kiem-bang/index.html` · ảnh `ui-reference/screens-plaza-kiem-bang/` · handoff `_handoff/plaza-kiem-bang.md`.
+
 ## 1. Quyết định đã chốt (PO, 09/12/2026)
 
 | # | Nội dung | Quyết định |
@@ -69,6 +78,7 @@ Ai viết lời chúc cũng được thưởng (1 lần / người / ngày), ng�
 | SCR-016 | Chia sẻ Giáng sinh của bạn (Letter) | Modal trên desktop, toàn màn hình trên mobile |
 | DLG-010 | Đọc lời chúc (Gift tag) | Thẻ treo cạnh vật trang trí (desktop) / bottom sheet (mobile) |
 | SCR-017 | Bộ sưu tập lời chúc | Side panel 430px (desktop) / sheet toàn chiều cao (mobile) – cách đọc thay thế, truy cập bằng bàn phím |
+| DLG-013 | Tính năng ẩn "Kiếm băng trong đá" (CHG-034) | Thẻ giữa màn (cả desktop và mobile) |
 | – | Banner trên SCR-004 Lịch | "Viết một lời chúc ở Quảng trường để nhận +1 lượt mở quà hôm nay" (khi chưa nhận). Lịch vẫn là nơi mở quà – không có hệ thống bốc thăm thứ hai |
 
 ## 5. Cảnh 2.5D
@@ -85,7 +95,8 @@ Ai viết lời chúc cũng được thưởng (1 lần / người / ngày), ng�
 | Quầy sọc đỏ trắng, nơ lớn, chồng quà (vị trí "Góc quà" – tạm tắt chức năng, bỏ nhãn) | (12.6, 4.6) | Trang trí |
 | Quầy Ca cao nóng (bỏ chữ trên biển), ghế phụ, người tuyết · cột chỉ đường **tạm ẩn** | trang trí | Không tương tác |
 | 10 cột đèn, 6 cây thông nhỏ (chứa vật trang trí tràn) | vòng quanh plaza | |
-| 14 ngôi nhà + tháp chuông ở hai cạnh sau; rừng thông phía sau | x hoặc y < 2.3 | Nền giữa |
+| Tảng đá cắm kiếm băng (CHG-034, không nhãn) | (17.4, 1.9) | Tính năng ẩn → DLG-013 |
+| 13 ngôi nhà + tháp chuông ở hai cạnh sau (CHG-034 bỏ 1 nhà); rừng thông phía sau | x hoặc y < 2.3 | Nền giữa |
 | Hàng rào thấp cạnh trước, lối vào chính chéo xuống (đá lát, ngôi sao khảm) | cạnh trước | Khung cảnh |
 
 **Lớp chiều sâu & parallax:** bầu trời + trăng + núi (0.03 × camera) → thế giới (1.0) → tuyết rơi Canvas (3 lớp, bù chuyển động camera theo độ gần) → cành thông tiền cảnh mờ 2 góc dưới (0.14 × camera, blur 1.4px) → vignette.

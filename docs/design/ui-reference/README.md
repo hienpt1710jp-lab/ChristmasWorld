@@ -2,6 +2,16 @@
 
 Bản HTML tĩnh xuất từ canvas Design (hướng A3 · Đêm Advent), dùng làm **tham chiếu giao diện** khi triển khai. Đọc cùng `../SCREEN_SPECIFICATION.md`, `../DESIGN_SYSTEM.md`, `../COMPONENT_SPECIFICATION.md`, `../RESPONSIVE_SPECIFICATION.md`.
 
+## Tính năng ẩn "Kiếm băng trong đá" (CHG-034, duyệt 15/12/2026)
+
+Prototype offline `../prototype/plaza-kiem-bang/index.html` · ảnh trong **`screens-plaza-kiem-bang/`** · handoff `../_handoff/plaza-kiem-bang.md` · spec: DLG-013 trong `../SCREEN_SPECIFICATION.md`.
+
+| File | Nội dung |
+|---|---|
+| `SK-01-1440.png` | Camera mặc định, đang rê chuột vào đá |
+| `SK-02-1440.png` · `SK-02-390.png` | DLG-013 (ảnh 390 còn chữ "Click"; bản chạy ghi "Chạm để rút kiếm.") |
+| `SK-03-hoat-hoa.webp` | Hoạt hoạ 3,6 giây |
+
 ## Phase 2 – Quảng trường (CHG-021, duyệt 09/12/2026)
 
 Nguồn chuẩn là **prototype tương tác** `../prototype/christmas-plaza.html` (mở trực tiếp bằng trình duyệt; bảng "Trạng thái thiết kế" mở 16 trạng thái, hash `#s1` → `#s16`). Ảnh chụp từ prototype 09/12 trong **`screens-p2/`** (desktop 1440 × 900; mobile 390 × 844 chụp ở 2×). Spec: `../PLAZA_DESIGN_SPEC.md` và `../SCREEN_SPECIFICATION.md` (SCR-015, SCR-016, DLG-010, SCR-017).

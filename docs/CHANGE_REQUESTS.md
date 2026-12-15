@@ -439,6 +439,33 @@ Trạng thái: `Proposed` → `Approved` → `Implemented` · hoặc `Rejected` 
 - Ảnh hưởng: `web/src/plaza/parts.tsx`, `web/src/pages/PlazaPage.tsx`, `web/src/components/shell.tsx`, `server/modules/plaza.ts`, `tests/plaza.test.ts`; tài liệu `SCREEN_SPECIFICATION.md` (SCR-015 → 017, DLG-010), `PLAZA_DESIGN_SPEC.md`, `SITEMAP.md`, `USER_FLOW.md`, `COMPONENT_SPECIFICATION.md`, `R1_REQUIREMENTS.md` (FR-038), `DECISION_LOG.md` (D-109).
 - Impact & rủi ro: chỉ đổi chữ; các chuỗi mới ngắn hơn hoặc bằng nên không ảnh hưởng bố cục. Hoàn tác = revert.
 
+## CHG-034 – Quảng trường: tính năng ẩn "Kiếm băng trong đá"
+- Trạng thái: **Implemented** (15/12/2026 – duyệt phương án A; code xong trên branch `doomsday`: typecheck sạch, 151/151 Vitest (12 file), `vite build` qua, đã xem thử trình duyệt 1440 / 390 / 360; user cho commit và đẩy code cùng ngày) | Ngày đề xuất: 15/12/2026 | Người yêu cầu: user (PO)
+- Loại: UI/UX + tương tác (cảnh Quảng trường, 1 popup mới DLG-013). Không đổi API, DB, BR, mã lỗi.
+- Nguồn: gói `plaza-kiem-bang.zip` (handoff, prototype, ảnh SK-01 → SK-03). Đã đưa vào `docs/design/_handoff/`, `docs/design/prototype/plaza-kiem-bang/`, `docs/design/ui-reference/screens-plaza-kiem-bang/`.
+- Before: góc phải dãy nhà phía sau có nhà xanh lá; Quảng trường không có tính năng ẩn.
+- After:
+  1. Bỏ nhà xanh lá và vệt sáng cửa sổ trước nhà (các nhà khác giữ nguyên cửa sổ sáng / tối); đặt tảng đá cắm kiếm băng ở ô (17,4; 1,9), ngoài vùng đi lại.
+  2. Không nhãn, pill, prompt hay gợi ý. Rê chuột: viền sáng vàng + con trỏ bàn tay.
+  3. Bấm / chạm: nhân vật đi tới (17,4; 2,75) rồi mở popup; đứng cạnh (≤ 1,6 ô) thì mở ngay. Bàn phím: đứng cạnh, không có prompt địa điểm, focus ở trang → E / Enter.
+  4. Popup "Chúc mừng bạn!": chip "Tính năng ẩn", hai dòng "Bạn đã mở khóa tính năng ẩn của Quảng trường." / "Click để rút kiếm." (mobile: "Chạm để rút kiếm."), ô hoạt hoạ rút – chém kiếm (3,6 s, lặp), nút "Để sau". Giảm chuyển động: kiếm đứng yên ở tư thế đã rút.
+  5. Bấm ô hoạt hoạ mở link ở tab mới (`noopener noreferrer`), popup vẫn mở. Lần nào bấm đá cũng hiện popup, không lưu trạng thái.
+- Ảnh hưởng – tài liệu: `design/PLAZA_DESIGN_SPEC.md` (vật mới, bỏ nhà xanh lá), `design/SCREEN_SPECIFICATION.md` + `design/SITEMAP.md` (DLG-013), `design/COMPONENT_SPECIFICATION.md` (SwordSecretDialog), `design/USER_FLOW.md` (luồng ẩn), `design/ui-reference/README.md`, `DECISION_LOG.md` (quyết định mới), `CHANGELOG.md`.
+- Ảnh hưởng – chức năng / màn hình: chỉ SCR-015 Quảng trường.
+- Ảnh hưởng – kỹ thuật: file mới `web/src/plaza/swordSecret.ts` (hình đá + kiếm, vị trí, link); `plaza/scene.ts` (bỏ nhà, thêm đá không `data-loc`); `plaza/engine.ts` (tap `sword`, đích đi tới ngoài `LocId` để không sinh nhãn / prompt); `plaza/parts.tsx` (SwordSecretDialog, dùng `useModalBehavior`); `plaza/plaza.css`; `pages/PlazaPage.tsx` (mở / đóng popup, E / Enter / Esc, khoá di chuyển); test mới `tests/plaza-sword.test.ts`.
+- Impact & rủi ro:
+  - Theo tính toán từ code camera: điện thoại và cửa sổ hẹp (dưới khoảng 1270 px khi cao 900 px) chưa thấy đá lúc mới vào, phải đi về góc trên bên phải.
+  - Link ra ngoài: người không có internet (chỉ LAN) sẽ không mở được.
+  - Web cổng 5180 đang chạy chế độ dev từ chính thư mục này nên code đang sửa hiện ngay cho người đang mở trang.
+  - Trình đọc màn hình không được giới thiệu tảng đá (chủ đích: tính năng ẩn).
+- Phương án:
+  - **A (đề xuất):** làm đúng handoff; link là một hằng trong `swordSecret.ts`, đổi link = sửa 1 dòng (bản build phải build lại). Bỏ phần ghi đè bằng `VITE_SWORD_LINK_URL` mà handoff gợi ý: Vite có `root: web` nên không đọc `.env` ở gốc repo.
+  - **B:** A + ô đổi link trong trang admin (bảng `settings`, thêm API admin + UI) – đổi link không cần deploy, ngoài phạm vi handoff.
+- Câu hỏi PO – **đã trả lời 15/12/2026**: Q-34.1 Link chính thức? → **tạm dùng `https://www.youtube.com/`** · Q-34.2 Chữ trên mobile? → **"Chạm để rút kiếm."** (desktop giữ "Click để rút kiếm.").
+- Xác nhận của user: **Approved 15/12/2026** (chat) – trả lời Q-34.1, Q-34.2 và chọn **phương án A** (làm đúng handoff, link là một hằng trong code; đổi link = sửa 1 dòng, bản build phải build lại).
+- Kế hoạch kiểm thử / hoàn tác: typecheck, `npm test` (thêm ca: đá không có `data-loc`, bỏ đúng nhà xanh lá, điểm đứng đi được, bán kính mở ngay, điều kiện phím), `vite build`; duyệt trên trình duyệt 1440 / 390 / 360 theo handoff §7 (gồm giảm chuyển động, lỗi console). Hoàn tác = revert commit.
+- Triển khai: `web/src/plaza/swordSecret.ts` (mới: link, vị trí, điều kiện phím, hình vẽ), `plaza/{scene,engine}.ts`, `plaza/parts.tsx` (`SwordSecretDialog`), `plaza/plaza.css`, `pages/PlazaPage.tsx`, `tests/plaza-sword.test.ts`. Khác prototype: popup chỉ nhận click khi lần nhấn bắt đầu bên trong (tránh chạm vào đá mà mở luôn link); không có biến `VITE_SWORD_LINK_URL`.
+
 **CHG-014** đã gỡ (đổi nhạc nền không ghi log) – số này **không dùng lại**.
 
-Số CHG kế tiếp: **CHG-034**.
+Số CHG kế tiếp: **CHG-035**.

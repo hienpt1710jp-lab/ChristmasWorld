@@ -297,3 +297,54 @@
 
 /* Đèn nhấp nháy nằm trên vật trang trí trong SVG → không được chặn chạm / bấm vào vật trang trí */
 .plaza .tw0,.plaza .tw1,.plaza .tw2{pointer-events:none}
+
+/* ---- CHG-034: tính năng ẩn "Kiếm băng trong đá" (DLG-013) ---- */
+/* Tảng đá không có nhãn: rê chuột mới sáng viền vàng + con trỏ bàn tay, như các điểm tương tác khác */
+.plaza #swordG{cursor:pointer}
+.plaza #swordG:hover>g{filter:drop-shadow(0 0 6px rgba(242,184,75,.95)) drop-shadow(0 0 2px #FFE7A8)}
+.plaza .swp-scrim{z-index:40}
+.plaza .swp{position:relative;flex:none;margin:auto;width:min(440px,100%);padding:22px 24px 16px;text-align:center;border-color:rgba(242,184,75,.5);animation:pz-up .35s ease-out}
+.plaza .swp:focus,.plaza .swp:focus-visible{outline:none}
+.plaza .swp .x{position:absolute;top:8px;right:8px;color:var(--mutedD)}
+.plaza .swp .x:hover{color:#fff;background:rgba(255,255,255,.08)}
+.plaza .swp-chip{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;background:rgba(207,226,239,.12);border:1px solid rgba(207,226,239,.3);color:var(--ice);font-size:13px;font-weight:600}
+.plaza .swp h2{font:700 38px/1.1 var(--s);color:#FFE3A3;margin:10px 0 6px}
+.plaza .swp>p{margin:0 0 14px;color:var(--mutedD);font-size:15px}
+.plaza .swp>p b{color:#fff}
+.plaza .swp-l1,.plaza .swp-cta{display:block;white-space:nowrap}
+.plaza .swp-cta{color:#fff;font-weight:600;margin-top:2px}
+.plaza .swp-tile{position:relative;display:block;width:220px;height:231px;margin:0 auto;border-radius:24px;overflow:hidden;background:radial-gradient(120% 90% at 50% 38%,#1E4A8C 0%,#0E2747 62%,#081A33 100%);border:1.5px solid rgba(207,226,239,.35);box-shadow:0 10px 24px rgba(0,0,0,.35);transition:transform .15s,border-color .15s}
+.plaza .swp-tile svg{display:block;width:100%;height:100%}
+.plaza .swp-tile:hover{transform:translateY(-2px);border-color:var(--gold)}
+.plaza .swp .swp-later{margin-top:16px}
+.plaza.m .swp-scrim{padding:16px 12px 84px}
+.plaza.m .swp{width:100%;padding:20px 12px 14px}
+.plaza.m .swp>p{font-size:clamp(12.5px,3.6vw,14px)}
+@media (max-width:350px){.plaza .swp-l1{white-space:normal}}
+/* hoạt hoạ 3,6 s: lắc → rút kiếm → vung chém → cắm lại */
+.plaza .swp-sw,.plaza .swp-stone,.plaza .swp-ring,.plaza .swp-crumb,.plaza .swp-trail,.plaza .swp-sp{transform-box:view-box;animation:3.6s infinite both}
+.plaza .swp-sw{transform-origin:0 0;animation-name:swpSword}
+@keyframes swpSword{
+0%,6%{transform:translate(0,0) rotate(0)}
+9%{transform:translate(-1px,-3px) rotate(-3deg)}
+12%{transform:translate(1px,-1px) rotate(3deg)}
+16%{transform:translate(0,-4px) rotate(0);animation-timing-function:cubic-bezier(.3,0,.2,1)}
+30%{transform:translate(0,-64px) rotate(0)}
+40%{transform:translate(0,-70px) rotate(-30deg);animation-timing-function:cubic-bezier(.7,0,.2,1)}
+48%{transform:translate(6px,-60px) rotate(70deg)}
+60%{transform:translate(6px,-60px) rotate(70deg)}
+74%{transform:translate(0,-66px) rotate(0);animation-timing-function:cubic-bezier(.5,0,.8,.4)}
+84%,100%{transform:translate(0,0) rotate(0)}}
+.plaza .swp-stone{animation-name:swpShake}
+@keyframes swpShake{0%,6%,16%,100%{transform:none}8%{transform:translateX(-1.6px)}10%{transform:translateX(1.6px)}12%{transform:translateX(-1px)}14%{transform:translateX(1px)}}
+.plaza .swp-ring{transform-box:fill-box;transform-origin:center;animation-name:swpRing;opacity:0}
+@keyframes swpRing{0%,22%{opacity:0;transform:scale(.2)}26%{opacity:.9}36%,100%{opacity:0;transform:scale(1.5)}}
+.plaza .swp-crumb{animation-name:swpCrumb;opacity:0}
+@keyframes swpCrumb{0%,20%{opacity:0;transform:translate(0,0)}24%{opacity:1}36%,100%{opacity:0;transform:translate(0,-26px)}}
+.plaza .swp-trail{stroke-dasharray:100;animation-name:swpTrail;opacity:0}
+.plaza .swp-trail-w{filter:blur(1.5px)}
+@keyframes swpTrail{0%,40%{stroke-dashoffset:100;opacity:0}41%{opacity:1}48%{stroke-dashoffset:0;opacity:1}52%{opacity:.9}64%,100%{stroke-dashoffset:0;opacity:0}}
+.plaza .swp-sp{transform-box:fill-box;transform-origin:center;animation-name:swpSpark;opacity:0}
+@keyframes swpSpark{0%,46%{opacity:0;transform:scale(.2)}52%{opacity:1;transform:scale(1)}66%,100%{opacity:0;transform:scale(.5)}}
+/* Giảm chuyển động (luật chung ở trên đã tắt mọi animation): kiếm đứng ở tư thế đã rút, đốm sáng hiện tĩnh */
+@media (prefers-reduced-motion:reduce){.plaza .swp-sw{transform:translate(0,-64px)}.plaza .swp-sp{opacity:.85}}

@@ -309,6 +309,7 @@ Nguồn chuẩn: prototype `prototype/christmas-plaza.html` (16 trạng thái, d
 | Ngắm cây | Camera phóng vào cây, thanh trên "Cây thông chung · n lời chúc · nhấn vào một vật trang trí để đọc" + "Rời cây". Hover vật trang trí: phóng 1.5×, quầng vàng, nhãn "Đọc lời chúc". Chọn → DLG-010 |
 | Trạng thái | Lần đầu: thẻ chào "Chào mừng tới Quảng trường Giáng sinh" + hướng dẫn + "Bắt đầu dạo" · Cây trống: thẻ "Cây thông đang chờ lời chúc đầu tiên" + "Viết lời chúc đầu tiên" · Đang tải: "Đang thắp đèn quảng trường…" + thanh % · Lỗi: "Quảng trường chưa sáng đèn" + "Thử lại" / "Về Lịch Advent" + mã lỗi `PLAZA_LOAD_FAILED` |
 | Chip thưởng | Chưa nhận: viền vàng + chấm đỏ "Chia sẻ để nhận +1 lượt" → mở SCR-016 · Đã nhận: "Đã nhận +1 lượt hôm nay" → toast. Mobile: icon quà + "+1" / "Đã nhận" |
+| Tính năng ẩn | Tảng đá cắm kiếm băng ở góc phải dãy nhà sau (CHG-034) → DLG-013. Không có trong panel Địa điểm, chip đi nhanh hay mô tả cảnh cho trình đọc màn hình; dùng được ở mọi giai đoạn |
 | Từ 25/12 | Chỉ xem (BR-039): ẩn Prompt Hòm thư và chip thưởng; thẻ "Quảng trường mở để ngắm – cảm ơn mọi lời chúc mùa này" (P) |
 
 ## SCR-016 · Chia sẻ Giáng sinh của bạn (mới)
@@ -422,6 +423,18 @@ Nguồn chuẩn: prototype `prototype/christmas-plaza.html` (16 trạng thái, d
 | Đóng | X, "Đã hiểu", Esc, bấm nền tối; focus trả về link / chip |
 | a11y | `role=dialog aria-modal aria-labelledby aria-describedby`; Tab vòng trong hộp thoại |
 
+## DLG-013 · Tính năng ẩn "Kiếm băng trong đá" (CHG-034)
+
+| Mục | Spec |
+|---|---|
+| Mở từ | SCR-015: tảng đá cắm kiếm – bấm / chạm (nhân vật đi tới rồi mở; đứng cạnh thì mở ngay) hoặc E / Enter khi đứng cạnh. Không có nhãn hay gợi ý |
+| Dạng | Thẻ tối giữa màn trên **cả desktop và mobile** (không phải bottom sheet). Desktop rộng 440, đệm 22 / 24 / 16, viền `rgba(242,184,75,.5)`; mobile rộng 100%, đệm 20 / 12 / 14, lề 12 hai bên, chừa thanh tab |
+| Nội dung | ✕ 44 (`aria-label` "Đóng") · chip "Tính năng ẩn" (icon ổ khóa mở) · **"Chúc mừng bạn!"** Dancing Script 38 `#FFE3A3` · "Bạn đã mở khóa **tính năng ẩn** của Quảng trường." (một dòng; màn < 350 px mới xuống dòng) · **"Click để rút kiếm."** (mobile: **"Chạm để rút kiếm."**) · ô hoạt hoạ 220 × 231 · nút ghost **"Để sau"** |
+| Ô hoạt hoạ | Liên kết `SWORD_LINK_URL` mở **tab mới** (`noopener noreferrer`), popup vẫn mở; `aria-label` "Thanh kiếm băng – mở liên kết trong tab mới"; hover nhấc 2 px + viền vàng. Hoạt hoạ 3,6 s lặp: kiếm rung → rút lên → lấy đà → chém (vệt băng + đốm sáng) → cắm lại. Giảm chuyển động: đứng yên ở tư thế đã rút |
+| Đóng | ✕, "Để sau", Esc, bấm nền tối; focus trả về chỗ cũ |
+| a11y | `role=dialog aria-modal aria-labelledby aria-describedby`; mở ra focus vào cả thẻ, Tab vòng ✕ → ô kiếm → "Để sau". Nhân vật không di chuyển khi popup mở |
+| Prototype / ảnh | `prototype/plaza-kiem-bang/index.html` · `ui-reference/screens-plaza-kiem-bang/SK-01 → SK-03` (ảnh mobile còn chữ "Click", bản chạy ghi "Chạm") |
+
 ## Dialog & overlay
 
 | ID | Dạng (mobile → desktop) | Nội dung chính | Artboard |
@@ -435,6 +448,7 @@ Nguồn chuẩn: prototype `prototype/christmas-plaza.html` (16 trạng thái, d
 | DLG-006 / 007 / 008 | Dialog | Xác nhận đổi ngày · rời trang chưa lưu (còn dùng ở SCR-007, SCR-009) · xóa quà | WF-SCR-013 / 002 / 008 |
 | DLG-011 | Bottom sheet → dialog 480 | "Lời mời Premium" · PremiumOffer (bấm là lưu; Đồng ý = tặng thẻ ước, không rút lại) · "Xong" (CHG-029) | `screens-rename-premium/DLG-011-*` |
 | DLG-012 | Bottom sheet → dialog 480 | "Chuỗi chăm chỉ" · tiến độ 9 ngày · cuối tuần chờ mở bù · "Đã hiểu" (CHG-030) | `screens-weekend-makeup/DLG-012-*` |
+| DLG-013 | Dialog giữa màn (cả mobile) | "Chúc mừng bạn!" · tính năng ẩn của Quảng trường · ô hoạt hoạ mở link ở tab mới · "Để sau" (CHG-034) | `screens-plaza-kiem-bang/SK-02-*` |
 
 ## Ghi chú bản dựng (CHG-023, 07/12/2026)
 

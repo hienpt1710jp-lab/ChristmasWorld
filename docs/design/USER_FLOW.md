@@ -171,6 +171,20 @@ flowchart TD
 
 - Mỗi ngày cuối tuần mở bù đúng 1 lần (idempotent theo tài khoản + ngày): 2 tab / bấm 2 lần chỉ ra 1 kết quả.
 - Không đủ chuỗi: ngày 25/12 không có banner / ô mở bù; chạm ô cuối tuần đã lỡ → toast giải thích.
+
+### UF-14 Tính năng ẩn "Kiếm băng trong đá" (CHG-034)
+
+```mermaid
+flowchart LR
+  P[SCR-015 Quảng trường] -- "bấm / chạm tảng đá" --> N{"Đứng cạnh đá?"}
+  N -- Không --> W["Nhân vật đi tới cạnh đá"] --> D[DLG-013]
+  N -- Có --> D
+  P -- "đứng cạnh, E / Enter" --> D
+  D -- "bấm ô kiếm" --> L["Mở link ở tab mới (popup vẫn mở)"]
+  D -- "✕ / Để sau / Esc / nền tối" --> P
+```
+
+- Không có lối vào hiển thị; không lưu trạng thái, lần nào bấm cũng mở.
 ````
 
 ## 7. Quan hệ giữa các màn hình
