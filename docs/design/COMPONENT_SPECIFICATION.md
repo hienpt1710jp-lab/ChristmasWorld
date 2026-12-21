@@ -147,3 +147,12 @@ Chi tiết hình học, camera, timing: `PLAZA_DESIGN_SPEC.md`. Nguồn chuẩn:
 | **MakeupBadge** (GiftCard, SCR-018) | Pill 28, nền #FFF8E4, viền trong 1,5 `--star-600` 70%, chữ 13/700 #7A5410, sao 15 |
 | **StreakDialog (DLG-012)** | Dialog chuẩn; đầu lưới 48 + 1fr + 44 (huy hiệu vàng radial #FFF0C4 → `--star-400`, viền `--star-600`); khối tiến độ nền `--night-900` bo 16 chứa StreakDots; chip ngày cuối tuần cao 32 (chờ: nền #FFF8E4 viền vàng, icon hộp quà `--star-600`; đã mở bù: nền #E6F4EA chữ `--success-700`, icon tick); danh sách luật ô icon 24 nền `--chip` |
 | **GiftIcon** | SVG 24: thân #D7353B, nắp #E0464B, dải + nơ `--star-400`. Dùng thay emoji 🎁 ở GL-05 |
+
+## 10. Đổi quà Giáng sinh (CHG-037)
+
+| Component | Spec |
+|---|---|
+| **PrizeWheel** (`components/prize-wheel.tsx`) | SVG: nan theo danh sách, vành vàng có bóng đèn, tâm navy, kim bên phải. Props: `kind` (`name` \| `num`), `items`, `rest`, `reducedMotion`; gọi `spinTo(index)` (quay bằng CSS transform, dừng đúng ô máy chủ trả về) |
+| **ResultPopup / HistorySheet / Confirm** (trong `pages/admin/exchange.tsx`) | Thẻ giấy kem + pháo giấy; sheet phải 420 px; hộp xác nhận 520 px |
+| **ExchangeNumberButton** (`components/exchange-number.tsx`) | Cao 50, full width, viền vàng; nhãn "Mới" khi chưa ghi số |
+| **ExchangeNumberModal** | POP-004: thẻ số úp, nút nhấn giữ, 3 bước, mã đối chiếu, "Đã ghi số"; < 600 px là bottom sheet |

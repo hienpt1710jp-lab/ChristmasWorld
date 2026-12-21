@@ -222,6 +222,19 @@ Màn này **đã bị bỏ**: hồ sơ không còn bắt buộc (kể cả Super
 | a11y | Như POP-002. PremiumOffer: 2 nút `aria-pressed` trong `role=group` nhãn "Bạn đồng ý chứ?"; kết quả trong `role=status aria-live=polite`; sau khi lưu focus ở nút đã chọn. Nút khóa là `disabled` (Tab bỏ qua). ← → không lật trang khi focus ở PremiumOffer |
 | Không hiện | `ANNOUNCEMENT_POPUP_ENABLED=false` · ngoài 12 → 24/12 · đã xem trên trình duyệt này. Lời mời Premium vẫn trả lời được ở SCR-007 → DLG-011 |
 
+## POP-004 · Số quà của bạn (mới – CHG-037)
+
+| Mục | Spec |
+|---|---|
+| Requirement | FR-050 · BR-070 → BR-073 · AC-072 · Must |
+| Prototype | `prototype/gift-exchange/cal-1440.html`, `cal-390.html` (khối `nx-*`) |
+| Khi nào hiện | Đã phát số, có số, chưa "Đã ghi số", ngày ≤ 25/12; 600 ms sau khi lịch tải; nhường như POP-002; ưu tiên trên POP-002 / POP-003 |
+| Nội dung | Hero navy + dây đèn · "Đổi quà Giáng sinh · 25/12" · "Số quà của bạn" · thẻ số úp · nút **"Nhấn giữ để xem số"** ("Thả tay là số được che lại") · 3 bước (viết / dán số lên quà · mang tới chân cây thông ngày 24/12 · giữ bí mật) · mã đối chiếu · nút **"Đã ghi số"** |
+| Nhấn giữ | Giữ nút / thẻ / Space / Enter → hiện số (72 px, mobile 64); thả, hủy, blur, chuyển tab → úp. Khi úp số không nằm trong DOM |
+| Đóng | "Đã ghi số" (lưu ở máy chủ) · X / Esc (đóng tạm, lượt vào sau hiện lại). Bấm nền tối không đóng |
+| Dạng | Desktop hộp 540; < 600 px bottom sheet, nút full width. Dải GL-05 tạm dừng khi mở |
+| a11y | `role=dialog aria-modal`; Tab vòng trong hộp; vùng `aria-live` đọc số lúc giữ |
+
 ## GL-04 · Nhạc nền + nút bật / tắt (mới – DQ-08)
 
 | Mục | Spec |
@@ -284,6 +297,13 @@ Nguồn chuẩn: prototype `prototype/christmas-plaza.html` (16 trạng thái, d
 | Ô đã lỡ – toast (thay câu DLG-002 cũ theo ngữ cảnh) | Trước 25/12, cuối tuần, chuỗi chưa đứt: "Đã lỡ – giữ chuỗi chăm chỉ 14 → 24/12 để mở bù ô dd/12 vào ngày 25/12." · 25/12, cuối tuần, không đủ chuỗi: "Đã lỡ – ô dd/12 không mở bù được: chưa đủ chuỗi chăm chỉ 14 → 24/12." · 25/12, ngày thường, người đủ chuỗi: "Đã lỡ – chỉ thứ Bảy, Chủ nhật mới được mở bù." · Còn lại: giữ "Đã lỡ – ô dd/12 không mở bù được" |
 | Trạng thái màn | Đang tải: skeleton lưới + skeleton thẻ chuỗi · Lỗi tải lịch: Banner "Không tải được lịch." như cũ (thẻ chuỗi ẩn) · Từ 26/12 (phase `ended`): không còn ô mở bù; banner kết thúc mùa như cũ |
 | Trợ năng | Thẻ chuỗi `section` có nhãn; danh sách chấm là `ol` "Các ngày làm việc 14 → 24/12", mỗi chấm có `aria-label` "T5 17/12: hôm nay, chưa bốc" / "đã bốc" / "không bốc – đứt chuỗi"; trạng thái không chỉ bằng màu (tick, ×, nét đứt). Ô lịch `aria-label`: "05/12, Thứ Bảy đã lỡ, mở bù lúc 11:11" · "05/12, Thứ Bảy, mở bù được – mở quà" · "05/12, đã mở bù, quà tặng". Chip mobile `aria-haspopup=dialog` |
+
+## SCR-004 · Bổ sung: đổi quà (CHG-037)
+
+| Mục | Spec |
+|---|---|
+| Nút số quà | Ngay dưới nút mở quà (desktop cột trái, mobile dưới lưới), cao 50, rộng bằng cột, viền vàng. Chưa ghi: "Nhận số quà của tôi" + nhãn đỏ "Mới"; đã ghi: "Số quà của tôi". Hiện từ lúc có số tới hết 25/12, bấm → POP-004 |
+| Chữ | Ô 25 và đếm ngược: "đổi quà" (thay "ghép quà") |
 
 ### SCR-005 / SCR-006 · Thẻ quà mở bù (CHG-030)
 
@@ -397,6 +417,22 @@ Nguồn chuẩn: prototype `prototype/christmas-plaza.html` (16 trạng thái, d
 | Quyền | Chỉ chủ tài khoản (BR-048). Admin / SA cũng chỉ thấy giỏ của chính mình |
 | Trợ năng | Thẻ là `button` có `aria-label` "{loại}: {tiêu đề}, ngày dd/12"; tab dùng `role=tablist`; số liệu đọc thành câu |
 | Thẻ ước của thành viên (CHG-029) | GiftTagCard kiểu "Thẻ ước" (nền vàng nhạt, viền nét đứt vàng). Tên loại "Thẻ làm theo ý mình" · tiêu đề 'Thẻ "Làm theo ý mình"' · mô tả "**{tên hiện tại của người tặng}** có thể không biến bạn thành tỷ phú, nhưng sẽ cố gắng giúp một điều ước nhỏ thành hiện thực." (tối đa 2 dòng, cắt "…" như mọi thẻ) · chân thẻ: chip vàng (`#FFE9AE`, chữ #1B1405, icon ổ khóa) **"Danh tính: công bố 25/12"** · "Xem quà" → GiftCard như SCR-005. Nằm trong nhóm lọc "Thẻ ước". Prototype `prototype/rename-premium/basket.html` · ảnh `screens-rename-premium/SCR-018-*` |
+
+## SCR-019 · Đổi quà (mới – CHG-037)
+
+| Mục | Spec |
+|---|---|
+| Requirement | FR-051 · BR-070, BR-071, BR-074 → BR-076 · AC-070, AC-071, AC-073 → AC-077 · Must |
+| Prototype | `prototype/gift-exchange/ipad.html` |
+| Route / quyền | `/admin/exchange` · Admin + Super Admin · toàn màn hình (không sidebar), iPad 1180 × 820 và 820 × 1180 · lối vào: menu Quản trị "Đổi quà" |
+| Khung | "‹ Quản trị" · "Đổi quà Giáng sinh" · thanh bước **Phát số · Bảng đối chiếu · Quay đổi quà** |
+| Bước 1 | Thẻ giữa màn, "Phát số cho N người" (có xác nhận). "Phát thêm số cho n tài khoản mới" khi chưa quay lượt nào. Thiếu / đổi `EXCHANGE_SECRET` → banner lỗi, khóa nút |
+| Bước 2 | Trái: số đã phát, a / N đã xem, chip tên chưa xem, "Bắt đầu quay đổi quà". Phải: lưới số · "Người tặng" · mã (4 cột; 2 cột < 600) |
+| Bước 3 | "Lượt i / N" · "Kết quả (n)" (sheet phải) · 2 vòng "Người nhận" / "Số quà", kim bên phải · "Quay người nhận" → "Quay số quà" · Space / Enter = nút chính · dọc thêm "Kết quả gần đây" |
+| Kết quả | Popup: lượt, tên, số ~168 px, "Lượt tiếp theo" / "Xem tổng kết" |
+| Hoàn tất | "Đổi quà hoàn tất!" + lưới số · tên · lượt (5 cột ngang / 3 cột dọc) |
+| Làm lại từ đầu | Chỉ Super Admin, xác nhận 2 lần; có ở bước 3 và màn Hoàn tất; giữ số đã phát |
+| Chuyển động | Quay 5,2 s; giảm chuyển động: 0,9 s, không nhấp nháy, không pháo giấy |
 
 ## DLG-011 · Lời mời Premium (CHG-029)
 

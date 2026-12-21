@@ -12,6 +12,7 @@ const NAV: { to: string; label: string; icon: IconName; sa?: boolean }[] = [
   { to: "/admin/gifts", label: "Kho quà", icon: "box" },
   { to: "/admin/answers", label: "Câu trả lời", icon: "message" },
   { to: "/admin/expenses", label: "Chi phí", icon: "wallet" },
+  { to: "/admin/exchange", label: "Đổi quà", icon: "gift" },
   { to: "/admin/winners", label: "Ai trúng quà gì", icon: "trophy", sa: true },
   { to: "/admin/users", label: "Người dùng", icon: "users", sa: true },
   { to: "/admin/settings", label: "Cài đặt", icon: "settings", sa: true },

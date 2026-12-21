@@ -33,6 +33,7 @@ Trạng thái: `Proposed` → `Approved` → `Implemented` · hoặc `Rejected` 
 
 | ID | Tiêu đề | Trạng thái | Ghi chú |
 |---|---|---|---|
+| CHG-037 | Đổi quà Giáng sinh: phát số bí mật, popup số quà trên Lịch, trang `/admin/exchange` quay 2 vòng trên iPad | **Approved** (21/12/2026) | Nhánh `gift_exchange` (tách từ `expense_management` `96f6789`). Thêm 2 bảng (migration 0007), 6 API, biến `.env` `EXCHANGE_SECRET`. Xem chi tiết bên dưới |
 | CHG-036 | Popup nhắc sự kiện đổi quà 25/12 (20 → 24/12) | **Approved** (20/12/2026) – code xong, chờ PO xác nhận | Code + test trên `expense_management`. Dùng khung POP-002 của CHG-028, không đổi DB / API. Xem chi tiết bên dưới |
 | CHG-035 | Màn hình Chi phí phía admin: ghi lại / xem các khoản chi (tên sản phẩm, số lượng, số tiền) | **Approved** (20/12/2026) – code xong, chờ PO xác nhận | Code + test trên `expense_management`. Thêm bảng `expenses` (migration 0006), 4 API `/api/admin/expenses`. Xem chi tiết bên dưới |
 | CHG-031 | Quảng trường: chặn lời chúc "nhập cho có" (test, asdf, zakakdfs, aaaa…) | **Approved** (11/12/2026) – code xong, chờ PO xác nhận | Code + test + tài liệu trên `wish_plaza` (chưa commit). Chỉ kiểm tra theo mẫu ký tự, không kiểm tra tiếng Việt. Xem chi tiết bên dưới |
@@ -487,6 +488,30 @@ Trạng thái: `Proposed` → `Approved` → `Implemented` · hoặc `Rejected` 
   - After: **1 trang**, hình tờ lịch 25, không hiện ngày cạnh nhãn "Nhắc nhẹ"; tiêu đề "Sự kiện đổi quà – 25/12" trên một dòng; "Chỉ còn n ngày nữa là tới sự kiện đổi quà. Mọi người đã mua quà chưa nhỉ?" (24/12: "Ngày mai là sự kiện đổi quà rồi!"); gạch đầu dòng: (1) Ngân sách tối đa 100.000 VNĐ / món quà, (2) 24/12 – mang quà đến công ty, đặt dưới gốc cây thông Noel, (3) 25/12 – chính thức: bốc thăm, đổi quà, (4) Xem lại thể lệ bất cứ lúc nào: menu tài khoản → Thể lệ đổi quà. Nút "Đã nhớ, hẹn 25/12!".
   - Ảnh hưởng: `define.tsx` thêm `hideDate`, `components/announcement.tsx`, `styles/app.css` (cỡ tiêu đề popup trên máy < 375px), file thông báo, `tests/announcement.test.ts`. Người đã đóng popup bản cũ sẽ không thấy lại (giữ nguyên `id`).
 
+## CHG-037 – Đổi quà Giáng sinh: phát số bí mật và quay 2 vòng trên iPad
+- Trạng thái: **Approved** (21/12/2026 – PO duyệt trong chat, kèm 3 đề xuất Q-37.1 → Q-37.3) | Ngày đề xuất: 21/12/2026 | Người yêu cầu: user (PO) · phân tích: Claude
+- Loại: BR / UI / TECH / DB / API
+- Handoff: `design/_handoff/gift-exchange.md` · Prototype: `design/prototype/gift-exchange/` (bản thiết kế còn ghi "CHG-034" trong chú thích CSS; số đúng là CHG-037).
+- Lý do / yêu cầu (ý PO): trang đổi quà riêng, chỉ admin vào, thiết kế cho iPad A16 (ngang + dọc). Hệ thống phát số ngẫu nhiên, không trùng cho mọi tài khoản đang hoạt động. Mỗi người xem số của mình trong popup, nhận / xem lại được, tự dán số lên quà ngoài đời. Màn quay có 2 vòng: người nhận và số món quà. Không ai bốc trúng quà của mình, không lộ người tặng. Bảng đối chiếu phía admin hiện giá trị đã băm thay cho tên.
+- Before: ngày 25/12 chỉ có hộp thoại nhắc đổi quà; hệ thống không có công cụ phát số hay bốc thăm (ghép quà tự động vẫn thuộc R2).
+- After:
+  1. **SCR-019 `/admin/exchange`** (Admin + Super Admin; mục menu "Đổi quà"): toàn màn hình, 3 bước Phát số → Bảng đối chiếu (số · mã người tặng, danh sách tên chưa xem số tách riêng) → Quay đổi quà (quay người nhận → quay số quà → popup kết quả; danh sách kết quả; màn hoàn tất). Super Admin có "Làm lại từ đầu" (giữ nguyên số đã phát).
+  2. **POP-004 "Số quà của bạn"** trên Lịch: thẻ số úp, **nhấn giữ mới xem**; "Đã ghi số" đồng bộ mọi thiết bị; ưu tiên trên POP-002 / POP-003, nhường POP-001, thẻ quà, deep link, DLG-003, DLG-012.
+  3. Nút **"Nhận số quà của tôi" / "Số quà của tôi"** ngay dưới nút mở quà, hiện từ lúc có số tới hết 25/12.
+  4. Đổi chữ "ghép quà" → **"đổi quà"** ở ô 25/12 và đếm ngược (Q-37.1). Chưa báo "Bạn nhận quà số nn" trên Lịch (Q-37.2).
+  5. Luật: số phát 1 lần, không phát lại; tài khoản mới được **phát thêm** (N+1…) khi chưa quay lượt nào; người tham gia vòng quay = mọi tài khoản có số (vắng / thiếu quà → không xử lý); kết quả do máy chủ chọn và lưu trước khi vòng quay chạy; không ai nhận số của chính mình.
+- Ảnh hưởng – tài liệu: `CHANGE_REQUESTS.md`, `CHANGELOG.md`, `DECISION_LOG.md` (D-111 → D-113, C-38), `R1_REQUIREMENTS.md`, `SYSTEM_CHANGE_SPEC.md`, `design/SCREEN_SPECIFICATION.md`, `design/SITEMAP.md`, `design/COMPONENT_SPECIFICATION.md`, `tech/BUILD_GUIDE.md`, `tech/PROGRESS.md`, `.env.example`.
+- Ảnh hưởng – chức năng / màn hình: SCR-019 (mới), POP-004 (mới), SCR-004 (nút, thứ tự popup, chữ ô 25/12 và đếm ngược), menu quản trị.
+- Ảnh hưởng – kỹ thuật:
+  - **Cấu hình:** `EXCHANGE_SECRET` (≥ 32 ký tự; thiếu → chưa phát số được). **Không đổi sau khi đã phát số.**
+  - **DB:** `exchange_numbers` (`holder_hash` = HMAC-SHA256(secret, `users.id`) – không có cột user id) và `exchange_draws` – migration `drizzle/0007_chg037_gift_exchange.sql`. Chỉ thêm bảng.
+  - **API:** `GET /api/me/exchange`, `POST /api/me/exchange/ack`, `GET /api/admin/exchange`, `POST /api/admin/exchange/{issue,draw-recipient,draw-gift,reset}`.
+  - **Code:** `server/config.ts`, `server/db/schema.ts`, `server/modules/exchange.ts` (mới), `server/app.ts`, `server/lib/backup.ts`, `shared/exchange.ts` (mới), `web/src/pages/admin/exchange.tsx` + `components/prize-wheel.tsx` + `components/exchange-number.tsx` (mới), `CalendarPage.tsx`, `calendar.tsx`, `main.tsx`, `admin/layout.tsx`, `app.css`, `tests/exchange.test.ts` (mới).
+- Impact Analysis & rủi ro (C-38): ai giữ cả DB lẫn `.env` (người vận hành máy chủ) vẫn dò được số; người ngồi cạnh chỉ thấy số khi chủ tài khoản đang nhấn giữ; thấy ai dán số lên quà ngoài đời thì biết người tặng (ngoài phạm vi phần mềm). Đổi / mất `EXCHANGE_SECRET` sau khi phát số → không ai còn tra được số của mình.
+- Phương án: theo handoff. Đã bỏ: hiện số sẵn trong popup (PO chọn nhấn giữ); xử lý vắng mặt / thiếu quà (PO chọn không xử lý).
+- Xác nhận của user: **Approved 21/12/2026** (chat). Chờ xác nhận nghiệm thu để chuyển `Implemented`.
+- Kế hoạch kiểm thử / hoàn tác: `tests/exchange.test.ts` (thuật toán, quyền, thiếu secret, phát số, không lộ người tặng, quay hết, làm lại + backup). Nên chạy thử trên iPad thật trước 24/12 rồi Super Admin "Làm lại từ đầu". Hoàn tác = revert commit; 2 bảng mới có thể giữ lại hoặc `DROP TABLE`.
+
 **CHG-014** đã gỡ (đổi nhạc nền không ghi log) – số này **không dùng lại**.
 
-Số CHG kế tiếp: **CHG-037**. Lưu ý: nhánh `doomsday` đã dùng **CHG-034** (Quảng trường – Kiếm băng trong đá); nhánh `expense_management` tách từ `wish_plaza` nên chưa có CHG-034 và lấy **CHG-035 / CHG-036** để không trùng số khi gộp.
+Số CHG kế tiếp: **CHG-038**. Lưu ý: nhánh `doomsday` đã dùng **CHG-034** (Quảng trường – Kiếm băng trong đá); nhánh `expense_management` tách từ `wish_plaza` nên chưa có CHG-034 và lấy **CHG-035 / CHG-036** để không trùng số khi gộp.

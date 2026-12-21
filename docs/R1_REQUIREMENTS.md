@@ -202,6 +202,13 @@ Gửi thư / chat ẩn danh · Bầu trời sao · Cây giáng sinh (góp quà v
 | FR-046 | Câu nhắc chuyên cần trên dải GL-05 (sau câu trúng quà, cách 200 / 140 px) và tiến độ Chuỗi chăm chỉ 14 → 24/12 trên Lịch (thẻ desktop / chip mobile, DLG-012) | Participant / System | S | D-106, D-107 |
 | FR-047 | Người đủ chuỗi mở bù quà các ngày thứ Bảy / Chủ nhật đã lỡ ngày 25/12 từ 11:11 đến 23:59, ngay trên ô lịch; thẻ quà có nhãn "Mở bù" | Participant | S | D-106, D-108 |
 
+### 4.9 Đổi quà Giáng sinh (CHG-037)
+
+| ID | Requirement | Actor | Ưu tiên | Nguồn |
+|---|---|---|---|---|
+| FR-050 | Nhận số quà bí mật: POP-004 "Số quà của bạn" (nhấn giữ để xem, "Đã ghi số") và nút xem lại trên Lịch tới hết 25/12 | Participant | M | D-111, D-113 |
+| FR-051 | Trang Đổi quà `/admin/exchange` (SCR-019): phát số, bảng đối chiếu số · mã, quay 2 vòng (người nhận, số quà), tổng kết; Super Admin làm lại từ đầu | Admin / Super Admin | M | D-111, D-112 |
+
 ## 5. Business Rules
 
 ### 5.1 Tài khoản
@@ -317,6 +324,18 @@ Gửi thư / chat ẩn danh · Bầu trời sao · Cây giáng sinh (góp quà v
 | BR-062 | Thời gian mở bù: 25/12 từ 11:11:00 (`matchingTime`) đến 23:59:59 giờ máy chủ; trước đó ô chờ "11:11", sau đó ô chưa mở bù trở lại "Đã lỡ" | D-106 |
 | BR-063 | Đủ chuỗi là chắc chắn được mở bù (không ngẫu nhiên / duyệt). Quà mở bù dùng chung kho và luật BR-013 → BR-017; lưu như lượt thường với ngày = ngày cuối tuần; mở 2 lần (2 tab) trả lại đúng quà cũ | D-106, D-108 |
 | BR-064 | `WEEKEND_MAKEUP_ENABLED=false` tắt câu nhắc, thẻ chuỗi và mở bù | D-106 |
+
+### 5.10 Đổi quà Giáng sinh (CHG-037)
+
+| ID | Rule | Nguồn |
+|---|---|---|
+| BR-070 | Admin bấm "Phát số": mọi tài khoản đang hoạt động nhận ngẫu nhiên một số 01…N, không trùng, cố định. Tài khoản chưa có số được phát thêm N+1… chỉ khi chưa quay lượt nào | D-111 |
+| BR-071 | Số lưu theo mã băm có khóa `EXCHANGE_SECRET` (≥ 32 ký tự; thiếu thì không phát được; không đổi sau khi phát). Không màn hình, API, nhật ký hay file sao lưu nào nối tài khoản với số đã phát; mỗi người chỉ xem số của mình, tới hết 25/12 | D-111 |
+| BR-072 | Số chỉ hiện khi đang nhấn giữ (nút, thẻ, Space / Enter); khi úp, số không có trong trang. "Đã ghi số" đồng bộ mọi thiết bị | D-113 |
+| BR-073 | POP-004 hiện khi đã phát số, tài khoản có số, chưa "Đã ghi số", ngày ≤ 25/12; nhường POP-001, thẻ quà / deep link, DLG-003, DLG-012; ưu tiên trên POP-002 / POP-003; không phụ thuộc `ANNOUNCEMENT_POPUP_ENABLED` | D-113 |
+| BR-074 | Người tham gia vòng quay = mọi tài khoản có số (kể cả bị tắt sau khi phát). Mỗi lượt 2 bước; máy chủ chọn và lưu trước khi vòng quay chạy; lượt đang chờ giữ nguyên khi tải lại; cần ≥ 2 người | D-112 |
+| BR-075 | Không ai nhận quà của chính mình: số chọn ngẫu nhiên trong các số còn lại trừ số của người nhận; khi còn 2 người, nếu số của người kia chưa ra thì trả đúng số đó. Vòng số hiện đủ các số còn lại | D-112 |
+| BR-076 | "Làm lại từ đầu" chỉ Super Admin (xác nhận 2 lần): xóa kết quả quay, giữ số đã phát. Nhật ký quản trị ghi phát số, từng lượt quay, làm lại | D-112 |
 
 ## 6. Use Cases
 
@@ -557,10 +576,20 @@ Gửi thư / chat ẩn danh · Bầu trời sao · Cây giáng sinh (góp quà v
 | AC-067 | A đã tặng thẻ; C đã có 1 thẻ ước | A, C bốc quà nhiều lần | Không lần nào A trúng thẻ của A; C không trúng thêm thẻ ước nào |
 | AC-068 | Ngày 14/12, B chưa nhận lượt thưởng | Lịch; B gửi 2 lời chúc | Banner "… +2 lượt mở quà (duy nhất hôm nay)"; lời chúc thứ nhất +2 lượt (`drawLimitToday` tăng 2), lời chúc thứ hai không cộng. Ngày 15/12: banner "+1 … hôm nay", thưởng +1 |
 | AC-069 | A mở 2 tab | Bấm "Đồng ý" ở cả 2 tab gần như cùng lúc | Chỉ 1 thẻ trong kho; cả 2 tab hiện Premium |
+| AC-070 | Có tài khoản đang hoạt động và tài khoản đã tắt | Admin bấm "Phát số" | Người đang hoạt động nhận số 01…N không trùng; tài khoản tắt không có số; phát lại khi không ai thiếu số → bị từ chối |
+| AC-071 | Đã phát số, chưa quay; có tài khoản mới | "Phát thêm số" | Người mới nhận N+1…, số cũ không đổi; sau lượt quay đầu → bị từ chối |
+| AC-072 | A đã có số, chưa ghi | A vào Lịch | POP-004 hiện; số chỉ thấy khi giữ; "Đã ghi số" → không tự hiện nữa trên mọi thiết bị; Lịch có nút "Số quà của tôi" |
+| AC-073 | Đã phát số | Admin mở bảng đối chiếu / đọc API | Chỉ có số · mã và danh sách tên chưa xem; không có cặp tên – số, không có id tài khoản |
+| AC-074 | Còn ≥ 2 người | Quay người nhận rồi tải lại trang | Lượt đang chờ còn nguyên; quay số cho đúng người đó |
+| AC-075 | N người có số | Quay hết N lượt | Mỗi người đúng 1 số, mỗi số đúng 1 lần, không ai nhận số của mình |
+| AC-076 | Đã có kết quả quay | Super Admin "Làm lại từ đầu" | Kết quả bị xóa, số giữ nguyên; Admin thường không có nút, API trả 403 |
+| AC-077 | Thiếu `EXCHANGE_SECRET` | Admin mở trang Đổi quà | Banner báo lỗi, nút phát số bị khóa; API trả `EXCHANGE_NOT_CONFIGURED` |
 
 AC-047 → AC-069 (CHG-029, CHG-030) có test tự động trong `tests/chg029-030.test.ts` cho phần máy chủ (đổi tên, Premium, thẻ ước, ×2 ngày 14/12, chuỗi, mở bù); AC-052 trong `tests/announcement.test.ts`. Giao diện (POP-003, khối Tên của bạn, DLG-011 / DLG-012, ô mở bù, câu nhắc trên dải) chưa duyệt tay trên trình duyệt.
 
 AC-017 → AC-019 có test liên quan trong `tests/admin.test.ts` ("FR-024 / DQ-01", "DQ-02", "FR-028 / DQ-05"); AC-001, AC-002, AC-020, AC-021 trong `tests/auth.test.ts` ("Tạm đóng tạo tài khoản mới", "Tắt tài khoản (xóa mềm)"); AC-022 trong `tests/calendar.test.ts` ("Câu đố: đáp án chỉ hiện…"); AC-023 trong `tests/admin.test.ts` ("Bài hát: tải file mp3 lên…"). Chưa có test tự động cho giao diện nút "Hoàn tác" và nút Tắt / Bật tài khoản. AC-024 → AC-028, AC-030, AC-032, AC-033 (CHG-021 / CHG-024) có test trong `tests/plaza.test.ts`; AC-029 → AC-031 (CHG-022) trong `tests/multi-draw.test.ts`. Giao diện Quảng trường (form chọn người chúc, hiển thị tên, tìm theo tên) được duyệt tay trên trình duyệt (desktop + mobile 375 px), chưa có test tự động.
+
+AC-070 → AC-077 (CHG-037) có test tự động phần máy chủ trong `tests/exchange.test.ts`; thao tác nhấn giữ và vòng quay duyệt tay trên trình duyệt.
 
 ## 13. Priority Matrix (D-056)
 

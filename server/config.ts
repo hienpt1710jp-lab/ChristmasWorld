@@ -31,6 +31,8 @@ const schema = z.object({
   WINNER_TICKER_ENABLED: z.enum(["true", "false"]).default("true"),
   /** Popup thông báo trên màn Lịch (CHG-028) */
   ANNOUNCEMENT_POPUP_ENABLED: z.enum(["true", "false"]).default("true"),
+  /** CHG-037 – khóa băm số đổi quà; ngắn hơn 32 ký tự coi như chưa cấu hình */
+  EXCHANGE_SECRET: z.string().optional(),
   FAKE_NOW: z.string().optional(),
 });
 
@@ -56,6 +58,8 @@ export type Config = {
   weekendMakeupEnabled: boolean;
   winnerTickerEnabled: boolean;
   announcementPopupEnabled: boolean;
+  /** Đổi quà Giáng sinh (CHG-037). null = chưa cấu hình → chưa phát số được. Không đổi sau khi đã phát số */
+  exchangeSecret: string | null;
   fakeNow: string | null;
 };
 
@@ -85,6 +89,7 @@ export function parseConfig(env: Record<string, string | undefined>): Config {
     weekendMakeupEnabled: e.WEEKEND_MAKEUP_ENABLED === "true",
     winnerTickerEnabled: e.WINNER_TICKER_ENABLED === "true",
     announcementPopupEnabled: e.ANNOUNCEMENT_POPUP_ENABLED === "true",
+    exchangeSecret: (e.EXCHANGE_SECRET?.trim().length ?? 0) >= 32 ? e.EXCHANGE_SECRET!.trim() : null,
     fakeNow: e.NODE_ENV === "production" ? null : e.FAKE_NOW?.trim() || null,
   };
 }

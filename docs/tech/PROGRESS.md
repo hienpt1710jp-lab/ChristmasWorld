@@ -42,6 +42,7 @@ Cập nhật lần cuối: 11/12/2026 (gộp `develop` vào `wish_plaza` cho PR 
 - [x] 09/12 – **CHG-024 (branch `wish_plaza`)**: người chúc chọn "Ẩn danh" (mặc định, không nhớ lựa chọn lần trước) hoặc "Hiện tên" + tên tự nhập ≤ 30 ký tự cho từng bài – `posts.signature` (migration `0004`), `checkSignature` / `signatureLabel` (`shared/plaza.ts`), `POST /api/plaza/posts` nhận `signature`, `PostDto.signature`, sao lưu có `signature` nhưng vẫn không có `author_user_id`; form SCR-016 khối "Người chúc" + xem trước "Sẽ hiện: «Tên»", tên hiện ở thẻ đọc / xem nhanh / Bộ sưu tập / thẻ thành công, Bộ sưu tập tìm cả theo tên. `tests/plaza.test.ts` 25 ca (+5). Quyết định D-093 (sửa một phần D-083), C-28 mở rộng. Đã duyệt tay desktop + mobile 375; `ui-reference/screens-p2/` và prototype **chưa vẽ lại** (còn "Ẩn danh" cố định).
 
 - [x] 10/12 – CHG-025 / 027 / 028 (nhánh `winner_ticker`): `server/modules/ticker.ts`, `server/modules/my-gifts.ts`, `shared/ticker.ts`, `shared/gift-types.ts` (nhóm giỏ quà, `isPlayableAudio`); web: `components/{ticker,basket,announcement,illustrations}.tsx`, `pages/GiftBasketPage.tsx`, `announcements/*`, `lib/clipboard.ts`; CSS `.tk-*` / `.gb-*` / `.an-*` trong `styles/app.css`.
+- [x] 21/12 – **CHG-037 (nhánh `gift_exchange`)**: đổi quà Giáng sinh – `server/modules/exchange.ts`, `shared/exchange.ts`, migration `0007`, trang `/admin/exchange`, POP-004 + nút trên Lịch, `tests/exchange.test.ts`. Vitest **184/184**, build qua. **Chờ PO xác nhận** (chưa `Implemented`).
 
 ## Khác biệt có chủ đích so với tài liệu gốc 1.0
 - Tên đăng nhập 2–30 ký tự = tên hiển thị (design 1.0 ghi 3–30; D-070, D-076).
@@ -52,6 +53,7 @@ Cập nhật lần cuối: 11/12/2026 (gộp `develop` vào `wish_plaza` cho PR 
 
 ## Việc tiếp theo (đề xuất)
 0. [ ] **Nhánh `winner_ticker`:** PO xác nhận CHG-025 / 027 / 028 (→ `Implemented`, rồi mới đồng bộ `SYSTEM_CHANGE_SPEC.md` mục 3.11 – 3.13 đang ghi "chưa code"); kiểm tra trực quan trên trình duyệt (dải ở 1440 / 390, màn `/gifts`, popup 2 trang + giảm chuyển động); thêm `ANNOUNCEMENT_POPUP_ENABLED=true` / `WINNER_TICKER_ENABLED=true` vào `.env` máy của PO; merge theo quyết định của PO.
+0b. [ ] **CHG-037 trước 24/12:** chạy thử trên iPad thật rồi Super Admin "Làm lại từ đầu"; sửa mật khẩu PostgreSQL trong `.env` (21/12 bị từ chối, app đang chạy bằng PGlite trên bản sao dữ liệu ngoài repo) và quyết định dùng database nào **trước khi bấm "Phát số" thật** – số đã phát không tự chuyển giữa hai database.
 1. [x] **Code CHG-021 + CHG-022** trên nhánh `wish_plaza` – xong 09/12 (xem "Đã xong"). 4 điểm rà soát đã được dev xử lý và ghi D-089 → D-092 / C-31 (cờ `is_bonus` + `draw_no`, mức ẩn danh vs backup, Q-22.2 chỉ dung sai 10 giây, bảng `posts`).
    - [x] **User đã xác nhận (09/12/2026):** CHG-021 / CHG-022 / CHG-024 → `Implemented`; D-089 → D-093 → Confirmed; `wish_plaza` đã push lên origin.
    - [ ] **Còn chờ user**: chấp nhận rủi ro C-31 (mức ẩn danh trong DB) và C-28 (tên tự nhập có thể mạo danh); Q-08 (quan hệ với R2 cũ); duyệt **gộp `wish_plaza` vào `develop`** (PR #3 – xung đột đã xử lý 11/12, chờ merge); CHG-026 "ẩn danh tuyệt đối" (Proposed – chưa code, bản chạy vẫn theo D-090).

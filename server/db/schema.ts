@@ -165,6 +165,31 @@ export const expenses = pgTable(
   (t) => [index("expenses_created_idx").on(t.createdAt, t.id)],
 );
 
+/**
+ * Số đổi quà đã phát (CHG-037). Cố ý KHÔNG có cột user id: chủ số chỉ nhận ra được bằng
+ * `holder_hash` = HMAC-SHA256(EXCHANGE_SECRET, users.id). Theo id vì tên đổi được (CHG-029).
+ */
+export const exchangeNumbers = pgTable("exchange_numbers", {
+  holderHash: text("holder_hash").primaryKey(),
+  number: integer("number").notNull().unique(),
+  issuedAt: ts("issued_at").notNull().defaultNow(),
+  /** Đã bấm "Đã ghi số" */
+  ackAt: ts("ack_at"),
+});
+
+/** Kết quả quay đổi quà (CHG-037). `gift_number` NULL = đã chọn người nhận, đang chờ quay số (tối đa 1 dòng) */
+export const exchangeDraws = pgTable("exchange_draws", {
+  seq: integer("seq").primaryKey(),
+  recipientUserId: uuid("recipient_user_id")
+    .notNull()
+    .unique()
+    .references(() => users.id, { onDelete: "cascade" }),
+  giftNumber: integer("gift_number").unique(),
+  createdAt: ts("created_at").notNull().defaultNow(),
+  drawnAt: ts("drawn_at"),
+  drawnBy: uuid("drawn_by"),
+});
+
 /** Nhật ký quản trị (DATA-01) */
 export const auditLogs = pgTable("audit_logs", {
   id: uuid("id").primaryKey().defaultRandom(),

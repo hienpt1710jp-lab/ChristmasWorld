@@ -50,6 +50,13 @@
       "when": 1797710206005,
       "tag": "0006_chg035_expenses",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797868965963,
+      "tag": "0007_chg037_gift_exchange",
+      "breakpoints": true
     }
   ]
 }

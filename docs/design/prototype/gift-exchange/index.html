@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Đổi quà Giáng sinh – Prototype</title>
+<meta name="claude:search" content="Design prototype of a live Christmas gift exchange for an internal web app: admin-only iPad page (landscape and portrait) to issue secret random numbers, a hashed number-to-giver table, and two prize wheels spun in two steps (recipient name, gift number) that never give anyone their own gift; plus the participant popup showing their gift number very large and a button to view it again.">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, festive, short Vietnamese copy for an office party
+   IDEA: a game-show stage on an iPad: two prize wheels with marquee bulbs, gift tags with big hand-lettered numbers
+   PICTURE: the real admin iPad screens in both orientations, and the participant calendar with the number popup
+   COLOUR/TYPE: night navy, gold, Christmas red, cream paper; Dancing Script + Be Vietnam Pro + Caveat Brush numbers
+   LAYOUT: title, admin section (switcher, landscape iPad, portrait iPad + rules), participant section (desktop + phone) */
+:root{color-scheme:dark;--bg:#081A33;--ink:#F2F6FA;--mut:#B9CDE6;--gold:#F2B84B;--line:rgba(207,226,239,.18)}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(90% 60% at 50% 0,#15325C,var(--bg) 70%);color:var(--ink);font:16px/1.55 'Be Vietnam Pro',system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,48px) max(4vw,16px);max-width:1640px;margin:0 auto}
+h1{font:700 clamp(36px,4.4vw,54px)/1.05 'Dancing Script',cursive;margin:0 0 8px;color:#FFE3A3;text-wrap:balance}
+h2{font:700 24px/1.3 'Be Vietnam Pro';margin:40px 0 6px;color:#FFE3A3}
+.lead{margin:0 0 6px;color:var(--mut);max-width:80ch}
+.cap{font-size:14px;color:var(--mut);margin:0 0 8px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.bar button{min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid #748CAE;background:rgba(255,255,255,.04);color:var(--mut);font:600 15px 'Be Vietnam Pro';cursor:pointer}
+.bar button.on{background:var(--gold);border-color:var(--gold);color:#1B1405}
+.bar button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.ipad{position:relative;border-radius:30px;border:14px solid #10161F;box-shadow:0 0 0 2px #2E3C52,0 24px 70px rgba(0,0,0,.55);background:#0E2747;overflow:hidden}
+.ipad iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0}
+.land{width:100%;max-width:1208px;aspect-ratio:1180/820}
+.land iframe{width:1180px;height:820px}
+.port{width:100%;max-width:500px;aspect-ratio:820/1180}
+.port iframe{width:820px;height:1180px}
+.two{display:grid;grid-template-columns:minmax(0,500px) minmax(0,1fr);gap:32px;align-items:start;margin-top:28px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+th{color:#FFE3A3;font-weight:600;width:170px}
+td b{color:#fff}
+code{font:13.5px ui-monospace,SFMono-Regular,Menlo,monospace;color:#FFE3A3}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:28px;align-items:start}
+.frame{border-radius:18px;overflow:hidden;background:#0E2747;box-shadow:0 20px 60px rgba(0,0,0,.5);border:1px solid var(--line)}
+.dk{position:relative;width:100%;aspect-ratio:1440/960}
+.dk iframe{position:absolute;left:0;top:0;width:1440px;height:960px;border:0;transform-origin:0 0}
+.mb{width:390px;height:844px;border-radius:36px;overflow:hidden;border:10px solid #121b29;box-shadow:0 0 0 2px #2e3c52,0 20px 60px rgba(0,0,0,.5)}
+.mb iframe{width:100%;height:100%;border:0;display:block}
+.note{font-size:14px;color:var(--mut);margin:14px 0 0}
+@media(max-width:1100px){.grid,.two{grid-template-columns:minmax(0,1fr)}.mb,.port{margin:0 auto}}
+@media(max-width:600px){.mb{transform:scale(.86);transform-origin:top center;margin-bottom:-118px}th{width:110px}table{font-size:14px}}
+</style>
+</head>
+<body>
+<div class="band">
+<h1>Đổi quà Giáng sinh</h1>
+<p class="lead">Mỗi người nhận một số bí mật và dán lên món quà mình mang tới. Ngày 25/12, admin dùng iPad quay hai vòng: vòng tên chọn người nhận, vòng số chọn món quà. Không ai bốc trúng quà của chính mình, không ai biết ai tặng.</p>
+
+<h2>Trang Đổi quà – Admin, iPad (A16)</h2>
+<p class="cap">Trong khung bấm được thật: phát số, quay hai vòng, xem kết quả. Khung ngang 1180 × 820, khung dọc 820 × 1180 (điểm CSS của iPad A16 11").</p>
+<div class="bar" id="barA" role="group" aria-label="Trạng thái trang đổi quà">
+<button data-s="issue" class="on">1 · Chưa phát số</button>
+<button data-s="table">2 · Đã phát – bảng đối chiếu</button>
+<button data-s="spin">3 · Quay người nhận</button>
+<button data-s="spin2">4 · Quay số quà</button>
+<button data-s="result">5 · Kết quả một lượt</button>
+<button data-s="done">6 · Hoàn tất</button>
+</div>
+<p class="cap">iPad nằm ngang</p>
+<div class="ipad land" id="L"><iframe src="ipad.html" title="Trang đổi quà – iPad ngang" id="fL"></iframe></div>
+<div class="two">
+<div><p class="cap">iPad dựng đứng</p><div class="ipad port" id="P"><iframe src="ipad.html" title="Trang đổi quà – iPad dọc" id="fP"></iframe></div></div>
+<div><p class="cap">Quy tắc</p><table><tbody><tr><th>Phát số</th><td>Admin bấm <b>Phát số</b> (có xác nhận). Mọi tài khoản <b>đang hoạt động</b> nhận ngẫu nhiên một số 01 → N, không trùng. Phát một lần, không phát lại; tài khoản tạo sau được <b>Phát thêm số</b> (N+1, N+2…) khi chưa bắt đầu quay</td></tr><tr><th>Popup số (POP-004)</th><td>Hiện trên Lịch sau khi phát số, ưu tiên trên POP-002 / POP-003. <b>Thẻ số úp sẵn</b>: số (cỡ vừa, 72 px) chỉ hiện khi đang <b>nhấn giữ</b> nút "Nhấn giữ để xem số" hoặc thẻ (chuột, ngón tay, phím Space / Enter); thả tay, chuyển tab hay rời cửa sổ là úp lại. Chữ hướng dẫn không ghi số. <b>"Đã ghi số"</b> = đã nhận, không tự hiện nữa. X / Esc = đóng tạm, lần sau vào Lịch hiện lại. Bấm nền tối không đóng</td></tr><tr><th>Nút "Số quà của tôi"</th><td>Trên Lịch, ngay dưới nút mở quà, từ lúc phát số đến hết 25/12. Chưa bấm "Đã ghi số": <b>"Nhận số quà của tôi"</b> + nhãn đỏ "Mới". Bấm → mở lại popup số</td></tr><tr><th>Bảng đối chiếu</th><td>Chỉ hiện <b>số quà · mã người tặng</b> (HMAC-SHA256 của tài khoản với khóa bí mật <code>EXCHANGE_SECRET</code>, 8 ký tự). Không có tên, không có trạng thái "đã xem" từng dòng. Danh sách "Chưa xem số" là tên – tách riêng, không nối được với số</td></tr><tr><th>Quay 2 bước</th><td><b>Quay người nhận</b> → vòng tên dừng → <b>Quay số quà</b> → vòng số dừng → popup kết quả to + pháo giấy → <b>Lượt tiếp theo</b>. Người và số đã ra được bỏ khỏi vòng. Phím Space / Enter = bấm nút (dùng bút trình chiếu). Kết quả do <b>máy chủ</b> chọn và lưu trước khi vòng quay chạy – tải lại trang vẫn giữ đúng lượt đang dở</td></tr><tr><th>Không bốc quà của mình</th><td>Máy chủ không bao giờ chọn số của chính người nhận. Khi còn 2 người, nếu số của người còn lại vẫn trong vòng thì giao số đó cho người đang quay – để người cuối không bị dư đúng quà của mình. Đã chạy thử 200.000 lần: 0 lỗi</td></tr><tr><th>Không lộ người tặng</th><td>Vòng số <b>luôn hiện đủ các số còn lại, kể cả số của người đang nhận</b> – không làm mờ / bỏ số nào (bỏ đi là lộ số đó của ai). Không API nào trả số của người khác; DB chỉ lưu mã băm → số; file backup cũng vậy</td></tr><tr><th>Quyền</th><td>Trang <code>/admin/exchange</code>: Admin + Super Admin. Không ai, kể cả Super Admin, xem được số nào của ai qua giao diện</td></tr><tr><th>Vắng / thiếu quà</th><td>Không xử lý (PO chốt): mọi tài khoản có số đều vào vòng quay</td></tr></tbody></table></div>
+</div>
+
+<h2>Phía người tham gia – Số quà của bạn</h2>
+<p class="cap">Popup hiện trên Lịch sau khi admin phát số; nút ngay dưới "Mở quà hôm nay" để nhận hoặc xem lại số.</p>
+<div class="bar" id="barB" role="group" aria-label="Trạng thái phía người tham gia">
+<button data-n="popup" class="on">Popup – thẻ úp</button>
+<button data-n="peek">Đang nhấn giữ – số hiện</button>
+<button data-n="unseen">Đóng bằng X – chưa nhận</button>
+<button data-n="seen">Đã bấm "Đã ghi số"</button>
+</div>
+<div class="grid">
+<div><p class="cap">Desktop 1440</p><div class="frame dk" id="dk"><iframe src="cal-1440.html" title="Lịch desktop có popup số quà" id="f1"></iframe></div></div>
+<div><p class="cap">Mobile 390 – bottom sheet</p><div class="mb"><iframe src="cal-390.html" title="Lịch mobile có popup số quà" id="f2"></iframe></div></div>
+</div>
+<p class="note">Tên, số và mã trong khung là dữ liệu mẫu. Chữ hiển thị bằng font hệ thống nếu máy không tải được Google Fonts.</p>
+</div>
+<script>
+{
+const fL=document.getElementById('fL'),fP=document.getElementById('fP'),f1=document.getElementById('f1'),f2=document.getElementById('f2');
+const fit=(box,f,w,h)=>{const r=()=>f.style.transform=`scale(${Math.min(box.clientWidth/w,h?box.clientHeight/h:9)})`;new ResizeObserver(r).observe(box);r()};
+fit(document.getElementById('L'),fL,1180,820);fit(document.getElementById('P'),fP,820,1180);fit(document.getElementById('dk'),f1,1440);
+let sA='issue',sB='popup';
+const sendA=()=>[fL,fP].forEach(f=>{try{f.contentWindow.postMessage({ex:sA},'*')}catch(_){}});
+const sendB=()=>[f1,f2].forEach(f=>{try{f.contentWindow.postMessage({nx:sB},'*')}catch(_){}});
+const seg=(id,key,cb)=>document.getElementById(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('#'+id+' button').forEach(x=>x.classList.toggle('on',x===b));cb(b.dataset[key])});
+seg('barA','s',v=>{sA=v;sendA()});seg('barB','n',v=>{sB=v;sendB()});
+[fL,fP].forEach(f=>f.addEventListener('load',()=>setTimeout(sendA,300)));
+[f1,f2].forEach(f=>f.addEventListener('load',()=>setTimeout(()=>{try{f.contentWindow.postMessage({tk:'tease'},'*')}catch(_){}sendB()},400)));
+}
+</script>
+</body>
+</html>

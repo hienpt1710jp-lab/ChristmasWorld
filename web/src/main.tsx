@@ -13,6 +13,7 @@ import type { MeResponse } from "../../shared/api-types";
 import { qk, useMe } from "./lib/queries";
 import { ToastProvider } from "./lib/toast";
 import { AdminLayout } from "./pages/admin/layout";
+import { ExchangePage } from "./pages/admin/exchange";
 import { ExpensesPage } from "./pages/admin/expenses";
 import { GiftFormPage, GiftsPage } from "./pages/admin/gifts";
 import { AnswersPage, SettingsPage, UsersPage, WinnersPage } from "./pages/admin/others";
@@ -139,6 +140,8 @@ const router = createBrowserRouter([
             path: "/admin",
             element: <RequireAdmin />,
             children: [
+              // CHG-037: trang đổi quà chạy toàn màn hình trên iPad – nằm ngoài AdminLayout
+              { path: "exchange", element: <ExchangePage /> },
               {
                 element: <AdminLayout />,
                 children: [

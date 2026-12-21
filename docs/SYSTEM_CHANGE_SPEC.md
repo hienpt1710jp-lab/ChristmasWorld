@@ -153,6 +153,12 @@ Tài liệu này mô tả **hệ thống sau thay đổi** (To-Be hiện hành) 
 - **Server:** `shared/streak.ts` (hàm thuần `streakOf`, `makeupDays`, `makeupOf`, `tickerReminder`); `POST /api/calendar/makeup` gọi `openGift` với ngày cuối tuần, `drawNo = 1` (unique sẵn có chống mở 2 lần). Không migration.
 - **Cấu hình:** `WEEKEND_MAKEUP_ENABLED` (mặc định `true`).
 
+### 3.16 Đổi quà Giáng sinh (CHG-037 – Approved 21/12, code trên `gift_exchange`, chờ PO xác nhận)
+- **Nghiệp vụ:** FR-050, FR-051; BR-070 → BR-076; AC-070 → AC-077; D-111 → D-113; C-38.
+- **Màn hình:** SCR-019 `/admin/exchange`; POP-004 và nút trên SCR-004; mục "Đổi quà" trong menu Quản trị; "ghép quà" → "đổi quà".
+- **Server:** `server/modules/exchange.ts`; hàm thuần `shared/exchange.ts` (`pickGiftNumber`, `exchangeCode`); mọi response `Cache-Control: no-store`; `users.id` → `holder_hash` bằng HMAC-SHA256.
+- **Cấu hình:** `EXCHANGE_SECRET` (không có giá trị mặc định).
+
 ## 4. Thay đổi cơ sở dữ liệu
 
 | Migration | Bảng | Thay đổi | CHG | Tương thích ngược |
@@ -162,6 +168,7 @@ Tài liệu này mô tả **hệ thống sau thay đổi** (To-Be hiện hành) 
 | `0003_chg021_022_multi_draw_plaza` | `posts` (mới), `daily_opens` | Tạo `posts`; `daily_opens` thêm `draw_no` (mặc định 1), `is_bonus` (mặc định false), đổi unique `(user_id, day)` → `(user_id, day, draw_no)` | 021, 022 | Có – dữ liệu cũ nhận `draw_no = 1`, `is_bonus = false` |
 | `0004_chg024_post_signature` | `posts` | Thêm `signature text` (null = ẩn danh) | 024 | Có – cột nullable, bài cũ giữ ẩn danh |
 | `0005_chg029_member_wish` | `gifts` | Thêm `giver_user_id uuid` (null, FK `users.id` `on delete set null`) + unique index một phần `gifts_giver_uq` (khi không null) | 029 | Có – cột nullable, quà cũ không đổi |
+| `0007_chg037_gift_exchange` | `exchange_numbers`, `exchange_draws` (mới) | `exchange_numbers(holder_hash PK, number unique, issued_at, ack_at)` – không có id tài khoản; `exchange_draws(seq PK, recipient_user_id unique → users, gift_number unique null, created_at, drawn_at, drawn_by)` | 037 | Có – chỉ thêm bảng |
 
 Không xóa/đổi kiểu cột nào. Migration 0001, 0002 đã chạy trên DB `christmas_world`. Backup trước migration 0002: `data/backup-20261203/db-before-deactivate.sql`. **Migration 0003, 0004 (Phase 2) mới được chạy trên DB thử (PGlite) khi triển khai trên `wish_plaza`; chưa ghi nhận đã chạy trên Postgres thật của PO** – khi gộp / triển khai cần backup trước.
 
@@ -190,6 +197,9 @@ Không xóa/đổi kiểu cột nào. Migration 0001, 0002 đã chạy trên DB 
 | Thẻ quà / Giỏ quà / Ai trúng quà gì | `gift.giver` (tên hiện tại người tặng), `isMakeup`; admin: `memberWish`, `giverName` | 029, 030 |
 | `GET /api/plaza/state`, `POST /api/plaza/posts` | Thêm `bonusAmount` / `bonusDraws` | 029 |
 | `POST /api/plaza/posts` | **Mới** `{content, signature?}` → `{post, bonusGranted, bonusClaimedToday}`; lỗi `400 VALIDATION` (`fields.content` / `fields.signature`), `403 PLAZA_CLOSED`, `403 PLAZA_READONLY` | 021, 024 |
+| `GET /api/me/exchange`, `POST /api/me/exchange/ack` | **Mới** – `{issued, visible, number, code, acknowledged}` của chính mình | 037 |
+| `GET /api/admin/exchange` | **Mới** (Admin) – số · mã, tên chưa xem, kết quả quay, tên và số còn lại; không có id, không có cặp tài khoản ↔ số đã phát | 037 |
+| `POST /api/admin/exchange/{issue,draw-recipient,draw-gift}`, `POST /api/admin/exchange/reset` (Super Admin) | **Mới** – trả lại trạng thái như `GET`; lỗi `EXCHANGE_NOT_CONFIGURED`, `EXCHANGE_SECRET_MISMATCH`, `CONFLICT` (409) | 037 |
 
 ## 6. Cấu hình
 
@@ -203,6 +213,7 @@ Không xóa/đổi kiểu cột nào. Migration 0001, 0002 đã chạy trên DB 
 | `ANNOUNCEMENT_POPUP_ENABLED` | `true` (mặc định) | Popup thông báo trên màn Lịch – CHG-028, chưa code |
 | `SHARE_BONUS_DOUBLE_DAYS` | `14` (mặc định) | Ngày tháng 12 lượt thưởng chia sẻ ×2, cách nhau dấu phẩy; rỗng = tắt – CHG-029 |
 | `WEEKEND_MAKEUP_ENABLED` | `true` (mặc định) | Câu nhắc chuyên cần, thẻ chuỗi và mở bù cuối tuần – CHG-030 |
+| `EXCHANGE_SECRET` | chuỗi ≥ 32 ký tự (không mặc định) | Khóa băm số đổi quà; không đổi sau khi phát số – CHG-037 |
 
 ## 7. Dữ liệu vận hành (không thay đổi code)
 

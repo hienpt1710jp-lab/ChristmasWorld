@@ -1,6 +1,7 @@
 import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import type { CalendarDto, MeResponse, MyGiftsDto, PlazaStateDto, PostsResponse, TickerDto } from "../../../shared/api-types";
+import type { MyExchangeDto } from "../../../shared/exchange";
 import { api } from "./api";
 
 export const qk = {
@@ -11,7 +12,20 @@ export const qk = {
   plazaPosts: ["plaza", "posts"] as const,
   ticker: ["ticker"] as const,
   myGifts: ["my-gifts"] as const,
+  /** CHG-037: gắn id tài khoản – số quà là bí mật, không được lọt sang người đăng nhập sau trên cùng máy */
+  myExchange: (userId: string) => ["my-exchange", userId] as const,
+  exchange: ["admin", "exchange"] as const,
 };
+
+/** CHG-037: số quà của chính mình (POP-004 + nút trên Lịch) */
+export function useMyExchange(userId: string) {
+  return useQuery({
+    queryKey: qk.myExchange(userId),
+    queryFn: () => api<MyExchangeDto>("/api/me/exchange"),
+    retry: false,
+    refetchOnWindowFocus: true,
+  });
+}
 
 export function useMe() {
   return useQuery({ queryKey: qk.me, queryFn: () => api<MeResponse>("/api/auth/me"), staleTime: 60_000 });

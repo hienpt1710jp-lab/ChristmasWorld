@@ -167,7 +167,7 @@ export async function calendarRoutes(app: FastifyInstance) {
     }
 
     if (day === CHRISTMAS_DAY) {
-      throw badRequest("Ngày Giáng sinh không mở quà – ghép quà lúc 11:11.", undefined, "CHRISTMAS");
+      throw badRequest("Ngày Giáng sinh không mở quà – đổi quà lúc 11:11.", undefined, "CHRISTMAS");
     }
     const startDay = await getStartDay(db);
     if (startDay == null) throw badRequest("Lịch sắp bắt đầu – ban tổ chức đang chuẩn bị quà.", undefined, "NOT_STARTED");

@@ -8,6 +8,7 @@ import { canShowAnnouncement, markSeen, pickAnnouncement, readSeen } from "../an
 import { visit } from "../announcements/visit";
 import { AnnouncementModal } from "../components/announcement";
 import { CalendarTile, Countdown } from "../components/calendar";
+import { ExchangeNumberButton, ExchangeNumberModal } from "../components/exchange-number";
 import { GiftCard, GiftOverlay } from "../components/gift";
 import { Icon } from "../components/icons";
 import { NightScene } from "../components/scene";
@@ -15,9 +16,10 @@ import { AppHeader, MobileTabs, NoticePopup } from "../components/shell";
 import { StreakCard, StreakChip, StreakDialog } from "../components/streak";
 import { WinnerTicker } from "../components/ticker";
 import { isWeekend } from "../../../shared/streak";
+import type { MyExchangeDto } from "../../../shared/exchange";
 import { Banner, Button, cx, Dialog, IconButton, Skeleton, Spinner, useModalBehavior } from "../components/ui";
 import { api, ApiError, errorMessage } from "../lib/api";
-import { qk, useCalendar, useMe, useReducedMotion, useTick } from "../lib/queries";
+import { qk, useCalendar, useMe, useMyExchange, useReducedMotion, useTick } from "../lib/queries";
 import { useToast } from "../lib/toast";
 
 /**
@@ -108,6 +110,11 @@ export function CalendarPage() {
   const [announcement, setAnnouncement] = useState<Announcement | null>(null); // POP-002 (CHG-028)
   const [streakDlg, setStreakDlg] = useState(false); // DLG-012 (CHG-030)
   const streakToast = useRef<string | null>(null); // hiện sau khi đóng thẻ quà
+  const [numberOpen, setNumberOpen] = useState(false); // POP-004 (CHG-037)
+  const [ackSaving, setAckSaving] = useState(false);
+  const exchange = useMyExchange(me.id);
+  const myNumber = exchange.data?.visible && exchange.data.number != null ? { ...exchange.data, number: exchange.data.number } : null;
+  const needsNumberPopup = !!myNumber && !myNumber.acknowledged;
   const tileRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const ctaRef = useRef<HTMLButtonElement>(null);
   useTick(1000);
@@ -161,7 +168,8 @@ export function CalendarPage() {
   const today = data?.today;
   const giftOverlayOpen = !!overlay || dayParam > 0;
   useEffect(() => {
-    if (!today || announcement) return;
+    // CHG-037: chờ biết số quà đã; POP-004 được ưu tiên trên POP-002 / POP-003
+    if (!today || announcement || exchange.isPending || needsNumberPopup) return;
     const ctx = () => ({
       enabled: popupEnabled,
       signedIn: true,
@@ -181,7 +189,49 @@ export function CalendarPage() {
       setAnnouncement(next);
     }, 600);
     return () => clearTimeout(t);
-  }, [today, popupEnabled, notice, giftOverlayOpen, christmasOpen, announcement, me.id]);
+  }, [today, popupEnabled, notice, giftOverlayOpen, christmasOpen, announcement, me.id, exchange.isPending, needsNumberPopup]);
+
+  // POP-004 (CHG-037): đã phát số, chưa bấm "Đã ghi số" → hiện 600 ms sau khi lịch tải. Nhường như POP-002 (và DLG-012),
+  // nhưng không phụ thuộc ANNOUNCEMENT_POPUP_ENABLED. Đã hiện thì lượt vào này không hiện POP-002 nữa
+  useEffect(() => {
+    if (!today || !needsNumberPopup || numberOpen || announcement) return;
+    const ctx = () => ({
+      enabled: true,
+      signedIn: true,
+      calendarLoaded: true,
+      noticeShownThisVisit: visit.noticeShown || notice,
+      giftOverlayOpen,
+      christmasDialogOpen: christmasOpen || streakDlg,
+      deepLink: visit.deepLink,
+      alreadyShownThisVisit: visit.announcementShown,
+    });
+    if (!canShowAnnouncement(ctx())) return;
+    const t = setTimeout(() => {
+      if (!canShowAnnouncement(ctx())) return;
+      visit.announcementShown = true;
+      setNumberOpen(true);
+    }, 600);
+    return () => clearTimeout(t);
+  }, [today, needsNumberPopup, numberOpen, announcement, notice, giftOverlayOpen, christmasOpen, streakDlg]);
+
+  const openNumber = () => {
+    visit.announcementShown = true;
+    setNumberOpen(true);
+  };
+
+  /** "Đã ghi số": ghi ở máy chủ (đồng bộ mọi thiết bị), không tự hiện nữa */
+  const ackNumber = async () => {
+    setAckSaving(true);
+    try {
+      const r = await api<MyExchangeDto>("/api/me/exchange/ack", { method: "POST" });
+      qc.setQueryData(qk.myExchange(me.id), r);
+      setNumberOpen(false);
+    } catch (e) {
+      toast(errorMessage(e), { icon: "info" });
+    } finally {
+      setAckSaving(false);
+    }
+  };
 
   // Mọi cách đóng đều ghi "đã xem" (BR-053); nút chính ở trang cuối có đích thì chuyển trang
   const closeAnnouncement = (to?: string) => {
@@ -400,6 +450,11 @@ export function CalendarPage() {
               </Button>
             </div>
           )}
+          {data && myNumber && (
+            <div className="-mt-1 hidden lg:block">
+              <ExchangeNumberButton acknowledged={myNumber.acknowledged} onClick={openNumber} />
+            </div>
+          )}
           {data?.streak && showStreak && !isXmas && (
             <div className="hidden lg:block">
               <StreakCard streak={data.streak} makeup={data.makeup} onDetails={() => setStreakDlg(true)} />
@@ -475,6 +530,11 @@ export function CalendarPage() {
               </Button>
             </div>
           )}
+          {data && myNumber && (
+            <div className="-mt-2 md:mx-auto md:w-[320px] lg:hidden">
+              <ExchangeNumberButton acknowledged={myNumber.acknowledged} onClick={openNumber} />
+            </div>
+          )}
           <p className="flex items-center justify-center gap-1.5 text-sm text-muted-dark lg:hidden">
             {makeupLeft.length > 0 ? "Ô viền vàng: cuối tuần được mở bù · " : ""}Ô tối: ngày đã qua · <Icon name="lock" className="size-3.5" /> chưa đến
           </p>
@@ -540,7 +600,10 @@ export function CalendarPage() {
       )}
       <NoticePopup open={notice} onClose={closeNotice} />
       <MobileTabs current="calendar" />
-      <WinnerTicker paused={!!announcement || streakDlg} />
+      <WinnerTicker paused={!!announcement || streakDlg || numberOpen} />
+      {numberOpen && myNumber && (
+        <ExchangeNumberModal number={myNumber.number} code={myNumber.code!} saving={ackSaving} onClose={() => setNumberOpen(false)} onAck={() => void ackNumber()} />
+      )}
       {announcement && (
         <AnnouncementModal announcement={announcement} onClose={closeAnnouncement} ctx={{ today: data?.today ?? announcement.from, bonusAmount: data?.bonusAmountToday ?? 1 }} />
       )}

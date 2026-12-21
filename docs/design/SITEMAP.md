@@ -66,6 +66,7 @@ Bản trực quan: trang **2.1 Discovery** trên canvas Design.
 | `/plaza` | SCR-015 (SCR-016 / DLG-010 / SCR-017 mở dạng overlay; deep link `/plaza?wish=<id>` – P) |
 | `/admin/gifts` · `/admin/gifts/new` · `/admin/gifts/:id` | SCR-008 · SCR-009 |
 | `/admin/answers` · `/admin/winners` · `/admin/users` · `/admin/settings` | SCR-010 · SCR-011 · SCR-012 · SCR-013 |
+| `/admin/exchange` | SCR-019 Đổi quà (CHG-037; toàn màn hình, ngoài khung Quản trị; lối vào: menu Quản trị "Đổi quà") |
 
 ### 5.3 Cập nhật sau Discovery
 
@@ -78,3 +79,4 @@ Bản trực quan: trang **2.1 Discovery** trên canvas Design.
 - Khu Quản trị dưới 1280 px dùng thanh trên + drawer (không dùng "tab ngang" ở bảng 5.1) – CHG-023.
 - CHG-029: SCR-007 thêm khối Tên của bạn (neo `#ten-hien-thi`) và DLG-011 Lời mời Premium; POP-003 trên SCR-004 (không route riêng); thẻ ước của thành viên hiện trong SCR-005 / SCR-018 (không màn mới). Không cấp SCR-019 / GL-06 / OVL-002.
 - CHG-030: SCR-004 thêm thẻ / chip Chuỗi chăm chỉ, ô Mở bù ngày 25/12, banner + nút mở bù và DLG-012; GL-05 thêm câu nhắc chuyên cần. Không route mới, không API route màn mới (chỉ `POST /api/calendar/makeup`).
+- CHG-037: thêm SCR-019 Đổi quà (`/admin/exchange`), POP-004 "Số quà của bạn" trên SCR-004 (không route riêng) và nút số quà dưới nút mở quà.

@@ -80,6 +80,7 @@ Mở `.env` (lấy từ Git thì sửa file có sẵn) và sửa:
 | `ANNOUNCEMENT_POPUP_ENABLED` | `true` / `false` | Popup thông báo trên màn Lịch (CHG-028). Nội dung thông báo nằm trong code `web/src/announcements/` |
 | `SHARE_BONUS_DOUBLE_DAYS` | `14` (mặc định) | Các ngày tháng 12 lượt thưởng chia sẻ được gấp đôi (CHG-029), vd `14` hoặc `14,21`; để rỗng = không ngày nào gấp đôi. Đổi xong **khởi động lại API** |
 | `WEEKEND_MAKEUP_ENABLED` | `true` / `false` | Chuỗi chăm chỉ 14 → 24/12 và mở bù cuối tuần ngày 25/12 (CHG-030). `false` = bỏ câu nhắc, thẻ chuỗi và mở bù. Đổi xong **khởi động lại API** |
+| `EXCHANGE_SECRET` | chuỗi ngẫu nhiên ≥ 32 ký tự | Khóa bí mật cho trang Đổi quà (CHG-037). Sinh bằng `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`. Bỏ trống = chưa phát số được. **Không đổi sau khi đã phát số**; khởi động lại API sau khi thêm |
 
 > Giá trị trong `.env` **được ưu tiên** hơn biến môi trường cùng tên của hệ điều hành.
 
@@ -229,7 +230,7 @@ Khôi phục PostgreSQL: `pg_restore -U christmas -d christmas_world --clean chr
 | Giả lập ngày tháng 12 (mặc định **tắt** – app chạy theo giờ thật) | Thêm vào `.env`: `NODE_ENV=development` + `FAKE_NOW=2026-12-08T09:00:00+07:00`; dùng xong xóa dòng này và dọn các lượt mở quà tạo lúc giả lập |
 | Test (Vitest, DB in-memory) | `npm test` |
 | Kiểm tra kiểu | `npm run typecheck` |
-| Sinh migration sau khi sửa `server/db/schema.ts` | `npm run db:generate` (hiện có 3: `0000_init`, `0001` thêm `gifts.solution`, `0002` thêm `users.deactivated_at`) |
+| Sinh migration sau khi sửa `server/db/schema.ts` | `npm run db:generate` (mới nhất: `0007_chg037_gift_exchange` – bảng đổi quà; API tự chạy migration khi khởi động) |
 | Nạp 142 câu "Chúc may mắn" | `npm run seed-luck` (đọc `seed/luck-gifts.json`) |
 
 Khi dev, API chạy ở `PORT` trong `.env` (repo: `3100`) và Vite ở `5173` (proxy `/api`, `/uploads`, `/music` sang API).

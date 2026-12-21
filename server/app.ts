@@ -17,6 +17,7 @@ import { adminGiftRoutes } from "./modules/admin-gifts";
 import { adminOtherRoutes } from "./modules/admin-other";
 import { authRoutes } from "./modules/auth";
 import { calendarRoutes } from "./modules/calendar";
+import { exchangeRoutes } from "./modules/exchange";
 import { musicRoutes } from "./modules/music";
 import { plazaRoutes } from "./modules/plaza";
 import { myGiftRoutes } from "./modules/my-gifts";
@@ -122,6 +123,7 @@ export async function buildApp(opts: BuildAppOptions): Promise<FastifyInstance> 
   await app.register(adminExpenseRoutes);
   await app.register(musicRoutes);
   await app.register(plazaRoutes);
+  await app.register(exchangeRoutes);
 
   app.setNotFoundHandler((req, reply) => {
     if (req.url.startsWith("/api/") || req.url.startsWith("/uploads/") || req.url.startsWith("/music/") || req.method !== "GET") {

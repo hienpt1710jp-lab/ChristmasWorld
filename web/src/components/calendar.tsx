@@ -13,7 +13,7 @@ const STATE_LABEL: Record<CalendarTileDto["state"], string> = {
   today: "hôm nay – bấm để mở quà",
   today_opened: "hôm nay, đã mở",
   locked: "chưa đến",
-  christmas: "ngày Giáng sinh, ghép quà lúc 11:11",
+  christmas: "ngày Giáng sinh, đổi quà lúc 11:11",
 };
 
 const WEEKDAY = ["Chủ nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"];
@@ -201,9 +201,9 @@ export function Countdown({ msLeft, size = "md" }: { msLeft: number; size?: "md"
     [p.minutes, "Phút"],
     [p.seconds, "Giây"],
   ];
-  const srText = `Còn ${p.days} ngày ${p.hours} giờ ${p.minutes} phút đến giờ ghép quà`;
+  const srText = `Còn ${p.days} ngày ${p.hours} giờ ${p.minutes} phút đến giờ đổi quà`;
   if (msLeft <= 0) {
-    return <p className="rounded-2xl bg-white/10 px-4 py-3 text-center font-bold text-star-400">Đến giờ ghép quà!</p>;
+    return <p className="rounded-2xl bg-white/10 px-4 py-3 text-center font-bold text-star-400">Đến giờ đổi quà!</p>;
   }
   return (
     <div className="flex gap-3 lg:gap-4" role="timer" aria-live="off" aria-label={srText}>
