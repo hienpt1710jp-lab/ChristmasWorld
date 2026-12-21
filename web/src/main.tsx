@@ -13,6 +13,7 @@ import type { MeResponse } from "../../shared/api-types";
 import { qk, useMe } from "./lib/queries";
 import { ToastProvider } from "./lib/toast";
 import { AdminLayout } from "./pages/admin/layout";
+import { ExpensesPage } from "./pages/admin/expenses";
 import { GiftFormPage, GiftsPage } from "./pages/admin/gifts";
 import { AnswersPage, SettingsPage, UsersPage, WinnersPage } from "./pages/admin/others";
 import { LoginPage } from "./pages/auth";
@@ -146,6 +147,7 @@ const router = createBrowserRouter([
                   { path: "gifts/new", element: <GiftFormPage /> },
                   { path: "gifts/:id", element: <GiftFormPage /> },
                   { path: "answers", element: <AnswersPage /> },
+                  { path: "expenses", element: <ExpensesPage /> },
                   { path: "winners", element: <SuperOnly><WinnersPage /></SuperOnly> },
                   { path: "users", element: <SuperOnly><UsersPage /></SuperOnly> },
                   { path: "settings", element: <SuperOnly><SettingsPage /></SuperOnly> },

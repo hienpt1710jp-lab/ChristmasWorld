@@ -33,6 +33,8 @@ Trạng thái: `Proposed` → `Approved` → `Implemented` · hoặc `Rejected` 
 
 | ID | Tiêu đề | Trạng thái | Ghi chú |
 |---|---|---|---|
+| CHG-036 | Popup nhắc sự kiện đổi quà 25/12 (20 → 24/12) | **Approved** (20/12/2026) – code xong, chờ PO xác nhận | Code + test trên `expense_management`. Dùng khung POP-002 của CHG-028, không đổi DB / API. Xem chi tiết bên dưới |
+| CHG-035 | Màn hình Chi phí phía admin: ghi lại / xem các khoản chi (tên sản phẩm, số lượng, số tiền) | **Approved** (20/12/2026) – code xong, chờ PO xác nhận | Code + test trên `expense_management`. Thêm bảng `expenses` (migration 0006), 4 API `/api/admin/expenses`. Xem chi tiết bên dưới |
 | CHG-031 | Quảng trường: chặn lời chúc "nhập cho có" (test, asdf, zakakdfs, aaaa…) | **Approved** (11/12/2026) – code xong, chờ PO xác nhận | Code + test + tài liệu trên `wish_plaza` (chưa commit). Chỉ kiểm tra theo mẫu ký tự, không kiểm tra tiếng Việt. Xem chi tiết bên dưới |
 | CHG-028 | Popup thông báo hằng ngày trên màn Lịch (chức năng mới, tin vui, nhắc nhở) | **Approved** (09/12/2026) – code xong, chờ PO xác nhận | Code + test trên `winner_ticker` (`e192af6`, `afe4451`), gộp vào `develop` qua PR #2 (`winner_ticker`). Prototype `design/prototype/announcement/` |
 | CHG-027 | Giỏ quà – màn danh sách tất cả quà đã nhận | **Approved** (09/12/2026) – code xong, chờ PO xác nhận | Code + test trên `winner_ticker` (`703c90f`), gộp vào `develop` qua PR #2 (`winner_ticker`). Prototype `design/prototype/gift-basket/` |
@@ -439,6 +441,52 @@ Trạng thái: `Proposed` → `Approved` → `Implemented` · hoặc `Rejected` 
 - Ảnh hưởng: `web/src/plaza/parts.tsx`, `web/src/pages/PlazaPage.tsx`, `web/src/components/shell.tsx`, `server/modules/plaza.ts`, `tests/plaza.test.ts`; tài liệu `SCREEN_SPECIFICATION.md` (SCR-015 → 017, DLG-010), `PLAZA_DESIGN_SPEC.md`, `SITEMAP.md`, `USER_FLOW.md`, `COMPONENT_SPECIFICATION.md`, `R1_REQUIREMENTS.md` (FR-038), `DECISION_LOG.md` (D-109).
 - Impact & rủi ro: chỉ đổi chữ; các chuỗi mới ngắn hơn hoặc bằng nên không ảnh hưởng bố cục. Hoàn tác = revert.
 
+## CHG-035 – Màn hình Chi phí phía admin
+- Trạng thái: **Approved** (20/12/2026 – user yêu cầu trực tiếp trong chat, giao Claude tự quyết định thiết kế và nội dung) – code xong 20/12/2026 trên `expense_management` (tách từ `wish_plaza` `1a46c44`; typecheck sạch, 158/158 Vitest, `npm run build` qua, đã duyệt tay trên trình duyệt desktop / tablet / mobile) – chờ PO xác nhận để chuyển `Implemented` | Ngày đề xuất: 20/12/2026 | Người yêu cầu: user (PO) · phân tích: Claude
+- Loại: UI / DB / API
+- Lý do / yêu cầu (ý PO): thêm 1 màn hình phía admin để ghi lại và hiển thị chi phí. Gồm **Tên sản phẩm (bắt buộc)**, **Số lượng (không bắt buộc)**, **Số tiền (bắt buộc)**. Thiết kế do Claude tự quyết định.
+- Before: không có nơi nào trong hệ thống ghi chi phí ban tổ chức; menu quản trị chỉ có Kho quà, Câu trả lời và 3 mục chỉ Super Admin.
+- After:
+  1. Mục menu quản trị mới **"Chi phí"** (icon ví) – hiện cho cả Admin và Super Admin, đường dẫn `/admin/expenses`.
+  2. Màn hình gồm: 2 ô tổng hợp (**Tổng chi phí**, **Số khoản chi**) · khung **"Ghi khoản chi mới"** (3 ô nhập + nút Thêm; Enter để gửi; thêm xong trả con trỏ về ô tên để nhập tiếp) · danh sách (bảng từ 768 px có dòng **Tổng cộng**, thẻ dưới 768 px) · **Sửa** (hộp thoại) và **Xóa** (có xác nhận).
+  3. Quy tắc dữ liệu: tên sản phẩm 1–120 ký tự (cắt khoảng trắng hai đầu); số lượng bỏ trống được, nếu nhập thì số nguyên 1–100.000; số tiền số nguyên VNĐ 1 → 1.000.000.000. Ô số tiền tự chèn dấu chấm ngăn cách hàng nghìn khi gõ; hiển thị "1.234.567 ₫". Lỗi hiện ngay dưới từng ô và tự mất khi người dùng gõ lại ô đó.
+  4. **Số tiền = tổng tiền của khoản chi** (không phải đơn giá); số lượng chỉ để tham khảo, không nhân vào tổng.
+  5. Mỗi khoản lưu người ghi và thời điểm ghi (hiển thị theo giờ Việt Nam); danh sách mới ghi nhất lên đầu. Thêm / sửa / xóa đều ghi nhật ký quản trị (`expense.create` / `expense.update` / `expense.delete`). File sao lưu JSON hằng ngày có thêm bảng `expenses`.
+- Ngoài phạm vi (cố ý chưa làm): phân loại / ngày chi tự chọn, tìm kiếm – lọc – phân trang, xuất Excel, đính kèm hóa đơn, ngân sách, quyền riêng cho Super Admin.
+- Ảnh hưởng – tài liệu: `CHANGE_REQUESTS.md`, `CHANGELOG.md`. Chưa cập nhật `SCREEN_SPECIFICATION.md`, `SITEMAP.md`, `R1_REQUIREMENTS.md` (theo yêu cầu "chỉ ghi lại thay đổi vào change log"); khi PO xác nhận sẽ bổ sung SCR mới và FR / BR tương ứng.
+- Ảnh hưởng – chức năng / màn hình: màn mới `/admin/expenses`; mục menu mới trong `AdminLayout` (sidebar + drawer). Các màn khác không đổi.
+- Ảnh hưởng – kỹ thuật:
+  - **DB:** bảng mới `expenses` (`id` uuid, `product_name`, `quantity` null, `amount`, `created_by` → users ON DELETE SET NULL, `created_at`, `updated_at`; chỉ mục `expenses_created_idx`) – migration `drizzle/0006_chg035_expenses.sql`, tự chạy khi khởi động API. Chỉ thêm bảng, không đổi bảng cũ.
+  - **API:** `GET /api/admin/expenses` → `{ expenses, total }` · `POST /api/admin/expenses` · `PUT /api/admin/expenses/:id` · `DELETE /api/admin/expenses/:id`. Cả 4 yêu cầu `requireAdmin` (người tham gia thường 403, chưa đăng nhập 401).
+  - **Code:** `server/modules/admin-expenses.ts` (mới), `server/db/schema.ts`, `server/app.ts`, `server/lib/backup.ts`, `shared/expense.ts` (mới: giới hạn, `formatVnd`, `parseMoneyInput`), `shared/api-types.ts`, `web/src/pages/admin/expenses.tsx` (mới), `web/src/pages/admin/layout.tsx`, `web/src/main.tsx`, `web/src/components/icons.tsx` (icon `wallet`), `tests/expenses.test.ts` (mới, 11 test).
+- Impact Analysis & rủi ro: thấp – tính năng độc lập, chỉ thêm. Xóa khoản chi là xóa hẳn (có xác nhận, có nhật ký nhưng không hoàn tác từ giao diện). Số tiền lưu kiểu `integer` (tối đa 2,1 tỷ) – đủ cho quy mô sự kiện, đã chặn ở 1 tỷ. Dữ liệu chi phí **không** nhúng vào bất kỳ DTO nào của người tham gia.
+- Phương án thay thế: (a) chỉ cho Super Admin xem – chưa chọn vì Admin là người trực tiếp mua và ghi; đổi bằng cách thêm `sa: true` vào mục menu và dùng `requireSuperAdmin` ở 4 API; (b) form thêm bằng hộp thoại thay vì khung cố định – chưa chọn vì nhập nhiều khoản liên tiếp sẽ chậm hơn.
+- Xác nhận của user: **Approved 20/12/2026** (yêu cầu trực tiếp trong chat). Chờ xác nhận nghiệm thu để chuyển `Implemented`.
+- Kế hoạch kiểm thử / hoàn tác: AC thử – thiếu tên / thiếu số tiền / số tiền ≤ 0 / lẻ / quá lớn / số lượng ≤ 0 / lẻ → 400 kèm lỗi theo trường; quyền 401 / 403; thêm – sửa – xóa – tổng tiền; nhật ký; sao lưu có bảng `expenses`. Hoàn tác = revert commit; bảng `expenses` có thể giữ lại hoặc `DROP TABLE expenses` (không bảng nào khác tham chiếu).
+
+## CHG-036 – Popup nhắc sự kiện đổi quà 25/12
+- Trạng thái: **Approved** (20/12/2026 – user yêu cầu trực tiếp trong chat, giao Claude tự quyết định thiết kế và nội dung) – code xong 20/12/2026 trên `expense_management` (typecheck sạch, 158/158 Vitest, `npm run build` qua, đã xem tận mắt popup 2 trang trên trình duyệt) – chờ PO xác nhận để chuyển `Implemented` | Ngày đề xuất: 20/12/2026 | Người yêu cầu: user (PO) · phân tích: Claude
+- Loại: UI (nội dung thông báo). Không đổi BR, DB, API.
+- Lý do / yêu cầu (ý PO): tạo popup thông báo nhắc lại về sự kiện đổi quà vào 25/12 tới. Thiết kế và nội dung do Claude tự quyết định.
+- Before: người dùng chỉ thấy thể lệ đổi quà ở POP-001 (đã xem lúc mới vào) hoặc trong menu tài khoản; chưa có nhắc nhở nào khi sự kiện đến gần.
+- After: thông báo mới `2026-12-20-nhac-doi-qua-25-12` trong khung POP-002 (CHG-028):
+  - **Thời gian hiện:** 20/12 → hết 24/12/2026 (theo ngày máy chủ). Hết hạn trước 25/12 vì ngày đó đã có hộp thoại riêng của ngày Giáng sinh.
+  - **Hình thức:** chủ đề `festive` (đỏ ấm, khác hai popup trước dùng `night`), nhãn "Nhắc nhẹ", hình tờ lịch ngày 25 (trang 1) và hộp quà (trang 2), 2 trang.
+  - **Trang 1 – "Hẹn nhau ngày 25/12 – đổi quà!":** câu đếm ngược theo ngày máy chủ ("Còn 5 ngày nữa là tới sự kiện đổi quà." → "Ngày mai là sự kiện đổi quà rồi!") + cách chơi (mỗi người bốc thăm tên một đồng nghiệp, nhận quà từ người đó) + 2 mốc: 24/12 mang quà đến công ty đặt dưới gốc cây thông Noel; 25/12 chính thức đổi quà.
+  - **Trang 2 – "Quà nhỏ, tâm ý to":** mỗi người 1 món quà không quá 100.000 VNĐ, gói tự do (chữ lấy theo thể lệ của BTC ở POP-001) + nhắc xem lại thể lệ ở menu tài khoản → Thể lệ đổi quà. Nút cuối "Đã nhớ, hẹn 25/12!" chỉ đóng popup.
+  - **Cách hoạt động giữ nguyên CHG-028:** tối đa 1 popup mỗi lượt vào web; đóng bằng bất kỳ cách nào là ghi "đã xem" (`localStorage`, theo tài khoản) nên không hiện lại; nhường POP-001, deep link, thẻ quà đang mở; tắt được bằng `ANNOUNCEMENT_POPUP_ENABLED=false`.
+  - **Thứ tự:** từ 20/12 popup này hiện **trước** POP-003 (12/12, đổi tên – Premium) nếu người dùng chưa xem POP-003; xem xong mới tới POP-003 ở lượt vào sau.
+- Ảnh hưởng – tài liệu: `CHANGE_REQUESTS.md`, `CHANGELOG.md`. Chưa cập nhật `SCREEN_SPECIFICATION.md` (danh sách thông báo POP-00x) theo yêu cầu "chỉ ghi lại thay đổi vào change log".
+- Ảnh hưởng – chức năng / màn hình: popup trên màn Lịch.
+- Ảnh hưởng – kỹ thuật: `web/src/announcements/2026-12-20-nhac-doi-qua-25-12.tsx` (mới), `web/src/announcements/index.ts`, `tests/announcement.test.ts` (+4 test).
+- Impact Analysis & rủi ro: thấp. Nội dung mốc 24/12, 25/12 và hạn mức 100.000 VNĐ lấy từ POP-001; nếu BTC đổi thể lệ phải sửa cả hai nơi. "Đã xem" lưu ở trình duyệt nên đổi máy / xóa dữ liệu duyệt web thì thấy lại 1 lần (như C-34).
+- Xác nhận của user: **Approved 20/12/2026** (yêu cầu trực tiếp trong chat). Chờ xác nhận nghiệm thu để chuyển `Implemented`.
+- Kế hoạch kiểm thử / hoàn tác: hiện đúng 20 → 24/12 (và không hiện 19/12, 25/12); đếm ngược đúng; thứ tự với POP-003; nút chính không chuyển trang. Hoàn tác = gỡ dòng khỏi `ANNOUNCEMENTS` hoặc `ANNOUNCEMENT_POPUP_ENABLED=false`.
+- **Bản chỉnh 21/12/2026** (user yêu cầu trực tiếp trong chat; thay phần "Hình thức", "Trang 1", "Trang 2" ở mục After):
+  - Before: 2 trang; cạnh nhãn có ngày "20/12"; tiêu đề "Hẹn nhau ngày 25/12 – đổi quà!".
+  - After: **1 trang**, hình tờ lịch 25, không hiện ngày cạnh nhãn "Nhắc nhẹ"; tiêu đề "Sự kiện đổi quà – 25/12" trên một dòng; "Chỉ còn n ngày nữa là tới sự kiện đổi quà. Mọi người đã mua quà chưa nhỉ?" (24/12: "Ngày mai là sự kiện đổi quà rồi!"); gạch đầu dòng: (1) Ngân sách tối đa 100.000 VNĐ / món quà, (2) 24/12 – mang quà đến công ty, đặt dưới gốc cây thông Noel, (3) 25/12 – chính thức: bốc thăm, đổi quà, (4) Xem lại thể lệ bất cứ lúc nào: menu tài khoản → Thể lệ đổi quà. Nút "Đã nhớ, hẹn 25/12!".
+  - Ảnh hưởng: `define.tsx` thêm `hideDate`, `components/announcement.tsx`, `styles/app.css` (cỡ tiêu đề popup trên máy < 375px), file thông báo, `tests/announcement.test.ts`. Người đã đóng popup bản cũ sẽ không thấy lại (giữ nguyên `id`).
+
 **CHG-014** đã gỡ (đổi nhạc nền không ghi log) – số này **không dùng lại**.
 
-Số CHG kế tiếp: **CHG-034**.
+Số CHG kế tiếp: **CHG-037**. Lưu ý: nhánh `doomsday` đã dùng **CHG-034** (Quảng trường – Kiếm băng trong đá); nhánh `expense_management` tách từ `wish_plaza` nên chưa có CHG-034 và lấy **CHG-035 / CHG-036** để không trùng số khi gộp.

@@ -147,6 +147,24 @@ export const posts = pgTable(
   ],
 );
 
+/**
+ * Chi phí ban tổ chức đã chi (CHG-035). Chỉ Admin / Super Admin xem và ghi.
+ * `amount` là tổng số tiền (VNĐ, số nguyên) của khoản chi đó – không phải đơn giá; `quantity` chỉ để tham khảo, có thể bỏ trống.
+ */
+export const expenses = pgTable(
+  "expenses",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    productName: text("product_name").notNull(),
+    quantity: integer("quantity"),
+    amount: integer("amount").notNull(),
+    createdBy: uuid("created_by").references(() => users.id, { onDelete: "set null" }),
+    createdAt: ts("created_at").notNull().defaultNow(),
+    updatedAt: ts("updated_at").notNull().defaultNow(),
+  },
+  (t) => [index("expenses_created_idx").on(t.createdAt, t.id)],
+);
+
 /** Nhật ký quản trị (DATA-01) */
 export const auditLogs = pgTable("audit_logs", {
   id: uuid("id").primaryKey().defaultRandom(),
@@ -162,3 +180,4 @@ export type UserRow = typeof users.$inferSelect;
 export type GiftRow = typeof gifts.$inferSelect;
 export type DailyOpenRow = typeof dailyOpens.$inferSelect;
 export type PostRow = typeof posts.$inferSelect;
+export type ExpenseRow = typeof expenses.$inferSelect;

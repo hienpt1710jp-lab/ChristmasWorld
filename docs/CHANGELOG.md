@@ -5,7 +5,7 @@ Nhật ký mọi thay đổi **kể từ sau khi khởi tạo dự án** (bản 
 - Mỗi thay đổi có Change ID duy nhất `CHG-XXX`.
 - **Ghi nhận hồi tố:** CHG-001 → CHG-017 được triển khai trực tiếp theo yêu cầu của user trong chat (01–03/12/2026) trước khi quy trình Change Management có hiệu lực, nên chưa có Change Request riêng. Trạng thái trong `CHANGE_REQUESTS.md` là *Chờ xác nhận hồi tố* cho đến khi user xác nhận.
 - Ngày ghi theo ngày làm việc trong phiên (01–03/12/2026); không ghi giờ.
-- Kiểm thử sau thay đổi gần nhất (11/12/2026, CHG-029 + CHG-030 trên `chg029-030`): typecheck sạch, **143/143** test Vitest qua (11 file), `npm run build` qua.
+- Kiểm thử sau thay đổi gần nhất (21/12/2026, bản chỉnh CHG-036 trên `expense_management`): typecheck sạch, **159/159** test Vitest qua (12 file), `npm run build` qua.
 - **Gộp nhánh 11/12/2026 (OPS, không đổi BR / thiết kế):** màn Lịch dùng thẻ quà nhiều lượt của CHG-022 (lật trang, "Mở tiếp") kèm dải GL-05, popup POP-002 và làm mới huy hiệu Giỏ quà sau khi mở quà; `GiftModal` dùng chung ở `components/gift.tsx` vẫn phục vụ Giỏ quà (1 quà / thẻ). Màn hình < 720px: dải GL-05 nằm ngay trên thanh tab dưới của Quảng trường (đúng CHG-025 mục After 1).
 
 Loại: **BR** Business Requirement/Rule · **UI** UI/UX · **TECH** Technical · **DB** Database · **API** · **DATA** dữ liệu vận hành · **OPS** vận hành.
@@ -218,3 +218,18 @@ CHG-021 / CHG-022 / CHG-024: user đã xác nhận 09/12/2026 → `Implemented` 
 - **After:** đổi hết sang "lời chúc" (tab mobile thành "Lời chúc"); màn tải ghi "Đang treo lên cây…". Giữ "điều ước" ở 3 câu mời viết.
 - **Ảnh hưởng:** chỉ chữ; 1 thông điệp lỗi API (`PLAZA_READONLY`) và test tương ứng; tài liệu thiết kế Quảng trường, FR-038, D-109.
 - **Kiểm thử:** typecheck sạch, Vitest 143/143, `vite build` OK.
+
+## CHG-035 – Màn hình Chi phí phía admin (UI/DB/API) · 20/12
+- **Trạng thái:** Approved 20/12/2026 (user yêu cầu trực tiếp), code xong trên `expense_management` (tách từ `wish_plaza`) – chờ PO xác nhận để chuyển `Implemented`.
+- **Before:** chưa có chỗ ghi chi phí ban tổ chức.
+- **After:** menu quản trị có mục **Chi phí** (Admin + Super Admin). Ghi khoản chi gồm **Tên sản phẩm** (bắt buộc, ≤ 120 ký tự), **Số lượng** (không bắt buộc, 1–100.000) và **Số tiền** (bắt buộc, VNĐ nguyên, 1 → 1.000.000.000; là tổng tiền của khoản chi, không phải đơn giá). Màn hình có ô Tổng chi phí / Số khoản chi, khung ghi nhanh (Enter để gửi), danh sách mới nhất trước (bảng + dòng Tổng cộng từ 768 px, thẻ trên điện thoại), Sửa và Xóa (có xác nhận). Thêm / sửa / xóa ghi nhật ký quản trị; file sao lưu JSON có thêm bảng `expenses`.
+- **Ảnh hưởng:** DB – bảng `expenses` (migration `0006_chg035_expenses`, tự chạy khi khởi động API); API – `GET|POST /api/admin/expenses`, `PUT|DELETE /api/admin/expenses/:id`; code – `server/modules/admin-expenses.ts`, `server/db/schema.ts`, `server/app.ts`, `server/lib/backup.ts`, `shared/expense.ts`, `shared/api-types.ts`, `web/src/pages/admin/{expenses,layout}.tsx`, `web/src/main.tsx`, `web/src/components/icons.tsx`; test – `tests/expenses.test.ts` (11 test).
+- **Kiểm thử:** typecheck sạch, Vitest 158/158, `npm run build` OK; duyệt tay trên trình duyệt (1440 / 1024 / 375 px): kiểm tra rỗng, thêm (cả khi bỏ trống số lượng), sửa, xóa có xác nhận, tổng tiền cập nhật, dữ liệu còn nguyên sau khi tải lại trang, không lỗi console.
+
+## CHG-036 – Popup nhắc sự kiện đổi quà 25/12 (UI) · 20/12
+- **Trạng thái:** Approved 20/12/2026 (user yêu cầu trực tiếp), code xong trên `expense_management` – chờ PO xác nhận để chuyển `Implemented`.
+- **Before:** thể lệ đổi quà chỉ nằm ở POP-001 (xem lúc mới vào) và menu tài khoản.
+- **After:** thông báo mới `2026-12-20-nhac-doi-qua-25-12` (POP-002, 2 trang, chủ đề `festive`, nhãn "Nhắc nhẹ") hiện từ **20/12 đến hết 24/12**: trang 1 "Hẹn nhau ngày 25/12 – đổi quà!" có đếm ngược ("Còn n ngày nữa…", "Ngày mai là sự kiện đổi quà rồi!") và mốc 24/12 mang quà đến công ty / 25/12 đổi quà; trang 2 "Quà nhỏ, tâm ý to" nhắc ngân sách tối đa 100.000 VNĐ và chỗ xem lại thể lệ. Cơ chế giữ nguyên CHG-028 (1 popup / lượt vào, đóng là ghi "đã xem", tắt bằng `ANNOUNCEMENT_POPUP_ENABLED`); popup này hiện trước POP-003 (12/12) nếu chưa xem.
+- **Ảnh hưởng:** chỉ nội dung thông báo – `web/src/announcements/2026-12-20-nhac-doi-qua-25-12.tsx`, `index.ts`; `tests/announcement.test.ts` (+4 test). Không đổi DB, API, cấu hình.
+- **Kiểm thử:** như CHG-035; đã xem tận mắt cả 2 trang trên trình duyệt (đếm ngược "Còn 5 ngày" ngày 20/12).
+- **Chỉnh 21/12 (user yêu cầu trực tiếp):** popup còn **1 trang** (hình tờ lịch 25), **ẩn ngày "20/12"** cạnh nhãn "Nhắc nhẹ"; tiêu đề "Sự kiện đổi quà – 25/12" trên một dòng; câu mở đầu "Chỉ còn n ngày nữa là tới sự kiện đổi quà. Mọi người đã mua quà chưa nhỉ?" (ngày 24/12: "Ngày mai là sự kiện đổi quà rồi!"); 4 gạch đầu dòng: ngân sách tối đa 100.000 VNĐ / món quà · 24/12 mang quà đến công ty · 25/12 chính thức: bốc thăm, đổi quà · xem lại thể lệ ở menu tài khoản. Bỏ trang "Quà nhỏ, tâm ý to". Khung POP-002 thêm tùy chọn `hideDate` (các popup khác vẫn hiện ngày). Trên máy hẹp hơn 375px, cỡ tiêu đề popup thu theo bề ngang (`app.css`, áp dụng cho mọi popup POP-002). Đã xem trên trình duyệt ở bản desktop, 375 và 320px.

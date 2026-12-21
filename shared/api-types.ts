@@ -365,3 +365,30 @@ export interface MyGiftsDto {
     luck: number;
   };
 }
+
+// ---- CHG-035: Quản lý chi phí (admin) ----
+
+export interface ExpenseDto {
+  id: string;
+  productName: string;
+  /** Có thể bỏ trống */
+  quantity: number | null;
+  /** Tổng số tiền của khoản chi (VNĐ), không phải đơn giá */
+  amount: number;
+  createdAt: string;
+  /** Tên hiển thị người ghi; null nếu tài khoản đã bị xóa */
+  createdByName: string | null;
+}
+
+export interface ExpenseListDto {
+  /** Mới ghi nhất trước */
+  expenses: ExpenseDto[];
+  /** Tổng `amount` của mọi khoản chi */
+  total: number;
+}
+
+export interface ExpenseInput {
+  productName: string;
+  quantity: number | null;
+  amount: number;
+}

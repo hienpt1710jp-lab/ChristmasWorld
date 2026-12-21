@@ -12,6 +12,7 @@ import { loadSessionUser, SESSION_COOKIE } from "./lib/auth";
 import { now } from "./lib/clock";
 import { forbidden, registerErrorHandler } from "./lib/http";
 import { WEB_DIST_DIR } from "./lib/paths";
+import { adminExpenseRoutes } from "./modules/admin-expenses";
 import { adminGiftRoutes } from "./modules/admin-gifts";
 import { adminOtherRoutes } from "./modules/admin-other";
 import { authRoutes } from "./modules/auth";
@@ -118,6 +119,7 @@ export async function buildApp(opts: BuildAppOptions): Promise<FastifyInstance> 
   await app.register(myGiftRoutes);
   await app.register(adminGiftRoutes);
   await app.register(adminOtherRoutes);
+  await app.register(adminExpenseRoutes);
   await app.register(musicRoutes);
   await app.register(plazaRoutes);
 

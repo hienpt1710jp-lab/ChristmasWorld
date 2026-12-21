@@ -46,6 +46,8 @@ export interface Announcement {
   pages: AnnouncementPage[];
   /** "none" = chỉ có nút chính (VD "Đã hiểu"), không có nút "Đóng" ở chân */
   dismiss?: "none";
+  /** true = chỉ hiện nhãn `kicker`, không nối ngày dd/mm phía sau (CHG-036) */
+  hideDate?: boolean;
 }
 
 export const ANNOUNCEMENT_MAX_PAGES = 3;

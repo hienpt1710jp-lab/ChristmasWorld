@@ -128,7 +128,8 @@ export function AnnouncementModal({
 
         <div key={page} className="an-body" {...(n > 1 ? { role: "group", "aria-roledescription": "trang", "aria-label": `Trang ${page + 1} / ${n}` } : {})}>
           <p className="an-kick">
-            {p.kicker} <span>· {announcementDate(announcement)}</span>
+            {p.kicker}
+            {!announcement.hideDate && <span> · {announcementDate(announcement)}</span>}
           </p>
           <h2 id={titleId}>{p.title}</h2>
           <p className="an-txt" id={bodyId}>

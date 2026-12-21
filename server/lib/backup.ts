@@ -3,7 +3,7 @@ import path from "node:path";
 import { gzipSync } from "node:zlib";
 import type { FastifyBaseLogger } from "fastify";
 import type { DB } from "../db/client";
-import { auditLogs, dailyOpens, giftCodes, gifts, posts, settings, users } from "../db/schema";
+import { auditLogs, dailyOpens, expenses, giftCodes, gifts, posts, settings, users } from "../db/schema";
 import { vnParts } from "../../shared/calendar";
 import { now } from "./clock";
 
@@ -30,6 +30,8 @@ export async function runBackup(db: DB, dataDir: string, keep: number): Promise<
         })
         .from(posts)
         .orderBy(posts.createdAt, posts.id),
+      // CHG-035: chi phí ban tổ chức
+      expenses: await db.select().from(expenses),
       audit_logs: await db.select().from(auditLogs),
     },
   };

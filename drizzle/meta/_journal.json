@@ -43,6 +43,13 @@
       "when": 1797002337301,
       "tag": "0005_chg029_member_wish",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797710206005,
+      "tag": "0006_chg035_expenses",
+      "breakpoints": true
     }
   ]
 }

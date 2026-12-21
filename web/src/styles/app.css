@@ -1182,7 +1182,8 @@
     padding: 4px 20px 0;
   }
   .an h2 {
-    font-size: 34px;
+    /* CHG-036: máy hẹp hơn 375px thu chữ theo bề ngang để tiêu đề "Sự kiện đổi quà – 25/12" nằm trên 1 dòng */
+    font-size: min(34px, 9vw);
   }
   .an-txt {
     font-size: 15.5px;
