@@ -152,6 +152,7 @@ Màn này **đã bị bỏ**: hồ sơ không còn bắt buộc (kể cả Super
 | DLG-004 | "Đặt lại mật khẩu" – không đổi (xem `screens/UI-SCR-012-DLG004`) |
 | DLG-005 | "Cấp quyền Admin cho {tên}?" – không đổi |
 | DLG-009 (mới) | "Tắt tài khoản {tên}?" + "Người này sẽ bị đăng xuất khỏi mọi thiết bị và không đăng nhập được nữa. Lịch sử bốc quà, mã voucher và câu trả lời vẫn được giữ nguyên. Bạn có thể bật lại bất cứ lúc nào." · "Hủy" / "Tắt tài khoản" (primary đỏ). Bật lại: "Bật lại tài khoản {tên}?" + "Người này sẽ đăng nhập và bốc quà lại được bình thường." · "Hủy" / "Bật lại". Toast: "Đã tắt tài khoản {tên}" / "Đã bật lại tài khoản {tên}" |
+| CHG-038 | Người đã nhận thừa kế có badge vàng **"Người thừa kế"** cạnh tên; cấp quyền bằng DLG-005 như thường |
 
 ## SCR-013 · Cài đặt
 
@@ -234,6 +235,16 @@ Màn này **đã bị bỏ**: hồ sơ không còn bắt buộc (kể cả Super
 | Đóng | "Đã ghi số" (lưu ở máy chủ) · X / Esc (đóng tạm, lượt vào sau hiện lại). Bấm nền tối không đóng |
 | Dạng | Desktop hộp 540; < 600 px bottom sheet, nút full width. Dải GL-05 tạm dừng khi mở |
 | a11y | `role=dialog aria-modal`; Tab vòng trong hộp; vùng `aria-live` đọc số lúc giữ |
+
+## POP-005 · Tìm admin thừa kế hệ thống (mới – CHG-038)
+
+| Mục | Spec |
+|---|---|
+| Requirement | FR-052 · BR-077, BR-078 · AC-078 → AC-081 · Should |
+| Khi nào hiện | Thành viên, chưa từng được hiện, chưa ai nhận; 600 ms sau khi Lịch tải; nhường POP-001, POP-004, thẻ quà / deep link, DLG-003, DLG-012; trước POP-002; mỗi lượt vào một popup |
+| Nội dung | Tiêu đề "Tìm admin thừa kế hệ thống" · biểu tượng cúp · "Người nhanh tay nhất sẽ là người thừa kế hệ thống và nhận kinh phí 500.000đ từ admin mùa 1." · nút **"Tôi nhận thừa kế!"**, "Thôi, nhường bạn khác" |
+| Kết quả | Thắng: "Bạn là người thừa kế!" + nút "Tuyệt vời!" · Chậm: "Chậm mất rồi!" + tên người đã nhận + "Đóng" |
+| Đóng | Chỉ bằng nút trong hộp (bấm nền / Esc không đóng). Dải GL-05 tạm dừng khi mở |
 
 ## GL-04 · Nhạc nền + nút bật / tắt (mới – DQ-08)
 

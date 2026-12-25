@@ -208,6 +208,7 @@ Gửi thư / chat ẩn danh · Bầu trời sao · Cây giáng sinh (góp quà v
 |---|---|---|---|---|
 | FR-050 | Nhận số quà bí mật: POP-004 "Số quà của bạn" (nhấn giữ để xem, "Đã ghi số") và nút xem lại trên Lịch tới hết 25/12 | Participant | M | D-111, D-113 |
 | FR-051 | Trang Đổi quà `/admin/exchange` (SCR-019): phát số, bảng đối chiếu số · mã, quay 2 vòng (người nhận, số quà), tổng kết; Super Admin làm lại từ đầu | Admin / Super Admin | M | D-111, D-112 |
+| FR-052 | Popup «Tìm admin thừa kế hệ thống» (POP-005): người bấm nhận đầu tiên là người thừa kế; Super Admin thấy ở trang Người dùng | Participant | S | D-114 |
 
 ## 5. Business Rules
 
@@ -336,6 +337,13 @@ Gửi thư / chat ẩn danh · Bầu trời sao · Cây giáng sinh (góp quà v
 | BR-074 | Người tham gia vòng quay = mọi tài khoản có số (kể cả bị tắt sau khi phát). Mỗi lượt 2 bước; máy chủ chọn và lưu trước khi vòng quay chạy; lượt đang chờ giữ nguyên khi tải lại; cần ≥ 2 người | D-112 |
 | BR-075 | Không ai nhận quà của chính mình: số chọn ngẫu nhiên trong các số còn lại trừ số của người nhận; khi còn 2 người, nếu số của người kia chưa ra thì trả đúng số đó. Vòng số hiện đủ các số còn lại | D-112 |
 | BR-076 | "Làm lại từ đầu" chỉ Super Admin (xác nhận 2 lần): xóa kết quả quay, giữ số đã phát. Nhật ký quản trị ghi phát số, từng lượt quay, làm lại | D-112 |
+
+### 5.11 Tìm admin thừa kế (CHG-038)
+
+| ID | Rule | Nguồn |
+|---|---|---|
+| BR-077 | POP-005 chỉ hiện cho tài khoản thành viên, đúng 1 lần / tài khoản trên mọi thiết bị, và chỉ khi chưa có người nhận | D-114 |
+| BR-078 | Người bấm "Tôi nhận thừa kế!" đầu tiên thắng (máy chủ quyết, chỉ 1 người); Admin / Super Admin không nhận được. Người thắng không tự được cấp quyền; 500.000đ trao ngoài hệ thống | D-114 |
 
 ## 6. Use Cases
 
@@ -584,12 +592,18 @@ Gửi thư / chat ẩn danh · Bầu trời sao · Cây giáng sinh (góp quà v
 | AC-075 | N người có số | Quay hết N lượt | Mỗi người đúng 1 số, mỗi số đúng 1 lần, không ai nhận số của mình |
 | AC-076 | Đã có kết quả quay | Super Admin "Làm lại từ đầu" | Kết quả bị xóa, số giữ nguyên; Admin thường không có nút, API trả 403 |
 | AC-077 | Thiếu `EXCHANGE_SECRET` | Admin mở trang Đổi quà | Banner báo lỗi, nút phát số bị khóa; API trả `EXCHANGE_NOT_CONFIGURED` |
+| AC-078 | A là thành viên, chưa ai nhận | A mở Lịch, đóng popup, tải lại | Popup hiện đúng 1 lần |
+| AC-079 | A và B cùng đang thấy popup | Cả hai bấm nhận | Chỉ người tới trước thắng; người sau thấy "Chậm mất rồi!" kèm tên người thắng |
+| AC-080 | Admin / Super Admin | Mở Lịch | Không có popup; API nhận trả 403 |
+| AC-081 | Đã có người nhận | Super Admin mở trang Người dùng | Người thắng có nhãn "Người thừa kế"; vai trò không tự đổi |
 
 AC-047 → AC-069 (CHG-029, CHG-030) có test tự động trong `tests/chg029-030.test.ts` cho phần máy chủ (đổi tên, Premium, thẻ ước, ×2 ngày 14/12, chuỗi, mở bù); AC-052 trong `tests/announcement.test.ts`. Giao diện (POP-003, khối Tên của bạn, DLG-011 / DLG-012, ô mở bù, câu nhắc trên dải) chưa duyệt tay trên trình duyệt.
 
 AC-017 → AC-019 có test liên quan trong `tests/admin.test.ts` ("FR-024 / DQ-01", "DQ-02", "FR-028 / DQ-05"); AC-001, AC-002, AC-020, AC-021 trong `tests/auth.test.ts` ("Tạm đóng tạo tài khoản mới", "Tắt tài khoản (xóa mềm)"); AC-022 trong `tests/calendar.test.ts` ("Câu đố: đáp án chỉ hiện…"); AC-023 trong `tests/admin.test.ts` ("Bài hát: tải file mp3 lên…"). Chưa có test tự động cho giao diện nút "Hoàn tác" và nút Tắt / Bật tài khoản. AC-024 → AC-028, AC-030, AC-032, AC-033 (CHG-021 / CHG-024) có test trong `tests/plaza.test.ts`; AC-029 → AC-031 (CHG-022) trong `tests/multi-draw.test.ts`. Giao diện Quảng trường (form chọn người chúc, hiển thị tên, tìm theo tên) được duyệt tay trên trình duyệt (desktop + mobile 375 px), chưa có test tự động.
 
 AC-070 → AC-077 (CHG-037) có test tự động phần máy chủ trong `tests/exchange.test.ts`; thao tác nhấn giữ và vòng quay duyệt tay trên trình duyệt.
+
+AC-078 → AC-081 (CHG-038) có test tự động phần máy chủ trong `tests/heir.test.ts`; giao diện POP-005 đã xem trên trình duyệt.
 
 ## 13. Priority Matrix (D-056)
 

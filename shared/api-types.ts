@@ -290,6 +290,8 @@ export interface UserAdminDto {
   profileComplete: boolean;
   /** Thời điểm bị tắt tài khoản; null = đang hoạt động */
   deactivatedAt: string | null;
+  /** CHG-038: người đã nhận thừa kế hệ thống */
+  isHeir: boolean;
 }
 
 export interface SettingsDto {

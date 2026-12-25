@@ -512,6 +512,26 @@ Trạng thái: `Proposed` → `Approved` → `Implemented` · hoặc `Rejected` 
 - Xác nhận của user: **Approved 21/12/2026** (chat). Chờ xác nhận nghiệm thu để chuyển `Implemented`.
 - Kế hoạch kiểm thử / hoàn tác: `tests/exchange.test.ts` (thuật toán, quyền, thiếu secret, phát số, không lộ người tặng, quay hết, làm lại + backup). Nên chạy thử trên iPad thật trước 24/12 rồi Super Admin "Làm lại từ đầu". Hoàn tác = revert commit; 2 bảng mới có thể giữ lại hoặc `DROP TABLE`.
 
+## CHG-038 – Popup «Tìm admin thừa kế hệ thống»
+- Trạng thái: **Approved** (25/12/2026 – PO duyệt trong chat) – code xong 25/12/2026 trên `admin_finding` (typecheck sạch, 189/189 Vitest (14 file), `npm run build` qua, đã xem popup trên trình duyệt desktop / mobile với database thử) – chờ PO xác nhận để chuyển `Implemented` | Ngày đề xuất: 25/12/2026 | Người yêu cầu: user (PO) · phân tích: Claude
+- Loại: BR / UI / TECH / API
+- Lý do / yêu cầu (ý PO): tìm admin thừa kế hệ thống bằng một popup chỉ hiện 1 lần. Người nhanh nhất là người thừa kế và nhận kinh phí 500.000đ từ admin mùa 1. Nhánh `admin_finding` (tách từ `gift_exchange`).
+- Before: không có chức năng này.
+- After (đề xuất):
+  1. **POP-005** trên Lịch: tiêu đề "Tìm admin thừa kế hệ thống"; nội dung "Người nhanh tay nhất sẽ là người thừa kế hệ thống và nhận kinh phí 500.000đ từ admin mùa 1."; nút "Tôi nhận thừa kế!" và "Thôi, nhường bạn khác".
+  2. Mỗi tài khoản thấy **đúng 1 lần** trên mọi thiết bị (máy chủ ghi ngay khi popup hiện; đóng rồi không hiện lại).
+  3. **Người bấm nhận đầu tiên thắng**, do máy chủ quyết định; người bấm sau thấy "Chậm mất rồi – <tên> đã nhận". Đã có người thắng thì popup không hiện cho người khác nữa.
+  4. Chỉ tài khoản thành viên (`participant`) được thấy và nhận; Admin / Super Admin không tham gia.
+  5. Người thắng **không tự động được cấp quyền Admin**: Super Admin xem tên người thắng và tự cấp bằng chức năng cấp quyền có sẵn. Khoản 500.000đ trao ngoài hệ thống, web chỉ hiển thị.
+  6. Thứ tự: nhường POP-001, POP-004 và các lớp phủ đang mở; đứng trước POP-002; mỗi lượt vào web chỉ một popup.
+- Ảnh hưởng – tài liệu: `CHANGE_REQUESTS.md`, `CHANGELOG.md`, `DECISION_LOG.md`, `R1_REQUIREMENTS.md`, `design/SCREEN_SPECIFICATION.md`, `tech/PROGRESS.md`.
+- Ảnh hưởng – chức năng / màn hình: POP-005 (mới), SCR-004 (thứ tự popup), danh sách người dùng phía admin (nhãn "Người thừa kế").
+- Ảnh hưởng – kỹ thuật: API mới `GET /api/me/heir`, `POST /api/me/heir/seen`, `POST /api/me/heir/claim`; dữ liệu lưu trong bảng `settings` có sẵn (khóa duy nhất `admin_heir` và `heir_seen:<userId>`) – **không migration**; nhật ký `heir.claim`; test `tests/heir.test.ts`.
+- Impact Analysis & rủi ro: ai mở web trước thì có lợi thế (không có giờ mở chung); người đang có popup khác (số đổi quà) sẽ thấy muộn hơn một lượt vào.
+- Phương án thay thế: (a) tự cấp quyền Admin cho người bấm đầu tiên – nhanh hơn nhưng một cú bấm là có quyền quản trị; (b) đặt giờ mở chung cho công bằng.
+- Xác nhận của user: **Approved 25/12/2026** (chat: "Duyệt, code đi"), theo đúng mục After ở trên; không đặt giờ mở chung. Khi code bổ sung: popup không đóng được bằng bấm ra ngoài / Esc (vì chỉ hiện 1 lần).
+- Kế hoạch kiểm thử / hoàn tác: `tests/heir.test.ts` (5 test: cần đăng nhập, hiện 1 lần kể cả 2 nơi cùng lúc, Admin không tham gia, 6 người bấm cùng lúc chỉ 1 người thắng, Super Admin thấy người thắng). Người nhận đầu tiên trên dữ liệu thật là chốt; muốn làm lại phải xóa khóa `admin_heir` và `heir_seen:*` trong `settings`. Hoàn tác = revert commit và xóa các khóa đó.
+
 **CHG-014** đã gỡ (đổi nhạc nền không ghi log) – số này **không dùng lại**.
 
-Số CHG kế tiếp: **CHG-038**. Lưu ý: nhánh `doomsday` đã dùng **CHG-034** (Quảng trường – Kiếm băng trong đá); nhánh `expense_management` tách từ `wish_plaza` nên chưa có CHG-034 và lấy **CHG-035 / CHG-036** để không trùng số khi gộp.
+Số CHG kế tiếp: **CHG-039**. Lưu ý: nhánh `doomsday` đã dùng **CHG-034** (Quảng trường – Kiếm băng trong đá); nhánh `expense_management` tách từ `wish_plaza` nên chưa có CHG-034 và lấy **CHG-035 / CHG-036** để không trùng số khi gộp.

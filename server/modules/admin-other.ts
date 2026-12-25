@@ -9,6 +9,7 @@ import { audit } from "../lib/audit";
 import { isMakeupOpen } from "../../shared/streak";
 import { giverNames } from "./member-wish";
 import { destroyOtherSessions, isProfileComplete, requireAdmin, requireSuperAdmin } from "../lib/auth";
+import { heirUserId } from "./heir";
 import { now } from "../lib/clock";
 import { badRequest, notFound } from "../lib/http";
 import { uploadUrl } from "../lib/images";
@@ -135,6 +136,7 @@ export async function adminOtherRoutes(app: FastifyInstance) {
       .from(users)
       .where(q ? or(ilike(users.displayName, `%${q}%`), ilike(users.username, `%${q}%`)) : undefined)
       .orderBy(desc(users.createdAt));
+    const heirId = await heirUserId(db);
     return {
       users: rows.map((u) => ({
         id: u.id,
@@ -145,6 +147,7 @@ export async function adminOtherRoutes(app: FastifyInstance) {
         createdAt: u.createdAt.toISOString(),
         profileComplete: isProfileComplete(u),
         deactivatedAt: u.deactivatedAt?.toISOString() ?? null,
+        isHeir: u.id === heirId,
       })),
     };
   });

@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import type { CalendarDto, MeResponse, MyGiftsDto, PlazaStateDto, PostsResponse, TickerDto } from "../../../shared/api-types";
 import type { MyExchangeDto } from "../../../shared/exchange";
 import { api } from "./api";
+import type { HeirStateDto } from "../../../shared/heir";
 
 export const qk = {
   me: ["me"] as const,
@@ -15,7 +16,13 @@ export const qk = {
   /** CHG-037: gắn id tài khoản – số quà là bí mật, không được lọt sang người đăng nhập sau trên cùng máy */
   myExchange: (userId: string) => ["my-exchange", userId] as const,
   exchange: ["admin", "exchange"] as const,
+  heir: (userId: string) => ["heir", userId] as const,
 };
+
+/** CHG-038: còn phải hiện popup tìm admin thừa kế hay không (POP-005) */
+export function useHeir(userId: string) {
+  return useQuery({ queryKey: qk.heir(userId), queryFn: () => api<HeirStateDto>("/api/me/heir"), retry: false });
+}
 
 /** CHG-037: số quà của chính mình (POP-004 + nút trên Lịch) */
 export function useMyExchange(userId: string) {

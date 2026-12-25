@@ -302,6 +302,7 @@ export function UsersPage() {
                       <Avatar src={u.avatarUrl} name={u.displayName || u.username} size={36} />
                       <span className={u.deactivatedAt ? "font-semibold text-muted-600 line-through" : "font-semibold"}>{u.displayName || u.username}</span>
                       {u.deactivatedAt && <Badge icon="warn" className="bg-[#FBE9EA] text-red-700">Đã tắt</Badge>}
+                      {u.isHeir && <Badge icon="trophy" className="bg-star-400 text-[#1B1405]">Người thừa kế</Badge>}
                     </span>
                   </Td>
                   <Td>@{u.username}</Td>

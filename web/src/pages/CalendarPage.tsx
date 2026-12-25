@@ -10,6 +10,7 @@ import { AnnouncementModal } from "../components/announcement";
 import { CalendarTile, Countdown } from "../components/calendar";
 import { ExchangeNumberButton, ExchangeNumberModal } from "../components/exchange-number";
 import { GiftCard, GiftOverlay } from "../components/gift";
+import { HeirDialog } from "../components/heir";
 import { Icon } from "../components/icons";
 import { NightScene } from "../components/scene";
 import { AppHeader, MobileTabs, NoticePopup } from "../components/shell";
@@ -17,9 +18,10 @@ import { StreakCard, StreakChip, StreakDialog } from "../components/streak";
 import { WinnerTicker } from "../components/ticker";
 import { isWeekend } from "../../../shared/streak";
 import type { MyExchangeDto } from "../../../shared/exchange";
+import type { HeirSeenResponse } from "../../../shared/heir";
 import { Banner, Button, cx, Dialog, IconButton, Skeleton, Spinner, useModalBehavior } from "../components/ui";
 import { api, ApiError, errorMessage } from "../lib/api";
-import { qk, useCalendar, useMe, useMyExchange, useReducedMotion, useTick } from "../lib/queries";
+import { qk, useCalendar, useHeir, useMe, useMyExchange, useReducedMotion, useTick } from "../lib/queries";
 import { useToast } from "../lib/toast";
 
 /**
@@ -115,6 +117,9 @@ export function CalendarPage() {
   const exchange = useMyExchange(me.id);
   const myNumber = exchange.data?.visible && exchange.data.number != null ? { ...exchange.data, number: exchange.data.number } : null;
   const needsNumberPopup = !!myNumber && !myNumber.acknowledged;
+  const [heirOpen, setHeirOpen] = useState(false); // POP-005 (CHG-038)
+  const heir = useHeir(me.id);
+  const needsHeirPopup = !!heir.data?.pending;
   const tileRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const ctaRef = useRef<HTMLButtonElement>(null);
   useTick(1000);
@@ -169,7 +174,7 @@ export function CalendarPage() {
   const giftOverlayOpen = !!overlay || dayParam > 0;
   useEffect(() => {
     // CHG-037: chờ biết số quà đã; POP-004 được ưu tiên trên POP-002 / POP-003
-    if (!today || announcement || exchange.isPending || needsNumberPopup) return;
+    if (!today || announcement || exchange.isPending || needsNumberPopup || heir.isPending || needsHeirPopup || heirOpen) return;
     const ctx = () => ({
       enabled: popupEnabled,
       signedIn: true,
@@ -189,7 +194,7 @@ export function CalendarPage() {
       setAnnouncement(next);
     }, 600);
     return () => clearTimeout(t);
-  }, [today, popupEnabled, notice, giftOverlayOpen, christmasOpen, announcement, me.id, exchange.isPending, needsNumberPopup]);
+  }, [today, popupEnabled, notice, giftOverlayOpen, christmasOpen, announcement, me.id, exchange.isPending, needsNumberPopup, heir.isPending, needsHeirPopup, heirOpen]);
 
   // POP-004 (CHG-037): đã phát số, chưa bấm "Đã ghi số" → hiện 600 ms sau khi lịch tải. Nhường như POP-002 (và DLG-012),
   // nhưng không phụ thuộc ANNOUNCEMENT_POPUP_ENABLED. Đã hiện thì lượt vào này không hiện POP-002 nữa
@@ -213,6 +218,35 @@ export function CalendarPage() {
     }, 600);
     return () => clearTimeout(t);
   }, [today, needsNumberPopup, numberOpen, announcement, notice, giftOverlayOpen, christmasOpen, streakDlg]);
+
+  // POP-005 (CHG-038): nhường POP-001, POP-004 và các lớp phủ; đứng trước POP-002. Máy chủ ghi "đã xem"
+  // ngay trước khi hiện nên mỗi tài khoản chỉ thấy đúng 1 lần
+  useEffect(() => {
+    if (!today || !needsHeirPopup || announcement || numberOpen || exchange.isPending || needsNumberPopup) return;
+    const ctx = () => ({
+      enabled: true,
+      signedIn: true,
+      calendarLoaded: true,
+      noticeShownThisVisit: visit.noticeShown || notice,
+      giftOverlayOpen,
+      christmasDialogOpen: christmasOpen || streakDlg,
+      deepLink: visit.deepLink,
+      alreadyShownThisVisit: visit.announcementShown,
+    });
+    if (!canShowAnnouncement(ctx())) return;
+    const t = setTimeout(async () => {
+      if (!canShowAnnouncement(ctx())) return;
+      visit.announcementShown = true;
+      try {
+        const r = await api<HeirSeenResponse>("/api/me/heir/seen", { method: "POST" });
+        if (r.show) setHeirOpen(true);
+        qc.setQueryData(qk.heir(me.id), { pending: false });
+      } catch {
+        visit.announcementShown = false; // chưa ghi được – lần sau hiện lại
+      }
+    }, 600);
+    return () => clearTimeout(t);
+  }, [today, needsHeirPopup, announcement, numberOpen, exchange.isPending, needsNumberPopup, notice, giftOverlayOpen, christmasOpen, streakDlg, me.id, qc]);
 
   const openNumber = () => {
     visit.announcementShown = true;
@@ -600,7 +634,8 @@ export function CalendarPage() {
       )}
       <NoticePopup open={notice} onClose={closeNotice} />
       <MobileTabs current="calendar" />
-      <WinnerTicker paused={!!announcement || streakDlg || numberOpen} />
+      <WinnerTicker paused={!!announcement || streakDlg || numberOpen || heirOpen} />
+      {heirOpen && <HeirDialog onClose={() => setHeirOpen(false)} />}
       {numberOpen && myNumber && (
         <ExchangeNumberModal number={myNumber.number} code={myNumber.code!} saving={ackSaving} onClose={() => setNumberOpen(false)} onAck={() => void ackNumber()} />
       )}
