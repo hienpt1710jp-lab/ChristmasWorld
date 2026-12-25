@@ -3,11 +3,14 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { StrictMode, useEffect, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { createBrowserRouter, Navigate, Outlet, RouterProvider, useLocation } from "react-router";
+import { countdownVisible } from "../../shared/calendar";
 import { visit } from "./announcements/visit";
+import { ExchangeCountdownPopup } from "./components/exchange-countdown";
 import { NightScene } from "./components/scene";
 import { NoticePopup } from "./components/shell";
 import { Spinner } from "./components/ui";
 import { api, ApiError } from "./lib/api";
+import { CountdownOpenContext } from "./lib/countdown";
 import { MusicProvider } from "./lib/music";
 import type { MeResponse } from "../../shared/api-types";
 import { qk, useMe } from "./lib/queries";
@@ -45,6 +48,7 @@ function Splash() {
 function Root() {
   const me = useMe();
   const [dismissed, setDismissed] = useState(false);
+  const [countdownClosed, setCountdownClosed] = useState(false); // POP-006: không lưu – tải lại web là hiện lại
   if (me.isLoading) return <Splash />;
   if (me.isError) return <ErrorPage variant="offline" />;
 
@@ -53,7 +57,9 @@ function Root() {
   const user = me.data?.user;
   const seenLocal = readSeen() >= version;
   const seenServer = !!user && user.noticeSeenVersion >= version;
-  const showNotice = !dismissed && !seenLocal && !seenServer;
+  // POP-006 (CHG-039) hiện trước; POP-001 và các popup khác đợi đóng nó
+  const countdown = !countdownClosed && !!me.data && countdownVisible(new Date(me.data.serverNow), new Date(me.data.exchangeAt));
+  const showNotice = !countdown && !dismissed && !seenLocal && !seenServer;
   const closeNotice = () => {
     setDismissed(true);
     writeSeen(version);
@@ -64,8 +70,18 @@ function Root() {
   };
   return (
     <>
-      <Outlet />
+      <CountdownOpenContext.Provider value={countdown}>
+        <Outlet />
+      </CountdownOpenContext.Provider>
       <NoticeGate open={showNotice} onClose={closeNotice} />
+      {countdown && (
+        <ExchangeCountdownPopup
+          exchangeAt={me.data!.exchangeAt}
+          serverNow={me.data!.serverNow}
+          receivedAt={me.dataUpdatedAt}
+          onClose={() => setCountdownClosed(true)}
+        />
+      )}
     </>
   );
 }

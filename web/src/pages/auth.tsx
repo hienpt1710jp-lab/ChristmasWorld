@@ -27,10 +27,13 @@ function useAfterLogin() {
   const [params] = useSearchParams();
   return (user: MeDto, welcome?: boolean) => {
     qc.setQueryData<MeResponse>(qk.me, (old) => ({
+      noticeVersion: 1,
+      signupOpen: true,
+      announcementPopupEnabled: false,
+      serverNow: new Date().toISOString(),
+      exchangeAt: new Date(0).toISOString(), // chưa có dữ liệu phiên → không hiện đếm ngược
+      ...old,
       user,
-      noticeVersion: old?.noticeVersion ?? 1,
-      signupOpen: old?.signupOpen ?? true,
-      announcementPopupEnabled: old?.announcementPopupEnabled ?? false,
     }));
     qc.removeQueries({ queryKey: qk.calendar });
     const next = params.get("next");

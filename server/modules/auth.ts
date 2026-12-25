@@ -2,8 +2,10 @@ import { eq } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import type { MeResponse } from "../../shared/api-types";
+import { matchingTime } from "../../shared/calendar";
 import { users } from "../db/schema";
 import { clearLoginFailures, createSession, destroySession, loginBlocked, recordLoginFailure, toMeDto } from "../lib/auth";
+import { now } from "../lib/clock";
 import { badRequest, conflict, HttpError, zodFields } from "../lib/http";
 import { hashPassword, verifyPassword } from "../lib/password";
 import { getPremiumChoice } from "./member-wish";
@@ -21,6 +23,8 @@ export async function authRoutes(app: FastifyInstance) {
       noticeVersion: NOTICE_VERSION,
       signupOpen: config.signupOpen,
       announcementPopupEnabled: config.announcementPopupEnabled,
+      serverNow: now().toISOString(),
+      exchangeAt: matchingTime(config.eventYear).toISOString(),
     };
   });
 

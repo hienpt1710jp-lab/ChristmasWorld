@@ -208,6 +208,7 @@ Gửi thư / chat ẩn danh · Bầu trời sao · Cây giáng sinh (góp quà v
 |---|---|---|---|---|
 | FR-050 | Nhận số quà bí mật: POP-004 "Số quà của bạn" (nhấn giữ để xem, "Đã ghi số") và nút xem lại trên Lịch tới hết 25/12 | Participant | M | D-111, D-113 |
 | FR-051 | Trang Đổi quà `/admin/exchange` (SCR-019): phát số, bảng đối chiếu số · mã, quay 2 vòng (người nhận, số quà), tổng kết; Super Admin làm lại từ đầu | Admin / Super Admin | M | D-111, D-112 |
+| FR-053 | Popup đếm ngược giờ đổi quà (POP-006) mỗi lần mở web, tới hết 25/12 | Mọi người | S | D-115 |
 
 ## 5. Business Rules
 

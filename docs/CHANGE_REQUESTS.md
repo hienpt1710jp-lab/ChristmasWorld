@@ -512,6 +512,18 @@ Trạng thái: `Proposed` → `Approved` → `Implemented` · hoặc `Rejected` 
 - Xác nhận của user: **Approved 21/12/2026** (chat). Chờ xác nhận nghiệm thu để chuyển `Implemented`.
 - Kế hoạch kiểm thử / hoàn tác: `tests/exchange.test.ts` (thuật toán, quyền, thiếu secret, phát số, không lộ người tặng, quay hết, làm lại + backup). Nên chạy thử trên iPad thật trước 24/12 rồi Super Admin "Làm lại từ đầu". Hoàn tác = revert commit; 2 bảng mới có thể giữ lại hoặc `DROP TABLE`.
 
+## CHG-039 – Popup đếm ngược giờ đổi quà, hiện mỗi lần mở web
+- Trạng thái: **Approved** (25/12/2026 – user yêu cầu trực tiếp trong chat, chỉ định nội dung và cách hiện) – code xong 25/12/2026 trên `countdown_popup` (tách từ `gift_exchange`; typecheck sạch, Vitest qua, `npm run build` qua, đã xem trên trình duyệt desktop / mobile với database thử) – chờ PO xác nhận để chuyển `Implemented` | Ngày đề xuất: 25/12/2026 | Người yêu cầu: user (PO) · phân tích: Claude
+- Loại: BR / UI / API
+- Lý do / yêu cầu (ý PO): popup hiển thị giờ đổi quà và đồng hồ số đếm ngược thật to, luôn hiện mỗi lần mở lại web.
+- Before: chỉ có đồng hồ đếm ngược nhỏ trên màn Lịch (sau khi đăng nhập).
+- After: **POP-006** che toàn màn hình mỗi lần mở / tải lại web (mọi trang, cả khi chưa đăng nhập; không lưu "đã xem"): "11:11 · Thứ Sáu, 25/12" và đồng hồ giờ : phút : giây theo giờ máy chủ; tới giờ thì hiện "Đến giờ đổi quà rồi!"; hết ngày 25/12 thì thôi. Đóng bằng "Vào web", ×, hoặc Esc. Chuyển trang trong web không hiện lại. POP-001 / 002 / 004 đợi đóng popup này rồi mới hiện.
+- Ảnh hưởng – tài liệu: `CHANGE_REQUESTS.md`, `CHANGELOG.md`, `DECISION_LOG.md`, `R1_REQUIREMENTS.md`, `design/SCREEN_SPECIFICATION.md`.
+- Ảnh hưởng – kỹ thuật: `GET /api/auth/me` thêm `serverNow`, `exchangeAt`; `main.tsx`, `CalendarPage.tsx`, `components/exchange-countdown.tsx`, `lib/countdown.ts`, `app.css`; test `tests/countdown.test.ts`. Không đổi DB.
+- Impact Analysis & rủi ro: thêm một lần bấm mỗi lần vào web; người đang mở sẵn tab từ trước phải tải lại mới thấy.
+- Xác nhận của user: yêu cầu trực tiếp 25/12/2026 (chat).
+- Kế hoạch kiểm thử / hoàn tác: `tests/countdown.test.ts`; hoàn tác = revert commit.
+
 **CHG-014** đã gỡ (đổi nhạc nền không ghi log) – số này **không dùng lại**.
 
-Số CHG kế tiếp: **CHG-038**. Lưu ý: nhánh `doomsday` đã dùng **CHG-034** (Quảng trường – Kiếm băng trong đá); nhánh `expense_management` tách từ `wish_plaza` nên chưa có CHG-034 và lấy **CHG-035 / CHG-036** để không trùng số khi gộp.
+Số CHG kế tiếp: **CHG-040**. **CHG-038** đã dùng trên nhánh `admin_finding`. Lưu ý: nhánh `doomsday` đã dùng **CHG-034** (Quảng trường – Kiếm băng trong đá); nhánh `expense_management` tách từ `wish_plaza` nên chưa có CHG-034 và lấy **CHG-035 / CHG-036** để không trùng số khi gộp.

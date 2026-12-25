@@ -33,6 +33,9 @@ export interface MeResponse {
   signupOpen: boolean;
   /** CHG-028: false = không hiện popup thông báo (POP-002) trên màn Lịch */
   announcementPopupEnabled: boolean;
+  /** CHG-039: giờ máy chủ và giờ đổi quà (25/12 11:11) cho popup đếm ngược, dùng được cả khi chưa đăng nhập */
+  serverNow: string;
+  exchangeAt: string;
 }
 
 export interface CalendarTileDto {

@@ -50,6 +50,9 @@ export function matchingTime(year: number): Date {
   return new Date(Date.UTC(year, 11, 25, 11, 11) - VN_OFFSET_MS);
 }
 
+/** CHG-039: popup đếm ngược hiện tới hết ngày đổi quà (giờ VN) */
+export const countdownVisible = (now: Date, exchangeAt: Date): boolean => vnDateKey(now) <= vnDateKey(exchangeAt);
+
 const WEEKDAYS = ["Chủ nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"];
 
 /** "Thứ Ba, 08/12" */

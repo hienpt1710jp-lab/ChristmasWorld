@@ -235,6 +235,15 @@ Màn này **đã bị bỏ**: hồ sơ không còn bắt buộc (kể cả Super
 | Dạng | Desktop hộp 540; < 600 px bottom sheet, nút full width. Dải GL-05 tạm dừng khi mở |
 | a11y | `role=dialog aria-modal`; Tab vòng trong hộp; vùng `aria-live` đọc số lúc giữ |
 
+## POP-006 · Đếm ngược giờ đổi quà (mới – CHG-039)
+
+| Mục | Spec |
+|---|---|
+| Requirement | FR-053 · D-115 · Should |
+| Khi nào hiện | Mỗi lần mở / tải lại web, mọi trang, tới hết ngày 25/12; hiện trước mọi popup khác |
+| Nội dung | "Giờ đổi quà Giáng sinh" · "11:11 · Thứ Sáu, 25/12" · giờ : phút : giây cỡ rất lớn (điện thoại dọc: 3 hàng) · nút "Vào web" · ×. Tới giờ: "Đến giờ đổi quà rồi!" |
+| Đóng | "Vào web", ×, Esc. Chuyển trang trong web không hiện lại |
+
 ## GL-04 · Nhạc nền + nút bật / tắt (mới – DQ-08)
 
 | Mục | Spec |

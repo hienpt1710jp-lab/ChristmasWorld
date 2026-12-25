@@ -1619,3 +1619,23 @@
   .nx-pri{width:100%;justify-content:center}
 }
 @media (prefers-reduced-motion:reduce){.nx-scrim,.nx{animation:nxF .2s}}
+/* CHG-039 – POP-006 đếm ngược giờ đổi quà: che toàn màn hình, số thật to */
+.cd{position:fixed;inset:0;z-index:90;display:flex;overflow-y:auto;padding:max(16px,env(safe-area-inset-top)) 12px max(16px,env(safe-area-inset-bottom));background:radial-gradient(120% 90% at 50% 0%,#1E4A8C 0%,#0E2747 55%,#0A162A 100%);color:#fff;font-family:'Be Vietnam Pro',sans-serif;text-align:center}
+.cd-body{margin:auto;display:flex;flex-direction:column;align-items:center;gap:min(3vh,24px);width:100%}
+.cd-x{position:absolute;top:max(10px,env(safe-area-inset-top));right:12px;width:48px;height:48px;border-radius:999px;background:rgba(255,255,255,.12);color:#fff;font-size:30px;line-height:1}
+.cd-kicker{margin:0;font-size:clamp(14px,2.4vw,22px);font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#F2B84B}
+.cd-when{margin:0;font-size:clamp(22px,4.4vw,44px);font-weight:700;line-height:1.25}
+.cd-when span{color:#FFE3A3}
+.cd-days{margin:0;font-size:clamp(20px,3.5vw,34px);font-weight:700;color:#FFE3A3}
+.cd-clock{display:flex;align-items:flex-start;justify-content:center;font-size:min(19vw,36vh,260px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.cd-unit{display:flex;flex-direction:column;align-items:center}
+.cd-num{letter-spacing:-.02em;text-shadow:0 .04em .12em rgba(0,0,0,.45)}
+.cd-sep{padding:0 .02em;color:#F2B84B;transform:translateY(-.06em)}
+.cd-label{margin-top:.5em;font-size:clamp(13px,.11em,24px);font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:#B9C8E0}
+.cd-now{margin:0;font-size:min(12vw,18vh,120px);font-weight:800;line-height:1.15;color:#F2B84B}
+/* Điện thoại cầm dọc: xếp giờ / phút / giây thành 3 hàng để số to hơn nữa */
+@media (max-width:600px) and (orientation:portrait){
+  .cd-clock{flex-direction:column;align-items:center;gap:.08em;font-size:min(40vw,16vh)}
+  .cd-sep{display:none}
+  .cd-label{margin-top:.1em}
+}

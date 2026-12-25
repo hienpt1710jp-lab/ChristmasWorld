@@ -5,7 +5,7 @@ Nhật ký mọi thay đổi **kể từ sau khi khởi tạo dự án** (bản 
 - Mỗi thay đổi có Change ID duy nhất `CHG-XXX`.
 - **Ghi nhận hồi tố:** CHG-001 → CHG-017 được triển khai trực tiếp theo yêu cầu của user trong chat (01–03/12/2026) trước khi quy trình Change Management có hiệu lực, nên chưa có Change Request riêng. Trạng thái trong `CHANGE_REQUESTS.md` là *Chờ xác nhận hồi tố* cho đến khi user xác nhận.
 - Ngày ghi theo ngày làm việc trong phiên (01–03/12/2026); không ghi giờ.
-- Kiểm thử sau thay đổi gần nhất (21/12/2026, CHG-037 trên `gift_exchange`): typecheck sạch, **184/184** test Vitest qua (13 file), `npm run build` qua.
+- Kiểm thử sau thay đổi gần nhất (25/12/2026, CHG-039 trên `countdown_popup`): typecheck sạch, **186/186** test Vitest qua (14 file), `npm run build` qua.
 - **Gộp nhánh 11/12/2026 (OPS, không đổi BR / thiết kế):** màn Lịch dùng thẻ quà nhiều lượt của CHG-022 (lật trang, "Mở tiếp") kèm dải GL-05, popup POP-002 và làm mới huy hiệu Giỏ quà sau khi mở quà; `GiftModal` dùng chung ở `components/gift.tsx` vẫn phục vụ Giỏ quà (1 quà / thẻ). Màn hình < 720px: dải GL-05 nằm ngay trên thanh tab dưới của Quảng trường (đúng CHG-025 mục After 1).
 
 Loại: **BR** Business Requirement/Rule · **UI** UI/UX · **TECH** Technical · **DB** Database · **API** · **DATA** dữ liệu vận hành · **OPS** vận hành.
@@ -242,3 +242,8 @@ CHG-021 / CHG-022 / CHG-024: user đã xác nhận 09/12/2026 → `Implemented` 
 - **Khác prototype:** (1) thêm cảnh báo khi `EXCHANGE_SECRET` bị đổi sau khi đã phát số (lỗi `EXCHANGE_SECRET_MISMATCH`); (2) "Phát thêm số" cũng có hộp xác nhận, đặt ở cả bước 1 và bảng đối chiếu; (3) "Làm lại từ đầu" có cả ở màn Hoàn tất; (4) nút trên Lịch desktop rộng bằng cột trái (như nút mở quà) thay vì 300 px; (5) hình 3 thẻ số ở bước 1 không còn bị cắt mép phải; thanh cuộn tối màu.
 - **Kiểm thử:** typecheck sạch, Vitest 184/184, `npm run build` OK; duyệt tay trên database thử: trang đổi quà ở 1180 × 820 và 820 × 1180 (phát số, bảng, quay, kết quả, hoàn tất), POP-004 + nút ở 1440 × 900 và 390 × 844. Chưa thử trên iPad thật.
 - **Vận hành (máy đang chạy, 21 – 22/12):** thêm `EXCHANGE_SECRET` vào `.env` (không đổi sau khi phát số). PostgreSQL local lúc đó **chưa có role `christmas` và database `christmas_world`** (log: `Role "christmas" does not exist`, không phải sai mật khẩu) nên 21/12 API tạm chạy bằng PGlite trên bản sao dữ liệu. Ngày 22/12 đã đặt lại quyền vào PostgreSQL (tạm cho `postgres` đăng nhập không mật khẩu vài giây rồi trả `pg_hba.conf` nguyên trạng), tạo role + database, chạy migration `0000` → `0007` và chép dữ liệu đang dùng (4 tài khoản, quà, lời chúc, nhật ký) sang PostgreSQL, so khớp từng bảng; API 3101 chạy lại bằng `DATABASE_URL` trong `.env`. Mật khẩu role `christmas` giữ như trong `.env` đã commit.
+
+## CHG-039 – Popup đếm ngược giờ đổi quà (BR/UI/API) · 25/12
+- **Trạng thái:** Approved 25/12/2026, code xong trên `countdown_popup` (tách từ `gift_exchange`) – chờ PO xác nhận để chuyển `Implemented`.
+- **After:** mỗi lần mở / tải lại web hiện popup toàn màn hình: giờ đổi quà 11:11 ngày 25/12 và đồng hồ số đếm ngược cỡ lớn (điện thoại dọc xếp 3 hàng); tới giờ hiện "Đến giờ đổi quà rồi!"; sau 25/12 không hiện. Các popup khác đợi đóng nó.
+- **Ảnh hưởng:** `GET /api/auth/me` thêm `serverNow`, `exchangeAt`; không đổi DB.

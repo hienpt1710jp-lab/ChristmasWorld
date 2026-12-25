@@ -1,5 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router";
 import type { CalendarDto, CalendarTileDto, DayOpensResponse, MeResponse, OpenDto, OpenResponse } from "../../../shared/api-types";
 import { ddmm, vnLongDate, vnParts, VN_OFFSET_MS } from "../../../shared/calendar";
@@ -19,6 +19,7 @@ import { isWeekend } from "../../../shared/streak";
 import type { MyExchangeDto } from "../../../shared/exchange";
 import { Banner, Button, cx, Dialog, IconButton, Skeleton, Spinner, useModalBehavior } from "../components/ui";
 import { api, ApiError, errorMessage } from "../lib/api";
+import { CountdownOpenContext } from "../lib/countdown";
 import { qk, useCalendar, useMe, useMyExchange, useReducedMotion, useTick } from "../lib/queries";
 import { useToast } from "../lib/toast";
 
@@ -113,6 +114,7 @@ export function CalendarPage() {
   const [numberOpen, setNumberOpen] = useState(false); // POP-004 (CHG-037)
   const [ackSaving, setAckSaving] = useState(false);
   const exchange = useMyExchange(me.id);
+  const countdownOpen = useContext(CountdownOpenContext); // POP-006 (CHG-039)
   const myNumber = exchange.data?.visible && exchange.data.number != null ? { ...exchange.data, number: exchange.data.number } : null;
   const needsNumberPopup = !!myNumber && !myNumber.acknowledged;
   const tileRefs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -169,7 +171,7 @@ export function CalendarPage() {
   const giftOverlayOpen = !!overlay || dayParam > 0;
   useEffect(() => {
     // CHG-037: chờ biết số quà đã; POP-004 được ưu tiên trên POP-002 / POP-003
-    if (!today || announcement || exchange.isPending || needsNumberPopup) return;
+    if (countdownOpen || !today || announcement || exchange.isPending || needsNumberPopup) return;
     const ctx = () => ({
       enabled: popupEnabled,
       signedIn: true,
@@ -189,12 +191,12 @@ export function CalendarPage() {
       setAnnouncement(next);
     }, 600);
     return () => clearTimeout(t);
-  }, [today, popupEnabled, notice, giftOverlayOpen, christmasOpen, announcement, me.id, exchange.isPending, needsNumberPopup]);
+  }, [today, popupEnabled, notice, giftOverlayOpen, christmasOpen, announcement, me.id, exchange.isPending, needsNumberPopup, countdownOpen]);
 
   // POP-004 (CHG-037): đã phát số, chưa bấm "Đã ghi số" → hiện 600 ms sau khi lịch tải. Nhường như POP-002 (và DLG-012),
   // nhưng không phụ thuộc ANNOUNCEMENT_POPUP_ENABLED. Đã hiện thì lượt vào này không hiện POP-002 nữa
   useEffect(() => {
-    if (!today || !needsNumberPopup || numberOpen || announcement) return;
+    if (countdownOpen || !today || !needsNumberPopup || numberOpen || announcement) return;
     const ctx = () => ({
       enabled: true,
       signedIn: true,
@@ -212,7 +214,7 @@ export function CalendarPage() {
       setNumberOpen(true);
     }, 600);
     return () => clearTimeout(t);
-  }, [today, needsNumberPopup, numberOpen, announcement, notice, giftOverlayOpen, christmasOpen, streakDlg]);
+  }, [today, needsNumberPopup, numberOpen, announcement, notice, giftOverlayOpen, christmasOpen, streakDlg, countdownOpen]);
 
   const openNumber = () => {
     visit.announcementShown = true;
@@ -600,7 +602,7 @@ export function CalendarPage() {
       )}
       <NoticePopup open={notice} onClose={closeNotice} />
       <MobileTabs current="calendar" />
-      <WinnerTicker paused={!!announcement || streakDlg || numberOpen} />
+      <WinnerTicker paused={countdownOpen || !!announcement || streakDlg || numberOpen} />
       {numberOpen && myNumber && (
         <ExchangeNumberModal number={myNumber.number} code={myNumber.code!} saving={ackSaving} onClose={() => setNumberOpen(false)} onAck={() => void ackNumber()} />
       )}
