@@ -22,11 +22,11 @@ function Reminder({ kind, short }: { kind: "streak" | "complete"; short: boolean
   if (kind === "complete")
     return short ? (
       <>
-        Đủ chuỗi chăm chỉ! <b className="d">11:11 ngày 25/12</b> mở bù quà cuối tuần đã lỡ. <GiftIcon />
+        Đủ chuỗi chăm chỉ! <b className="d">15:15 ngày 25/12</b> mở bù quà cuối tuần đã lỡ. <GiftIcon />
       </>
     ) : (
       <>
-        Bạn đã giữ đủ chuỗi chăm chỉ <b className="d">14/12 → 24/12</b>! Đúng <b className="m">11:11 ngày 25/12</b> quay lại mở bù quà cuối tuần đã lỡ nhé. <GiftIcon />
+        Bạn đã giữ đủ chuỗi chăm chỉ <b className="d">14/12 → 24/12</b>! Đúng <b className="m">15:15 ngày 25/12</b> quay lại mở bù quà cuối tuần đã lỡ nhé. <GiftIcon />
       </>
     );
   return short ? (
@@ -43,7 +43,7 @@ function Reminder({ kind, short }: { kind: "streak" | "complete"; short: boolean
 const REMINDER_PLAIN = {
   streak:
     "Chăm chỉ bốc thăm mỗi ngày làm việc từ 14/12 đến 24/12, hệ thống sẽ cân nhắc trao cho bạn cơ hội mở bù những món quà cuối tuần đã lỡ hẹn. Đi làm có thể lười, nhưng săn quà thì đừng nhé!",
-  complete: "Bạn đã giữ đủ chuỗi chăm chỉ 14/12 → 24/12! Đúng 11:11 ngày 25/12 quay lại mở bù quà cuối tuần đã lỡ nhé.",
+  complete: "Bạn đã giữ đủ chuỗi chăm chỉ 14/12 → 24/12! Đúng 15:15 ngày 25/12 quay lại mở bù quà cuối tuần đã lỡ nhé.",
 } as const;
 
 /** px / giây (GL-05): desktop ~72, mobile ~55 */

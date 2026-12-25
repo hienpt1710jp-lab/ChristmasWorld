@@ -83,7 +83,7 @@ function bigTree(){const R=1.75,rx=r1(R*67.88),ry=r1(R*33.94),hp=26;
  for(let k=0;k<130;k++){const i=Math.floor(rnd()*6),[t,b]=TIERS[i],y=rr(t+(b-t)*.3,b-4),hw=hwAt(TIERS[i],y)*.88,x=rr(-hw,hw);L[k%3]+=k%2?`<circle cx="${r1(x)}" cy="${r1(y)}" r="4.5" fill="url(#gGlow)"/><circle cx="${r1(x)}" cy="${r1(y)}" r="1.3" fill="#FFF6DA"/>`:`<circle cx="${r1(x)}" cy="${r1(y)}" r="1.2" fill="#FFF1C9"/>`}
  s+=`<g id="ornT"></g><g class="tw0">${L[0]}</g><g class="tw1">${L[1]}</g><g class="tw2">${L[2]}</g>`;
  let ry2='';for(let k=0;k<12;k++)ry2+=`<path d="M-4,0L0,${k%2?-58:-86}L4,0Z" fill="#FFE7A8" opacity="${k%2?.22:.3}" transform="rotate(${k*30})"/>`;
- s+=`<g transform="translate(0,-462)"><circle r="78" fill="url(#gHalo)" opacity=".85"/><g>${ry2}</g><path d="${starPath(29,12.5)}" fill="url(#gGold)" stroke="#FFF3C4" stroke-width="1.6" stroke-linejoin="round"/><path d="${starPath(12,5)}" fill="#FFF6D6" opacity=".7"/></g>`;
+ s+=`<g class="topstar" transform="translate(0,-462)"><circle r="78" fill="url(#gHalo)" opacity=".85"/><g>${ry2}</g><path d="${starPath(29,12.5)}" fill="url(#gGold)" stroke="#FFF3C4" stroke-width="1.6" stroke-linejoin="round"/><path d="${starPath(12,5)}" fill="#FFF6D6" opacity=".7"/><g class="startip" transform="translate(0,58)"><rect x="-172" y="-18" width="344" height="36" rx="18" fill="#F2B84B" stroke="#FFF3C4" stroke-width="1.6"/><text y="5" text-anchor="middle" font-size="15" font-weight="700" fill="#1B1405" font-family="Be Vietnam Pro,sans-serif">Phần quà giá trị nhất là Thiệp may mắn</text></g></g>`;
  return s}
 add(20,at(10,10,bigTree()),' data-loc="tree" id="treeG"');
 

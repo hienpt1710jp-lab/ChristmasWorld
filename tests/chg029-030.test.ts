@@ -182,7 +182,7 @@ describe("CHG-030 – mở bù quà cuối tuần ngày 25/12 (API)", () => {
     }
   }
 
-  it("đủ chuỗi: trước 11:11 chờ; từ 11:11 mở bù mỗi ngày cuối tuần 1 lượt, gọi lại không tốn thêm", async () => {
+  it("đủ chuỗi: trước 15:15 chờ; từ 15:15 mở bù mỗi ngày cuối tuần 1 lượt, gọi lại không tốn thêm", async () => {
     await boot({}, "2026-12-14 09:00", 12);
     const admin = await createUser(ctx, { role: "admin" });
     await createGift(ctx, admin.cookie, { type: "joke", title: "J", content: "j" });
@@ -199,7 +199,7 @@ describe("CHG-030 – mở bù quà cuối tuần ngày 25/12 (API)", () => {
     expect(early.statusCode).toBe(400);
     expect(early.json().error.code).toBe("MAKEUP_NOT_YET");
 
-    setVnTime("2026-12-25 11:11");
+    setVnTime("2026-12-25 15:15");
     cal = await calendar(a.cookie);
     expect(cal.makeup.status).toBe("open");
     expect(cal.tiles[11].makeup).toBe("ready");

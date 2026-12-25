@@ -33,7 +33,7 @@ export interface MeResponse {
   signupOpen: boolean;
   /** CHG-028: false = không hiện popup thông báo (POP-002) trên màn Lịch */
   announcementPopupEnabled: boolean;
-  /** CHG-039: giờ máy chủ và giờ đổi quà (25/12 11:11) cho popup đếm ngược, dùng được cả khi chưa đăng nhập */
+  /** CHG-039: giờ máy chủ và giờ đổi quà (25/12 15:15) cho popup đếm ngược, dùng được cả khi chưa đăng nhập */
   serverNow: string;
   exchangeAt: string;
 }
@@ -46,7 +46,7 @@ export interface CalendarTileDto {
   giftType?: GiftType;
   /** Số quà đã mở trong ngày (chỉ khi ≥ 2 → hiện "×N", CHG-022) */
   draws?: number;
-  /** CHG-030: ô cuối tuần đã lỡ của người đủ chuỗi – wait (trước 11:11 ngày 25/12) · ready (đang mở bù) · done (đã mở bù) */
+  /** CHG-030: ô cuối tuần đã lỡ của người đủ chuỗi – wait (trước 15:15 ngày 25/12) · ready (đang mở bù) · done (đã mở bù) */
   makeup?: "wait" | "ready" | "done";
 }
 

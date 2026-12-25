@@ -15,18 +15,18 @@ afterEach(async () => {
 });
 
 describe("CHG-039 – đếm ngược giờ đổi quà", () => {
-  it("/api/auth/me trả giờ máy chủ và giờ đổi quà 25/12 11:11, cả khi chưa đăng nhập", async () => {
+  it("/api/auth/me trả giờ máy chủ và giờ đổi quà 25/12 15:15, cả khi chưa đăng nhập", async () => {
     const u = await createUser(ctx);
     for (const cookie of ["", u.cookie]) {
       const me = (await ctx.app.inject({ method: "GET", url: "/api/auth/me", headers: cookie ? { cookie } : {} })).json();
       expect(me.serverNow).toMatch(/^2026-12-25T01:30:/); // đồng hồ giả vẫn chạy tiếp
-      expect(me.exchangeAt).toBe("2026-12-25T04:11:00.000Z");
+      expect(me.exchangeAt).toBe("2026-12-25T08:15:00.000Z");
     }
   });
 
   it("hiện trước và trong ngày 25/12, từ 26/12 thì thôi", () => {
-    const at = new Date("2026-12-25T11:11:00+07:00");
-    for (const t of ["2026-12-20T09:00:00", "2026-12-25T11:10:59", "2026-12-25T23:59:59"]) {
+    const at = new Date("2026-12-25T15:15:00+07:00");
+    for (const t of ["2026-12-20T09:00:00", "2026-12-25T15:14:59", "2026-12-25T23:59:59"]) {
       expect(countdownVisible(new Date(t + "+07:00"), at)).toBe(true);
     }
     expect(countdownVisible(new Date("2026-12-26T00:00:00+07:00"), at)).toBe(false);

@@ -76,7 +76,7 @@ export function streakText(s: StreakDto, makeup?: MakeupDto, withTail = true) {
     if (!n) return <>Đủ 9/9! Bạn không lỡ cuối tuần nào – siêng quá!</>;
     return (
       <>
-        Đủ {s.required}/{s.required}! Đúng <b>11:11 ngày 25/12</b> mở bù <b>{n}</b> quà cuối tuần đã lỡ
+        Đủ {s.required}/{s.required}! Đúng <b>15:15 ngày 25/12</b> mở bù <b>{n}</b> quà cuối tuần đã lỡ
         {withTail ? ` (${makeup!.days.map((d) => ddmm(d.date).slice(0, 2)).join(", ")}/12)` : ""}.
       </>
     );
@@ -139,7 +139,7 @@ export function StreakChip({ streak, makeup, onClick }: { streak: StreakDto; mak
   const xmas = makeup && makeup.status !== "none" && makeup.days.length > 0 && (makeup.status === "wait" || makeup.status === "open");
   const text = xmas
     ? makeup!.status === "wait"
-      ? "Mở bù 11:11"
+      ? "Mở bù 15:15"
       : left > 0
         ? `Mở bù · còn ${left}`
         : "Đã mở bù"
@@ -216,7 +216,7 @@ export function StreakDialog({ open, onClose, streak, makeup, isChristmas }: { o
                 : makeup?.status === "open"
                   ? "Đang mở bù: tới 23:59 hôm nay."
                   : makeup?.status === "wait"
-                    ? "Mở bù lúc 11:11 hôm nay, tới 23:59."
+                    ? "Mở bù lúc 15:15 hôm nay, tới 23:59."
                     : ""}
             </p>
           )}

@@ -526,4 +526,21 @@ Trạng thái: `Proposed` → `Approved` → `Implemented` · hoặc `Rejected` 
 
 **CHG-014** đã gỡ (đổi nhạc nền không ghi log) – số này **không dùng lại**.
 
-Số CHG kế tiếp: **CHG-040**. **CHG-038** đã dùng trên nhánh `admin_finding`. Lưu ý: nhánh `doomsday` đã dùng **CHG-034** (Quảng trường – Kiếm băng trong đá); nhánh `expense_management` tách từ `wish_plaza` nên chưa có CHG-034 và lấy **CHG-035 / CHG-036** để không trùng số khi gộp.
+## CHG-038 – Đổi giờ ngày 25/12 từ 11:11 sang 15:15
+- Trạng thái: **Implemented** (24/12/2026 – user yêu cầu trực tiếp trong chat) | Người yêu cầu: user (PO)
+- Loại: BR / UI / TECH. Không đổi API, DB, mã lỗi.
+- Before: mốc ngày 25/12 (đếm ngược, đổi quà, mở bù cuối tuần) là 11:11 giờ VN.
+- After: mốc đó là **15:15** ngày 25/12; mọi chữ hiển thị đổi theo.
+- Ảnh hưởng: `shared/calendar.ts` (`matchingTime`), chữ ở Lịch / chuỗi chăm chỉ / dải thông báo, thông điệp API, test; tài liệu yêu cầu và thiết kế; `DECISION_LOG.md` (D-114, thay giờ ở D-037, D-064).
+- Impact & rủi ro: mở bù cuối tuần bắt đầu muộn hơn, còn lại 15:15 → 23:59. Prototype, handoff, ảnh tham chiếu và lịch sử CR / CHANGELOG giữ nguyên 11:11.
+- Ghi chú trùng số: nhánh `admin_finding` cũng dùng CHG-038 cho việc khác; cần đổi số khi gộp.
+
+## CHG-040 – Quảng trường: chú thích khi trỏ vào ngôi sao đỉnh cây thông
+- Trạng thái: **Approved** (25/12/2026 – user yêu cầu trực tiếp trong chat) | Người yêu cầu: user (PO)
+- Loại: UI. Không đổi API, DB, mã lỗi.
+- Before: trỏ vào ngôi sao trên đỉnh cây thông chính không có chú thích.
+- After: trỏ (hoặc chạm) vào ngôi sao hiện dòng "Phần quà giá trị nhất là Thiệp may mắn".
+- Ảnh hưởng: `web/src/plaza/scene.ts`, `web/src/plaza/plaza.css`.
+- Impact & rủi ro: thấp; bấm vào ngôi sao vẫn là bấm vào cây thông như trước.
+
+Số CHG kế tiếp: **CHG-041**. **CHG-038** đã dùng trên nhánh `admin_finding`. Lưu ý: nhánh `doomsday` đã dùng **CHG-034** (Quảng trường – Kiếm băng trong đá); nhánh `expense_management` tách từ `wish_plaza` nên chưa có CHG-034 và lấy **CHG-035 / CHG-036** để không trùng số khi gộp.

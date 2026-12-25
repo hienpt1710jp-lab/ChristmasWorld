@@ -81,7 +81,7 @@ Cả 3 font hỗ trợ tiếng Việt (Caveat Brush chỉ dùng cho chữ số).
 | Badge loại quà | 11 badge có icon | |
 | Toast · Banner | toast (nền `--ink-900`) · banner info / warn / error / success | Banner luôn có icon |
 | Avatar | 28 · 36 · 48 · 72 | Chữ viết tắt khi chưa tải ảnh |
-| Countdown | 4 "quả châu" Ngày · Giờ · Phút · Giây | Đến 11:11 25/12, theo giờ máy chủ (DQ-04) |
+| Countdown | 4 "quả châu" Ngày · Giờ · Phút · Giây | Đến 15:15 25/12, theo giờ máy chủ (DQ-04) |
 
 Dialog / bottom sheet, điều hướng, bảng, stepper, upload ảnh, empty state: xem `COMPONENT_SPECIFICATION.md`.
 

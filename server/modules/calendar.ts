@@ -99,7 +99,7 @@ export async function calendarRoutes(app: FastifyInstance) {
     };
   });
 
-  // CHG-030 (FR-047, BR-061 → BR-064): mở bù 1 ngày thứ Bảy / Chủ nhật đã lỡ – 25/12 từ 11:11 đến 23:59, người đủ chuỗi
+  // CHG-030 (FR-047, BR-061 → BR-064): mở bù 1 ngày thứ Bảy / Chủ nhật đã lỡ – 25/12 từ 15:15 đến 23:59, người đủ chuỗi
   app.post("/api/calendar/makeup", async (req): Promise<OpenResponse> => {
     const at = now();
     const me = requireUser(req);
@@ -128,7 +128,7 @@ export async function calendarRoutes(app: FastifyInstance) {
       return respond(existing, true, mk.days.filter((d) => !d.opened).length);
     }
     if (mk.status === "none") throw badRequest("Chưa đủ chuỗi chăm chỉ 14 → 24/12.", undefined, "MAKEUP_NOT_ELIGIBLE");
-    if (mk.status === "wait") throw badRequest("Mở bù từ 11:11 hôm nay – quay lại nhé!", undefined, "MAKEUP_NOT_YET");
+    if (mk.status === "wait") throw badRequest("Mở bù từ 15:15 hôm nay – quay lại nhé!", undefined, "MAKEUP_NOT_YET");
     if (mk.status === "closed") throw badRequest("Đã hết giờ mở bù (23:59 ngày 25/12).", undefined, "MAKEUP_CLOSED");
     if (!isWeekend(year, day)) throw badRequest("Chỉ thứ Bảy, Chủ nhật mới được mở bù.", undefined, "MAKEUP_NOT_WEEKEND");
     const target = mk.days.find((d) => d.date === dateKey);
@@ -167,7 +167,7 @@ export async function calendarRoutes(app: FastifyInstance) {
     }
 
     if (day === CHRISTMAS_DAY) {
-      throw badRequest("Ngày Giáng sinh không mở quà – đổi quà lúc 11:11.", undefined, "CHRISTMAS");
+      throw badRequest("Ngày Giáng sinh không mở quà – đổi quà lúc 15:15.", undefined, "CHRISTMAS");
     }
     const startDay = await getStartDay(db);
     if (startDay == null) throw badRequest("Lịch sắp bắt đầu – ban tổ chức đang chuẩn bị quà.", undefined, "NOT_STARTED");
