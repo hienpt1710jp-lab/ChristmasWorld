@@ -248,3 +248,7 @@ CHG-021 / CHG-022 / CHG-024: user đã xác nhận 09/12/2026 → `Implemented` 
 - **Before:** chưa có.
 - **After:** POP-005 trên Lịch mời thành viên làm người thừa kế hệ thống (kinh phí 500.000đ từ admin mùa 1, trao ngoài web). Mỗi tài khoản chỉ thấy 1 lần; người bấm nhận đầu tiên thắng; đã có người thắng thì popup không hiện nữa; Admin / Super Admin không tham gia; người thắng không tự được cấp quyền, Super Admin thấy nhãn "Người thừa kế" ở trang Người dùng.
 - **Ảnh hưởng:** API – `GET /api/me/heir`, `POST /api/me/heir/{seen,claim}`, `GET /api/admin/users` thêm `isHeir`; DB – không migration (khóa `admin_heir`, `heir_seen:<userId>` trong `settings`); nhật ký `heir.claim`; code – `shared/heir.ts`, `server/modules/heir.ts`, `web/src/components/heir.tsx`, `CalendarPage.tsx`, trang Người dùng.
+
+## CHG-041 – Giờ ngày 25/12: 11:11 → 15:15 (BR/UI) · 25/12
+- **Before:** đếm ngược, đổi quà và mở bù cuối tuần lúc 11:11 ngày 25/12.
+- **After:** 15:15 ngày 25/12 (mở bù 15:15 → 23:59).

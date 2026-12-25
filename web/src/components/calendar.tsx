@@ -13,7 +13,7 @@ const STATE_LABEL: Record<CalendarTileDto["state"], string> = {
   today: "hôm nay – bấm để mở quà",
   today_opened: "hôm nay, đã mở",
   locked: "chưa đến",
-  christmas: "ngày Giáng sinh, đổi quà lúc 11:11",
+  christmas: "ngày Giáng sinh, đổi quà lúc 15:15",
 };
 
 const WEEKDAY = ["Chủ nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"];
@@ -34,7 +34,7 @@ export const CalendarTile = forwardRef<
   const mk = tile.makeup;
   const wd = WEEKDAY[new Date(`${tile.date}T00:00:00Z`).getUTCDay()];
   const stateText =
-    mk === "wait" ? `${wd} đã lỡ, mở bù lúc 11:11` : mk === "ready" ? `${wd}, mở bù được – mở quà` : mk === "done" ? "đã mở bù" : STATE_LABEL[state];
+    mk === "wait" ? `${wd} đã lỡ, mở bù lúc 15:15` : mk === "ready" ? `${wd}, mở bù được – mở quà` : mk === "done" ? "đã mở bù" : STATE_LABEL[state];
   const label = `${dd}/12, ${stateText}${giftType ? `, ${GIFT_TYPE_META[giftType].label}` : ""}${draws ? `, ${draws} quà` : ""}${drawsLeft > 0 ? `, còn ${drawsLeft} lượt` : ""}`;
   const base = "relative block aspect-[64/68] w-full rounded-tile outline-offset-2 transition-transform duration-200 select-none";
   const num = "absolute top-[5%] left-[9%] font-day leading-none text-[26px] min-[390px]:text-[30px] md:text-[40px] xl:text-[46px]";
@@ -52,7 +52,7 @@ export const CalendarTile = forwardRef<
           25
         </span>
         <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 rounded-full border-2 border-white bg-red-500 px-1.5 py-px text-[10px] font-bold text-white md:text-xs">
-          11:11
+          15:15
         </span>
       </button>
     );
@@ -83,7 +83,7 @@ export const CalendarTile = forwardRef<
               <Icon name="clock" className="size-[70%]" strokeWidth={2.4} />
             </span>
             <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 rounded-full border-[1.5px] border-star-400 bg-night-900 px-1.5 py-px text-[10px] font-bold whitespace-nowrap text-star-400 md:text-[13px]">
-              11:11
+              15:15
             </span>
           </>
         )}

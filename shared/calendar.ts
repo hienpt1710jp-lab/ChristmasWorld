@@ -45,9 +45,9 @@ export function vnDayStart(year: number, day: number): Date {
   return new Date(Date.UTC(year, 11, day) - VN_OFFSET_MS);
 }
 
-/** 11:11 ngày 25/12 giờ VN – giờ ghép quà (D-037) */
+/** 15:15 ngày 25/12 giờ VN – giờ ghép quà (D-037) */
 export function matchingTime(year: number): Date {
-  return new Date(Date.UTC(year, 11, 25, 11, 11) - VN_OFFSET_MS);
+  return new Date(Date.UTC(year, 11, 25, 15, 15) - VN_OFFSET_MS);
 }
 
 const WEEKDAYS = ["Chủ nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"];

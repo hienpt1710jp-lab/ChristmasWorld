@@ -534,4 +534,12 @@ Trạng thái: `Proposed` → `Approved` → `Implemented` · hoặc `Rejected` 
 
 **CHG-014** đã gỡ (đổi nhạc nền không ghi log) – số này **không dùng lại**.
 
-Số CHG kế tiếp: **CHG-039**. Lưu ý: nhánh `doomsday` đã dùng **CHG-034** (Quảng trường – Kiếm băng trong đá); nhánh `expense_management` tách từ `wish_plaza` nên chưa có CHG-034 và lấy **CHG-035 / CHG-036** để không trùng số khi gộp.
+## CHG-041 – Đổi giờ ngày 25/12 từ 11:11 sang 15:15 (nhánh `admin_finding`)
+- Trạng thái: **Approved** (25/12/2026 – user yêu cầu trực tiếp trong chat) | Người yêu cầu: user (PO)
+- Loại: BR / UI / TECH. Không đổi API, DB, mã lỗi. Cùng nội dung với CHG-038 trên nhánh `countdown_popup`.
+- Before: mốc ngày 25/12 (đếm ngược, đổi quà, mở bù cuối tuần) là 11:11 giờ VN.
+- After: mốc đó là **15:15** ngày 25/12; mọi chữ hiển thị đổi theo.
+- Ảnh hưởng: `shared/calendar.ts` (`matchingTime`), chữ ở Lịch / chuỗi chăm chỉ / dải thông báo, thông điệp API, test; tài liệu yêu cầu và thiết kế; D-116.
+- Impact & rủi ro: mở bù còn 15:15 → 23:59. Người đã mở bù trước khi đổi giờ (nếu có) giữ nguyên quà.
+
+Số CHG kế tiếp: **CHG-042** (CHG-039, CHG-040 đã dùng trên nhánh `countdown_popup`). Lưu ý: nhánh `doomsday` đã dùng **CHG-034** (Quảng trường – Kiếm băng trong đá); nhánh `expense_management` tách từ `wish_plaza` nên chưa có CHG-034 và lấy **CHG-035 / CHG-036** để không trùng số khi gộp.

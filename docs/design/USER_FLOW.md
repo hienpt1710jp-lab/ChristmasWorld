@@ -41,7 +41,7 @@ flowchart TD
   C -- Trước go-live --> N0[Không phản hồi · BR-028, AC-006]
   C -- Đã qua, chưa mở --> N1[DLG-002 Đã lỡ]
   C -- Tương lai --> N2[DLG-002 Mở vào ngày dd/mm]
-  C -- 25/12 --> N3[DLG-003 Ghép quà lúc 11:11]
+  C -- 25/12 --> N3[DLG-003 Ghép quà lúc 15:15]
   C -- Ngày trước, đã mở --> RV[SCR-006 Xem lại quà · M]
   C -- Hôm nay, đã mở --> G2[SCR-005 hiện lại quà, không hiệu ứng]
   C -- Hôm nay, chưa mở --> O[Gửi yêu cầu mở quà]
@@ -157,9 +157,9 @@ flowchart TD
   PLUS --> FULL{"Đủ 9/9?"}
   FULL -- Có --> DONE["24/12: câu 'Bạn đã giữ đủ chuỗi…' trên dải"]
   DONE --> X25["25/12"]
-  X25 --> T{"Trước 11:11?"}
-  T -- Có --> W["Ô T7 / CN đã lỡ: viền vàng + '11:11' · banner báo trước"]
-  W -- "11:11" --> R["Ô 'Mở bù' + nút 'Mở bù quà cuối tuần · còn n'"]
+  X25 --> T{"Trước 15:15?"}
+  T -- Có --> W["Ô T7 / CN đã lỡ: viền vàng + '15:15' · banner báo trước"]
+  W -- "15:15" --> R["Ô 'Mở bù' + nút 'Mở bù quà cuối tuần · còn n'"]
   T -- Không --> R
   R --> OVL[OVL-001] --> CARD["SCR-005 thẻ quà 'Mở bù' · 'Mở bù tiếp · còn n'"]
   CARD -- "Mở bù tiếp" --> OVL
@@ -198,7 +198,7 @@ flowchart TD
 | DLG-011 | SCR-007 | "Xong" · X · Esc · nền tối | PremiumStatus cập nhật |
 | SCR-018 | SCR-005 (GiftCard) | "Xem quà" trên thẻ ước của thành viên | GiverBox "Danh tính thật sẽ được công bố vào ngày 25/12" |
 | SCR-004 | DLG-012 | Thẻ chuỗi / nút › (desktop) · chip chuỗi (mobile) | CHG-030 |
-| SCR-004 | OVL-001 → SCR-005 | 25/12 sau 11:11: ô "Mở bù" · nút "Mở bù quà cuối tuần · còn n" | Chỉ người đủ chuỗi; mỗi ngày cuối tuần đã lỡ 1 lượt |
+| SCR-004 | OVL-001 → SCR-005 | 25/12 sau 15:15: ô "Mở bù" · nút "Mở bù quà cuối tuần · còn n" | Chỉ người đủ chuỗi; mỗi ngày cuối tuần đã lỡ 1 lượt |
 | SCR-005 | OVL-001 | "Mở bù tiếp · còn n" | Ngày cuối tuần sớm nhất còn lại |
 
 Mọi màn đều có đường quay về Lịch; không có ngõ cụt.

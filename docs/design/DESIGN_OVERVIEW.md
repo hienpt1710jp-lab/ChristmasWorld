@@ -29,7 +29,7 @@ Kết hợp nền đêm núi tuyết (ảnh tham khảo 1) với 25 ô lịch mi
 ## 4. Nguyên tắc thiết kế
 
 1. Ô hôm nay luôn thấy ngay, không cần cuộn (mobile 390 × 844).
-2. Trạng thái không chỉ phân biệt bằng màu: khóa, nhãn, icon loại quà, "11:11".
+2. Trạng thái không chỉ phân biệt bằng màu: khóa, nhãn, icon loại quà, "15:15".
 3. Tiết chế đỏ: chỉ cho nút chính, số ngày, ruy băng, nhãn "Hôm nay".
 4. Mọi màn có đường quay về Lịch; không ngõ cụt.
 5. Mọi lỗi hiện tại chỗ, giữ dữ liệu đã nhập; mọi banner / lỗi có icon + chữ.
@@ -45,7 +45,7 @@ Kết hợp nền đêm núi tuyết (ảnh tham khảo 1) với 25 ô lịch mi
 | DQ-01 | Thêm đánh dấu "Đã trao" cho quà trao tận tay (Should) | D-061 · FR-029 · State Transition mục 8 · AC-017 |
 | DQ-02 | Xóa quà khi chưa ai trúng, có xác nhận | D-062 · FR-022 · UC-005 E5 · AC-018 |
 | DQ-03 | Nhật ký quản trị chỉ lưu, không có màn xem ở R1 | D-063 · DATA-01 |
-| DQ-04 | Đếm ngược tới 11:11 ngày 25/12 trên màn Lịch | D-064 · FR-030 |
+| DQ-04 | Đếm ngược tới 15:15 ngày 25/12 trên màn Lịch | D-064 · FR-030 |
 | DQ-05 | Ngày bắt đầu lịch: 01 → 24/12, chỉ đổi khi chưa tới ngày đang đặt | D-065, D-072 · FR-028 · BR-028 · AC-019 |
 | DQ-06 | FR-012 Xem lại quà nâng lên Must | D-066 · Priority Matrix mục 13 |
 | DQ-07 | Popup POP-001 "Thông báo mùa đổi quà" hiện 1 lần / tài khoản trên Lịch, xem lại từ menu. PO: nội dung chỉ là thông báo, bỏ qua phần khác cơ chế Gift Pool. **Từ CHG-005:** hiện trước đăng nhập, 1 lần / trình duyệt | D-067 · FR-031 |

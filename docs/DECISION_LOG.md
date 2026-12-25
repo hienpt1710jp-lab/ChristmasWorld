@@ -121,6 +121,7 @@ Trạng thái: **Confirmed** = đã chốt · **Confirmed (ngầm định)** = c
 | D-112 | **Quay đổi quà** (CHG-037): Admin / Super Admin quay 2 bước (người nhận → số quà), máy chủ chọn và lưu trước; không ai nhận quà của chính mình; vòng số luôn hiện đủ; vắng / thiếu quà không xử lý; "Làm lại từ đầu" chỉ Super Admin, giữ nguyên số | Confirmed | Chat 21/12/2026 – Q-37.3 | Thay ý "hệ thống tự ghép lúc 11:11" cho đợt 2026: BTC quay trực tiếp |
 | D-113 | **POP-004 "Số quà của bạn"** (CHG-037): thẻ úp, nhấn giữ mới hiện số; ưu tiên trên POP-002 / POP-003; nút trên Lịch tới hết 25/12; đổi "ghép quà" → "đổi quà" ở ô 25/12 và đếm ngược; **chưa** báo "Bạn nhận quà số nn" trên Lịch | Confirmed | Chat 21/12/2026 – Q-37.1, Q-37.2 | |
 | D-114 | **Tìm admin thừa kế** (CHG-038): popup 1 lần / tài khoản, người bấm nhận đầu tiên thắng (máy chủ quyết); chỉ thành viên; **không tự cấp quyền Admin**; kinh phí 500.000đ trao ngoài hệ thống | Confirmed | PO duyệt 25/12 | Đổi nếu PO muốn tự cấp quyền hoặc đặt giờ mở chung |
+| D-116 | Mốc ngày 25/12 (đếm ngược, đổi quà, mở bù cuối tuần) là **15:15** giờ VN (CHG-041), thay giờ 11:11 ở D-037, D-064, BR-062 | Confirmed | Chat 25/12/2026 | Các quyết định cũ giữ nguyên chữ để làm lịch sử |
 | CR-001 | ~~Đổi D-007: Gift Pool → Secret Santa~~ | Rejected | Vòng 1 – Q3.1 | Từ chối ở Q9.1 → giữ Gift Pool |
 | CR-002 | Đổi D-004: bỏ Guest, bắt buộc tạo tài khoản | Approved | Vòng 1 – Q4.1 | Duyệt ở Q7.1 → D-027 |
 

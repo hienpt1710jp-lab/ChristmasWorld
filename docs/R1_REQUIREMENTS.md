@@ -24,7 +24,7 @@
 
 - FR-012 Xem lại quà nâng từ Should lên **Must** (D-066).
 - FR-022: quà chưa ai trúng được xóa (có xác nhận); FR-028 / BR-028: quy tắc đổi ngày bắt đầu (D-062, D-065, D-072).
-- Thêm FR-029 "Đã trao" · FR-030 đếm ngược 11:11 · FR-031 popup thể lệ · FR-032 nhạc nền (mục 4.4; D-061, D-064, D-067, D-068).
+- Thêm FR-029 "Đã trao" · FR-030 đếm ngược 15:15 · FR-031 popup thể lệ · FR-032 nhạc nền (mục 4.4; D-061, D-064, D-067, D-068).
 - Thêm BR-009 (định dạng trường – tên đăng nhập **2 – 30 ký tự**, D-070) và BR-029 (ảnh quà, D-071); UC-005 E1 liệt kê trường bắt buộc theo loại quà (D-069).
 - Thêm AC-017 → AC-019, trạng thái "Đã trao" ở mục 8, Phụ lục C (trạng thái triển khai).
 
@@ -72,11 +72,11 @@
 - Màn hình Lịch 01 → 25/12: mở quà, trả lời câu đố / thử thách / câu hỏi thật lòng, xem lại quà đã mở
 - Quản lý quà online: loại, nội dung, số lượng, tỷ lệ trúng, cách trao, danh sách mã; xem câu trả lời
 - Super Admin: đặt lại mật khẩu, cấp / thu quyền Admin, tắt / bật tài khoản, đặt ngày bắt đầu lịch, xem ai trúng quà gì và đánh dấu "Đã trao"
-- Popup thể lệ đổi quà, nhạc nền, đồng hồ đếm ngược tới 11:11 ngày 25/12 (mục 4.4)
+- Popup thể lệ đổi quà, nhạc nền, đồng hồ đếm ngược tới 15:15 ngày 25/12 (mục 4.4)
 
 **Release sau** (BA tiếp tục phân tích song song)
 
-Gửi thư / chat ẩn danh · Bầu trời sao · Cây giáng sinh (góp quà vật lý, mô tả quà, điều ước) · Ghép quà 11:11 ngày 25/12 · Quả cầu ký ức · Time Capsule · Xuất ảnh / chia sẻ.
+Gửi thư / chat ẩn danh · Bầu trời sao · Cây giáng sinh (góp quà vật lý, mô tả quà, điều ước) · Ghép quà 15:15 ngày 25/12 · Quả cầu ký ức · Time Capsule · Xuất ảnh / chia sẻ.
 
 **Won't Have**
 
@@ -94,7 +94,7 @@ Gửi thư / chat ẩn danh · Bầu trời sao · Cây giáng sinh (góp quà v
 |---|---|---|
 | R1 | Tài khoản + Lịch + Admin quà online | ≤ 06/12 (D-026) |
 | R2 | Cây giáng sinh (góp quà vật lý + mô tả + tag + điều ước) + Gửi thư | Đủ sớm để mọi người kịp mua và góp quà |
-| R3 | Ghép quà 11:11 ngày 25/12 + kết quả + luồng trao quà | Trước 25/12 |
+| R3 | Ghép quà 15:15 ngày 25/12 + kết quả + luồng trao quà | Trước 25/12 |
 
 ## 3. Actors & vai trò
 
@@ -134,7 +134,7 @@ Gửi thư / chat ẩn danh · Bầu trời sao · Cây giáng sinh (góp quà v
 | FR-013 | Hiển thị quà theo loại (12 loại): văn bản, link, ảnh, **quà tặng (ảnh + nội dung)**, bài hát (**phát mp3 ngay trên web** hoặc mở link ngoài), voucher / thẻ điện thoại, thẻ "làm theo ý mình", "chúc may mắn lần sau" | Participant | M | D-020, D-031, D-079 |
 | FR-014 | Ô đã qua mà chưa mở → "Đã lỡ", không mở được; áp dụng mọi ngày kể cả cuối tuần | System | M | D-033, D-045 |
 | FR-015 | Quà loại câu đố / thử thách / câu hỏi thật lòng có ô để người trúng nhập câu trả lời. **Câu đố có đáp án** (admin nhập, tùy chọn): người chơi chỉ thấy đáp án sau khi đã trả lời hoặc khi hết hạn trả lời | Participant | M | D-049, D-079 |
-| FR-016 | Ô 25/12 hiển thị đặc biệt (biểu tượng Giáng sinh + "Ghép quà lúc 11:11"), không mở quà; R3 sẽ gắn kết quả ghép quà vào ô này | Participant | M | D-046, D-054 |
+| FR-016 | Ô 25/12 hiển thị đặc biệt (biểu tượng Giáng sinh + "Ghép quà lúc 15:15"), không mở quà; R3 sẽ gắn kết quả ghép quà vào ô này | Participant | M | D-046, D-054 |
 | FR-017 | Người trúng quà "hiện mã" xem được mã voucher / thẻ của mình | Participant | M | D-048, D-054 |
 
 ### 4.3 Quản lý quà online
@@ -156,7 +156,7 @@ Gửi thư / chat ẩn danh · Bầu trời sao · Cây giáng sinh (góp quà v
 | ID | Requirement | Actor | Ưu tiên | Nguồn |
 |---|---|---|---|---|
 | FR-029 | Đánh dấu "Đã trao" cho quà "trao tận tay" ở trang "Ai trúng quà gì"; lọc "Chưa trao"; có "Hoàn tác" ngay sau khi đánh dấu | Super Admin | S | D-061 |
-| FR-030 | Màn hình Lịch có đồng hồ đếm ngược tới 11:11 ngày 25/12 theo giờ máy chủ UTC+7 (chỉ hiển thị; về 0 hiện "Đến giờ ghép quà!" cho tới khi R3 có kết quả) | Participant | S | D-064 |
+| FR-030 | Màn hình Lịch có đồng hồ đếm ngược tới 15:15 ngày 25/12 theo giờ máy chủ UTC+7 (chỉ hiển thị; về 0 hiện "Đến giờ ghép quà!" cho tới khi R3 có kết quả) | Participant | S | D-064 |
 | FR-031 | Popup "Thông báo mùa đổi quà" hiện **ngay khi mở web, trước cả đăng nhập**, 1 lần / trình duyệt theo phiên bản nội dung (người đã đăng nhập còn được lưu ở server); xem lại từ menu tài khoản | Participant | S | D-067 (cách hiện: CHG-005) |
 | FR-032 | Nhạc nền mặc định bật, tự phát khi mở web (bị trình duyệt chặn thì phát ở tương tác đầu tiên), nút bật / tắt ở mọi màn, nhớ lựa chọn trên thiết bị. File nhạc do BTC thả vào `data/music/`; chưa có file thì ẩn nút | Participant | S | D-068 |
 | FR-033 | Tạm đóng / mở việc tạo tài khoản mới bằng biến môi trường `SIGNUP_OPEN` (`true` mặc định; `false` = tên chưa có bị từ chối `403 SIGNUP_CLOSED`, người đã có tài khoản vẫn đăng nhập). Đổi `.env` rồi khởi động lại API; `GET /api/auth/me` trả `signupOpen` để giao diện đổi nút và ghi chú | System | S | D-077 |
@@ -200,7 +200,7 @@ Gửi thư / chat ẩn danh · Bầu trời sao · Cây giáng sinh (góp quà v
 | ID | Requirement | Actor | Ưu tiên | Nguồn |
 |---|---|---|---|---|
 | FR-046 | Câu nhắc chuyên cần trên dải GL-05 (sau câu trúng quà, cách 200 / 140 px) và tiến độ Chuỗi chăm chỉ 14 → 24/12 trên Lịch (thẻ desktop / chip mobile, DLG-012) | Participant / System | S | D-106, D-107 |
-| FR-047 | Người đủ chuỗi mở bù quà các ngày thứ Bảy / Chủ nhật đã lỡ ngày 25/12 từ 11:11 đến 23:59, ngay trên ô lịch; thẻ quà có nhãn "Mở bù" | Participant | S | D-106, D-108 |
+| FR-047 | Người đủ chuỗi mở bù quà các ngày thứ Bảy / Chủ nhật đã lỡ ngày 25/12 từ 15:15 đến 23:59, ngay trên ô lịch; thẻ quà có nhãn "Mở bù" | Participant | S | D-106, D-108 |
 
 ### 4.9 Đổi quà Giáng sinh (CHG-037)
 
@@ -322,7 +322,7 @@ Gửi thư / chat ẩn danh · Bầu trời sao · Cây giáng sinh (góp quà v
 | BR-059 | Chuỗi chăm chỉ = 9 ngày làm việc 14–18, 21–24/12 (T7 19, CN 20 không bắt buộc). Mỗi ngày ≥ 1 lượt bất kỳ (lượt cơ bản, lượt thưởng, kể cả "Chúc may mắn" / quà dự phòng), theo ngày VN của máy chủ (dung sai EC-03). Lượt mở bù không tính vào chuỗi. Trạng thái: chưa bắt đầu / đang giữ / đứt / đủ | D-106 |
 | BR-060 | Câu nhắc trên GL-05: tới hết 13/12 mọi người thấy; 14 → 24/12 chỉ người còn giữ chuỗi; người đủ chuỗi thấy câu "đã đủ chuỗi"; từ 25/12 không còn câu nhắc. Giảm chuyển động: bản ngắn, 2 dòng | D-107 |
 | BR-061 | Ngày được mở bù: mọi thứ Bảy / Chủ nhật từ ngày bắt đầu lịch đến 20/12 mà tài khoản không có lượt nào; mỗi ngày 1 lượt, kể cả khi `DAILY_DRAW_LIMIT` > 1. Ngày thường đã lỡ không được mở bù | D-106 |
-| BR-062 | Thời gian mở bù: 25/12 từ 11:11:00 (`matchingTime`) đến 23:59:59 giờ máy chủ; trước đó ô chờ "11:11", sau đó ô chưa mở bù trở lại "Đã lỡ" | D-106 |
+| BR-062 | Thời gian mở bù: 25/12 từ 15:15:00 (`matchingTime`) đến 23:59:59 giờ máy chủ; trước đó ô chờ "15:15", sau đó ô chưa mở bù trở lại "Đã lỡ" | D-106 |
 | BR-063 | Đủ chuỗi là chắc chắn được mở bù (không ngẫu nhiên / duyệt). Quà mở bù dùng chung kho và luật BR-013 → BR-017; lưu như lượt thường với ngày = ngày cuối tuần; mở 2 lần (2 tab) trả lại đúng quà cũ | D-106, D-108 |
 | BR-064 | `WEEKEND_MAKEUP_ENABLED=false` tắt câu nhắc, thẻ chuỗi và mở bù | D-106 |
 
@@ -440,7 +440,7 @@ Gửi thư / chat ẩn danh · Bầu trời sao · Cây giáng sinh (góp quà v
 3. Vào Màn hình Lịch: thấy đủ ô 01 → 25/12; các ô trước ngày go-live và các ô đã qua màu xám (FR-010).
 4. Mỗi ngày, kể cả cuối tuần, mở ô hôm nay để nhận 1 quà (UC-004): đọc nội dung, xem mã, hoặc trả lời câu hỏi (UC-007).
 5. Quên mật khẩu → liên hệ ban tổ chức (UC-003).
-6. Ngày 25/12: ô Giáng sinh hiện "Ghép quà lúc 11:11" (kết quả ghép quà thuộc R3).
+6. Ngày 25/12: ô Giáng sinh hiện "Ghép quà lúc 15:15" (kết quả ghép quà thuộc R3).
 
 **Super Admin**
 
@@ -571,16 +571,16 @@ Gửi thư / chat ẩn danh · Bầu trời sao · Cây giáng sinh (góp quà v
 | AC-054 | Lưu lựa chọn lỗi mạng | A đóng POP-003 | Popup đóng, ghi đã xem; SCR-007 hiện "Chưa trả lời"; không có thẻ trong kho |
 | AC-055 | 17/12, A đã bốc 14, 15, 16 | A vào Lịch | Mỗi lượt của dải: băng trúng quà → khoảng trống → băng câu chuyên cần (icon hộp quà, không emoji); thẻ chuỗi 3/9, chấm 17 nét đứt |
 | AC-056 | A không bốc ngày 16/12 | A vào Lịch 17/12 | Thẻ "Chuỗi đứt ngày 16/12…"; dải không còn câu chuyên cần |
-| AC-057 | A bốc đủ 9 ngày làm việc, lỡ 05, 06, 13, 19/12 | A vào Lịch 25/12 lúc 10:30 | 4 ô viền vàng nhãn "11:11", banner báo trước; bấm ô → toast "Mở bù lúc 11:11…" |
+| AC-057 | A bốc đủ 9 ngày làm việc, lỡ 05, 06, 13, 19/12 | A vào Lịch 25/12 lúc 10:30 | 4 ô viền vàng nhãn "15:15", banner báo trước; bấm ô → toast "Mở bù lúc 15:15…" |
 | AC-058 | Như AC-057 | 11:32 A bấm ô 05/12 | OVL-001 → thẻ "Mở bù · Quà ngày 05/12"; ô 05 thành "đã mở bù"; nút "Mở bù tiếp · còn 3" |
 | AC-059 | A đã mở bù 05/12 ở tab 1 | A bấm ô 05/12 ở tab 2 | Trả đúng quà cũ, không tạo lượt mới |
 | AC-060 | Như AC-057 | A bấm ô 10/12 (thứ Năm) ngày 25/12 | Toast "Đã lỡ – chỉ thứ Bảy, Chủ nhật mới được mở bù." |
-| AC-061 | B đứt chuỗi | B vào Lịch 25/12 sau 11:11 | Không banner, không ô "Mở bù"; `POST /api/calendar/makeup` trả `MAKEUP_NOT_ELIGIBLE` |
+| AC-061 | B đứt chuỗi | B vào Lịch 25/12 sau 15:15 | Không banner, không ô "Mở bù"; `POST /api/calendar/makeup` trả `MAKEUP_NOT_ELIGIBLE` |
 | AC-062 | A còn ô chưa mở bù | 26/12 A vào Lịch | Ô đó là "Đã lỡ"; API trả `MAKEUP_CLOSED` |
 | AC-063 | `WEEKEND_MAKEUP_ENABLED=false` | Bất kỳ ngày nào | Không câu nhắc, không thẻ chuỗi, không mở bù |
 | AC-064 | A ("Tuyết Nhi") đã tặng thẻ; ngày 15/12 | B bốc trúng thẻ | Thẻ quà + Giỏ quà của B: "Tuyết Nhi có thể không biến bạn thành tỷ phú, nhưng sẽ cố gắng giúp một điều ước nhỏ thành hiện thực." + chip "Danh tính: công bố 25/12" + "Danh tính thật sẽ được công bố vào ngày 25/12…"; response không chứa id / tên cũ của A |
 | AC-065 | Như trên | A đổi tên thành "Bông Tuyết" ngày 20/12 | Giỏ quà của B hiện "Bông Tuyết có thể không biến bạn thành tỷ phú, nhưng sẽ cố gắng giúp một điều ước nhỏ thành hiện thực." |
-| AC-066 | Như trên | B mở Giỏ quà ngày 25/12 (trước và sau 11:11) | Thẻ giữ nguyên, không có câu "… chính là …"; Super Admin thấy A là người tặng ở Kho quà |
+| AC-066 | Như trên | B mở Giỏ quà ngày 25/12 (trước và sau 15:15) | Thẻ giữ nguyên, không có câu "… chính là …"; Super Admin thấy A là người tặng ở Kho quà |
 | AC-067 | A đã tặng thẻ; C đã có 1 thẻ ước | A, C bốc quà nhiều lần | Không lần nào A trúng thẻ của A; C không trúng thêm thẻ ước nào |
 | AC-068 | Ngày 14/12, B chưa nhận lượt thưởng | Lịch; B gửi 2 lời chúc | Banner "… +2 lượt mở quà (duy nhất hôm nay)"; lời chúc thứ nhất +2 lượt (`drawLimitToday` tăng 2), lời chúc thứ hai không cộng. Ngày 15/12: banner "+1 … hôm nay", thưởng +1 |
 | AC-069 | A mở 2 tab | Bấm "Đồng ý" ở cả 2 tab gần như cùng lúc | Chỉ 1 thẻ trong kho; cả 2 tab hiện Premium |
@@ -624,7 +624,7 @@ Must = bắt buộc có ngày go-live · Should = được ra muộn vài ngày 
 | Should | FR-023 | Thống kê đã phát / còn lại | |
 | Should | FR-027 | Xem câu trả lời | Câu trả lời vẫn được lưu từ ngày go-live |
 | Should | FR-007, FR-033 | Tắt / bật tài khoản, đóng / mở tạo tài khoản | Thêm sau bàn giao theo yêu cầu PO (CHG-015, CHG-016) |
-| Should | FR-029 → FR-032 | "Đã trao", đếm ngược 11:11, popup thể lệ, nhạc nền | Bổ sung từ thiết kế (mục 4.4) |
+| Should | FR-029 → FR-032 | "Đã trao", đếm ngược 15:15, popup thể lệ, nhạc nền | Bổ sung từ thiết kế (mục 4.4) |
 | Should | FR-041, FR-042, FR-043 | Dải thông báo trúng quà, Giỏ quà, popup thông báo | CHG-025, CHG-027, CHG-028 – branch `winner_ticker`, release trước Phase 2 |
 | Should | DATA-01 | Nhật ký quản trị | Thao tác trước khi có nhật ký sẽ không được ghi lại. Chỉ lưu, không có màn xem ở R1 (D-063) |
 | ❌ | FR-025 | Đánh dấu ngày nghỉ | D-045 |

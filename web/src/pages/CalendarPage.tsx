@@ -64,7 +64,7 @@ function MakeupBanner({ makeup }: { makeup: NonNullable<CalendarDto["makeup"]> }
   if (makeup.status === "wait")
     return (
       <Banner tone="info">
-        <b>Bạn giữ đủ chuỗi chăm chỉ!</b> Đúng 11:11 hôm nay mở bù {n} quà cuối tuần đã lỡ ({list}/12).
+        <b>Bạn giữ đủ chuỗi chăm chỉ!</b> Đúng 15:15 hôm nay mở bù {n} quà cuối tuần đã lỡ ({list}/12).
       </Banner>
     );
   if (left > 0)
@@ -341,7 +341,7 @@ export function CalendarPage() {
       const st = data?.streak;
       if (st && !r.alreadyOpened && st.status !== "broken" && st.days.some((x) => x.date === r.open.date && x.state === "today")) {
         const n = st.done + 1;
-        streakToast.current = n >= st.required ? `Đủ chuỗi chăm chỉ ${st.required}/${st.required}! Hẹn 11:11 ngày 25/12 mở bù quà cuối tuần.` : `Chuỗi chăm chỉ ${n}/${st.required} – giữ vững nhé!`;
+        streakToast.current = n >= st.required ? `Đủ chuỗi chăm chỉ ${st.required}/${st.required}! Hẹn 15:15 ngày 25/12 mở bù quà cuối tuần.` : `Chuỗi chăm chỉ ${n}/${st.required} – giữ vững nhé!`;
       }
       applyOpened(r);
     } catch (e) {
@@ -361,7 +361,7 @@ export function CalendarPage() {
     }
   };
 
-  /** CHG-030: mở bù 1 ngày cuối tuần đã lỡ (25/12, 11:11 → 23:59) */
+  /** CHG-030: mở bù 1 ngày cuối tuần đã lỡ (25/12, 15:15 → 23:59) */
   const openMakeup = async (day: number, more = false) => {
     setOverlay((o) =>
       more && o
@@ -384,7 +384,7 @@ export function CalendarPage() {
 
   const onTile = (t: CalendarTileDto) => {
     if (t.makeup === "ready") return openMakeup(t.day);
-    if (t.makeup === "wait") return toast("Mở bù lúc 11:11 hôm nay – quay lại nhé!", { icon: "clock" });
+    if (t.makeup === "wait") return toast("Mở bù lúc 15:15 hôm nay – quay lại nhé!", { icon: "clock" });
     switch (t.state) {
       case "today":
         return openDraw(t.day);
@@ -622,7 +622,7 @@ export function CalendarPage() {
                   Mở bù ngay
                 </Button>
               ) : (
-                <p className="text-sm font-semibold text-noel-700">Mở bù lúc 11:11</p>
+                <p className="text-sm font-semibold text-noel-700">Mở bù lúc 15:15</p>
               )}
             </div>
           )}

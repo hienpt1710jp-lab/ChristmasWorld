@@ -71,7 +71,7 @@ export function streakOf(opens: OpenLite[], year: number, todayKey: string): Str
 export type MakeupStatus = "none" | "wait" | "open" | "closed";
 
 export interface MakeupDto {
-  /** none = chưa đủ chuỗi (hoặc tắt) · wait = đủ chuỗi, chưa tới 11:11 ngày 25/12 · open = đang mở bù · closed = quá 23:59 ngày 25/12 */
+  /** none = chưa đủ chuỗi (hoặc tắt) · wait = đủ chuỗi, chưa tới 15:15 ngày 25/12 · open = đang mở bù · closed = quá 23:59 ngày 25/12 */
   status: MakeupStatus;
   opensAt: string;
   closesAt: string;

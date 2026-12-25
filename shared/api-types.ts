@@ -43,7 +43,7 @@ export interface CalendarTileDto {
   giftType?: GiftType;
   /** Số quà đã mở trong ngày (chỉ khi ≥ 2 → hiện "×N", CHG-022) */
   draws?: number;
-  /** CHG-030: ô cuối tuần đã lỡ của người đủ chuỗi – wait (trước 11:11 ngày 25/12) · ready (đang mở bù) · done (đã mở bù) */
+  /** CHG-030: ô cuối tuần đã lỡ của người đủ chuỗi – wait (trước 15:15 ngày 25/12) · ready (đang mở bù) · done (đã mở bù) */
   makeup?: "wait" | "ready" | "done";
 }
 
